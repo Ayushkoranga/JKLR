@@ -1,0 +1,281 @@
+import useAuth from "../../hooks/useAuth";
+import useInput from "../../hooks/useInput";
+import useToggle from "../../hooks/useToggle";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useRef, useState, useEffect, type FormEvent } from "react";
+import axios, { setupAxiosPrivate } from "../../axios/axios";
+import { d, e } from "../utils/crypto";
+import type { AuthType } from "../../context/AuthProvider";
+import { toast } from "sonner";
+import DocumentTitle from "../DocumentTitle";
+import OuterHeader from "../header/OuterHeader";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+
+const LOGIN_URL = "/api/auth/signin";
+
+const Login = () => {
+  const userRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef(null);
+
+  const { auth, setAuth } = useAuth() as { auth: AuthType; setAuth: React.Dispatch<React.SetStateAction<AuthType>> };
+  const [step, setStep] = useState<"credentials" | "otp" | "captcha">("credentials");
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/user";
+
+  const [user, resetUser, userAttributes] = useInput("user", "");
+  const [password, setPassword] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [check, toggleCheck] = useToggle("persist", false);
+
+  const [captchaId, setCaptchaId] = useState(null);
+  const [captchaImage, setCaptchaImage] = useState<string>("");
+  const [captchaInput, setCaptchaInput] = useState("");
+  const [otp, setOtp] = useState("");
+
+  const [resendTimer, setResendTimer] = useState(60); // 60 seconds cooldown
+  const [canResend, setCanResend] = useState(false);
+
+  const verifyCredentials = async () => {
+    try {
+      const encrypted = await e(JSON.stringify({ username: user, password }));
+      await axios.post("/api/auth/verify-credentials", encrypted, {
+        headers: { "Content-Type": "text/plain" }
+      });
+      // ✅ Only if successful, load CAPTCHA image
+      fetchCaptcha();
+    } catch (err) {
+      toast.error("Invalid username or password.");
+    }
+  };
+
+  const fetchCaptcha = async () => {
+    try {
+      const response = await axios.get("/api/auth/captcha", {
+        responseType: "blob",
+      });
+
+      const captchaIdFromHeader = response.headers["captcha-id"];
+      setCaptchaId(captchaIdFromHeader);
+
+      const imageUrl = URL.createObjectURL(response.data);
+      setCaptchaImage(imageUrl);
+
+      setStep("captcha");
+    } catch (err) {
+      toast.error("Could not load CAPTCHA");
+    }
+  };
+
+  const handleCredentialSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    await verifyCredentials();
+  };
+
+  const handleCaptchaSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    try {
+      const encrypted = await e(JSON.stringify({ username: user, password, captcha: captchaInput, captchaId }));
+      await axios.post("/api/auth/verify-captcha", encrypted, { headers: { "Content-Type": "text/plain" } });
+      toast.success("CAPTCHA verified. OTP sent.");
+      setStep("otp");
+      setResendTimer(60); // restart countdown
+      setCanResend(false);
+    } catch (err) {
+      toast.error("Invalid CAPTCHA. Try again.");
+      await fetchCaptcha();
+    }
+  };
+
+  const handleResendOtp = async () => {
+    try {
+      const encrypted = await e(JSON.stringify({ username: user }));
+      await axios.post("/api/auth/resend-otp", encrypted, {
+        headers: { "Content-Type": "text/plain" },
+      });
+      toast.success("OTP resent to your email");
+      setResendTimer(60);
+      setCanResend(false);
+    } catch (err) {
+      toast.error("Failed to resend OTP");
+    }
+  };
+
+
+  const handleOtpSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    try {
+      const encrypted = await e(JSON.stringify({ username: user, password, otp }));
+      const res = await axios.post(LOGIN_URL, encrypted, {
+        headers: { "Content-Type": "text/plain" },
+        withCredentials: true,
+      });
+      const response = JSON.parse(await d(res.data));
+      setAuth({ user: response.username, accessToken: response.accessToken, roles: response.roles, email: response.email, name: response.name, mobile: response.mobile, profileImage: response.profileImage });
+      resetUser("");
+      setPassword("");
+      toast.success("Login successful");
+
+      setupAxiosPrivate(response.accessToken);
+
+      const roles = response?.roles || [];
+
+      if (roles.includes("ROLE_ADMIN")) {
+        navigate("/admin", { replace: true });
+      } else if (roles.includes("ROLE_USER")) {
+        navigate(from, { replace: true });
+      } else {
+        navigate("/unauthorized", { replace: true });
+      }
+
+    } catch (err) {
+      toast.error("Invalid OTP");
+    }
+  };
+
+  useEffect(() => {
+    if (auth?.user) navigate(from, { replace: true });
+  }, [auth?.user, navigate]);
+
+  useEffect(() => {
+    if (auth?.roles?.includes("ROLE_ADMIN")) {
+      navigate("/admin", { replace: true });
+    } else if (auth?.roles?.includes("ROLE_USER")) {
+      navigate(from, { replace: true });
+    }
+  }, [auth?.roles, navigate]);
+
+  useEffect(() => {
+    userRef?.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    setErrorMsg("");
+  }, [user, password]);
+
+  useEffect(() => {
+    if (step === "otp" && resendTimer > 0) {
+      const timer = setInterval(() => {
+        setResendTimer((prev) => prev - 1);
+      }, 1000);
+      return () => clearInterval(timer);
+    } else if (resendTimer === 0) {
+      setCanResend(true); // enable the resend button
+    }
+  }, [step, resendTimer]);
+
+  return (
+    <>
+      <DocumentTitle title="Login" />
+      {/* <div className="w-full mx-auto max-w-full px-4 py-2">
+        <OuterHeader />
+      </div> */}
+      <div className='bg-primary-foreground container grid h-svh max-w-none items-center justify-center'>
+        <div className='mx-auto flex w-full flex-col justify-center space-y-2 py-8 sm:w-[480px] sm:p-8'>
+          <Card className='gap-4'>
+            <CardHeader>
+              <CardTitle className='text-lg tracking-tight'>Login</CardTitle>
+              <CardDescription>
+                Enter your email and password below to <br />
+                log into your account
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+
+
+              {errorMsg && (
+                <p ref={errorRef} className="bg-red-700 text-white font-semibold py-2 px-4 mb-4 rounded-md" aria-live="assertive">{errorMsg}</p>
+              )}
+
+              {step === "credentials" && (
+                <form onSubmit={handleCredentialSubmit}>
+                  <input type="text" ref={userRef} placeholder="Username" {...userAttributes} autoComplete="off" required className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
+                  <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
+                  <button type="submit" className="w-full py-2 text-white font-bold rounded-md bg-green-600 hover:bg-green-700">Next</button>
+                </form>
+              )}
+
+              {step === "captcha" && (
+                <form onSubmit={handleCaptchaSubmit}>
+                  {captchaImage && <img src={captchaImage} alt="CAPTCHA" className="mb-2 w-full h-auto rounded" />}
+                  <input type="text" value={captchaInput} onChange={(e) => setCaptchaInput(e.target.value)} placeholder="Enter CAPTCHA" required className="w-full px-3 py-2 border text-black dark:text-white border-gray-300 rounded-md mb-3" />
+                  <button type="submit" className="w-full py-2 text-white font-bold rounded-md bg-blue-600 hover:bg-blue-700">Verify CAPTCHA</button>
+                </form>
+              )}
+
+              {step === "otp" && (
+                <form onSubmit={handleOtpSubmit}>
+                  <input type="text" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="Enter OTP" required className="w-full px-3 py-2 border text-black border-gray-800 rounded-md mb-3 dark:text-white" />
+                  <button type="submit" className="w-full py-2 text-white font-bold rounded-md bg-purple-600 hover:bg-purple-700">Verify OTP & Login</button>
+                  <div className="text-sm text-black mt-2 dark:text-white">
+                    {!canResend ? (
+                      <p>Resend OTP in {resendTimer}s</p>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleResendOtp}
+                        className="mt-2 text-blue-400 hover:underline"
+                      >
+                        Resend OTP
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+
+              <div className="inline-flex items-center mt-3">
+                <label className="relative flex cursor-pointer items-center" htmlFor="check-2">
+                  <input type="checkbox"
+                    onChange={toggleCheck}
+                    checked={check}
+                    className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border border-slate-300 shadow transition-all checked:border-green-600 checked:bg-green-600 hover:shadow-md" id="check-2" />
+                  <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform text-white opacity-0 peer-checked:opacity-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" strokeWidth="1">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"></path>
+                    </svg>
+                  </span>
+                </label>
+                <label className="ml-2 cursor-pointer text-sm text-slate-600" htmlFor="check-2"> Remember Me </label>
+              </div>
+
+              <p className="mt-4 text-black flex justify-center dark:text-white text-sm">
+                Don&apos;t have an account?
+                <Link to="/register" className="text-blue-500 font-semibold hover:underline ml-1">Sign Up</Link>
+              </p>
+
+            </CardContent>
+            <CardFooter>
+              <p className='text-muted-foreground px-8 text-center text-sm'>
+                By clicking login, you agree to our{' '}
+                <a
+                  href='/terms'
+                  className='hover:text-primary underline underline-offset-4'
+                >
+                  Terms of Service
+                </a>{' '}
+                and{' '}
+                <a
+                  href='/privacy'
+                  className='hover:text-primary underline underline-offset-4'
+                >
+                  Privacy Policy
+                </a>
+                .
+              </p>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Login;
