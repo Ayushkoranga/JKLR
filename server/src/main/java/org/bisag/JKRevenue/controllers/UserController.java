@@ -79,26 +79,7 @@ public class UserController {
 		}
 	}
 
-	@GetMapping("/get-states")
-	public ResponseEntity<String> getStates() throws Exception {
-		try {
-			List<String> states = userService.getStates();
-			return ResponseEntity.ok(Json.serialize(states));
-		} catch (Exception ex) {
-			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
-		}
-	}
 
-	@PostMapping("/get-districts")
-	public ResponseEntity<String> getDistricts(@RequestBody String request) throws Exception {
-		try {
-			JsonNode json = Json.deserialize(JsonNode.class, request);
-			List<String> districts = userService.getDistricts(json.get("state").asText());
-			return ResponseEntity.ok(Json.serialize(districts));
-		} catch (Exception ex) {
-			return ResponseEntity.badRequest().body(Json.serialize("Error getting districts"));
-		}
-	}
 
 	@PostMapping("/get-cities")
 	public ResponseEntity<String> getCities(@RequestBody String request) throws Exception {

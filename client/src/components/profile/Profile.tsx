@@ -11,7 +11,8 @@ import { useNavigate } from 'react-router-dom';
 
 const RoleMap = {
     "ROLE_ADMIN": "Admin",
-    "ROLE_USER": "User"
+    "ROLE_USER": "User",
+     "ROLE_TEHSILDAR": "Tehsildar"
 }
 
 const UserProfile: React.FC = () => {

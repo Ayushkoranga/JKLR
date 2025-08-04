@@ -24,6 +24,7 @@ const ROLES = {
   USER: "ROLE_USER",
   EDITOR: "ROLE_EDITOR",
   ADMIN: "ROLE_ADMIN",
+  TEHSILDAR: "ROLE_TEHSILDAR",
 };
 
 function App() {

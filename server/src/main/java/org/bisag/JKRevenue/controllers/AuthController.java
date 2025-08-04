@@ -195,7 +195,7 @@ public class AuthController {
 		String defaultImageDir = mediaPath + File.separator + signUpRequest.getMobile() + File.separator
 				+ "ProfileImages";
 
-		 File targetDir = new File(defaultImageDir);
+		File targetDir = new File(defaultImageDir);
 		if (!targetDir.exists()) {
 			targetDir.mkdirs();
 		}
@@ -233,6 +233,20 @@ public class AuthController {
 							roleRepository.save(adminRole);
 						}
 						roles.add(adminRole);
+					}
+					case "Tehsildar" -> {
+						Role tehsilRole = roleRepository.findByName(ERole.ROLE_TEHSILDAR)
+								.orElse(null);
+
+						if (tehsilRole == null) {
+							tehsilRole = new Role();
+							tehsilRole.setName(ERole.ROLE_TEHSILDAR);
+							roleRepository.save(tehsilRole);
+						}
+						roles.add(tehsilRole);
+						user.setDistrictId(signUpRequest.getDistrict());
+						user.setTehsilId(signUpRequest.getTehsil());
+
 					}
 					default -> {
 						Role userRole = roleRepository.findByName(ERole.ROLE_USER)

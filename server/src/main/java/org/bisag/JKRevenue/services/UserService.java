@@ -176,11 +176,11 @@ public class UserService {
         
     }
 
-    public List<String> getStates() {
+    public List<User> getDsirticts() {
         try {
             // get all states from the database
-            List<String> states = template.queryForList("select distinct state from state_master order by state ASC",
-                    String.class);
+
+            List<User> states = userRepository.findAll();
             return states;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting states");

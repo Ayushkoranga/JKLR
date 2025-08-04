@@ -21,25 +21,38 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/password-input";
 import { SelectDropdown } from "@/components/select-dropdown";
 import { userTypes } from "../data/data";
 import { type User } from "../data/schema";
+import axios, { axiosPrivate } from "@/axios/axios";
+import { useEffect, useState } from "react";
+import { d, e } from "@/components/utils/crypto";
+import { toast } from "sonner";
 
 const formSchema = z
   .object({
-    firstName: z.string().min(1, "First Name is required."),
-    lastName: z.string().min(1, "Last Name is required."),
-    username: z.string().min(1, "Username is required."),
-    phoneNumber: z.string().min(1, "Phone number is required."),
+    district: z.string().min(1, "District is required."),
+    tehsil: z.string().min(1, "Tehsil is required."),
+    firstname: z.string().min(1, "First Name is required."),
+    lastname: z.string().min(1, "Last Name is required."),
+   // username: z.string().min(1, "Username is required."),
+    mobile: z.string().min(1, "Mobile number is required."),
     email: z
       .string()
       .min(1, "Email is required.")
       .email("Invalid email address."),
     password: z.string().transform((pwd) => pwd.trim()),
     role: z.string().min(1, "Role is required."),
-    confirmPassword: z.string().transform((pwd) => pwd.trim()),
+    confirmpassword: z.string().transform((pwd) => pwd.trim()),
     isEdit: z.boolean(),
   })
   .refine(
@@ -83,13 +96,13 @@ const formSchema = z
     }
   )
   .refine(
-    ({ isEdit, password, confirmPassword }) => {
+    ({ isEdit, password, confirmpassword }) => {
       if (isEdit && !password) return true;
-      return password === confirmPassword;
+      return password === confirmpassword;
     },
     {
       message: "Passwords don't match.",
-      path: ["confirmPassword"],
+      path: ["confirmpassword"],
     }
   );
 
@@ -101,37 +114,119 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
+//const errRef = useRef<HTMLParagraphElement>(null);
+
+
 export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
   const isEdit = !!currentRow;
   const form = useForm<UserForm>({
     resolver: zodResolver(formSchema),
     defaultValues: isEdit
       ? {
-          ...currentRow,
-          password: "",
-          confirmPassword: "",
-          isEdit,
-        }
+        ...currentRow,
+        password: "",
+        confirmpassword: "",
+        isEdit,
+      }
       : {
-          firstName: "",
-          lastName: "",
-          username: "",
-          email: "",
-          role: "",
-          phoneNumber: "",
-          password: "",
-          confirmPassword: "",
-          isEdit,
-        },
+        district: "",
+        tehsil: "",
+        firstname: "",
+        lastname: "",
+      //  username: "",
+        email: "",
+        role: "",
+        mobile: "",
+        password: "",
+        confirmpassword: "",
+        isEdit,
+      },
   });
 
-  const onSubmit = (values: UserForm) => {
-    form.reset();
-    showSubmittedData(values);
-    onOpenChange(false);
-  };
+  // const onSubmit = (values: UserForm) => {
+  //   form.reset();
+  //   showSubmittedData(values);
+  //   onOpenChange(false);
+  // };
 
   const isPasswordTouched = !!form.formState.dirtyFields.password;
+
+  const [districts, setDistricts] = useState([]);
+
+  const [tehsils, setTehsils] = useState([]);
+
+
+  const fetchDistricts = async () => {
+    try {
+      const response = await axios.post("/api/v1/get-districts");
+      if (response?.status === 200) {
+
+        const result = JSON.parse(await d(response.data))
+        //   console.log(result)
+        setDistricts(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch districts:", error);
+    }
+  };
+
+  useEffect(() => {
+
+    fetchDistricts();
+  }, []);
+
+  const fetchTehsil = async (disrictId: string) => {
+    try {
+      const param = {
+        district: disrictId
+      }
+      const response = await axios.post("/api/v1/get-tehsil-by-district", await e(param));
+      if (response?.status === 200) {
+
+        const result = JSON.parse(await d(response.data))
+        //   console.log(result)
+        setTehsils(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
+const saveUser = async (data: UserForm) => {
+
+  //alert("sdsdsadasd")
+const formData = {
+  ...data,
+  role: [data.role],  // ✅ overwrite role with an array
+};
+
+try {
+
+     // console.log(formData)
+      const response = await axios.post("/api/auth/signup",
+        await e(JSON.stringify(formData)),
+        {
+          headers: { "Content-Type": "text/plain" },
+          withCredentials: true,
+        }
+      );
+      // reset(); // Reset form fields after successful registration
+      toast.success(JSON.parse(await d(response?.data.message)));
+       form.reset();
+
+    } catch (err: any) {
+      if (!err?.response) {
+        toast.error("No Server Response");
+      } else if (err?.response?.status === 409) {
+        toast.error("Username Taken");
+      } else {
+        toast.error("Registration Failed");
+      }
+      // errRef.current?.focus();
+    }
+  };
+
+
 
   return (
     <Dialog
@@ -153,12 +248,67 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
           <Form {...form}>
             <form
               id="user-form"
-              onSubmit={form.handleSubmit(onSubmit)}
+              onSubmit={form.handleSubmit(saveUser)}
               className="space-y-4 p-0.5"
             >
               <FormField
                 control={form.control}
-                name="firstName"
+                name="district"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
+                    <FormLabel className="col-span-2 text-right">
+                      District
+                    </FormLabel>
+                    <Select onValueChange={(value) => {
+                      field.onChange(value);      // ✅ Update form value
+                      fetchTehsil(value);
+                    }} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a verified email to display" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {districts?.map((district, index) => (
+                          <SelectItem key={index} value={district.id}>{district.districtName}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage className="col-span-4 col-start-3" />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="tehsil"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
+                    <FormLabel className="col-span-2 text-right">
+                      Tehsil
+                    </FormLabel>
+                    <Select
+                      onValueChange={field.onChange}  // ✅ Bind to form
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a verified email to display" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {tehsils?.map((tehsil, index) => (
+                          <SelectItem key={index} value={tehsil.id}>{tehsil.tehsilName}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage className="col-span-4 col-start-3" />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="firstname"
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
                     <FormLabel className="col-span-2 text-right">
@@ -178,7 +328,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
               />
               <FormField
                 control={form.control}
-                name="lastName"
+                name="lastname"
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
                     <FormLabel className="col-span-2 text-right">
@@ -196,7 +346,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                   </FormItem>
                 )}
               />
-              <FormField
+              {/* <FormField
                 control={form.control}
                 name="username"
                 render={({ field }) => (
@@ -214,7 +364,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                     <FormMessage className="col-span-4 col-start-3" />
                   </FormItem>
                 )}
-              />
+              /> */}
               <FormField
                 control={form.control}
                 name="email"
@@ -236,15 +386,15 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
               />
               <FormField
                 control={form.control}
-                name="phoneNumber"
+                name="mobile"
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
                     <FormLabel className="col-span-2 text-right">
-                      Phone Number
+                      Mobile Number
                     </FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="+123456789"
+                        placeholder="9874563215"
                         className="col-span-4"
                         {...field}
                       />
@@ -296,7 +446,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
               />
               <FormField
                 control={form.control}
-                name="confirmPassword"
+                name="confirmpassword"
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
                     <FormLabel className="col-span-2 text-right">
@@ -326,3 +476,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
     </Dialog>
   );
 }
+function useRef<T>(arg0: null) {
+  throw new Error("Function not implemented.");
+}
+

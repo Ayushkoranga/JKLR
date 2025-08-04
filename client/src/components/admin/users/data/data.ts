@@ -17,24 +17,24 @@ export const callTypes = new Map<UserStatus, string>([
 ])
 
 export const userTypes = [
+  // {
+  //   label: 'Superadmin',
+  //   value: 'superadmin',
+  //   icon: IconShield,
+  // },
+  // {
+  //   label: 'Admin',
+  //   value: 'admin',
+  //   icon: IconUserShield,
+  // },
+  // {
+  //   label: 'Manager',
+  //   value: 'manager',
+  //   icon: IconUsersGroup,
+  // },
   {
-    label: 'Superadmin',
-    value: 'superadmin',
-    icon: IconShield,
-  },
-  {
-    label: 'Admin',
-    value: 'admin',
-    icon: IconUserShield,
-  },
-  {
-    label: 'Manager',
-    value: 'manager',
-    icon: IconUsersGroup,
-  },
-  {
-    label: 'Cashier',
-    value: 'cashier',
+    label: 'Tehsildar',
+    value: 'Tehsildar',
     icon: IconCash,
   },
 ] as const

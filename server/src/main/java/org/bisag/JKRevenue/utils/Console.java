@@ -29,4 +29,10 @@ public class Console {
             System.out.printf(format + "%n", args);
         }
     }
+
+    public void log(int size) {
+        if ("dev".equalsIgnoreCase(activeProfile)) {
+            System.out.println(size);
+        }
+    }
 }
