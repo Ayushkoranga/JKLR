@@ -430,4 +430,22 @@ public class AuthController {
 			return ResponseEntity.badRequest().body(Json.serialize("Unable o fetch visitor count."));
 		}
 	}
+
+	@PostMapping("/encrypt")
+	public ResponseEntity<String> encryptRequest(@RequestBody JsonNode request) throws Exception {
+		try {
+			return ResponseEntity.ok().body(Json.serialize(request));
+		} catch (Exception ex) {
+			return ResponseEntity.badRequest().body(Json.serialize("Unable to encrypt request."));
+		}
+	}
+
+	@PostMapping("/decrypt")
+	public ResponseEntity<?> decryptRequest(@RequestBody String request) throws Exception {
+		try {
+			return ResponseEntity.ok().body(Json.deserialize(JsonNode.class, request.replaceAll(" ", "")));
+		} catch (Exception ex) {
+			return ResponseEntity.badRequest().body("Unable to decrypt request.");
+		}
+	}
 }

@@ -33,7 +33,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class WebSecurityConfig {
 
   private static final String[] PUBLIC_URLS = {
-      "/api/auth/**", "/gis/**", "/files/**"
+      "/api/auth/**", "/gis/**", "/files/**", "/api/v1/**"
   };
 
   @Value("${spring.profiles.active}")

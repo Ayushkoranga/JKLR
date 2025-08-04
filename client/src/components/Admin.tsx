@@ -1,8 +1,5 @@
 import { Overview } from "./admin/dashboard/components/overview";
 import { RecentSales } from "./admin/dashboard/components/recent-sales";
-import { UsersTable } from "./admin/users/components/users-table";
-import { userListSchema } from "./admin/users/data/schema";
-import { users } from "./admin/users/data/users";
 import { columns } from "@/components/admin/users/components/users-columns";
 import { Header } from "./header/Header";
 import { Main } from "./layout/main";
@@ -24,8 +21,40 @@ import { UsersDialogs } from "./admin/users/components/users-dialogs";
 import CreateAnnouncementDialog from "./notifications/CreateAnnouncementDialog";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
+import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
+import { ServerSideDataTable } from "./admin/users/components/server-side-data-table";
+import axios from "@/axios/axios";
+import { d, e } from "./utils/crypto";
 
-const userList = userListSchema.parse(users);
+const fetchUsersFromServer = async ({
+  pageIndex,
+  pageSize,
+  sorting,
+  filters,
+}: {
+  pageIndex: number
+  pageSize: number
+  sorting: SortingState
+  filters: ColumnFiltersState
+}) => {
+  const body = {
+    page: pageIndex,
+    size: pageSize,
+    sortField: sorting[0]?.id || 'id',
+    sortDirection: sorting[0]?.desc ? 'DESC' : 'ASC',
+    search: filters.find(f => f.id === 'name')?.value || '',
+    status: filters.find(f => f.id === 'status')?.value || '',
+    draw: 1,
+  }
+  const res = await axios.post(`/api/v1/get-all-users`,  await e(body));
+  const parsed = JSON.parse(await d(res.data));
+  return {
+    data: parsed.data,
+    total: parsed.recordsTotal,
+  }
+}
+
+
 
 const Admin = () => {
   const { auth } = useAuth() as { auth: AuthType };
@@ -206,7 +235,7 @@ const Admin = () => {
                       </div>
                     </div>
                     <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
-                      <UsersTable data={userList} columns={columns} />
+                      <ServerSideDataTable columns={columns} fetchData={fetchUsersFromServer} />
                     </div>
                     <UsersDialogs />
                   </UsersProvider>

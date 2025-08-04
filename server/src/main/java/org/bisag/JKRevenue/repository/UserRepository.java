@@ -1,9 +1,14 @@
 package org.bisag.JKRevenue.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.bisag.JKRevenue.models.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -13,8 +18,21 @@ public interface UserRepository extends JpaRepository<User, Long> {
   Boolean existsByUsername(String username);
 
   Boolean existsByEmail(String email);
+
   Boolean existsByMobile(String mobile);
 
   Optional<User> findByMobile(String mobile);
+
+  @Query(value = """
+      SELECT * FROM users
+      WHERE (:searchText IS NULL OR LOWER(name) LIKE LOWER(CONCAT('%', :searchText, '%')))
+      """, countQuery = """
+      SELECT COUNT(*) FROM users
+      WHERE (:searchText IS NULL OR LOWER(name) LIKE LOWER(CONCAT('%', :searchText, '%')))
+      """, nativeQuery = true)
+  Page<User> findAllUsers(
+      @Param("searchText") String searchText,
+      @Param("checkEmpty") boolean checkEmpty,
+      Pageable pageable);
 
 }

@@ -9,10 +9,12 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.crypto.Crypto;
 import org.bisag.JKRevenue.models.Application;
@@ -24,12 +26,16 @@ import org.bisag.JKRevenue.utils.Json;
 import org.bisag.JKRevenue.utils.Utility;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class UserService {
@@ -172,8 +178,8 @@ public class UserService {
 
     }
 
-    public void deleteAccount(){
-        
+    public void deleteAccount() {
+
     }
 
     public List<String> getStates() {
@@ -242,4 +248,40 @@ public class UserService {
         return res;
 
     }
+
+    public Map<String, Object> getRegisteredUsers(JsonNode json) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            int page = json.has("page") ? json.get("page").asInt() : 0;
+            int size = json.has("size") ? json.get("size").asInt() : 10;
+            int draw = json.has("draw") ? json.get("draw").asInt() : 1;
+            String search = json.has("search") ? json.get("search").asText() : "";
+            String status = json.has("status") ? json.get("status").asText() : "";
+
+            List<String> statusList = Arrays.stream(status.split(","))
+                    .map(String::trim)
+                    .collect(Collectors.toList());
+
+            String sortDirection = json.get("sortDirection").asText();
+            String sortField = json.get("sortField").asText();
+            PageRequest pageable = PageRequest.of(page, size,
+                    Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+            boolean checkEmpty = status.isBlank();
+            Page<User> result = userRepository.findAllUsers(search, checkEmpty, pageable);
+
+            response.put("draw", draw);
+            response.put("data", result.getContent());
+            response.put("recordsTotal", result.getTotalElements());
+            response.put("recordsFiltered", result.getTotalElements());
+            response.put("statusCode", "1");
+
+        } catch (Exception e) {
+            response.put("statusCode", "0");
+            response.put("result", response);
+            e.printStackTrace();
+        }
+        return response;
+    }
+
+
 }
