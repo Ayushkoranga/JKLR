@@ -7,6 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface TehsilMasterRepository extends JpaRepository<TehsilMaster,Long> {
 
-    List<TehsilMaster> findByDistrictId(long distId);
+    List<TehsilMaster> findByDistId(long distId);
 
 }

@@ -1,8 +1,10 @@
 package org.bisag.JKRevenue.controllers;
 
+import java.security.Principal;
 import java.util.List;
+import java.util.Optional;
 
-import org.bisag.JKRevenue.models.DistrictMaster;
+import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.services.DistrictMasterService;
@@ -35,12 +37,14 @@ public class ApiController {
     @Autowired
     TehsilMasterService tehsilMasterService;
 
+	@Autowired
+	UserService userService;
+
 	@PostMapping("/get-districts")
 	public ResponseEntity<String> getStates() throws Exception {
 		try {
-			List<DistrictMaster> states = districtMasterService.getDsirticts();
-          //  console.log(states.size());
-          System.out.println("state "+states.size());
+			List<DistrictMasters> states = districtMasterService.getDsirticts();
+    //    System.out.println("states  "+states);
 			return ResponseEntity.ok(Json.serialize(states));
 		} catch (Exception ex) {
             ex.printStackTrace();
@@ -52,10 +56,10 @@ public class ApiController {
 	public ResponseEntity<String> getTehsil(@RequestBody String d) throws Exception {
 		try {
 
-            System.out.println("ddd  "+d);
+       
             JsonNode jsonData= Json.deserialize(JsonNode.class, d);
 			List<TehsilMaster> states = tehsilMasterService.getTehsilByDistrict(jsonData.get("district").asLong());
-          //  console.log(states.size());
+         
           System.out.println("state "+states.size());
 			return ResponseEntity.ok(Json.serialize(states));
 		} catch (Exception ex) {
@@ -64,15 +68,28 @@ public class ApiController {
 		}
 	}
 
-	// @PostMapping("/get-districts")
-	// public ResponseEntity<String> getDistricts(@RequestBody String request) throws Exception {
-	// 	try {
-	// 		JsonNode json = Json.deserialize(JsonNode.class, request);
-	// 		List<String> districts = userService.getDistricts(json.get("state").asText());
-	// 		return ResponseEntity.ok(Json.serialize(districts));
-	// 	} catch (Exception ex) {
-	// 		return ResponseEntity.badRequest().body(Json.serialize("Error getting districts"));
-	// 	}
-	// }
+	
+    @PostMapping("/get-jamabandi")
+	public ResponseEntity<String> getJamabandi(Principal p) throws Exception {
+		try {
+
+			
+			User user=userService.getCurrentUser(p.getName());
+
+System.out.println("dsfddfdfd  "+user);
+            
+		// 	List<TehsilMaster> tehByDist=tehsilMasterService.getTehsilByDistrict(0);
+
+        //     JsonNode jsonData= Json.deserialize(JsonNode.class, d);
+		// 	List<TehsilMaster> states = tehsilMasterService.getTehsilByDistrict(jsonData.get("district").asLong());
+         
+        //   System.out.println("state "+states.size());
+			return ResponseEntity.ok(Json.serialize(user));
+		} catch (Exception ex) {
+            ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
+		}
+	}
+
 
 }

@@ -170,6 +170,7 @@ public class AuthController {
 	@PostMapping("/signup")
 	public ResponseEntity<?> registerUser(@RequestBody String request) throws Exception {
 
+		
 		SignupRequest signUpRequest = Json.deserialize(SignupRequest.class, request);
 
 		if (userRepository.existsByEmail(signUpRequest.getEmail())) {

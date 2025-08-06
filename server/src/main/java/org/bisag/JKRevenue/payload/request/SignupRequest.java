@@ -52,6 +52,6 @@ public class SignupRequest {
     private Long tehsil;
     
     @JsonProperty("isEdit")
-private boolean isEdit;
+    private boolean isEdit;
 
 }

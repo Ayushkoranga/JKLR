@@ -46,6 +46,13 @@ function App() {
                 <Route path="admin/chats" element={<Chats />} />
                 <Route path="admin/users" element={<Users />} />
               </Route>
+
+               <Route element={<RequireAuth allowedRoles={[ROLES.TEHSILDAR]} />}>
+                <Route path="tehsildar" element={<Admin />} />
+                <Route path="tehsildar/tasks" element={<AdminTasks />} />
+                <Route path="tehsildar/chats" element={<Chats />} />
+                <Route path="tehsildar/users" element={<Users />} />
+              </Route>
               <Route
                 element={
                   <RequireAuth allowedRoles={[ROLES.USER, ROLES.ADMIN]} />

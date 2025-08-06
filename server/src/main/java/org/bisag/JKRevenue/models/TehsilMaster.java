@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,14 +14,20 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(name="jk_tehsil")
 public class TehsilMaster {
  @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(unique = true, nullable = false)
-    private String tehsilName;
-    private String tehsilCode;
-    private Long districtId;
-    private Long divisionId;
+    @Column(name = "teh_id", columnDefinition = "numeric")
+    private Long tehId;
+     @Column(name = "teh_name_e", columnDefinition = "character varying(50)")
+    private String tehNameE;
+     @Column(name = "teh_name_u", columnDefinition = "character varying(50)")
+    private String tehNameU;
+     @Column(name = "teh_name_h", columnDefinition = "character varying(50)")
+    private String tehNameH;
+    private String tehCode;
+    private Long distId;
+  //  private Long divisionId;
 
 }

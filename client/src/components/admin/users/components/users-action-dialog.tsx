@@ -210,6 +210,7 @@ try {
           withCredentials: true,
         }
       );
+    
       // reset(); // Reset form fields after successful registration
       toast.success(JSON.parse(await d(response?.data.message)));
        form.reset();
@@ -265,12 +266,12 @@ try {
                     }} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a verified email to display" />
+                          <SelectValue placeholder="Select District" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {districts?.map((district, index) => (
-                          <SelectItem key={index} value={district.id}>{district.districtName}</SelectItem>
+                          <SelectItem key={index} value={district.distId.toString()}>{district.distNameE}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -289,16 +290,16 @@ try {
                     </FormLabel>
                     <Select
                       onValueChange={field.onChange}  // ✅ Bind to form
-                      defaultValue={field.value}
+                      defaultValue={field.value.toString()}
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a verified email to display" />
+                          <SelectValue placeholder="Select Tehsil" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {tehsils?.map((tehsil, index) => (
-                          <SelectItem key={index} value={tehsil.id}>{tehsil.tehsilName}</SelectItem>
+                          <SelectItem key={index} value={tehsil.tehId.toString()}>{tehsil.tehNameE}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
