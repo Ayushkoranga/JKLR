@@ -50,7 +50,7 @@ public class ApiController {
 
 	@PostMapping("/get-districts")
 	public ResponseEntity<String> getStates() throws Exception {
-		console.log("hello");
+		// console.log("hello");
 		try {
 			List<DistrictMasters> states = districtMasterService.getDsirticts();
 			return ResponseEntity.ok(Json.serialize(states));

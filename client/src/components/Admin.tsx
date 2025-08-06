@@ -15,15 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CreateAnnouncementDialog from "./notifications/CreateAnnouncementDialog";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
-import { fetchUsersFromServer } from "./admin/users/components/server-side/get-data-from-server";
-import { ServerSideDataTable } from "./admin/users/components/server-side/server-side-data-table";
-import { useGenericDialog } from "./admin/users/components/server-side/GenericDialogProvider";
-import { GenericDialogs } from "./admin/users/components/server-side/GenericDialogs";
-import { UsersActionDialog } from "./admin/users/components/users-action-dialog";
-import { UsersInviteDialog } from "./admin/users/components/users-invite-dialog";
-import { UsersDeleteDialog } from "./admin/users/components/users-delete-dialog";
-import { IconMailPlus, IconUserPlus } from "@tabler/icons-react";
-import { GenericPrimaryButtons } from "./admin/users/components/server-side/GenericPrimaryButtons";
+import CommonDt from "./admin/users/commonDt";
+
 
 const topNav = [
   {
@@ -57,14 +50,8 @@ const topNav = [
 const Admin = () => {
   const { auth } = useAuth() as { auth: AuthType };
 
-  // Access the dialog context
-  const { setOpen } = useGenericDialog<unknown>()
 
-  // Dynamic button configuration
-  const buttons = [
-    { label: "Invite User", icon: <IconMailPlus size={18} />, variant: "outline", action: "invite" },
-    { label: "Add User", icon: <IconUserPlus size={18} />, variant: "default", action: "add" },
-  ]
+
   return (
     <section>
       <Header>
@@ -213,28 +200,10 @@ const Admin = () => {
               <Card className="col-span-1 lg:col-span-4">
                 <CardContent className="pl-2">
 
-                  <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
-                    <div>
-                      <h2 className='text-2xl font-bold tracking-tight'>User List</h2>
-                      <p className='text-muted-foreground'>
-                        Manage your users and their roles here.
-                      </p>
-                    </div>
-                    {/* ✅ Dynamic Generic Buttons */}
-                    <GenericPrimaryButtons
-                      buttons={buttons}
-                      onAction={(action) => setOpen(action)}
-                    />
-                  </div>
-                  <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
-                    <ServerSideDataTable fetchData={fetchUsersFromServer} />
-                  </div>
-                  <GenericDialogs
-                    entityName="user"
-                    ActionDialog={UsersActionDialog}
-                    InviteDialog={UsersInviteDialog}
-                    DeleteDialog={UsersDeleteDialog}
-                  />
+                  <CommonDt />
+
+
+
                 </CardContent>
               </Card>
             </div>

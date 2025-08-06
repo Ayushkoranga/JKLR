@@ -19,6 +19,7 @@ import Settings from "./components/admin/settings/Settings";
 import SettingsProfile from "./components/admin/settings/profile/SettingsProfile";
 import SettingsAccount from "./components/admin/settings/account/SettingsAccount";
 import SettingsNotifications from "./components/admin/settings/notifications/SettingsNotifications";
+import UsersData from "./components/admin/users/UsersData";
 
 const ROLES = {
   USER: "ROLE_USER",
@@ -44,14 +45,14 @@ function App() {
                 <Route path="admin" element={<Admin />} />
                 <Route path="admin/tasks" element={<AdminTasks />} />
                 <Route path="admin/chats" element={<Chats />} />
-                <Route path="admin/users" element={<Users />} />
+                <Route path="admin/users" element={<UsersData />} />
               </Route>
 
                <Route element={<RequireAuth allowedRoles={[ROLES.TEHSILDAR]} />}>
                 <Route path="tehsildar" element={<Admin />} />
                 <Route path="tehsildar/tasks" element={<AdminTasks />} />
                 <Route path="tehsildar/chats" element={<Chats />} />
-                <Route path="tehsildar/users" element={<Users />} />
+                <Route path="tehsildar/users" element={<UsersData />} />
               </Route>
               <Route
                 element={
