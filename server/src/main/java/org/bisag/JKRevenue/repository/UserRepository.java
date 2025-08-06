@@ -13,26 +13,34 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-  Optional<User> findByUsername(String username);
+    Optional<User> findByUsername(String username);
 
-  Boolean existsByUsername(String username);
+    Boolean existsByUsername(String username);
 
-  Boolean existsByEmail(String email);
+    Boolean existsByEmail(String email);
 
-  Boolean existsByMobile(String mobile);
+    Boolean existsByMobile(String mobile);
 
-  Optional<User> findByMobile(String mobile);
+    Optional<User> findByMobile(String mobile);
 
-  @Query(value = """
-      SELECT * FROM users
-      WHERE (:searchText IS NULL OR LOWER(name) LIKE LOWER(CONCAT('%', :searchText, '%')))
-      """, countQuery = """
-      SELECT COUNT(*) FROM users
-      WHERE (:searchText IS NULL OR LOWER(name) LIKE LOWER(CONCAT('%', :searchText, '%')))
-      """, nativeQuery = true)
-  Page<User> findAllUsers(
-      @Param("searchText") String searchText,
-      @Param("checkEmpty") boolean checkEmpty,
-      Pageable pageable);
+    @Query(value = """
+            SELECT * FROM users
+            WHERE (
+                :searchText IS NULL OR :searchText = '' OR
+                LOWER(CAST(name AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                 LOWER(CAST(mobile AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
+                 )
+            """, countQuery = """
+            SELECT COUNT(*) FROM users
+            WHERE (
+                :searchText IS NULL OR :searchText = '' OR
+                LOWER(CAST(name AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                 LOWER(CAST(mobile AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
+                 )
+            """, nativeQuery = true)
+    Page<User> findAllUsers(
+            @Param("searchText") String searchText,
+            @Param("checkEmpty") boolean checkEmpty,
+            Pageable pageable);
 
 }

@@ -15,8 +15,13 @@ export function DataTableToolbar<TData>({
 }: DataTableToolbarProps<TData>) {
   const isFiltered = table.getState().columnFilters.length > 0
 
+  // console.log('fil ', isFiltered)
+
+  // console.log('dt ', table.getAllColumns())
+
   return (
     <div className='flex items-center justify-between'>
+      {/* Renders search, and filters such as status and roles. and reset button */}
       <div className='flex flex-1 flex-col-reverse items-start gap-y-2 sm:flex-row sm:items-center sm:space-x-2'>
         <Input
           placeholder='Filter users...'
@@ -60,6 +65,7 @@ export function DataTableToolbar<TData>({
           </Button>
         )}
       </div>
+      {/* Renders view i.e toggle columns */}
       <DataTableViewOptions table={table} />
     </div>
   )

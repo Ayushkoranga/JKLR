@@ -1,6 +1,3 @@
-import { Overview } from "./admin/dashboard/components/overview";
-import { RecentSales } from "./admin/dashboard/components/recent-sales";
-import { columns } from "@/components/admin/users/components/users-columns";
 import { Header } from "./header/Header";
 import { Main } from "./layout/main";
 import { TopNav } from "./layout/top-nav";
@@ -11,53 +8,63 @@ import { ThemeSwitch } from "./theme-switch";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import UsersProvider from "./admin/users/context/users-context";
-import { UsersDialogs } from "./admin/users/components/users-dialogs";
 import CreateAnnouncementDialog from "./notifications/CreateAnnouncementDialog";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
-import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
-import { ServerSideDataTable } from "./admin/users/components/server-side-data-table";
-import axios from "@/axios/axios";
-import { d, e } from "./utils/crypto";
+import { fetchUsersFromServer } from "./admin/users/components/server-side/get-data-from-server";
+import { ServerSideDataTable } from "./admin/users/components/server-side/server-side-data-table";
+import { useGenericDialog } from "./admin/users/components/server-side/GenericDialogProvider";
+import { GenericDialogs } from "./admin/users/components/server-side/GenericDialogs";
+import { UsersActionDialog } from "./admin/users/components/users-action-dialog";
+import { UsersInviteDialog } from "./admin/users/components/users-invite-dialog";
+import { UsersDeleteDialog } from "./admin/users/components/users-delete-dialog";
+import { IconMailPlus, IconUserPlus } from "@tabler/icons-react";
+import { GenericPrimaryButtons } from "./admin/users/components/server-side/GenericPrimaryButtons";
 
-const fetchUsersFromServer = async ({
-  pageIndex,
-  pageSize,
-  sorting,
-  filters,
-}: {
-  pageIndex: number
-  pageSize: number
-  sorting: SortingState
-  filters: ColumnFiltersState
-}) => {
-  const body = {
-    page: pageIndex,
-    size: pageSize,
-    sortField: sorting[0]?.id || 'id',
-    sortDirection: sorting[0]?.desc ? 'DESC' : 'ASC',
-    search: filters.find(f => f.id === 'name')?.value || '',
-    status: filters.find(f => f.id === 'status')?.value || '',
-    draw: 1,
-  }
-  const res = await axios.post(`/api/v1/get-all-users`,  await e(body));
-  const parsed = JSON.parse(await d(res.data));
-  return {
-    data: parsed.data,
-    total: parsed.recordsTotal,
-  }
-}
+const topNav = [
+  {
+    title: "Overview",
+    href: "dashboard/overview",
+    isActive: true,
+    disabled: false,
+  },
+  {
+    title: "Customers",
+    href: "dashboard/customers",
+    isActive: false,
+    disabled: true,
+  },
+  {
+    title: "Products",
+    href: "dashboard/products",
+    isActive: false,
+    disabled: true,
+  },
+  {
+    title: "Settings",
+    href: "dashboard/settings",
+    isActive: false,
+    disabled: true,
+  },
+];
 
 
 
 const Admin = () => {
   const { auth } = useAuth() as { auth: AuthType };
+
+  // Access the dialog context
+  const { setOpen } = useGenericDialog<unknown>()
+
+  // Dynamic button configuration
+  const buttons = [
+    { label: "Invite User", icon: <IconMailPlus size={18} />, variant: "outline", action: "invite" },
+    { label: "Add User", icon: <IconUserPlus size={18} />, variant: "default", action: "add" },
+  ]
   return (
     <section>
       <Header>
@@ -202,43 +209,32 @@ const Admin = () => {
                 </CardContent>
               </Card>
             </div>
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-7">
-              <Card className="col-span-1 lg:col-span-4">
-                <CardHeader>
-                  <CardTitle>Overview</CardTitle>
-                </CardHeader>
-                <CardContent className="pl-2">
-                  <Overview />
-                </CardContent>
-              </Card>
-              <Card className="col-span-1 lg:col-span-3">
-                <CardHeader>
-                  <CardTitle>Recent Sales</CardTitle>
-                  <CardDescription>
-                    You made 265 sales this month.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <RecentSales />
-                </CardContent>
-              </Card>
-            </div>
             <div className="grid grid-cols-1 gap-4">
               <Card className="col-span-1 lg:col-span-4">
                 <CardContent className="pl-2">
-                  <UsersProvider>
-                    <div className="mb-2 flex flex-wrap items-center justify-between space-y-2">
-                      <div>
-                        <h2 className="text-2xl font-bold tracking-tight">
-                          Table
-                        </h2>
-                      </div>
+
+                  <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
+                    <div>
+                      <h2 className='text-2xl font-bold tracking-tight'>User List</h2>
+                      <p className='text-muted-foreground'>
+                        Manage your users and their roles here.
+                      </p>
                     </div>
-                    <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
-                      <ServerSideDataTable columns={columns} fetchData={fetchUsersFromServer} />
-                    </div>
-                    <UsersDialogs />
-                  </UsersProvider>
+                    {/* ✅ Dynamic Generic Buttons */}
+                    <GenericPrimaryButtons
+                      buttons={buttons}
+                      onAction={(action) => setOpen(action)}
+                    />
+                  </div>
+                  <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
+                    <ServerSideDataTable fetchData={fetchUsersFromServer} />
+                  </div>
+                  <GenericDialogs
+                    entityName="user"
+                    ActionDialog={UsersActionDialog}
+                    InviteDialog={UsersInviteDialog}
+                    DeleteDialog={UsersDeleteDialog}
+                  />
                 </CardContent>
               </Card>
             </div>
@@ -251,29 +247,3 @@ const Admin = () => {
 
 export default Admin;
 
-const topNav = [
-  {
-    title: "Overview",
-    href: "dashboard/overview",
-    isActive: true,
-    disabled: false,
-  },
-  {
-    title: "Customers",
-    href: "dashboard/customers",
-    isActive: false,
-    disabled: true,
-  },
-  {
-    title: "Products",
-    href: "dashboard/products",
-    isActive: false,
-    disabled: true,
-  },
-  {
-    title: "Settings",
-    href: "dashboard/settings",
-    isActive: false,
-    disabled: true,
-  },
-];
