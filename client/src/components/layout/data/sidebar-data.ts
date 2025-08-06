@@ -20,36 +20,68 @@ import { type SidebarData } from '../types'
 import useAuth from '@/hooks/useAuth'
 import type { AuthType } from '@/context/AuthProvider'
 
-const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
-  user: {
-    name: 'satnaing',
-    email: 'satnaingdev@gmail.com',
-    avatar: '/avatars/shadcn.jpg',
-  },
-  teams: [
-    {
-      name: 'Shadcn Admin',
-      logo: Command,
-      plan: 'Vite + ShadcnUI',
-    },
-    {
-      name: 'Acme Inc',
-      logo: GalleryVerticalEnd,
-      plan: 'Enterprise',
-    },
-    {
-      name: 'Acme Corp.',
-      logo: AudioWaveform,
-      plan: 'Startup',
-    },
-  ],
-}
+ 
+
+
 
 export function getSidebarData(): SidebarData {
   const { auth } = useAuth() as { auth: AuthType }
   const roles = auth?.roles ?? []
   const isAdmin = roles.includes('ROLE_ADMIN')
+  const isTehsildar = roles.includes('ROLE_TEHSILDAR')
+  
+const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
+  
+  user: {
+    name: 'satnaing',
+    email: 'satnaingdev@gmail.com',
+    avatar: '/avatars/shadcn.jpg',
+  },
+ teams: [
+  ...(isAdmin
+    ? [
+        {
+          name: 'Admin',
+          logo: Command,
+          plan: 'Vite + ShadcnUI',
+        },
+      ]
+    : []),
 
+     ...(isTehsildar
+    ? [
+        {
+          name: 'Tehsildar',
+          logo: Command, // Replace with an appropriate icon
+          plan: 'Tehsil Dashboard',
+        },
+      ]
+    : []),
+
+  {
+    name: 'Acme Inc',
+    logo: GalleryVerticalEnd,
+    plan: 'Enterprise',
+  },
+  {
+    name: 'Acme Corp.',
+    logo: AudioWaveform,
+    plan: 'Startup',
+  },
+]
+
+}
+
+  var url1="";
+   var url2="";
+    var url3="";
+    var url4="";
+  if(isAdmin){
+    url1='/admin';
+    url2='/admin/users';
+    url3='/admin/tasks';
+    url4='/admin/chats';
+  }
 
   return {
     ...baseSidebarData,
@@ -59,26 +91,26 @@ export function getSidebarData(): SidebarData {
         items: [
           {
             title: 'Dashboard',
-            url: '/admin',
+            url: url1,
             icon: IconLayoutDashboard,
           },
           ...(isAdmin
             ? [
               {
                 title: 'Create Users',
-                url: '/admin/users',
+                url: url2,
                 icon: IconUsers,
               },
             ]
             : []),
           {
             title: 'Tasks',
-            url: '/admin/tasks',
+            url: url3,
             icon: IconChecklist,
           },
           {
             title: 'Chats',
-            url: '/admin/chats',
+            url: url4,
             badge: '3',
             icon: IconMessages,
           },

@@ -17,9 +17,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.crypto.Crypto;
-import org.bisag.JKRevenue.models.Application;
 import org.bisag.JKRevenue.models.User;
-import org.bisag.JKRevenue.repository.ApplicationRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.services.FileValidation.ImageValidationService;
 import org.bisag.JKRevenue.utils.Json;
@@ -64,8 +62,6 @@ public class UserService {
     @Autowired
     PasswordEncoder passwordEncoder;
 
-    @Autowired
-    ApplicationRepository applicationRepository;
 
     public BufferedImage makeCaptchaImage(String captcha, Color textColor) {
         var image = new BufferedImage(IMAGE_WIDTH, IMAGE_HEIGHT, BufferedImage.TYPE_INT_ARGB);
@@ -182,11 +178,11 @@ public class UserService {
 
     }
 
-    public List<String> getStates() {
+    public List<User> getDsirticts() {
         try {
             // get all states from the database
-            List<String> states = template.queryForList("select distinct state from state_master order by state ASC",
-                    String.class);
+
+            List<User> states = userRepository.findAll();
             return states;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting states");
@@ -228,26 +224,6 @@ public class UserService {
         return user;
     }
 
-    public Map<String, Object> postApplied(String username) throws Exception {
-
-        User user = getCurrentUser(username);
-
-        if (user == null) {
-            throw new Exception("User not found.");
-        }
-
-        Application application = applicationRepository.findByUser(user);
-
-        Map<String, Object> res = new HashMap<>();
-
-        res.put("hasApplied", application != null ? true : false);
-        res.put("status", application.getStatus());
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM, yyyy");
-        res.put("applicationDate", application.getCreatedAt().format(formatter));
-
-        return res;
-
-    }
 
     public Map<String, Object> getRegisteredUsers(JsonNode json) {
         Map<String, Object> response = new HashMap<>();

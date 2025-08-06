@@ -132,7 +132,9 @@ const Login = () => {
         navigate("/admin", { replace: true });
       } else if (roles.includes("ROLE_USER")) {
         navigate(from, { replace: true });
-      } else {
+      }else  if (roles.includes("ROLE_TEHSILDAR")) {
+        navigate("/tehsildar", { replace: true });
+      }  else {
         navigate("/unauthorized", { replace: true });
       }
 
@@ -150,6 +152,8 @@ const Login = () => {
       navigate("/admin", { replace: true });
     } else if (auth?.roles?.includes("ROLE_USER")) {
       navigate(from, { replace: true });
+    }else if(auth?.roles?.includes("ROLE_TEHSILDAR")){
+       navigate("/tehsildar", { replace: true });
     }
   }, [auth?.roles, navigate]);
 

@@ -3,6 +3,8 @@ package org.bisag.JKRevenue.payload.request;
 import java.util.Date;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -45,5 +47,11 @@ public class SignupRequest {
     private String nationality;
 
     private Set<String> role;
+
+    private Long district;
+    private Long tehsil;
+    
+    @JsonProperty("isEdit")
+    private boolean isEdit;
 
 }
