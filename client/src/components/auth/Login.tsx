@@ -132,9 +132,9 @@ const Login = () => {
         navigate("/admin", { replace: true });
       } else if (roles.includes("ROLE_USER")) {
         navigate(from, { replace: true });
-      }else  if (roles.includes("ROLE_TEHSILDAR")) {
+      } else if (roles.includes("ROLE_TEHSILDAR")) {
         navigate("/tehsildar", { replace: true });
-      }  else {
+      } else {
         navigate("/unauthorized", { replace: true });
       }
 
@@ -152,8 +152,8 @@ const Login = () => {
       navigate("/admin", { replace: true });
     } else if (auth?.roles?.includes("ROLE_USER")) {
       navigate(from, { replace: true });
-    }else if(auth?.roles?.includes("ROLE_TEHSILDAR")){
-       navigate("/tehsildar", { replace: true });
+    } else if (auth?.roles?.includes("ROLE_TEHSILDAR")) {
+      navigate("/tehsildar", { replace: true });
     }
   }, [auth?.roles, navigate]);
 
@@ -179,10 +179,7 @@ const Login = () => {
   return (
     <>
       <DocumentTitle title="Login" />
-      {/* <div className="w-full mx-auto max-w-full px-4 py-2">
-        <OuterHeader />
-      </div> */}
-      <div className='bg-primary-foreground container grid h-svh max-w-none items-center justify-center'>
+      <div className='bg-primary-foreground container grid max-w-none items-center justify-center'>
         <div className='mx-auto flex w-full flex-col justify-center space-y-2 py-8 sm:w-[480px] sm:p-8'>
           <Card className='gap-4'>
             <CardHeader>

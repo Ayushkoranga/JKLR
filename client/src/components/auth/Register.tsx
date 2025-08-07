@@ -94,10 +94,7 @@ const Register = () => {
   return (
     <>
       <DocumentTitle title="Register" />
-      <div className="w-full mx-auto max-w-full px-4 py-2">
-        <OuterHeader />
-      </div>
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center">
         <div className="shadow-md rounded-xl w-full max-w-lg p-6 space-y-6">
           <h2 className="text-2xl font-bold text-center text-gray-600">REGISTRATION</h2>
 
