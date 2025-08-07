@@ -52,8 +52,8 @@ public class ApiController {
 	public ResponseEntity<String> getStates() throws Exception {
 		// console.log("hello");
 		try {
-			List<DistrictMasters> states = districtMasterService.getDsirticts();
-			return ResponseEntity.ok(Json.serialize(states));
+			List<DistrictMasters> districts = districtMasterService.getDsirticts();
+			return ResponseEntity.ok(Json.serialize(districts));
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
@@ -75,16 +75,16 @@ public class ApiController {
 		}
 	}
 
-	@PostMapping("/get-jamabandi")
-	public ResponseEntity<String> getJamabandi(Principal p) throws Exception {
-		try {
-			User user = userService.getCurrentUser(p.getName());
-			System.out.println("dsfddfdfd  " + user);
-			return ResponseEntity.ok(Json.serialize(user));
-		} catch (Exception ex) {
-			ex.printStackTrace();
-			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
-		}
-	}
+	// @PostMapping("/get-jamabandi")
+	// public ResponseEntity<String> getJamabandi(Principal p) throws Exception {
+	// 	try {
+	// 		User user = userService.getCurrentUser(p.getName());
+	// 		System.out.println("dsfddfdfd  " + user);
+	// 		return ResponseEntity.ok(Json.serialize(user));
+	// 	} catch (Exception ex) {
+	// 		ex.printStackTrace();
+	// 		return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
+	// 	}
+	// }
 
 }

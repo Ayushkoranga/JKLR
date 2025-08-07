@@ -1,0 +1,40 @@
+package org.bisag.JKRevenue.models.jamabandi;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "jm_soil_detail")
+public class JmSoilDetail {
+
+    @Id
+    @Column(name = "soil_id", length = 15, nullable = false)
+    private String soilId;
+
+    @Column(name = "soil_typ_id", length = 15)
+    private String soilTypId;
+
+    @Column(name = "area_kanal")
+    private BigDecimal areaKanal;
+
+    @Column(name = "area_marla")
+    private BigDecimal areaMarla;
+
+    @Column(name = "vill_id")
+    private BigDecimal villId;
+
+    @Column(name = "khasra_id", length = 15)
+    private String khasraId;
+
+    @Column(name = "area_sqft", precision = 38, scale = 0)
+    private BigDecimal areaSqft = BigDecimal.ZERO;
+
+}
+
