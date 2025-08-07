@@ -69,29 +69,29 @@ public class AuditFilter extends OncePerRequestFilter {
 
                 String jsonLogData = objectMapper.writeValueAsString(actionData);
 
-                Optional<AuditLog> existingAuditLogOpt = auditRepository.findBySessionID(sessionId);
+                // Optional<AuditLog> existingAuditLogOpt = auditRepository.findBySessionID(sessionId);
 
-                if (existingAuditLogOpt.isPresent()) {
-                    // If session exists, update the logs
-                    AuditLog existingAuditLog = existingAuditLogOpt.get();
-                    String existingDetails = existingAuditLog.getLogs();
-                    String updatedDetails = existingDetails.replace("]", "") + "," + jsonLogData;
-                    existingAuditLog.setLogs(updatedDetails + "]");
+                // if (existingAuditLogOpt.isPresent()) {
+                //     // If session exists, update the logs
+                //     AuditLog existingAuditLog = existingAuditLogOpt.get();
+                //     String existingDetails = existingAuditLog.getLogs();
+                //     String updatedDetails = existingDetails.replace("]", "") + "," + jsonLogData;
+                //     existingAuditLog.setLogs(updatedDetails + "]");
 
-                    auditRepository.save(existingAuditLog);
-                } else {
-                    // If session doesn't exist, create a new audit log
-                    AuditLog auditLog = new AuditLog();
-                    auditLog.setUsername(auth.getName());
-                    auditLog.setAuthenticated(auth.isAuthenticated());
-                    auditLog.setRole(auth.getAuthorities().stream()
-                            .map(GrantedAuthority::getAuthority)
-                            .collect(Collectors.joining(", ")));
-                    auditLog.setSessionID(sessionId);
-                    auditLog.setLogs("[" + jsonLogData + "]");
+                //     auditRepository.save(existingAuditLog);
+                // } else {
+                //     // If session doesn't exist, create a new audit log
+                //     AuditLog auditLog = new AuditLog();
+                //     auditLog.setUsername(auth.getName());
+                //     auditLog.setAuthenticated(auth.isAuthenticated());
+                //     auditLog.setRole(auth.getAuthorities().stream()
+                //             .map(GrantedAuthority::getAuthority)
+                //             .collect(Collectors.joining(", ")));
+                //     auditLog.setSessionID(sessionId);
+                //     auditLog.setLogs("[" + jsonLogData + "]");
 
-                    auditRepository.save(auditLog);
-                }
+                //     auditRepository.save(auditLog);
+                // }
             }
         } catch (Exception e) {
             throw e; // Rethrow exception for further handling or logging
