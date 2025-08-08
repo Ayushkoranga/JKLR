@@ -33,7 +33,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class WebSecurityConfig {
 
   private static final String[] PUBLIC_URLS = {
-      "/api/auth/**", "/gis/**", "/files/**", "/api/v1/**"
+      "/api/auth/**", "/gis/**", "/files/**"
   };
 
   @Value("${spring.profiles.active}")
@@ -105,7 +105,7 @@ public class WebSecurityConfig {
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/api/dashboard/**",
                 "/api/profile/**",
-                "/api/user/upload-profile-image")
+                "/api/user/upload-profile-image", "/api/v1/**")
             .hasAnyRole("ADMIN", "USER", "TEHSILDAR")
             .requestMatchers("/api/user/**").hasRole("USER")
             .requestMatchers("/api/admin/**").hasRole("ADMIN")

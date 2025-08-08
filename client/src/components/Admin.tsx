@@ -15,7 +15,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CreateAnnouncementDialog from "./notifications/CreateAnnouncementDialog";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
-import CommonDt from "./admin/users/commonDt";
+import { GenericPrimaryButtons } from "./admin/users/components/server-side/GenericPrimaryButtons";
+import { GenericDialogs } from "./admin/users/components/server-side/GenericDialogs";
+import { fetchJamabandi } from "./admin/users/components/server-side/get-data-from-server";
+import { ServerSideDataTable } from "./admin/users/components/server-side/server-side-data-table";
+import { UsersActionDialog } from "./admin/users/components/users-action-dialog";
+import { UsersDeleteDialog } from "./admin/users/components/users-delete-dialog";
+import { UsersInviteDialog } from "./admin/users/components/users-invite-dialog";
+import { useGenericDialog } from "./admin/users/components/server-side/GenericDialogProvider";
+import { IconMailPlus, IconUserPlus } from "@tabler/icons-react";
 
 
 const topNav = [
@@ -50,7 +58,14 @@ const topNav = [
 const Admin = () => {
   const { auth } = useAuth() as { auth: AuthType };
 
+  // Access the dialog context
+  const { setOpen } = useGenericDialog<unknown>()
 
+  // Dynamic button configuration
+  const buttons = [
+    { label: "Invite User", icon: <IconMailPlus size={18} />, variant: "outline", action: "invite" },
+    { label: "Add User", icon: <IconUserPlus size={18} />, variant: "default", action: "add" },
+  ]
 
   return (
     <section>
@@ -200,7 +215,30 @@ const Admin = () => {
               <Card className="col-span-1 lg:col-span-4">
                 <CardContent className="pl-2">
 
-                  <CommonDt />
+                  <Main>
+                    <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
+                      <div>
+                        <h2 className='text-2xl font-bold tracking-tight'>Jamabandi</h2>
+                        <p className='text-muted-foreground'>
+                          Manage jamabandi here.
+                        </p>
+                      </div>
+                      {/* ✅ Dynamic Generic Buttons */}
+                      {/* <GenericPrimaryButtons
+                        buttons={buttons}
+                        onAction={(action) => setOpen(action)}
+                      /> */}
+                    </div>
+                    <div className='-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
+                      <ServerSideDataTable fetchData={fetchJamabandi} />
+                    </div>
+                  </Main>
+                  {/* <GenericDialogs
+                    entityName="jamabandi"
+                    ActionDialog={UsersActionDialog}
+                    InviteDialog={UsersInviteDialog}
+                    DeleteDialog={UsersDeleteDialog}
+                  /> */}
 
 
 

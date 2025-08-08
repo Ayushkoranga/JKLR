@@ -30,6 +30,11 @@ CREATE INDEX idx_muttype_id ON jk_mutation(mut_id);
 -- Useful for ORDER BY
 CREATE INDEX idx_khewat_khasra ON jm_khasra_detail(khewat_id, khasra_no);
 
+CREATE INDEX ON jm_khasra_detail (khewat_id);
+CREATE INDEX ON jm_khasra_detail (kh_khata_id);
+CREATE INDEX IF NOT EXISTS idx_soil_khasra_id ON jm_soil_detail(khasra_id);
+CREATE INDEX IF NOT EXISTS idx_irr_khasra_id ON jm_irrigation_detail(khasra_id);
+CREATE INDEX IF NOT EXISTS idx_mut_khasra_id ON jm_mutation_detail(khasra_id);
 
 
 -- Jamabandi Summary

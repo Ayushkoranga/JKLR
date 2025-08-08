@@ -1,35 +1,43 @@
-// package org.bisag.JKRevenue.DTO;
+package org.bisag.JKRevenue.DTO;
 
-// import lombok.Data;
+import java.math.BigDecimal;
 
-// @Data
-// public class JamabandiSummaryDto {
-//     // Khewat Details
-//     private String khewatNo;
-//     private String oldKhewatNo;
-//     private String tarafPattiNm;
-//     private String ownerStr;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-//     // Khata Details
-//     private String khataNo;
-//     private String kastStr;
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class JamabandiSummaryDto {
 
-//     // Khasra Details
-//     private String khasraNo;
-//     private String oldKhasraNo;
-//     private String khetName;
-//     private Double areaKanal;
-//     private Double areaMarla;
+    private String id;
+    // Khewat Details
+    private String khewat_no;
+    private String old_khewat_no;
+    private String taraf_patti_nm;
+    private String owner_str;
 
-//     // Soil Aggregation
-//     private String qismZameen; // e.g., "Sandy, Clay"
-//     private String soilTypIdList; // e.g., "1,2,3"
+    // Khata Details
+    private String khata_no;
+    private String kast_str;
 
-//     // Irrigation Aggregation
-//     private String irrigationSource; // e.g., "TubeWell, Canal"
-//     private String irrTypIdList; // e.g., "4,5"
+    // Khasra Details
+    private String khasra_no;
+    private String old_khasra_no;
+    private String khet_name;
+    private BigDecimal area_kanal;
+    private BigDecimal area_marla;
 
-//     // Mutation Aggregation
-//     private String mutationNoList; // e.g., "101,102"
-//     private String mutationTypeList; // e.g., "Sale, Gift"
-// }
+    // Soil Aggregation
+    private String qism_zameen; // e.g., "Sandy, Clay"
+    private String soil_typ_id_list; // e.g., "1,2,3"
+
+    // Irrigation Aggregation
+    private String irrigation_source; // e.g., "TubeWell, Canal"
+    private String irr_typ_id_list; // e.g., "4,5"
+
+    // Mutation Aggregation
+    private String mutation_no_list; // e.g., "101,102"
+    private String mutation_type_list; // e.g., "Sale, Gift"
+}

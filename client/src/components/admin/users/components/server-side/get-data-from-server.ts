@@ -1,4 +1,4 @@
-import axios from "@/axios/axios"
+import axios, { axiosPrivate } from "@/axios/axios"
 import { d, e } from "@/components/utils/crypto"
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table"
 
@@ -36,7 +36,48 @@ export const fetchUsersFromServer = async ({
         draw: 1,
     }
 
-    const res = await axios.post(`/api/v1/get-all-users`, await e(body))
+    const res = await axiosPrivate.post(`/api/v1/get-all-users`, await e(body))
+    const parsed = JSON.parse(await d(res.data))
+
+    return {
+        columns: Object.keys(parsed.data[0] || {}),
+        data: parsed.data,
+        total: parsed.recordsTotal,
+    }
+}
+
+
+
+export const fetchJamabandi = async ({
+    pageIndex,
+    pageSize,
+    sorting,
+    filters,
+    globalFilter, // ✅
+}: {
+    pageIndex: number
+    pageSize: number
+    sorting: SortingState
+    filters: ColumnFiltersState
+    globalFilter: string // ✅
+}): Promise<ServerData> => {
+    const body = {
+        page: pageIndex,
+        size: pageSize,
+        sortField: sorting[0]?.id || "id",
+        sortDirection: sorting[0]?.desc ? "DESC" : "ASC",
+
+        // ✅ Use globalFilter for full search
+        search: globalFilter || "",
+
+        // Still support column-based filters like status
+        status: filters.find((f) => f.id === "status")?.value || "",
+
+        draw: 1,
+    }
+
+    const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(body))
+    console.log('res ', res)
     const parsed = JSON.parse(await d(res.data))
 
     return {
