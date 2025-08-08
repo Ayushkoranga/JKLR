@@ -158,7 +158,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
   const fetchDistricts = async () => {
     try {
-      const response = await axios.post("/api/v1/get-districts");
+      const response = await axiosPrivate.post("/api/v1/get-districts");
       if (response?.status === 200) {
 
         const result = JSON.parse(await d(response.data))
@@ -180,7 +180,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       const param = {
         district: disrictId
       }
-      const response = await axios.post("/api/v1/get-tehsil-by-district", await e(param));
+      const response = await axiosPrivate.post("/api/v1/get-tehsil-by-district", await e(param));
       if (response?.status === 200) {
 
         const result = JSON.parse(await d(response.data))
