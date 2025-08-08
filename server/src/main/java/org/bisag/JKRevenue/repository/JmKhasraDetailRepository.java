@@ -67,13 +67,18 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
 
             where (:villages IS NULL OR ks.village_id IN (:villages))
 
-                            """,
-                            nativeQuery = true)
+                        AND (
+                :searchText IS NULL OR :searchText = '' OR
+                LOWER(CAST(ks.khasra_id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) 
+
+                 )
+
+                            """, nativeQuery = true)
     Page<JamabandiSummaryDto> findAllJamabandi(
-            @Param("searchText") String searchText,@Param("villages") List<Long> villages,
+            @Param("searchText") String searchText, @Param("villages") List<Long> villages,
             Pageable pageable);
 
-       @Query(value = """
+    @Query(value = """
                       SELECT
                      count(*)
             FROM jm_khasra_detail ks
@@ -109,8 +114,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
 
             where (:villages IS NULL OR ks.village_id IN (:villages))
 
-                            """,
-                            nativeQuery = true)
-            Map<String, Object> findJamabandiCount(List<Long> villages);
+                            """, nativeQuery = true)
+    Map<String, Object> findJamabandiCount(List<Long> villages);
 
 }
