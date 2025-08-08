@@ -114,8 +114,6 @@ const Admin = () => {
 
   const fetchTehsil = async (disrictId: string) => {
     try {
-
-      fetchJamabandi();
       const param = {
         district: disrictId
       }
@@ -131,7 +129,6 @@ const Admin = () => {
     }
   };
 
-  
 
   useEffect(() => {
 

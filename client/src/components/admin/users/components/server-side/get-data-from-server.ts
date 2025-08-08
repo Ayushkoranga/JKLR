@@ -13,13 +13,12 @@ export const fetchUsersFromServer = async ({
     pageIndex,
     pageSize,
     sorting,
-    filters,
     globalFilter, // ✅
 }: {
     pageIndex: number
     pageSize: number
     sorting: SortingState
-    filters: ColumnFiltersState
+    filters: Filter
     globalFilter: string // ✅
 }): Promise<ServerData> => {
     const body = {
@@ -32,7 +31,10 @@ export const fetchUsersFromServer = async ({
         search: globalFilter || "",
 
         // Still support column-based filters like status
-        status: filters.find((f) => f.id === "status")?.value || "",
+        filter: {
+            district:"",
+            tehsil:""
+        },
 
         draw: 1,
     }
