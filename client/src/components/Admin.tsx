@@ -15,15 +15,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CreateAnnouncementDialog from "./notifications/CreateAnnouncementDialog";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
-import { GenericPrimaryButtons } from "./admin/users/components/server-side/GenericPrimaryButtons";
-import { GenericDialogs } from "./admin/users/components/server-side/GenericDialogs";
 import { fetchJamabandi } from "./admin/users/components/server-side/get-data-from-server";
 import { ServerSideDataTable } from "./admin/users/components/server-side/server-side-data-table";
-import { UsersActionDialog } from "./admin/users/components/users-action-dialog";
-import { UsersDeleteDialog } from "./admin/users/components/users-delete-dialog";
-import { UsersInviteDialog } from "./admin/users/components/users-invite-dialog";
 import { useGenericDialog } from "./admin/users/components/server-side/GenericDialogProvider";
 import { IconMailPlus, IconUserPlus } from "@tabler/icons-react";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem
+} from "@/components/ui/select";
+
+import { useEffect, useState } from "react";
+import { axiosPrivate } from "@/axios/axios";
+import { d, e } from "./utils/crypto";
 
 
 const topNav = [
@@ -56,6 +62,28 @@ const topNav = [
 
 
 const Admin = () => {
+
+  type District = {
+    distId: number;
+    distNameE: string;
+  };
+
+  type Tehsil = {
+    tehId: number;
+    tehNameE: string;
+  };
+
+  const [districts, setDistricts] = useState<District[]>([]); // list from API
+  const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
+
+  const [tehsils, setTehsils] = useState<Tehsil[]>([]);
+  const [selectedTehsils, setSelectedTehsils] = useState<string>(""); // chosen district
+
+  const [selectedData, setSelectedData] = useState({
+    district: "",
+    tehsil: ""
+  })
+
   const { auth } = useAuth() as { auth: AuthType };
 
   // Access the dialog context
@@ -66,6 +94,49 @@ const Admin = () => {
     { label: "Invite User", icon: <IconMailPlus size={18} />, variant: "outline", action: "invite" },
     { label: "Add User", icon: <IconUserPlus size={18} />, variant: "default", action: "add" },
   ]
+
+  const fetchDistricts = async () => {
+    try {
+      const response = await axiosPrivate.post("/api/v1/get-districts");
+      if (response?.status === 200) {
+
+        const result = JSON.parse(await d(response.data))
+        //   console.log(result)
+        setDistricts(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch districts:", error);
+    }
+  };
+
+
+
+
+  const fetchTehsil = async (disrictId: string) => {
+    try {
+
+      fetchJamabandi();
+      const param = {
+        district: disrictId
+      }
+      const response = await axiosPrivate.post("/api/v1/get-tehsil-by-district", await e(param));
+      if (response?.status === 200) {
+
+        const result = JSON.parse(await d(response.data))
+        //   console.log(result)
+        setTehsils(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
+  
+
+  useEffect(() => {
+
+    fetchDistricts();
+  }, []);
 
   return (
     <section>
@@ -216,23 +287,80 @@ const Admin = () => {
                 <CardContent className="pl-2">
 
                   <Main>
-                    <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
+                    <div className="mb-2 flex flex-wrap items-center justify-between space-y-2">
                       <div>
-                        <h2 className='text-2xl font-bold tracking-tight'>Jamabandi</h2>
-                        <p className='text-muted-foreground'>
-                          Manage jamabandi here.
-                        </p>
+                        <h2 className="text-2xl font-bold tracking-tight">Jamabandi</h2>
+                        <p className="text-muted-foreground">Manage jamabandi here.</p>
                       </div>
-                      {/* ✅ Dynamic Generic Buttons */}
-                      {/* <GenericPrimaryButtons
-                        buttons={buttons}
-                        onAction={(action) => setOpen(action)}
-                      /> */}
+
+                      {/* Right-side controls: District Dropdown + Buttons */}
+                      <div className="flex items-center gap-4">
+                        {/* District Selector */}
+                        <Select
+                          value={selectedDistrict}
+                          onValueChange={(value) => {
+                            setSelectedDistrict(value); // store selected district
+                            setSelectedData(previous => {
+                              return { ...previous, district: value }
+                            })
+                            fetchTehsil(value); // optional
+                          }}
+                        >
+                          <SelectTrigger className="w-48">
+                            <SelectValue placeholder="Select District" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {districts.map((district) => (
+                              <SelectItem
+                                key={district.distId}
+                                value={district.distId.toString()}
+                              >
+                                {district.distNameE}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+                        <Select
+                          value={selectedTehsils}
+                          onValueChange={(value) => {
+                            setSelectedTehsils(value); // store selected district
+                            setSelectedData(previous => {
+                              return { ...previous, tehsil: value }
+                            })
+                            // fetchTehsil(value); // optional
+                          }}
+                        >
+                          <SelectTrigger className="w-48">
+                            <SelectValue placeholder="Select District" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {tehsils.map((teh) => (
+                              <SelectItem
+                                key={teh.tehId}
+                                value={teh.tehId.toString()}
+                              >
+                                {teh.tehNameE}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+
+
+                        {/* Future action buttons */}
+                        {/* <GenericPrimaryButtons
+        buttons={buttons}
+        onAction={(action) => setOpen(action)}
+      /> */}
+                      </div>
                     </div>
-                    <div className='-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
-                      <ServerSideDataTable fetchData={fetchJamabandi} />
+
+                    <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
+                      <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />
                     </div>
                   </Main>
+
                   {/* <GenericDialogs
                     entityName="jamabandi"
                     ActionDialog={UsersActionDialog}
@@ -253,4 +381,8 @@ const Admin = () => {
 };
 
 export default Admin;
+
+// function useState(arg0: never[]): [any, any] {
+//   throw new Error("Function not implemented.");
+// }
 

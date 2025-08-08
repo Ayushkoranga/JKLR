@@ -42,17 +42,24 @@ interface ServerData {
   columns: string[]
 }
 
+export type Filter={
+district:string,
+tehsil:string
+}
+
 interface DataTableProps {
   fetchData: (params: {
     pageIndex: number
     pageSize: number
     sorting: SortingState
-    filters: ColumnFiltersState
+    filters: Filter
     globalFilter: string // ✅ add this
+    
   }) => Promise<ServerData>
+   testFilter:Filter
 }
 
-export function ServerSideDataTable({ fetchData }: DataTableProps) {
+export function ServerSideDataTable({ fetchData,testFilter }: DataTableProps) {
   const [data, setData] = useState<unknown[]>([])
   const [total, setTotal] = useState(0)
   const [columns, setColumns] = useState<ColumnDef<unknown>[]>([])
@@ -72,7 +79,7 @@ export function ServerSideDataTable({ fetchData }: DataTableProps) {
       pageIndex,
       pageSize,
       sorting,
-      filters: columnFilters,
+      filters: testFilter,
       globalFilter, // ✅ pass it
     }).then((res) => {
       setData(res.data)
