@@ -20,6 +20,7 @@ import SettingsProfile from "./components/admin/settings/profile/SettingsProfile
 import SettingsAccount from "./components/admin/settings/account/SettingsAccount";
 import SettingsNotifications from "./components/admin/settings/notifications/SettingsNotifications";
 import UsersData from "./components/admin/users/UsersData";
+import OuterLayout from "./layouts/OuterLayout";
 
 const ROLES = {
   USER: "ROLE_USER",
@@ -33,11 +34,12 @@ function App() {
     <>
       <Routes>
         <Route path="/" element={<Layout />}>
-          {/* public routes */}
-          <Route path="login" element={<Login />} />
-          <Route path="register" element={<Register />} />
-          <Route path="unauthorized" element={<Unauthorized />} />
-
+          {/* Public routes */}
+          <Route element={<OuterLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
           {/* private/protected routes */}
           <Route element={<PersistLogin />}>
             <Route element={<Sidebar />}>
@@ -48,7 +50,7 @@ function App() {
                 <Route path="admin/users" element={<UsersData />} />
               </Route>
 
-               <Route element={<RequireAuth allowedRoles={[ROLES.TEHSILDAR]} />}>
+              <Route element={<RequireAuth allowedRoles={[ROLES.TEHSILDAR]} />}>
                 <Route path="tehsildar" element={<Admin />} />
                 <Route path="tehsildar/tasks" element={<AdminTasks />} />
                 <Route path="tehsildar/chats" element={<Chats />} />
@@ -76,7 +78,7 @@ function App() {
             </Route>
           </Route>
 
-          <Route index element={<Home />} />
+          {/* <Route index element={<Home />} /> */}
           {/* catch all */}
           <Route path="*" element={<Missing />} />
         </Route>
