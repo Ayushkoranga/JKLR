@@ -43,8 +43,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
             LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
             LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
-            WHERE  (:villages IS NULL OR khasra.village_id IN (:villages))
-                            AND khasra.village_id=:villId
+            WHERE  khasra.village_id=:villId
 
                                         AND (
                                 :searchText IS NULL OR :searchText = '' OR

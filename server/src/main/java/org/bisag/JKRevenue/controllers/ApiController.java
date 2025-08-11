@@ -98,6 +98,19 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/get-loggedin-user")
+	public ResponseEntity<String> getLoggedInUser(Principal p) throws Exception {
+		try {
+
+			User user = userService.getCurrentUser(p.getName());
+			return ResponseEntity.ok(Json.serialize(user));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
+		}
+	}
+
+
 	@PostMapping("/get-jamabandi")
 	public ResponseEntity<String> getJamabandi(@RequestBody String req,Principal p) throws Exception {
 		try {

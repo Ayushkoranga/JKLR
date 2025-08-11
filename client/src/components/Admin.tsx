@@ -47,12 +47,18 @@ async function getJamabandi({
     pageSize,
     sorting,
     filters,
+    selectedData,
     globalFilter,
 }: {
     pageIndex: number;
     pageSize: number;
     sorting: SortingState;
     filters: ColumnFiltersState;
+    selectedData:{
+      district:string,
+      tehsil:string,
+      village:string
+    }
     globalFilter: string;
 }): Promise<ServerData<Jamabandi>> {
     const params = {
@@ -61,7 +67,9 @@ async function getJamabandi({
         sortField: sorting[0]?.id || "id",
         sortDirection: sorting[0]?.desc ? "DESC" : "ASC",
         search: globalFilter || "",
-        status: filters.find((f) => f.id === "status")?.value || "",
+       status: filters.find((f) => f.id === "status")?.value || "",
+     //   filters:filters,
+     selectedData,
         draw: 1,
     };
 
@@ -199,11 +207,54 @@ const Admin = () => {
     }
   };
 
+  const fetchLoggedInUser = async () => {
+    try {
+     
+      const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
+      if (response?.status === 200) {
 
-  useEffect(() => {
+        const result = JSON.parse(await d(response.data))
+           console.log(result)
+           if(result.roles[0].name=="ROLE_TEHSILDAR"){
 
-    fetchDistricts();
-  }, []);
+           }
+
+            const user=result.roles[0];
+           if (!user) return;
+           // Example: Replace with your actual restricted role names
+           const restrictedRoles = ["ROLE_TEHSILDAR"];
+         
+           if (restrictedRoles.includes(user.name)) {
+             // Prefill for restricted user
+            // const villageId = user.villageId?.toString() || "";
+             const districtId = result.districtId?.toString() || "";
+             const tehsilId = result.tehsilId?.toString() || "";
+         
+             console.log("districtId",result.districtId)
+             fetchTehsil(districtId)
+             fetchVillages(tehsilId);
+
+            // setSelectedVillage(villageId);
+            // setFilters([{ id: "village", value: villageId }]);
+           } else {
+             // Clear for other roles
+             setSelectedData({
+               district: "",
+               tehsil: "",
+               village: ""
+             });
+         
+            // setSelectedVillage("");
+             setFilters([]);
+           }
+       // setVillages(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
+
 
   // For server-side
     const [jamabandis, setJamabandis] = useState<Jamabandi[]>([]);
@@ -218,9 +269,10 @@ const Admin = () => {
 
     // For server-side
     useEffect(() => {
-    //  console.log("fdff"+selectedVillage)
+      fetchLoggedInUser();
+      fetchDistricts();
       if(selectedVillage){
-        getJamabandi({ pageIndex, pageSize, sorting, filters, globalFilter })
+        getJamabandi({ pageIndex, pageSize, sorting, filters, globalFilter ,selectedData})
             .then((res) => {
                 setJamabandis(res.data);
                 setTotal(res.total);
@@ -447,14 +499,16 @@ const Admin = () => {
                             })
 
                             setFilters((oldFilters) => {
-    // remove any existing village filter
-    const newFilters = oldFilters.filter(f => f.id !== "village");
-    // add new village filter only if value is truthy
-    //console.log("value  "+value)
-    if (value) newFilters.push({ id: "village", value });
-    console.log(value+"ddfdf")
-    return newFilters;
-  });
+                              // Always work with an array
+                              const currentFilters = Array.isArray(oldFilters) ? oldFilters : [];
+                            
+                              // Remove any existing village filter
+                              const withoutVillage = currentFilters.filter(f => f.id !== "village");
+                            
+                              // Add the new one
+                              return [...withoutVillage, { id: "village", value }];
+                            });
+                            
 
 
                           }}
