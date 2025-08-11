@@ -1,10 +1,15 @@
 package org.bisag.JKRevenue.utils;
 
+import java.util.List;
+
 import org.apache.coyote.BadRequestException;
 import org.bisag.JKRevenue.crypto.Crypto;
+import org.bisag.JKRevenue.payload.request.SignupRequest;
+import org.hibernate.type.descriptor.java.JavaType;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.type.CollectionType;
 
 @Component
 public class Json {
@@ -27,7 +32,18 @@ public class Json {
         if (decryptedString == null) {
             throw new BadRequestException("Could not read request data");
         }
-       // System.out.println(decryptedString);
+        // System.out.println(decryptedString);
         return mapper.readerFor(tDotClass).readValue(decryptedString);
     }
+
+    public static <T> List<T> deserializeList(Class<T> clazz, String str) throws Exception {
+        String decryptedString = crypto.decrypt(str);
+        if (decryptedString == null) {
+            throw new BadRequestException("Could not read request data");
+        }
+
+        CollectionType type = mapper.getTypeFactory().constructCollectionType(List.class, clazz);
+        return mapper.readValue(decryptedString, type);
+    }
+
 }

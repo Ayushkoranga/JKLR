@@ -9,9 +9,12 @@ import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -170,7 +173,6 @@ public class AuthController {
 	@PostMapping("/signup")
 	public ResponseEntity<?> registerUser(@RequestBody String request) throws Exception {
 
-		
 		SignupRequest signUpRequest = Json.deserialize(SignupRequest.class, request);
 
 		if (userRepository.existsByEmail(signUpRequest.getEmail())) {
@@ -268,6 +270,118 @@ public class AuthController {
 		userRepository.save(user);
 
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
+	}
+
+	@PostMapping("/signup/bulk")
+	public ResponseEntity<?> registerUsers(@RequestBody String request) throws Exception {
+
+		List<SignupRequest> signUpRequests = Json.deserializeList(SignupRequest.class, request);
+		List<String> errors = new ArrayList<>();
+		List<User> createdUsers = new ArrayList<>();
+
+		for (SignupRequest signUpRequest : signUpRequests) {
+			try {
+				// Email / Mobile duplicate checks
+				if (userRepository.existsByEmail(signUpRequest.getEmail())) {
+					errors.add("Email already in use: " + signUpRequest.getEmail());
+					continue;
+				}
+				if (userRepository.existsByMobile(signUpRequest.getMobile())) {
+					errors.add("Mobile already in use: " + signUpRequest.getMobile());
+					continue;
+				}
+
+				// Default profile image
+				ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
+				String defaultImageDir = mediaPath + File.separator + signUpRequest.getMobile() + File.separator
+						+ "ProfileImages";
+				File targetDir = new File(defaultImageDir);
+				if (!targetDir.exists()) {
+					targetDir.mkdirs();
+				}
+				File targetFile = new File(defaultImageDir, "profile.jpg");
+				try (InputStream in = defaultImage.getInputStream()) {
+					Files.copy(in, targetFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+				}
+
+				// Create new user
+				User user = new User();
+				user.setUsername(signUpRequest.getEmail());
+				user.setEmail(signUpRequest.getEmail());
+				user.setFirstname(signUpRequest.getFirstname());
+				user.setLastname(signUpRequest.getLastname());
+				user.setMobile(signUpRequest.getMobile());
+				user.setPassword(encoder.encode(signUpRequest.getPassword()));
+				user.setProfileimage(targetFile.getAbsolutePath());
+
+				// Assign roles dynamically from request
+				Set<String> strRoles = signUpRequest.getRole();
+				Set<Role> roles = new HashSet<>();
+
+				if (strRoles == null || strRoles.isEmpty()) {
+					Role userRole = roleRepository.findByName(ERole.ROLE_USER)
+							.orElseGet(() -> {
+								Role r = new Role();
+								r.setName(ERole.ROLE_USER);
+								return roleRepository.save(r);
+							});
+					roles.add(userRole);
+				} else {
+					for (String role : strRoles) {
+						switch (role) {
+							case "admin" -> {
+								Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN)
+										.orElseGet(() -> {
+											Role r = new Role();
+											r.setName(ERole.ROLE_ADMIN);
+											return roleRepository.save(r);
+										});
+								roles.add(adminRole);
+							}
+							case "Tehsildar" -> {
+								Role tehsilRole = roleRepository.findByName(ERole.ROLE_TEHSILDAR)
+										.orElseGet(() -> {
+											Role r = new Role();
+											r.setName(ERole.ROLE_TEHSILDAR);
+											return roleRepository.save(r);
+										});
+								roles.add(tehsilRole);
+								user.setDistrictId(signUpRequest.getDistrict());
+								user.setTehsilId(signUpRequest.getTehsil());
+							}
+							default -> {
+								Role userRole = roleRepository.findByName(ERole.ROLE_USER)
+										.orElseGet(() -> {
+											Role r = new Role();
+											r.setName(ERole.ROLE_USER);
+											return roleRepository.save(r);
+										});
+								roles.add(userRole);
+							}
+						}
+					}
+				}
+
+				user.setRoles(roles);
+				createdUsers.add(user);
+
+			} catch (Exception e) {
+				errors.add("Error processing user: " + signUpRequest.getEmail() + " - " + e.getMessage());
+			}
+		}
+
+		// Save all valid users
+		if (!createdUsers.isEmpty()) {
+			userRepository.saveAll(createdUsers);
+		}
+
+		Map<String, Object> response = new HashMap<>();
+		response.put("message", "Bulk user registration completed");
+		response.put("successCount", createdUsers.size());
+		response.put("failedCount", errors.size());
+		response.put("errors", errors);
+
+		return ResponseEntity.ok(response);
 	}
 
 	@GetMapping("/signout")
@@ -463,4 +577,16 @@ public class AuthController {
 			return ResponseEntity.badRequest().body("Unable to decrypt request.");
 		}
 	}
+
+	// @Transactional
+	@GetMapping("/testmap")
+	public ResponseEntity<?> testmap() throws Exception {
+
+		User user = userRepository.findByUsername("tehsildarjammu1@gmail.com").orElse(null);
+		user.setIsactive(false);
+		userRepository.save(user);
+		System.out.println("user: " + user);
+		return ResponseEntity.ok("ok");
+	}
+
 }
