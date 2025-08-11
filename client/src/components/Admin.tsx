@@ -73,15 +73,24 @@ const Admin = () => {
     tehNameE: string;
   };
 
+  type village = {
+    villId: number;
+    villNameE: string;
+  }
+
   const [districts, setDistricts] = useState<District[]>([]); // list from API
   const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
 
   const [tehsils, setTehsils] = useState<Tehsil[]>([]);
-  const [selectedTehsils, setSelectedTehsils] = useState<string>(""); // chosen district
+  const [selectedTehsils, setSelectedTehsils] = useState<string>(""); // chosen tehsil
+
+  const [villages, setVillages] = useState<village[]>([]);
+  const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village
 
   const [selectedData, setSelectedData] = useState({
     district: "",
-    tehsil: ""
+    tehsil: "",
+    village: ""
   })
 
   const { auth } = useAuth() as { auth: AuthType };
@@ -123,6 +132,23 @@ const Admin = () => {
         const result = JSON.parse(await d(response.data))
         //   console.log(result)
         setTehsils(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
+  const fetchVillages = async (tehsilId: string) => {
+    try {
+      const param = {
+        tehsil: tehsilId
+      }
+      const response = await axiosPrivate.post("/api/v1/get-village-by-tehsil", await e(param));
+      if (response?.status === 200) {
+
+        const result = JSON.parse(await d(response.data))
+        //   console.log(result)
+        setVillages(result); // assuming response.data is an array
       }
     } catch (error) {
       console.error("Failed to fetch Tehsil:", error);
@@ -297,9 +323,9 @@ const Admin = () => {
                           value={selectedDistrict}
                           onValueChange={(value) => {
                             setSelectedDistrict(value); // store selected district
-                            setSelectedData(previous => {
-                              return { ...previous, district: value }
-                            })
+                            // setSelectedData(previous => {
+                            //   return { ...previous, district: value }
+                            // })
                             fetchTehsil(value); // optional
                           }}
                         >
@@ -321,15 +347,17 @@ const Admin = () => {
                         <Select
                           value={selectedTehsils}
                           onValueChange={(value) => {
-                            setSelectedTehsils(value); // store selected district
-                            setSelectedData(previous => {
-                              return { ...previous, tehsil: value }
-                            })
-                            // fetchTehsil(value); // optional
+                            setSelectedTehsils(value);
+                            setSelectedVillages("");
+                            // store selected district
+                            // setSelectedData(previous => {
+                            //   return { ...previous, tehsil: value }
+                            // })
+                            fetchVillages(value);
                           }}
                         >
                           <SelectTrigger className="w-48">
-                            <SelectValue placeholder="Select District" />
+                            <SelectValue placeholder="Select Tehsil" />
                           </SelectTrigger>
                           <SelectContent>
                             {tehsils.map((teh) => (
@@ -343,27 +371,39 @@ const Admin = () => {
                           </SelectContent>
                         </Select>
 
+                        <Select
+                          value={selectedVillage}
+                          onValueChange={(value) => {
+                            setSelectedVillages(value); // store selected village
+                            setSelectedData(previous => {
+                              return { ...previous, village: value }
+                            })
+
+                          }}
+                        >
+                          <SelectTrigger className="w-48">
+                            <SelectValue placeholder="Select Village" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {villages.map((vill) => (
+                              <SelectItem
+                                key={vill.villId}
+                                value={vill.villId.toString()}
+                              >
+                                {vill.villNameE}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
 
 
-                        {/* Future action buttons */}
-                        {/* <GenericPrimaryButtons
-        buttons={buttons}
-        onAction={(action) => setOpen(action)}
-      /> */}
                       </div>
                     </div>
 
                     <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
-                      <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />
+                      {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />}
                     </div>
                   </Main>
-
-                  {/* <GenericDialogs
-                    entityName="jamabandi"
-                    ActionDialog={UsersActionDialog}
-                    InviteDialog={UsersInviteDialog}
-                    DeleteDialog={UsersDeleteDialog}
-                  /> */}
 
 
 

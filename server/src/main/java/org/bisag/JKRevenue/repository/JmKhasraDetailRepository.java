@@ -66,11 +66,12 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             ) m ON TRUE
 
             where (:villages IS NULL OR ks.village_id IN (:villages))
+            AND ks.village_id=:villId
 
                             """,
                             nativeQuery = true)
     Page<JamabandiSummaryDto> findAllJamabandi(
-            @Param("searchText") String searchText,@Param("villages") List<Long> villages,
+            @Param("searchText") String searchText,@Param("villages") List<Long> villages,Long villId,
             Pageable pageable);
 
        @Query(value = """

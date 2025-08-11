@@ -53,6 +53,7 @@ export const fetchJamabandi = async ({
     pageIndex,
     pageSize,
     sorting,
+    filters,
     globalFilter, // ✅
 }: {
     pageIndex: number
@@ -71,11 +72,7 @@ export const fetchJamabandi = async ({
         search: globalFilter || "",
 
         // Still support column-based filters like status
-        filter: {
-            district:"",
-            tehsil:""
-        },
-
+        filter: filters,
         draw: 1,
     }
 

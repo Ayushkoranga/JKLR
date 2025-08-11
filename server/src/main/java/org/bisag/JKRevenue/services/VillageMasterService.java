@@ -1,0 +1,27 @@
+package org.bisag.JKRevenue.services;
+
+import java.util.List;
+
+import org.bisag.JKRevenue.models.TehsilMaster;
+import org.bisag.JKRevenue.models.VillageMaster;
+import org.bisag.JKRevenue.repository.VillageMasterRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class VillageMasterService {
+
+    @Autowired
+    VillageMasterRepository villageMasterRepository;
+
+    public List<VillageMaster> getVillageBytehsil(long tehsil) {
+        try {
+           
+            List<VillageMaster> village =villageMasterRepository.findByTehId(tehsil);
+            return village;
+        } catch (Exception ex) {
+            throw new RuntimeException("Error getting Tehsil");
+        }
+    }
+
+}

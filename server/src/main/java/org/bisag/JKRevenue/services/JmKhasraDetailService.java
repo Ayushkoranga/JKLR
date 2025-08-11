@@ -39,6 +39,7 @@ public class JmKhasraDetailService {
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
           //  String status = json.has("status") ? json.get("status").asText() : "";
+            Long villId= json.get("filter").get("village").asLong();
 
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
@@ -57,7 +58,7 @@ public class JmKhasraDetailService {
             }
             }
 
-            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search,villages, pageable);
+            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search,villages,villId,pageable);
 
         
             response.put("draw", draw);
