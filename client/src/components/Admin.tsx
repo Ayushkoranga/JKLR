@@ -15,8 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CreateAnnouncementDialog from "./notifications/CreateAnnouncementDialog";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
-import { fetchJamabandi } from "./admin/users/components/server-side/get-data-from-server";
-import { ServerSideDataTable } from "./admin/users/components/server-side/server-side-data-table";
+
 import { useGenericDialog } from "./admin/users/components/server-side/GenericDialogProvider";
 import { IconMailPlus, IconUserPlus } from "@tabler/icons-react";
 import {
@@ -30,6 +29,51 @@ import {
 import { useEffect, useState } from "react";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "./utils/crypto";
+
+import type { ColumnFiltersState, SortingState } from "@tanstack/react-table"
+import { jamabandiColumns, type Jamabandi } from "./admin/jamabandi/columns";
+import { DataTable } from "./admin/jamabandi/data-table";
+
+
+interface ServerData<T> {
+    data: T[];
+    total: number;
+    filteredTotal: number;
+}
+
+
+async function getJamabandi({
+    pageIndex,
+    pageSize,
+    sorting,
+    filters,
+    globalFilter,
+}: {
+    pageIndex: number;
+    pageSize: number;
+    sorting: SortingState;
+    filters: ColumnFiltersState;
+    globalFilter: string;
+}): Promise<ServerData<Jamabandi>> {
+    const params = {
+        page: pageIndex,
+        size: pageSize,
+        sortField: sorting[0]?.id || "id",
+        sortDirection: sorting[0]?.desc ? "DESC" : "ASC",
+        search: globalFilter || "",
+        status: filters.find((f) => f.id === "status")?.value || "",
+        draw: 1,
+    };
+
+    const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
+    const parsed = JSON.parse(await d(res.data))
+    // console.log('paresed-data ', parsed)
+    return {
+        data: parsed.data,
+        total: parsed.recordsTotal,
+        filteredTotal: parsed.recordsFiltered,
+    };
+};
 
 
 const topNav = [
@@ -160,6 +204,29 @@ const Admin = () => {
 
     fetchDistricts();
   }, []);
+
+  // For server-side
+    const [jamabandis, setJamabandis] = useState<Jamabandi[]>([]);
+    const [total, setTotal] = useState(0);
+
+    const [pageIndex, setPageIndex] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
+    const [sorting, setSorting] = useState<SortingState>([]);
+    const [filters, setFilters] = useState<ColumnFiltersState>([]);
+    const [globalFilter, setGlobalFilter] = useState("");
+
+
+    // For server-side
+    useEffect(() => {
+    //  console.log("fdff"+selectedVillage)
+      if(selectedVillage){
+        getJamabandi({ pageIndex, pageSize, sorting, filters, globalFilter })
+            .then((res) => {
+                setJamabandis(res.data);
+                setTotal(res.total);
+            })
+          }
+    }, [pageIndex, pageSize, sorting, filters, globalFilter]);
 
   return (
     <section>
@@ -379,6 +446,17 @@ const Admin = () => {
                               return { ...previous, village: value }
                             })
 
+                            setFilters((oldFilters) => {
+    // remove any existing village filter
+    const newFilters = oldFilters.filter(f => f.id !== "village");
+    // add new village filter only if value is truthy
+    //console.log("value  "+value)
+    if (value) newFilters.push({ id: "village", value });
+    console.log(value+"ddfdf")
+    return newFilters;
+  });
+
+
                           }}
                         >
                           <SelectTrigger className="w-48">
@@ -401,7 +479,30 @@ const Admin = () => {
                     </div>
 
                     <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
-                      {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />}
+                      {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
+                       
+                                  {selectedVillage &&   <DataTable
+                                          columns={jamabandiColumns}
+                                          data={jamabandis}
+                                          pageCount={Math.ceil(total / pageSize)}
+                                          totalRows={total}
+                                          state={{ sorting, columnFilters: filters, globalFilter }}
+                                          onSortingChange={setSorting}
+                                          onColumnFiltersChange={setFilters}
+                                          onGlobalFilterChange={setGlobalFilter}
+                                          manualPagination
+                                          manualSorting
+                                          manualFiltering
+                                          pageIndex={pageIndex}
+                                          pageSize={pageSize}
+                                          onPaginationChange={({ pageIndex, pageSize }) => {
+                                              setPageIndex(pageIndex);
+                                              setPageSize(pageSize);
+                                          }}
+                                      />
+                                        }
+                                      
+                                
                     </div>
                   </Main>
 

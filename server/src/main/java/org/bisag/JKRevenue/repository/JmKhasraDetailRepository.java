@@ -15,103 +15,100 @@ import org.springframework.data.repository.query.Param;
 public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, String> {
 
     @Query(value = """
-                      SELECT
-                      	ks.khasra_id as id,
-                k.khewat_no,
-                k.old_khewat_no,
-                h.khata_no,
-                k.taraf_patti_nm,
-                k.owner_str,
-                h.kast_str,
-                ks.khasra_no,
-                ks.old_khasra_no,
-                ks.khet_name,
-                ks.area_kanal,
-                ks.area_marla,
-                s.qism_zameen,
-                s.soil_typ_id_list,
-                i.irrigation_source,
-                i.irr_typ_id_list,
-                m.mutation_no_list,
-                m.mutation_type_list
-            FROM jm_khasra_detail ks
-            JOIN jm_khewat_detail k ON ks.khewat_id = k.khewat_id
-            JOIN jm_khewat_khata h ON ks.kh_khata_id = h.kh_khata_id
+                                 SELECT
+            khasra.khewat_id AS id,
+            khewat.khewat_no,
+            khewat.old_khewat_no,
+            khewat.taraf_patti_nm,
+            khewat.owner_str,
+            khata.khata_no,
+            khata.kast_str,
+            khasra.khasra_no,
+            khasra.old_khasra_no,
+            khasra.khet_name,
+            khasra.area_kanal,
+            khasra.area_marla,
+            string_agg(DISTINCT soiltyp.soil_name_u, ', ') AS qism_zameen,
+            string_agg(DISTINCT sdetail.soil_typ_id::text, ', ') AS soil_typ_id_list,
+            string_agg(DISTINCT irrtype.irr_name_u, ', ') AS irrigation_source,
+            string_agg(DISTINCT irrig.irr_typ_id::text, ', ') AS irr_typ_id_list,
+            string_agg(DISTINCT mutdtl.mut_no::text, ', ') AS mutation_no_list,
+            string_agg(DISTINCT muttype.mut_type_u, ', ') AS mutation_type_list
+            FROM jm_khasra_detail khasra
+            LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
+            LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
+            LEFT JOIN jm_soil_detail sdetail ON khasra.khasra_id = sdetail.khasra_id
+            LEFT JOIN jk_soil_typ soiltyp ON sdetail.soil_typ_id = soiltyp.soil_id
+            LEFT JOIN jm_irrigation_detail irrig ON khasra.khasra_id = irrig.khasra_id
+            LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
+            LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
+            LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
+            WHERE  (:villages IS NULL OR khasra.village_id IN (:villages))
+                            AND khasra.village_id=:villId
 
-            LEFT JOIN LATERAL (
-                SELECT
-                    string_agg(DISTINCT st.soil_name_u, ', ') AS qism_zameen,
-                    string_agg(DISTINCT sd.soil_typ_id::text, ', ') AS soil_typ_id_list
-                FROM jm_soil_detail sd
-                JOIN jk_soil_typ st ON sd.soil_typ_id = st.soil_id
-                WHERE sd.khasra_id = ks.khasra_id
-            ) s ON TRUE
+                                        AND (
+                                :searchText IS NULL OR :searchText = '' OR
+                                LOWER(CAST(khasra.khasra_id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
 
-            LEFT JOIN LATERAL (
-                SELECT
-                    string_agg(DISTINCT it.irr_name_u, ', ') AS irrigation_source,
-                    string_agg(DISTINCT ig.irr_typ_id::text, ', ') AS irr_typ_id_list
-                FROM jm_irrigation_detail ig
-                JOIN jk_irrigation_typ it ON ig.irr_typ_id = it.irr_id
-                WHERE ig.khasra_id = ks.khasra_id
-            ) i ON TRUE
+                                 )
 
-            LEFT JOIN LATERAL (
-                SELECT
-                    string_agg(DISTINCT md.mut_no::text, ', ') AS mutation_no_list,
-                    string_agg(DISTINCT mt.mut_type_u, ', ') AS mutation_type_list
-                FROM jm_mutation_detail md
-                JOIN jk_mutation mt ON md.mut_type = mt.mut_id
-                WHERE md.khasra_id = ks.khasra_id
-            ) m ON TRUE
+                                  GROUP BY
+                                   khasra.khewat_id,
+              khewat.khewat_no,
+              khewat.old_khewat_no,
+              khata.khata_no,
+              khewat.taraf_patti_nm,
+              khewat.owner_str,
+              khata.kast_str,
+              khasra.khasra_no,
+              khasra.old_khasra_no,
+              khasra.khet_name,
+              khasra.area_kanal,
+              khasra.area_marla
+            ORDER BY khewat.khewat_no ASC, khasra.khasra_no
 
-            where (:villages IS NULL OR ks.village_id IN (:villages))
-            AND ks.village_id=:villId
-
-                            """,
-                            nativeQuery = true)
+                                            """, nativeQuery = true)
     Page<JamabandiSummaryDto> findAllJamabandi(
-            @Param("searchText") String searchText,@Param("villages") List<Long> villages,Long villId,
+            @Param("searchText") String searchText, @Param("villages") List<Long> villages, Long villId,
             Pageable pageable);
 
-       @Query(value = """
-                      SELECT
-                     count(*)
-            FROM jm_khasra_detail ks
-            JOIN jm_khewat_detail k ON ks.khewat_id = k.khewat_id
-            JOIN jm_khewat_khata h ON ks.kh_khata_id = h.kh_khata_id
+    @Query(value = """
+                                 SELECT
+            count(*)
 
-            LEFT JOIN LATERAL (
-                SELECT
-                    string_agg(DISTINCT st.soil_name_u, ', ') AS qism_zameen,
-                    string_agg(DISTINCT sd.soil_typ_id::text, ', ') AS soil_typ_id_list
-                FROM jm_soil_detail sd
-                JOIN jk_soil_typ st ON sd.soil_typ_id = st.soil_id
-                WHERE sd.khasra_id = ks.khasra_id
-            ) s ON TRUE
+              FROM jm_khasra_detail khasra
+              LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
+              LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
+              LEFT JOIN jm_soil_detail sdetail ON khasra.khasra_id = sdetail.khasra_id
+              LEFT JOIN jk_soil_typ soiltyp ON sdetail.soil_typ_id = soiltyp.soil_id
+              LEFT JOIN jm_irrigation_detail irrig ON khasra.khasra_id = irrig.khasra_id
+              LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
+              LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
+              LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
+              WHERE  (:villages IS NULL OR khasra.village_id IN (:villages))
+                              AND khasra.village_id=:villId
 
-            LEFT JOIN LATERAL (
-                SELECT
-                    string_agg(DISTINCT it.irr_name_u, ', ') AS irrigation_source,
-                    string_agg(DISTINCT ig.irr_typ_id::text, ', ') AS irr_typ_id_list
-                FROM jm_irrigation_detail ig
-                JOIN jk_irrigation_typ it ON ig.irr_typ_id = it.irr_id
-                WHERE ig.khasra_id = ks.khasra_id
-            ) i ON TRUE
+                                          AND (
+                                  :searchText IS NULL OR :searchText = '' OR
+                                  LOWER(CAST(khasra.khasra_id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
 
-            LEFT JOIN LATERAL (
-                SELECT
-                    string_agg(DISTINCT md.mut_no::text, ', ') AS mutation_no_list,
-                    string_agg(DISTINCT mt.mut_type_u, ', ') AS mutation_type_list
-                FROM jm_mutation_detail md
-                JOIN jk_mutation mt ON md.mut_type = mt.mut_id
-                WHERE md.khasra_id = ks.khasra_id
-            ) m ON TRUE
+                                   )
 
-            where (:villages IS NULL OR ks.village_id IN (:villages))
+                                    GROUP BY
+                                     khasra.khewat_id,
+                khewat.khewat_no,
+                khewat.old_khewat_no,
+                khata.khata_no,
+                khewat.taraf_patti_nm,
+                khewat.owner_str,
+                khata.kast_str,
+                khasra.khasra_no,
+                khasra.old_khasra_no,
+                khasra.khet_name,
+                khasra.area_kanal,
+                khasra.area_marla
 
-                            """,
-                            nativeQuery = true)
-            Map<String, Object> findJamabandiCount(List<Long> villages);
+                                      """, nativeQuery = true)
+    Map<String, Object> findJamabandiCount(List<Long> villages);
 
 }

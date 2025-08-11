@@ -76,11 +76,13 @@ const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
    var url2="";
     var url3="";
     var url4="";
+    var url5="";
   if(isAdmin){
     url1='/admin';
     url2='/admin/users';
     url3='/admin/tasks';
     url4='/admin/chats';
+    url5='/admin/jamabandi';
   }
 
   return {
@@ -101,8 +103,14 @@ const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
                 url: url2,
                 icon: IconUsers,
               },
+              {
+                title: 'View Jamabandi',
+                url: url5,
+                icon: IconUsers,
+              },
             ]
             : []),
+            
           {
             title: 'Tasks',
             url: url3,

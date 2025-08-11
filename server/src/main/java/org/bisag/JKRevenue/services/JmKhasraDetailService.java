@@ -39,7 +39,10 @@ public class JmKhasraDetailService {
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
           //  String status = json.has("status") ? json.get("status").asText() : "";
-            Long villId= json.get("filter").get("village").asLong();
+           System.out.println(json);
+          Long villId= json.get("village").asLong();
+          
+           //  Long villId= 5686L;
 
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
