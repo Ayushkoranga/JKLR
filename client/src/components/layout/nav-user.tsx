@@ -46,7 +46,7 @@ export function NavUser({
     // if used in more components, this should be in context
     // axios to /logout endpoint
     await logout();
-    navigate("/login");
+    navigate("/");
   };
 
   return (

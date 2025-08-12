@@ -137,7 +137,7 @@ public class AuthController {
 
 		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
 
-		String jwtToken = jwtUtils.generateTokenFromUsername(userDetails.getUsername(), userDetails.getAuthorities());
+		String jwtToken = jwtUtils.generateTokenFromUuid(userDetails.getUuid(), userDetails.getAuthorities());
 
 		List<String> roles = userDetails.getAuthorities().stream()
 				.map(item -> item.getAuthority())
@@ -306,7 +306,7 @@ public class AuthController {
 
 				// Create new user
 				User user = new User();
-				user.setUsername(signUpRequest.getEmail());
+				user.setUsername(signUpRequest.getUsername());
 				user.setEmail(signUpRequest.getEmail());
 				user.setFirstname(signUpRequest.getFirstname());
 				user.setLastname(signUpRequest.getLastname());
@@ -420,7 +420,7 @@ public class AuthController {
 				.map(role -> (GrantedAuthority) () -> role.getName().name())
 				.collect(Collectors.toList());
 
-		String accessToken = jwtUtils.generateTokenFromUsername(user.getUsername(), authorities);
+		String accessToken = jwtUtils.generateTokenFromUuid(user.getUuid(), authorities);
 
 		// 5. Return new access token in response
 		return ResponseEntity.ok(Json.serialize(new UserInfoResponse(
@@ -489,11 +489,18 @@ public class AuthController {
 
 		// Generate 6-digit OTP
 		String otp = String.format("%06d", new Random().nextInt(999999));
+		String username = json.get("username").asText();
 
-		redisService.setValue("otp:" + json.get("username").asText(), otp, 3, TimeUnit.MINUTES);
+		redisService.setValue("otp:" + username, otp, 3, TimeUnit.MINUTES);
 
 		// Simulate email sending
 		System.out.println("[OTP] sent to user: " + otp);
+
+		try {
+			userService.sendOtp(username, otp);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 
 		return ResponseEntity.ok("CAPTCHA Verified");
 	}

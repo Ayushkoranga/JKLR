@@ -30,7 +30,7 @@ const UserProfile: React.FC = () => {
         // if used in more components, this should be in context
         // axios to /logout endpoint
         await logout();
-        navigate("/login");
+        navigate("/");
     };
 
     const handleChangePassword = async (currentPassword: string, newPassword: string, confirmPassword: string) => {

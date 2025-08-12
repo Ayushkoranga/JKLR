@@ -29,18 +29,18 @@ export default function OuterHeader() {
                     JK Land Records
                 </div>
 
-                <nav className="hidden md:flex gap-6 items-center">
+                {/* <nav className="hidden md:flex gap-6 items-center">
                     <button onClick={() => scrollTo("features")} className="hover:text-indigo-500 transition-colors">Features</button>
                     <button onClick={() => scrollTo("steps")} className="hover:text-indigo-500 transition-colors">How It Works</button>
                     <button onClick={() => scrollTo("pricing")} className="hover:text-indigo-500 transition-colors">Pricing</button>
                     <button onClick={() => scrollTo("footer")} className="hover:text-indigo-500 transition-colors">Contact</button>
-                </nav>
+                </nav> */}
 
                 <div className="flex items-center gap-3">
                     <ThemeSwitch />
                     <div className="hidden md:flex gap-3">
                         <Button variant="outline" onClick={() => navigate("/login")}>Login</Button>
-                        <Button onClick={() => navigate("/register")}>Register</Button>
+                        {/* <Button onClick={() => navigate("/register")}>Register</Button> */}
                     </div>
                     <button className="md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
                         {menuOpen ? <X className="w-6 h-6 text-navy4" /> : <Menu className="w-6 h-6 text-navy4" />}
@@ -57,15 +57,15 @@ export default function OuterHeader() {
                         transition={{ duration: 0.3 }}
                         className="md:hidden bg-white dark:bg-gray-950 border-t border-muted-foreground/20 px-6 py-4 space-y-4"
                     >
-                        <div className="flex flex-col gap-3 text-lg">
+                        {/* <div className="flex flex-col gap-3 text-lg">
                             <button onClick={() => scrollTo("features")}>Features</button>
                             <button onClick={() => scrollTo("steps")}>How It Works</button>
                             <button onClick={() => scrollTo("pricing")}>Pricing</button>
                             <button onClick={() => scrollTo("footer")}>Contact</button>
-                        </div>
+                        </div> */}
                         <div className="flex flex-col gap-3 pt-4 border-t border-muted-foreground/20">
                             <Button variant="outline" className="w-full" onClick={() => navigate("/login")}>Login</Button>
-                            <Button className="w-full" onClick={() => navigate("/register")}>Register</Button>
+                            {/* <Button className="w-full" onClick={() => navigate("/register")}>Register</Button> */}
                         </div>
                     </motion.div>
                 )}

@@ -28,7 +28,6 @@ import lombok.ToString;
 @EntityListeners(org.bisag.JKRevenue.utils.UserEntityListener.class)
 @Table(name = "users", uniqueConstraints = {
 		@UniqueConstraint(columnNames = "username"),
-		@UniqueConstraint(columnNames = "email"),
 		@UniqueConstraint(columnNames = "uuid")
 })
 @Getter
@@ -65,7 +64,7 @@ public class User {
 	@NotBlank(message = "Mobile number cannot be blank")
 	@Pattern(regexp = "^[6-9][0-9]{9}$", message = "Mobile number must be exactly 10 digits and start with 6, 7, 8, or 9")
 	@Size(max = 10)
-	@Column(length = 10, nullable = false, unique = true)
+	@Column(length = 10, nullable = false)
 	private String mobile;
 
 	@NotBlank
@@ -80,7 +79,7 @@ public class User {
 	private String username;
 
 	@NotBlank
-	@Size(max = 120)
+	@Size(min = 6, max = 120)
 	@JsonIgnore
 	@Column(nullable = false)
 	private String password;

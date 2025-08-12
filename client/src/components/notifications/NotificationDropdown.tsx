@@ -39,18 +39,18 @@ export function NotificationDropdown() {
       date: new Date().toISOString(),
       read: false,
     },
-    {
-      id: "3",
-      message: "Check your messages.",
-      date: new Date(Date.now() - 86400000).toISOString(),
-      read: false,
-    },
-    {
-      id: "4",
-      message: "Meeting at 3 PM tomorrow.",
-      date: new Date(Date.now() - 4 * 86400000).toISOString(),
-      read: false,
-    },
+    // {
+    //   id: "3",
+    //   message: "Check your messages.",
+    //   date: new Date(Date.now() - 86400000).toISOString(),
+    //   read: false,
+    // },
+    // {
+    //   id: "4",
+    //   message: "Meeting at 3 PM tomorrow.",
+    //   date: new Date(Date.now() - 4 * 86400000).toISOString(),
+    //   read: false,
+    // },
   ]);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);

@@ -8,6 +8,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -17,10 +18,12 @@ import java.util.Random;
 import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.crypto.Crypto;
+import org.bisag.JKRevenue.models.RegOTP;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.services.FileValidation.ImageValidationService;
 import org.bisag.JKRevenue.utils.Json;
+import org.bisag.JKRevenue.utils.SendMail;
 import org.bisag.JKRevenue.utils.Utility;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +37,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import jakarta.mail.internet.InternetAddress;
 
 @Service
 public class UserService {
@@ -62,6 +67,15 @@ public class UserService {
     @Autowired
     PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private SendMail sendMail;
+
+    private static final Random RANDOM = new Random();
+    private static int IMAGE_WIDTH = 0;
+    private static int IMAGE_HEIGHT = 0;
+    private static final Font FONT = new Font("JetBrains Mono", Font.BOLD | Font.ITALIC, 48);
+    public static final Color TEXT_COLOR_LIGHT = new Color(255, 255, 255);
+    public static final Color TEXT_COLOR_DARK = new Color(54, 64, 79);
 
     public BufferedImage makeCaptchaImage(String captcha, Color textColor) {
         var image = new BufferedImage(IMAGE_WIDTH, IMAGE_HEIGHT, BufferedImage.TYPE_INT_ARGB);
@@ -93,13 +107,6 @@ public class UserService {
         graphics.dispose();
         return image;
     }
-
-    private static final Random RANDOM = new Random();
-    private static int IMAGE_WIDTH = 0;
-    private static int IMAGE_HEIGHT = 0;
-    private static final Font FONT = new Font("JetBrains Mono", Font.BOLD | Font.ITALIC, 48);
-    public static final Color TEXT_COLOR_LIGHT = new Color(255, 255, 255);
-    public static final Color TEXT_COLOR_DARK = new Color(54, 64, 79);
 
     static {
         var image = new BufferedImage(400, 400, BufferedImage.TYPE_INT_ARGB);
@@ -224,7 +231,6 @@ public class UserService {
         return user;
     }
 
-
     public Map<String, Object> getRegisteredUsers(JsonNode json) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -259,5 +265,88 @@ public class UserService {
         return response;
     }
 
+    // public void sendOtp(JsonNode json) throws Exception {
+    public void sendOtp(String username, String otp) throws Exception {
+        User user = userRepository.findByUsername(username).orElse(null);
+
+        if (user == null) {
+            throw new Exception("User not found");
+        }
+
+        String messageContent = """
+                                <p>Dear User,</p>
+
+                                <p>Your <strong>One-Time Password (OTP)</strong> for verification is:</p>
+
+                                <h2 style="color: #074557;">%s</h2>
+
+                                <p>This OTP is valid for the next 10 minutes.</p>
+
+                                <p>If you did not request this, please ignore this email.</p>
+
+                                <p>Thank you,<br/>
+                                <em>JKRevenue Department</em></p>
+                """;
+
+        String subject = "Your One-Time Password (OTP) for Verification";
+
+        sendMail.sendMail(subject, new InternetAddress[] { new InternetAddress(user.getEmail()) },
+                String.format(messageContent, otp), null);
+
+        // if user exists in regotp
+        // RegOTP regOtp = regOtpRepository.findByContact(username).orElse(null);
+
+        // if (regOtp == null) {
+        // regOtp = new RegOTP();
+        // regOtp.setContact(username);
+        // regOtp.setOtp(otp);
+        // regOtp.setMode("EMAIL");
+        // regOtpRepository.save(regOtp);
+        // System.out.println("[OTP] OTP :: " + otp);
+
+        // sendMail.sendMail(subject, new InternetAddress[] { new
+        // InternetAddress(username) },
+        // String.format(messageContent, otp), null);
+        // } else {
+        // // check if it is blocked
+        // if (regOtp.isCurrentlyBlocked()) {
+
+        // // check if it is past blockeduntil
+        // if (regOtp.getBlockedUntil().isBefore(LocalDateTime.now())) {
+        // // unblock he user and set the user otp
+        // regOtp.resetAttempts();
+
+        // // send the otp
+        // regOtp.setOtp(otp);
+        // regOtp.setOtpGeneratedOn(LocalDateTime.now());
+        // regOtpRepository.save(regOtp);
+        // System.out.println("[OTP] OTP :: " + otp);
+        // sendMail.sendMail(subject, new InternetAddress[] { new
+        // InternetAddress(username) },
+        // String.format(messageContent, otp), null);
+        // } else {
+        // throw new Exception("Too many attempts. Try again after 15 minutes.");
+        // }
+        // } else if (regOtp.isMaxAttemptsReached()) {
+        // // block the user
+        // regOtp.setBlocked(true);
+        // // add 15 minutes to LocalDate.now()
+        // regOtp.setBlockedUntil(LocalDateTime.now().plusMinutes(15));
+        // regOtpRepository.save(regOtp);
+        // throw new Exception("Too many attempts. Try again after 15 minutes.");
+        // } else {
+        // // increase the attempts
+        // regOtp.incrementAttempts();
+        // // send the otp
+        // regOtp.setOtp(otp);
+        // regOtpRepository.save(regOtp);
+        // System.out.println("[OTP] OTP :: " + otp);
+        // sendMail.sendMail(subject, new InternetAddress[] { new
+        // InternetAddress(username) },
+        // String.format(messageContent, otp), null);
+        // }
+        // }
+
+    }
 
 }

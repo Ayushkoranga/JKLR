@@ -23,7 +23,7 @@ export function ProfileDropdown() {
 
   const signOut = async () => {
     await logout();
-    navigate("/login");
+    navigate("/");
   };
   return (
     <DropdownMenu modal={false}>

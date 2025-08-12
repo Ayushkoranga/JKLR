@@ -1,9 +1,9 @@
 package org.bisag.JKRevenue.security.jwt;
 
-import java.security.Key;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import javax.crypto.SecretKey;
@@ -54,14 +54,24 @@ public class JwtUtils {
   }
 
   public ResponseCookie generateJwtCookie(UserDetailsImpl userPrincipal) {
-    String jwt = generateTokenFromUsername(userPrincipal.getUsername(), userPrincipal.getAuthorities());
+    // Based on username
+    // String jwt = generateTokenFromUsername(userPrincipal.getUsername(),
+    // userPrincipal.getAuthorities());
+    // ResponseCookie cookie = ResponseCookie.from(jwtCookie,
+    // jwt).path("/").maxAge(24 * 60 * 60).httpOnly(true)
+    // .secure(true).sameSite("strict").build();
+
+    // SS-POINT-01 (hide actual username) - SKY - 12 August 2025
+    String jwt = generateTokenFromUuid(userPrincipal.getUuid(), userPrincipal.getAuthorities());
     ResponseCookie cookie = ResponseCookie.from(jwtCookie, jwt).path("/").maxAge(24 * 60 * 60).httpOnly(true)
         .secure(true).sameSite("strict").build();
     return cookie;
   }
 
+  @SuppressWarnings("null")
   public ResponseCookie getCleanJwtCookie() {
-    ResponseCookie cookie = ResponseCookie.from(jwtCookie, null).path("/").httpOnly(true).secure(true).sameSite("strict").build();
+    ResponseCookie cookie = ResponseCookie.from(jwtCookie, null).path("/").httpOnly(true).secure(true)
+        .sameSite("strict").build();
     return cookie;
   }
 
@@ -98,10 +108,25 @@ public class JwtUtils {
 
     return Jwts.builder()
         .subject(username)
-        .claim("roles", roleNames) 
+        .claim("roles", roleNames)
         .issuedAt(new Date())
         .expiration(new Date((new Date()).getTime() + jwtExpirationMs))
-        .signWith(key()) 
+        .signWith(key())
+        .compact();
+  }
+
+  // SS-POINT-01 (hide actual username) - SKY - 12 August 2025
+  public String generateTokenFromUuid(UUID uuid, Collection<? extends GrantedAuthority> roles) {
+    List<String> roleNames = roles.stream()
+        .map(grantedAuthority -> grantedAuthority.getAuthority())
+        .collect(Collectors.toList());
+
+    return Jwts.builder()
+        .subject(uuid.toString())
+        .claim("roles", roleNames)
+        .issuedAt(new Date())
+        .expiration(new Date((new Date()).getTime() + jwtExpirationMs))
+        .signWith(key())
         .compact();
   }
 

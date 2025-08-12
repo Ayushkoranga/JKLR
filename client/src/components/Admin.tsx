@@ -5,6 +5,7 @@ import { NotificationDropdown } from "./notifications/NotificationDropdown";
 import { ProfileDropdown } from "./profile-dropdown";
 import { Search } from "./search";
 import { ThemeSwitch } from "./theme-switch";
+import { Sun, CloudSun, Moon } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -67,6 +68,34 @@ const Admin = () => {
     { label: "Add User", icon: <IconUserPlus size={18} />, variant: "default", action: "add" },
   ]
 
+const getGreetingWithName = (name?: string) => {
+  const hour = new Date().getHours();
+
+  let icon;
+  let greetingText;
+
+  if (hour < 12) {
+    icon = <Sun className="text-yellow-400" size={24} />;
+    greetingText = "Good Morning";
+  } else if (hour < 18) {
+    icon = <CloudSun className="text-blue-400" size={24} />;
+    greetingText = "Good Afternoon";
+  } else {
+    icon = <Moon className="text-indigo-500" size={24} />;
+    greetingText = "Good Evening";
+  }
+
+  return (
+    <span className="flex items-center space-x-2">
+      {icon}
+      <span>
+        {greetingText}, {name}
+      </span>
+    </span>
+  );
+};
+
+
   return (
     <section>
       <Header>
@@ -82,7 +111,7 @@ const Admin = () => {
       <Main>
         <div className="mb-2 flex items-center justify-between space-y-2">
           <h1 className="text-2xl font-bold tracking-tight">
-            Good Morning {auth?.name}{" "}
+            {getGreetingWithName(auth?.name)}
           </h1>
           <div className="flex items-center space-x-2">
             <CreateAnnouncementDialog />

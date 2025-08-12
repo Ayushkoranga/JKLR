@@ -26,7 +26,6 @@ public class UserHistory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // The user this history record is about
     @Column(nullable = false)
     private Long userId;
 
@@ -48,13 +47,10 @@ public class UserHistory {
     @Column
     private UUID uuid;
 
-    // Action that was performed: CREATED, TRANSFERRED, INACTIVE, DELETED,
-    // PASSWORD_CHANGED, FORGOT_PASSWORD
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ActionType action;
 
-    // Who performed this action (could be system or another user)
     @Column(nullable = false)
     private Long performedByUserId;
 
