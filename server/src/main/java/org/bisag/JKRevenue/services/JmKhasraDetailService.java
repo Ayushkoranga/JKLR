@@ -31,7 +31,7 @@ public class JmKhasraDetailService {
     @Autowired
     JkVillageService jkVillageService;
 
- public Map<String, Object> getJamabandi(JsonNode json,User user) {
+ public Map<String, Object> getJamabandi(JsonNode json) {
         Map<String, Object> response = new HashMap<>();
         try {
             int page = json.has("page") ? json.get("page").asInt() : 0;
@@ -40,7 +40,6 @@ public class JmKhasraDetailService {
             String search = json.has("search") ? json.get("search").asText() : "";
           //  String status = json.has("status") ? json.get("status").asText() : "";
             Long villId= json.get("selectedData").get("village").asLong();
-          System.out.println("villId  "+villId);
            //  Long villId= 5686L;
 
             String sortDirection = json.get("sortDirection").asText();
@@ -49,18 +48,18 @@ public class JmKhasraDetailService {
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
          //   boolean checkEmpty = status.isBlank();
 
-            Set<Role> roles = user.getRoles();
-            ERole userRole = null;
-            List<Long> villages =  new ArrayList<>();
+            // Set<Role> roles = user.getRoles();
+            // ERole userRole = null;
+            // List<Long> villages =  new ArrayList<>();
            
-            for(Role r:roles){
-                 userRole=r.getName();  
-                  if(userRole.equals(ERole.ROLE_TEHSILDAR)){
-             villages=jkVillageService.getVillageListByTehsil(user.getTehsilId());
-            }
-            }
+            // for(Role r:roles){
+            //      userRole=r.getName();  
+            //       if(userRole.equals(ERole.ROLE_TEHSILDAR)){
+            //  villages=jkVillageService.getVillageListByTehsil(user.getTehsilId());
+            // }
+            // }
 
-            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search,villages,villId,pageable);
+            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search,villId,pageable);
 
         
             response.put("draw", draw);

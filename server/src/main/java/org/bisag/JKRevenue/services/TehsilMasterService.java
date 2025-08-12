@@ -18,7 +18,7 @@ public class TehsilMasterService {
        
     try {
            
-            List<TehsilMaster> tehsil =tehsilMasterRepository.findByDistId(distId);
+            List<TehsilMaster> tehsil =tehsilMasterRepository.findByDistIdOrderByTehNameEAsc(distId);
             return tehsil;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting Tehsil");

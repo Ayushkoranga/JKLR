@@ -17,7 +17,7 @@ public class DistrictMasterService {
   public List<DistrictMasters> getDsirticts() {
     try {
             // get all districts from the database
-            List<DistrictMasters> districts =districtMasterRepository.findAll();
+            List<DistrictMasters> districts =districtMasterRepository.findAllByOrderByDistNameEAsc();
             return districts;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting districts");

@@ -60,4 +60,7 @@ public class JmKhasraDetail {
 
     @Column(name = "village_id", precision = 38, scale = 0)
     private BigDecimal villageId;
+
+    private String status;
 }
+  

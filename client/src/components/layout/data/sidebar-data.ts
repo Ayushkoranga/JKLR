@@ -103,25 +103,25 @@ const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
                 url: url2,
                 icon: IconUsers,
               },
-              {
-                title: 'View Jamabandi',
-                url: url5,
-                icon: IconUsers,
-              },
+              // {
+              //   title: 'View Jamabandi',
+              //   url: url5,
+              //   icon: IconUsers,
+              // },
             ]
             : []),
             
-          {
-            title: 'Tasks',
-            url: url3,
-            icon: IconChecklist,
-          },
-          {
-            title: 'Chats',
-            url: url4,
-            badge: '3',
-            icon: IconMessages,
-          },
+          // {
+          //   title: 'Tasks',
+          //   url: url3,
+          //   icon: IconChecklist,
+          // },
+          // {
+          //   title: 'Chats',
+          //   url: url4,
+          //   badge: '3',
+          //   icon: IconMessages,
+          // },
 
         ],
       },

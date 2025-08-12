@@ -9,4 +9,6 @@ public interface VillageMasterRepository extends JpaRepository<VillageMaster,Lon
 
     List<VillageMaster> findByTehId(long tehsil);
 
+    List<VillageMaster> findByTehIdOrderByVillNameEAsc(long tehsil);
+
 }

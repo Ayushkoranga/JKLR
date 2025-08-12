@@ -17,7 +17,7 @@ public class VillageMasterService {
     public List<VillageMaster> getVillageBytehsil(long tehsil) {
         try {
            
-            List<VillageMaster> village =villageMasterRepository.findByTehId(tehsil);
+            List<VillageMaster> village =villageMasterRepository.findByTehIdOrderByVillNameEAsc(tehsil);
             return village;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting Tehsil");

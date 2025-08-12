@@ -36,51 +36,51 @@ import { DataTable } from "./admin/jamabandi/data-table";
 
 
 interface ServerData<T> {
-    data: T[];
-    total: number;
-    filteredTotal: number;
+  data: T[];
+  total: number;
+  filteredTotal: number;
 }
 
 
 async function getJamabandi({
-    pageIndex,
-    pageSize,
-    sorting,
-    filters,
-    selectedData,
-    globalFilter,
+  pageIndex,
+  pageSize,
+  sorting,
+  filters,
+  selectedData,
+  globalFilter,
 }: {
-    pageIndex: number;
-    pageSize: number;
-    sorting: SortingState;
-    filters: ColumnFiltersState;
-    selectedData:{
-      district:string,
-      tehsil:string,
-      village:string
-    }
-    globalFilter: string;
+  pageIndex: number;
+  pageSize: number;
+  sorting: SortingState;
+  filters: ColumnFiltersState;
+  selectedData: {
+    district: string,
+    tehsil: string,
+    village: string
+  }
+  globalFilter: string;
 }): Promise<ServerData<Jamabandi>> {
-    const params = {
-        page: pageIndex,
-        size: pageSize,
-        sortField: sorting[0]?.id || "id",
-        sortDirection: sorting[0]?.desc ? "DESC" : "ASC",
-        search: globalFilter || "",
-       status: filters.find((f) => f.id === "status")?.value || "",
-     //   filters:filters,
-     selectedData,
-        draw: 1,
-    };
+  const params = {
+    page: pageIndex,
+    size: pageSize,
+    sortField: sorting[0]?.id || "id",
+    sortDirection: sorting[0]?.desc ? "DESC" : "ASC",
+    search: globalFilter || "",
+    status: filters.find((f) => f.id === "status")?.value || "",
+    //   filters:filters,
+    selectedData,
+    draw: 1,
+  };
 
-    const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
-    const parsed = JSON.parse(await d(res.data))
-    // console.log('paresed-data ', parsed)
-    return {
-        data: parsed.data,
-        total: parsed.recordsTotal,
-        filteredTotal: parsed.recordsFiltered,
-    };
+  const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
+  const parsed = JSON.parse(await d(res.data))
+  // console.log('paresed-data ', parsed)
+  return {
+    data: parsed.data,
+    total: parsed.recordsTotal,
+    filteredTotal: parsed.recordsFiltered,
+  };
 };
 
 
@@ -146,6 +146,10 @@ const Admin = () => {
   })
 
   const { auth } = useAuth() as { auth: AuthType };
+  const roles = auth?.roles ?? []
+  const isTehsildar = roles.includes('ROLE_TEHSILDAR')
+
+   const [counts, setCounts] = useState({ total_count: 0, verified_count: 0 ,rejected_count:0,updated_count:0});
 
   // Access the dialog context
   const { setOpen } = useGenericDialog<unknown>()
@@ -209,45 +213,41 @@ const Admin = () => {
 
   const fetchLoggedInUser = async () => {
     try {
-     
+
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
       if (response?.status === 200) {
 
         const result = JSON.parse(await d(response.data))
-           console.log(result)
+          // console.log(result)
            if(result.roles[0].name=="ROLE_TEHSILDAR"){
 
+            const districtId = result.districtId?.toString() || "";
+            const tehsilId = result.tehsilId?.toString() || "";
+
+            setSelectedDistrict(districtId);
+            setSelectedTehsils(tehsilId)
+            fetchDistricts();
+            fetchTehsil(districtId);
+            fetchVillages(tehsilId);
+           
            }
 
-            const user=result.roles[0];
-           if (!user) return;
-           // Example: Replace with your actual restricted role names
-           const restrictedRoles = ["ROLE_TEHSILDAR"];
-         
-           if (restrictedRoles.includes(user.name)) {
-             // Prefill for restricted user
-            // const villageId = user.villageId?.toString() || "";
-             const districtId = result.districtId?.toString() || "";
-             const tehsilId = result.tehsilId?.toString() || "";
-         
-             console.log("districtId",result.districtId)
-             fetchTehsil(districtId)
-             fetchVillages(tehsilId);
+      }
+    } catch (error) {
+      console.error("Failed to fetch User:", error);
+    }
+  };
 
-            // setSelectedVillage(villageId);
-            // setFilters([{ id: "village", value: villageId }]);
-           } else {
-             // Clear for other roles
-             setSelectedData({
-               district: "",
-               tehsil: "",
-               village: ""
-             });
-         
-            // setSelectedVillage("");
-             setFilters([]);
-           }
-       // setVillages(result); // assuming response.data is an array
+  const jamabandiCount = async () => {
+    try {
+
+      const response = await axiosPrivate.post("/api/v1/get-jamabandi-count");
+      if (response?.status === 200) {
+
+        const result = JSON.parse(await d(response.data))
+           console.log(result)
+       
+           setCounts(result);
       }
     } catch (error) {
       console.error("Failed to fetch Tehsil:", error);
@@ -256,29 +256,30 @@ const Admin = () => {
 
 
 
+
   // For server-side
-    const [jamabandis, setJamabandis] = useState<Jamabandi[]>([]);
-    const [total, setTotal] = useState(0);
+  const [jamabandis, setJamabandis] = useState<Jamabandi[]>([]);
+  const [total, setTotal] = useState(0);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [filters, setFilters] = useState<ColumnFiltersState>([]);
+  const [globalFilter, setGlobalFilter] = useState("");
 
-    const [pageIndex, setPageIndex] = useState(0);
-    const [pageSize, setPageSize] = useState(10);
-    const [sorting, setSorting] = useState<SortingState>([]);
-    const [filters, setFilters] = useState<ColumnFiltersState>([]);
-    const [globalFilter, setGlobalFilter] = useState("");
 
-
-    // For server-side
-    useEffect(() => {
-      fetchLoggedInUser();
-      fetchDistricts();
-      if(selectedVillage){
-        getJamabandi({ pageIndex, pageSize, sorting, filters, globalFilter ,selectedData})
-            .then((res) => {
-                setJamabandis(res.data);
-                setTotal(res.total);
-            })
-          }
-    }, [pageIndex, pageSize, sorting, filters, globalFilter]);
+  // For server-side
+  useEffect(() => {
+    jamabandiCount();
+       fetchLoggedInUser();
+    fetchDistricts();
+    if (selectedVillage) {
+      getJamabandi({ pageIndex, pageSize, sorting, filters, globalFilter, selectedData })
+        .then((res) => {
+          setJamabandis(res.data);
+          setTotal(res.total);
+        })
+    }
+  }, [pageIndex, pageSize, sorting, filters, globalFilter]);
 
   return (
     <section>
@@ -325,7 +326,7 @@ const Admin = () => {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
-                    Total Revenue
+                    Total
                   </CardTitle>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -341,16 +342,14 @@ const Admin = () => {
                   </svg>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">$45,231.89</div>
-                  <p className="text-muted-foreground text-xs">
-                    +20.1% from last month
-                  </p>
+                  <div className="text-2xl font-bold">{counts?.total_count}</div>
+                 
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
-                    Subscriptions
+                    Verified
                   </CardTitle>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -368,15 +367,13 @@ const Admin = () => {
                   </svg>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">+2350</div>
-                  <p className="text-muted-foreground text-xs">
-                    +180.1% from last month
-                  </p>
+                  <div className="text-2xl font-bold">{counts?.verified_count}</div>
+              
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Sales</CardTitle>
+                  <CardTitle className="text-sm font-medium">Updated</CardTitle>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
@@ -392,16 +389,14 @@ const Admin = () => {
                   </svg>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">+12,234</div>
-                  <p className="text-muted-foreground text-xs">
-                    +19% from last month
-                  </p>
+                  <div className="text-2xl font-bold">{counts?.updated_count}</div>
+               
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
-                    Active Now
+                   Rejected
                   </CardTitle>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -417,10 +412,8 @@ const Admin = () => {
                   </svg>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">+573</div>
-                  <p className="text-muted-foreground text-xs">
-                    +201 since last hour
-                  </p>
+                  <div className="text-2xl font-bold">{counts?.rejected_count}</div>
+                 
                 </CardContent>
               </Card>
             </div>
@@ -442,11 +435,10 @@ const Admin = () => {
                           value={selectedDistrict}
                           onValueChange={(value) => {
                             setSelectedDistrict(value); // store selected district
-                            // setSelectedData(previous => {
-                            //   return { ...previous, district: value }
-                            // })
-                            fetchTehsil(value); // optional
+                            fetchTehsil(value); 
+                            
                           }}
+                           disabled={isTehsildar}
                         >
                           <SelectTrigger className="w-48">
                             <SelectValue placeholder="Select District" />
@@ -474,6 +466,7 @@ const Admin = () => {
                             // })
                             fetchVillages(value);
                           }}
+                           disabled={isTehsildar}
                         >
                           <SelectTrigger className="w-48">
                             <SelectValue placeholder="Select Tehsil" />
@@ -501,14 +494,14 @@ const Admin = () => {
                             setFilters((oldFilters) => {
                               // Always work with an array
                               const currentFilters = Array.isArray(oldFilters) ? oldFilters : [];
-                            
+
                               // Remove any existing village filter
                               const withoutVillage = currentFilters.filter(f => f.id !== "village");
-                            
+
                               // Add the new one
                               return [...withoutVillage, { id: "village", value }];
                             });
-                            
+
 
 
                           }}
@@ -534,29 +527,29 @@ const Admin = () => {
 
                     <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                       {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
-                       
-                                  {selectedVillage &&   <DataTable
-                                          columns={jamabandiColumns}
-                                          data={jamabandis}
-                                          pageCount={Math.ceil(total / pageSize)}
-                                          totalRows={total}
-                                          state={{ sorting, columnFilters: filters, globalFilter }}
-                                          onSortingChange={setSorting}
-                                          onColumnFiltersChange={setFilters}
-                                          onGlobalFilterChange={setGlobalFilter}
-                                          manualPagination
-                                          manualSorting
-                                          manualFiltering
-                                          pageIndex={pageIndex}
-                                          pageSize={pageSize}
-                                          onPaginationChange={({ pageIndex, pageSize }) => {
-                                              setPageIndex(pageIndex);
-                                              setPageSize(pageSize);
-                                          }}
-                                      />
-                                        }
-                                      
-                                
+
+                      {selectedVillage && <DataTable
+                        columns={jamabandiColumns}
+                        data={jamabandis}
+                        pageCount={Math.ceil(total / pageSize)}
+                        totalRows={total}
+                        state={{ sorting, columnFilters: filters, globalFilter }}
+                        onSortingChange={setSorting}
+                        onColumnFiltersChange={setFilters}
+                        onGlobalFilterChange={setGlobalFilter}
+                        manualPagination
+                        manualSorting
+                        manualFiltering
+                        pageIndex={pageIndex}
+                        pageSize={pageSize}
+                        onPaginationChange={({ pageIndex, pageSize }) => {
+                          setPageIndex(pageIndex);
+                          setPageSize(pageSize);
+                        }}
+                      />
+                      }
+
+
                     </div>
                   </Main>
 
