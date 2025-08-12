@@ -42,17 +42,25 @@ interface ServerData {
   columns: string[]
 }
 
+export type Filter = {
+  district: string,
+  tehsil: string
+  village: string
+}
+
 interface DataTableProps {
   fetchData: (params: {
     pageIndex: number
     pageSize: number
     sorting: SortingState
-    filters: ColumnFiltersState
+    filters: Filter
     globalFilter: string // ✅ add this
+
   }) => Promise<ServerData>
+  testFilter: Filter
 }
 
-export function ServerSideDataTable({ fetchData }: DataTableProps) {
+export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
   const [data, setData] = useState<unknown[]>([])
   const [total, setTotal] = useState(0)
   const [columns, setColumns] = useState<ColumnDef<unknown>[]>([])
@@ -72,7 +80,7 @@ export function ServerSideDataTable({ fetchData }: DataTableProps) {
       pageIndex,
       pageSize,
       sorting,
-      filters: columnFilters,
+      filters: testFilter,
       globalFilter, // ✅ pass it
     }).then((res) => {
       setData(res.data)
@@ -81,12 +89,12 @@ export function ServerSideDataTable({ fetchData }: DataTableProps) {
       if (res.columns?.length) {
         const generatedColumns: ColumnDef<unknown>[] = res.columns.map((col) => ({
           accessorKey: col,
-         header: ({ column }) => (
-      <DataTableColumnHeader
-        column={column}
-        title={col.charAt(0).toUpperCase() + col.slice(1)} // Capitalize column name
-      />
-    ),
+          header: ({ column }) => (
+            <DataTableColumnHeader
+              column={column}
+              title={col.charAt(0).toUpperCase() + col.slice(1)} // Capitalize column name
+            />
+          ),
           cell: (info) => String(info.getValue() ?? ""),
         }))
 
@@ -135,7 +143,7 @@ export function ServerSideDataTable({ fetchData }: DataTableProps) {
         setColumns(generatedColumns)
       }
     })
-  }, [pageIndex, pageSize, sorting, columnFilters, globalFilter, fetchData, setCurrentRow, setOpen])
+  }, [pageIndex, pageSize, sorting, columnFilters, testFilter, globalFilter, fetchData, setCurrentRow, setOpen])
 
   const table = useReactTable({
     data,

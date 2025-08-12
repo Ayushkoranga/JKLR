@@ -16,7 +16,7 @@ export default function CommonDt() {
 
     // Dynamic button configuration
     const buttons = [
-        { label: "Invite User", icon: <IconMailPlus size={18} />, variant: "outline", action: "invite" },
+        // { label: "Invite User", icon: <IconMailPlus size={18} />, variant: "outline", action: "invite" },
         { label: "Add User", icon: <IconUserPlus size={18} />, variant: "default", action: "add" },
     ]
 

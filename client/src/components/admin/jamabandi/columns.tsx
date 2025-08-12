@@ -16,169 +16,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { DataTableColumnHeader } from "./data-table-column-header"
 
-
-
-export type Payment = {
-    id: string
-    amount: number
-    status: "pending" | "processing" | "success" | "failed"
-    email: string
-}
-
-export const paymentColumns: ColumnDef<Payment>[] = [
-    {
-        accessorKey: "sno",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="S.No." />
-        ),
-        cell: ({ row }) => row.index + 1,
-        sortingFn: (rowA, rowB) => rowA.index - rowB.index,
-    },
-    {
-        accessorKey: "id",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="ID" />
-        ),
-    },
-    {
-        accessorKey: "status",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Status" />
-        ),
-    },
-    {
-        accessorKey: "email",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Email" />
-        ),
-    },
-    {
-        accessorKey: "amount",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Amount" />
-        ),
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("amount"))
-            const formatted = new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
-            }).format(amount)
-
-            return <div className="font-medium">{formatted}</div>
-        },
-    },
-    {
-        id: "actions",
-        header: () => <div className="font-medium">Action</div>,
-        cell: ({ row }) => {
-            const payment = row.original
-
-            return (
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                            <span className="sr-only">Open menu</span>
-                            <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem
-                            onClick={() => navigator.clipboard.writeText(payment.id)}
-                        >
-                            Copy payment ID
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem>View customer</DropdownMenuItem>
-                        <DropdownMenuItem>View payment details</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            )
-        },
-    },
-]
-
-export type User = {
-    id: string
-    amount: number
-    status: "pending" | "processing" | "success" | "failed"
-    email: string
-}
-
-export const userColumns: ColumnDef<User>[] = [
-    {
-        accessorKey: "sno",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="S.No." />
-        ),
-        cell: ({ row }) => row.index + 1,
-        sortingFn: (rowA, rowB) => rowA.index - rowB.index,
-    },
-    {
-        accessorKey: "id",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="ID" />
-        ),
-    },
-    {
-        accessorKey: "status",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Status" />
-        ),
-    },
-    {
-        accessorKey: "email",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Email" />
-        ),
-    },
-    {
-        accessorKey: "amount",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Amount" />
-        ),
-        cell: ({ row }) => {
-            const amount = parseFloat(row.getValue("amount"))
-            const formatted = new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
-            }).format(amount)
-
-            return <div className="font-medium">{formatted}</div>
-        },
-    },
-    {
-        id: "actions",
-        header: () => <div className="font-medium">Action</div>,
-        cell: ({ row }) => {
-            const payment = row.original
-
-            return (
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                            <span className="sr-only">Open menu</span>
-                            <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem
-                            onClick={() => navigator.clipboard.writeText(payment.id)}
-                        >
-                            Copy payment ID
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem>View customer</DropdownMenuItem>
-                        <DropdownMenuItem>View payment details</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            )
-        },
-    },
-]
-
-
 export type Jamabandi = {
     id: string
     khewat_no: string
@@ -202,78 +39,243 @@ export type Jamabandi = {
 
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
-    {
-        accessorKey: "sno",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="S.No." />
-        ),
-        cell: ({ row, table }) => {
-            const pageIndex = table.getState().pagination.pageIndex; // current page
-            const pageSize = table.getState().pagination.pageSize;
-            return row.index + 1 + pageIndex * pageSize;
-        },
-        // enableSorting: false, // disable sorting for serial number
-        // enableColumnFilter: false,
-    },
-    {
+    // {
+    //     accessorKey: "sno",
+    //     header: ({ column }) => (
+    //         <DataTableColumnHeader column={column} title="S.No." />
+    //     ),
+    //     cell: ({ row, table }) => {
+    //         const pageIndex = table.getState().pagination.pageIndex; // current page
+    //         const pageSize = table.getState().pagination.pageSize;
+    //         return row.index + 1 + pageIndex * pageSize;
+    //     },
+    //     // enableSorting: false, // disable sorting for serial number
+    //     // enableColumnFilter: false,
+    // },
+
+     {
         accessorKey: "id",
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="ID" />
         ),
     },
+
+    //   {
+    //     id: "remarks",
+    //     header: ({ column }) => (
+    //         <DataTableColumnHeader column={column} title="Remarks" />
+    //     ),
+    //     cell: () => {
+    //         return "";
+    //     },
+    // },
+
+  {
+  header: "١٢", // Top-level group
+  columns: [
     {
-        accessorKey: "khewat_no",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Khewat No" />
-        ),
+      header: "Remarks", // Second-level group
+      columns: [
+        {
+          id: "remarks", // Actual data field
+          cell: () => "",
+        },
+      ],
     },
+  ],
+},
+
+
+
+      {
+        header: "١١",
+        columns: [
+          {
+            header: "Reference Mutation Type",
+            columns: [
+              { accessorKey: "mutation_type_list", header: "Type" },
+              { accessorKey: "mutation_no_list", header: "Number" },
+            ],
+          },
+        ],
+      },
+
+
+
+     {
+  header: "١٠", // Top-level group
+  columns: [
     {
-        accessorKey: "owner_str",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Owners" />
-        ),
-        cell: ({ row }) => <div className="whitespace-pre-wrap">{row.getValue("owner_str")}</div>,
+      header: "Demand & Assets", // Second-level group
+      columns: [
+        {
+          id: "demand&Assets", // Actual data field
+          cell: () => "",
+        },
+      ],
     },
+  ],
+},
+
+
+
+         {
+  header: "٩", // Top-level group
+  columns: [
     {
-        accessorKey: "khata_no",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Khata No / Area" />
-        ),
-        cell: ({ row }) => <div className="whitespace-pre-wrap">{row.getValue("khata_no")}</div>,
+      header: "Rent Paid By Tenant", // Second-level group
+      columns: [
+        {
+          id: "demand&rentPaidByTenant", // Actual data field
+          cell: () => "",
+        },
+      ],
     },
+  ],
+},
+
+
+
+
+      {
+        header: "٨",
+        columns: [
+          {
+            header: "Area With Type",
+            columns: [
+              { accessorKey: "qism_zameen", header: "Qism Zameen" },
+              { accessorKey: "area_marla", header: "Marla" },
+              { accessorKey: "area_kanal", header: "Kanal" },
+            ],
+          },
+        ],
+      },
+
+
+      {
+        header: "٧",
+        columns: [
+          {
+            header: "Khasra No. & Field Name",
+            columns: [
+              { accessorKey: "khasra_no", header: "New" },
+              { accessorKey: "old_khasra_no", header: "Old" },
+            ],
+          },
+        ],
+      },
+
+
+
+     {
+  header: "٦", // Top-level group
+  columns: [
     {
-        accessorKey: "khasra_no",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Khasra No" />
-        ),
+      header: "Irrigation Source", // Second-level group
+      columns: [
+        {
+         accessorKey: "irrigation_source", header: "",
+        },
+      ],
     },
+  ],
+},
+
+   
+
+
+   {
+  header: "٥", // Top-level group
+  columns: [
     {
-        accessorKey: "area_kanal",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Area (Kanal)" />
-        ),
+      header: "Cultivator Name", // Second-level group
+      columns: [
+        {
+         accessorKey: "kast_str", header: "",
+        
+        },
+      ],
     },
+  ],
+},
+
+
+
+   {
+  header: "٤", // Top-level group
+  columns: [
     {
-        accessorKey: "area_marla",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Area (Marla)" />
-        ),
+      header: "Owners Name", // Second-level group
+      columns: [
+        {
+         accessorKey: "owner_str", header: "",
+        
+        },
+      ],
     },
+  ],
+},
+
+
+     {
+  header: "٣", // Top-level group
+  columns: [
     {
-        accessorKey: "qism_zameen",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Land Type" />
-        ),
+      header: "Name Of Patti With Name Numberdar", // Second-level group
+      columns: [
+        {
+         accessorKey: "taraf_patti_nm", header: "",
+        
+        },
+      ],
     },
+  ],
+},
+
+
+
+        {
+  header: "٢", // Top-level group
+  columns: [
     {
-        accessorKey: "mutation_type_list",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Mutation Type" />
-        ),
+      header: "Khata No", // Second-level group
+      columns: [
+        {
+         accessorKey: "khata_no", header: "",
+        
+        },
+      ],
     },
+  ],
+},
+
+
+
+      {
+  header: "١", // Top-level group
+  columns: [
     {
-        id: "actions",
-        header: () => <div className="font-medium">Action</div>,
+      header: "Khewat No", // Second-level group
+      columns: [
+        {
+         accessorKey: "khewat_no", header: "",
+        
+        },
+      ],
+    },
+  ],
+},
+
+
+    {
+  header: " ", // Top-level group
+  columns: [
+    {
+      header: "Action", // Second-level group
+      columns: [
+        {
+         id: "actions",
+        header: () => <div className="font-medium"></div>,
         cell: ({ row }) => {
             const record = row.original
 
@@ -299,5 +301,13 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                 </DropdownMenu>
             )
         },
+        
+        },
+      ],
     },
+  ],
+},
+
+   
+   
 ]

@@ -94,7 +94,7 @@ export function DataTable<TData, TValue>({
     manualSorting = true,
     manualFiltering = true,
 }: DataTableProps<TData, TValue>) {
-    const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+    const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({ id: false});
     const [search, setSearch] = React.useState(state.globalFilter ?? "");
 
     // ✅ Debounce search value
@@ -212,7 +212,7 @@ export function DataTable<TData, TValue>({
                 />
 
                 {/* Export Buttons */}
-                <div className="flex space-x-2">
+                {/* <div className="flex space-x-2">
                     <Button variant="outline" size="sm" onClick={handleExportExcel}>
                         Export Excel
                     </Button>
@@ -222,7 +222,7 @@ export function DataTable<TData, TValue>({
                     <Button variant="outline" size="sm" onClick={handlePrint}>
                         Print
                     </Button>
-                </div>
+                </div> */}
 
                 {/* Column Visibility Toggle */}
                 <DropdownMenu>
@@ -253,42 +253,71 @@ export function DataTable<TData, TValue>({
             </div>
 
             {/* Table */}
-            <div className="overflow-hidden rounded-md border">
-                <Table>
-                    <TableHeader>
-                        {table.getHeaderGroups().map((headerGroup) => (
-                            <TableRow key={headerGroup.id}>
-                                {headerGroup.headers.map((header) => (
-                                    <TableHead key={header.id}>
-                                        {header.isPlaceholder
-                                            ? null
-                                            : flexRender(header.column.columnDef.header, header.getContext())}
-                                    </TableHead>
-                                ))}
-                            </TableRow>
-                        ))}
-                    </TableHeader>
-                    <TableBody>
-                        {table.getRowModel().rows?.length ? (
-                            table.getRowModel().rows.map((row) => (
-                                <TableRow key={row.id}>
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id}>
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))
-                        ) : (
-                            <TableRow>
-                                <TableCell colSpan={columns.length} className="text-center">
-                                    No results.
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
+         <section className="dynamic-table">
+  <div className="container-fluid">
+    <div className="overflow-x-auto">
+      <table
+        className="min-w-full border border-gray-300 dark:border-gray-700 border-collapse"
+        cellPadding="5"
+      >
+        <thead className="bg-gray-100 dark:bg-gray-800">
+          {table.getHeaderGroups().map((headerGroup) => (
+            <tr key={headerGroup.id}>
+              {headerGroup.headers.map((header) => (
+                <th
+                  key={header.id}
+                  colSpan={header.colSpan}
+                  className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-left text-gray-900 dark:text-gray-100"
+                >
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                </th>
+              ))}
+            </tr>
+          ))}
+        </thead>
+        <tbody>
+          {table.getRowModel().rows?.length ? (
+            table.getRowModel().rows.map((row, idx) => (
+              <tr
+                key={row.id}
+                className={
+                  idx % 2 === 0
+                    ? "bg-white dark:bg-gray-900"
+                    : "bg-gray-50 dark:bg-gray-800"
+                }
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <td
+                    key={cell.id}
+                    className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-gray-900 dark:text-gray-100"
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td
+                colSpan={columns.length}
+                className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-center text-gray-900 dark:text-gray-100"
+              >
+                No results.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
 
             {/* Pagination */}
             <div className="space-x-2 py-4">

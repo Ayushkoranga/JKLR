@@ -43,7 +43,7 @@ const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
         {
           name: 'Admin',
           logo: Command,
-          plan: 'Vite + ShadcnUI',
+          plan: 'Revenue Dashboard',
         },
       ]
     : []),
@@ -58,16 +58,16 @@ const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
       ]
     : []),
 
-  {
-    name: 'Acme Inc',
-    logo: GalleryVerticalEnd,
-    plan: 'Enterprise',
-  },
-  {
-    name: 'Acme Corp.',
-    logo: AudioWaveform,
-    plan: 'Startup',
-  },
+  // {
+  //   name: 'Acme Inc',
+  //   logo: GalleryVerticalEnd,
+  //   plan: 'Enterprise',
+  // },
+  // {
+  //   name: 'Acme Corp.',
+  //   logo: AudioWaveform,
+  //   plan: 'Startup',
+  // },
 ]
 
 }
@@ -103,25 +103,25 @@ const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
                 url: url2,
                 icon: IconUsers,
               },
-              {
-                title: 'View Jamabandi',
-                url: url5,
-                icon: IconUsers,
-              },
+              // {
+              //   title: 'View Jamabandi',
+              //   url: url5,
+              //   icon: IconUsers,
+              // },
             ]
             : []),
             
-          {
-            title: 'Tasks',
-            url: url3,
-            icon: IconChecklist,
-          },
-          {
-            title: 'Chats',
-            url: url4,
-            badge: '3',
-            icon: IconMessages,
-          },
+          // {
+          //   title: 'Tasks',
+          //   url: url3,
+          //   icon: IconChecklist,
+          // },
+          // {
+          //   title: 'Chats',
+          //   url: url4,
+          //   badge: '3',
+          //   icon: IconMessages,
+          // },
 
         ],
       },

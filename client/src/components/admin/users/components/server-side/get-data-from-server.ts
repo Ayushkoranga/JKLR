@@ -1,6 +1,7 @@
 import axios, { axiosPrivate } from "@/axios/axios"
 import { d, e } from "@/components/utils/crypto"
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table"
+import type { Filter } from "./server-side-data-table"
 
 interface ServerData {
     data: unknown[]
@@ -12,13 +13,12 @@ export const fetchUsersFromServer = async ({
     pageIndex,
     pageSize,
     sorting,
-    filters,
     globalFilter, // ✅
 }: {
     pageIndex: number
     pageSize: number
     sorting: SortingState
-    filters: ColumnFiltersState
+    filters: Filter
     globalFilter: string // ✅
 }): Promise<ServerData> => {
     const body = {
@@ -31,7 +31,10 @@ export const fetchUsersFromServer = async ({
         search: globalFilter || "",
 
         // Still support column-based filters like status
-        status: filters.find((f) => f.id === "status")?.value || "",
+        filter: {
+            district:"",
+            tehsil:""
+        },
 
         draw: 1,
     }
@@ -46,8 +49,6 @@ export const fetchUsersFromServer = async ({
     }
 }
 
-
-
 export const fetchJamabandi = async ({
     pageIndex,
     pageSize,
@@ -58,7 +59,7 @@ export const fetchJamabandi = async ({
     pageIndex: number
     pageSize: number
     sorting: SortingState
-    filters: ColumnFiltersState
+    filters: Filter
     globalFilter: string // ✅
 }): Promise<ServerData> => {
     const body = {
@@ -71,8 +72,7 @@ export const fetchJamabandi = async ({
         search: globalFilter || "",
 
         // Still support column-based filters like status
-        status: filters.find((f) => f.id === "status")?.value || "",
-
+        filter: filters,
         draw: 1,
     }
 
