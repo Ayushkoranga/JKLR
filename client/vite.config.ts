@@ -30,6 +30,7 @@ export default defineConfig(({ command }) => {
   }
 
   return {
+    base: '/jklr',
     plugins,
     resolve: {
       alias: {

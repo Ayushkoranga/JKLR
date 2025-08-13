@@ -1,14 +1,20 @@
 import useAuth from "../../hooks/useAuth";
 import useInput from "../../hooks/useInput";
 import useToggle from "../../hooks/useToggle";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useRef, useState, useEffect, type FormEvent } from "react";
 import axios, { setupAxiosPrivate } from "../../axios/axios";
 import { d, e } from "../utils/crypto";
 import type { AuthType } from "../../context/AuthProvider";
 import { toast } from "sonner";
 import DocumentTitle from "../DocumentTitle";
-import OuterHeader from "../header/OuterHeader";
+
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "@/components/ui/input-otp"
 
 import {
   Card,
@@ -176,6 +182,15 @@ const Login = () => {
     }
   }, [step, resendTimer]);
 
+
+  const autoOtpSubmissionRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (otp.length === 6) {
+      autoOtpSubmissionRef.current?.requestSubmit();
+    }
+  }, [otp]);
+
   return (
     <>
       <DocumentTitle title="Login" />
@@ -213,9 +228,34 @@ const Login = () => {
               )}
 
               {step === "otp" && (
-                <form onSubmit={handleOtpSubmit}>
-                  <input type="text" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="Enter OTP" required className="w-full px-3 py-2 border text-black border-gray-800 rounded-md mb-3 dark:text-white" />
-                  <button type="submit" className="w-full py-2 text-white font-bold rounded-md bg-purple-600 hover:bg-purple-700">Verify OTP & Login</button>
+                <form ref={autoOtpSubmissionRef} onSubmit={handleOtpSubmit} className="w-full">
+                  <InputOTP
+                    maxLength={6}
+                    value={otp}
+                     onChange={(value) => setOtp(value.replace(/\D/g, ""))}
+                    containerClassName="w-full py-2 mb-2"
+                  >
+                    <InputOTPGroup className="w-full flex justify-between">
+                      <InputOTPSlot index={0} className="flex-1 text-center" inputMode="numeric" />
+                      <InputOTPSlot index={1} className="flex-1 text-center" inputMode="numeric" />
+                      <InputOTPSlot index={2} className="flex-1 text-center" inputMode="numeric" />
+                    </InputOTPGroup>
+                    <InputOTPSeparator className="my-2" />
+                    <InputOTPGroup className="w-full flex justify-between">
+                      <InputOTPSlot index={3} className="flex-1 text-center" inputMode="numeric" />
+                      <InputOTPSlot index={4} className="flex-1 text-center" inputMode="numeric" />
+                      <InputOTPSlot index={5} className="flex-1 text-center" inputMode="numeric" />
+                    </InputOTPGroup>
+                  </InputOTP>
+
+                  <button
+                    type="submit"
+                    className="w-full py-2 text-white font-bold rounded-md bg-purple-600 hover:bg-purple-700"
+                    disabled={otp.length !== 6}
+                  >
+                    Verify OTP & Login
+                  </button>
+
                   <div className="text-sm text-black mt-2 dark:text-white">
                     {!canResend ? (
                       <p>Resend OTP in {resendTimer}s</p>
@@ -232,6 +272,7 @@ const Login = () => {
                 </form>
               )}
 
+
               <div className="inline-flex items-center mt-3">
                 <label className="relative flex cursor-pointer items-center" htmlFor="check-2">
                   <input type="checkbox"
@@ -247,10 +288,10 @@ const Login = () => {
                 <label className="ml-2 cursor-pointer text-sm text-slate-600" htmlFor="check-2"> Remember Me </label>
               </div>
 
-              <p className="mt-4 text-black flex justify-center dark:text-white text-sm">
+              {/* <p className="mt-4 text-black flex justify-center dark:text-white text-sm">
                 Don&apos;t have an account?
                 <Link to="/register" className="text-blue-500 font-semibold hover:underline ml-1">Sign Up</Link>
-              </p>
+              </p> */}
 
             </CardContent>
             <CardFooter>

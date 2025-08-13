@@ -57,7 +57,7 @@ function App() {
               </Route>
               <Route
                 element={
-                  <RequireAuth allowedRoles={[ROLES.USER, ROLES.ADMIN]} />
+                  <RequireAuth allowedRoles={[ROLES.USER, ROLES.ADMIN, ROLES.TEHSILDAR]} />
                 }
               >
                 {/* <Route path="profile" element={<Profile />} /> */}

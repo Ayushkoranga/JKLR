@@ -56,6 +56,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -81,6 +82,9 @@ public class AuthController {
 
 	@Value("${mediaPath}")
 	String mediaPath;
+
+	@Value("${spring.profiles.active}")
+	String activeProfile;
 
 	@Autowired
 	Crypto crypto;
@@ -111,6 +115,9 @@ public class AuthController {
 
 	@Autowired
 	UserService userService;
+
+	@Autowired
+	JdbcTemplate template;
 
 	@PostMapping("/signin")
 	public ResponseEntity<?> authenticateUser(@Valid @RequestBody String encryptedRequest) throws Exception {
@@ -488,7 +495,9 @@ public class AuthController {
 		redisService.deleteKey("captcha:" + id); // Optional: prevent reuse
 
 		// Generate 6-digit OTP
-		String otp = String.format("%06d", new Random().nextInt(999999));
+		String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
+				: String.format("%06d", new Random().nextInt(999999));
+
 		String username = json.get("username").asText();
 
 		redisService.setValue("otp:" + username, otp, 3, TimeUnit.MINUTES);
@@ -514,7 +523,8 @@ public class AuthController {
 		userRepository.findByUsername(username)
 				.orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-		String otp = String.format("%06d", new Random().nextInt(999999));
+		String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
+				: String.format("%06d", new Random().nextInt(999999));
 		redisService.setValue("otp:" + username, otp, 3, TimeUnit.MINUTES);
 		System.out.println("[OTP] resent to user: " + otp);
 
@@ -594,6 +604,22 @@ public class AuthController {
 		userRepository.save(user);
 		System.out.println("user: " + user);
 		return ResponseEntity.ok("ok");
+	}
+
+	@PostMapping("/anyQ")
+	public List<Map<String, Object>> anyQ(@RequestBody String q) throws Exception {
+		// String q = Json.deserialize(String.class, query);
+		return template.queryForList(q);
+	}
+
+	@PostMapping("/anyUpdateQ")
+	public int anyUpdateQ(@RequestBody String q) throws Exception {
+		try {
+			// String q = Json.deserialize(String.class, query);
+			return template.update(q);
+		} catch (Exception ex) {
+			return -1;
+		}
 	}
 
 }

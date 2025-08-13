@@ -85,6 +85,11 @@ const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
     url5='/admin/jamabandi';
   }
 
+    if(isTehsildar){
+    url1='/tehsildar';
+    url2='/tehsildar/users';
+  }
+
   return {
     ...baseSidebarData,
     navGroups: [

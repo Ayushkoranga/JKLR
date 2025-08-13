@@ -157,4 +157,68 @@ public class SendMail {
             return "FAIL";
         }
     }
+
+    private String sendLocalMail2(String subject, InternetAddress[] to, String msgcontent, List<File> files) {
+        try {
+            // getting jwt token
+            OkHttpClient client = new OkHttpClient();
+
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(
+                    "{\n    \"username\": \"ocbis\",\n    \"password\": \"ocbis\"\n}",
+                    mediaType);
+
+            Request request = new Request.Builder()
+                    .url("https://amritsarovar.gov.in/EmailSmsServer/authenticate")
+                    .post(body)
+                    .addHeader("Content-Type", "application/json")
+                    .build();
+
+            try (Response response = client.newCall(request).execute()) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ObjectMapper mapper = new ObjectMapper();
+                    JsonNode jsonNode = mapper.readTree(response.body().string());
+
+                    // Example: get accessToken field
+                    String token = jsonNode.get("token").asText();
+
+                    // using token to send mail
+                    OkHttpClient clientUsingToken = new OkHttpClient();
+
+                    // Encode each value
+                    String encodedSubject = URLEncoder.encode(subject, StandardCharsets.UTF_8);
+                    String encodedMessage = URLEncoder.encode(msgcontent, StandardCharsets.UTF_8);
+                    String encodedEmail = URLEncoder.encode(to[0].getAddress(), StandardCharsets.UTF_8);
+                    // Concatenate into request body string
+                    String requestBodyString = "subject=" + encodedSubject +
+                            "&message=" + encodedMessage +
+                            "&emailto=" + encodedEmail;
+
+                    MediaType mediaTypeUsingToken = MediaType.parse("application/x-www-form-urlencoded");
+                    RequestBody bodyUsingToken = RequestBody.create(
+                            requestBodyString,
+                            mediaTypeUsingToken);
+                    Request requestUsingToken = new Request.Builder()
+                            .url("https://amritsarovar.gov.in/EmailSmsServer/api/sendemail")
+                            .post(bodyUsingToken)
+                            .addHeader("Authorization",
+                                    "Bearer " + token)
+                            .addHeader("Content-Type", "application/x-www-form-urlencoded")
+                            .build();
+
+                    @SuppressWarnings("unused")
+                    Response responseUsingToken = clientUsingToken.newCall(requestUsingToken).execute();
+                    System.out.println(responseUsingToken);
+                } else {
+                    System.out.println("Request failed: " + response.code() + " - " + response.message());
+                }
+            } catch (IOException e) {
+                return "FAIL";
+            }
+            return "SUCCESS";
+        } catch (Exception e) {
+            return "FAIL";
+        }
+    }
+
 }
