@@ -41,4 +41,6 @@ public class JamabandiSummaryDto {
     // Mutation Aggregation
     private String mutation_no_list; // e.g., "101,102"
     private String mutation_type_list; // e.g., "Sale, Gift"
+    private String khewatId;
+    private String khataId;
 }

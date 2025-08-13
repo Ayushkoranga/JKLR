@@ -1,5 +1,6 @@
 package org.bisag.JKRevenue.services;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -13,7 +14,12 @@ import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
 import org.bisag.JKRevenue.models.jamabandi.JkVillage;
+import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
+import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
+import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
+import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
+import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -30,6 +36,18 @@ public class JmKhasraDetailService {
 
     @Autowired
     JkVillageService jkVillageService;
+
+    @Autowired
+    JmKhewatDetailService jmKhewatDetailService;
+
+    @Autowired
+    JmKhewatKhataService jmKhewatKhataService;
+
+    @Autowired
+    JmKhewatDetailRepository jmKhewatDetailRepository;
+
+    @Autowired
+    JmKhewatKhataRepository jmKhewatKhataRepository;
 
  public Map<String, Object> getJamabandi(JsonNode json) {
         Map<String, Object> response = new HashMap<>();
@@ -96,6 +114,51 @@ public class JmKhasraDetailService {
             throw new RuntimeException("Error getting data");
         }
     }
+
+
+
+ public Map<String, Object> updateJamabandi(JsonNode json, User user) {
+    try {
+          
+
+        JsonNode jamabandi=json.get("jamabandi");
+
+        String khasraId=jamabandi.get("id").asText();
+        String khewatId=jamabandi.get("khewatId").asText();
+        String khataId=jamabandi.get("khataId").asText();
+
+        JmKhasraDetail jmKhasra=jmKhasraDetailRepository.findByKhasraId(khasraId);
+        JmKhewatDetail jmKhewat=jmKhewatDetailService.findByKhewatId(khewatId);
+        JmKhewatKhata  jmKhata=jmKhewatKhataService.findByKhKhataId(khataId);
+
+        BigDecimal kanal = new BigDecimal(jamabandi.get("area_kanal").asText());
+        BigDecimal marla = new BigDecimal(jamabandi.get("area_marla").asText());
+
+
+        jmKhasra.setKhasraNo(jamabandi.get("khasra_no").asText());
+        jmKhasra.setAreaKanal(kanal);
+        jmKhasra.setAreaMarla(marla);
+       // jmKhasra.setStatus("khataId");
+      
+        jmKhewat.setKhewatNo(jamabandi.get("khewat_no").asText());
+        jmKhewat.setOwnerStr(jamabandi.get("owner_str").asText());
+
+        jmKhata.setKhataNo(jamabandi.get("khewat_no").asText());
+        jmKhata.setKastStr(jamabandi.get("kast_str").asText());
+
+        jmKhasraDetailRepository.save(jmKhasra);
+        jmKhewatDetailRepository.save(jmKhewat);
+        jmKhewatKhataRepository.save(jmKhata);
+
+
+
+      //  System.out.println("jmKhasra  "+jmKhasra+" jmKhewat"+jmKhewat+"  jmKhata "+jmKhata);
+           Map<String, Object> jamabandiCount =null;
+            return jamabandiCount;
+        } catch (Exception ex) {
+            throw new RuntimeException("Error getting data");
+        }
+ }
 
 
 }

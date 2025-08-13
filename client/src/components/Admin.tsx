@@ -34,6 +34,10 @@ import { d, e } from "./utils/crypto";
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table"
 import { jamabandiColumns, type Jamabandi } from "./admin/jamabandi/columns";
 import { DataTable } from "./admin/jamabandi/data-table";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
+import { Button } from "./ui/button";
 
 
 interface ServerData<T> {
@@ -42,6 +46,7 @@ interface ServerData<T> {
   filteredTotal: number;
 }
 
+  // const [formData, setFormData] = useState({})
 
 async function getJamabandi({
   pageIndex,
@@ -74,9 +79,10 @@ async function getJamabandi({
     draw: 1,
   };
 
+
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data))
-  // console.log('paresed-data ', parsed)
+   console.log('paresed-data ', parsed)
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -85,32 +91,32 @@ async function getJamabandi({
 };
 
 
-const topNav = [
-  {
-    title: "Overview",
-    href: "dashboard/overview",
-    isActive: true,
-    disabled: false,
-  },
-  {
-    title: "Customers",
-    href: "dashboard/customers",
-    isActive: false,
-    disabled: true,
-  },
-  {
-    title: "Products",
-    href: "dashboard/products",
-    isActive: false,
-    disabled: true,
-  },
-  {
-    title: "Settings",
-    href: "dashboard/settings",
-    isActive: false,
-    disabled: true,
-  },
-];
+// const topNav = [
+//   {
+//     title: "Overview",
+//     href: "dashboard/overview",
+//     isActive: true,
+//     disabled: false,
+//   },
+//   {
+//     title: "Customers",
+//     href: "dashboard/customers",
+//     isActive: false,
+//     disabled: true,
+//   },
+//   {
+//     title: "Products",
+//     href: "dashboard/products",
+//     isActive: false,
+//     disabled: true,
+//   },
+//   {
+//     title: "Settings",
+//     href: "dashboard/settings",
+//     isActive: false,
+//     disabled: true,
+//   },
+// ];
 
 
 
@@ -203,6 +209,7 @@ const Admin = () => {
     }
   };
 
+  
 
 
   const fetchTehsil = async (disrictId: string) => {
@@ -273,8 +280,6 @@ const Admin = () => {
       if (response?.status === 200) {
 
         const result = JSON.parse(await d(response.data))
-        console.log(result)
-
         setCounts(result);
       }
     } catch (error) {
@@ -294,6 +299,7 @@ const Admin = () => {
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
 
+ 
 
   // For server-side
   useEffect(() => {
@@ -308,6 +314,9 @@ const Admin = () => {
         })
     }
   }, [pageIndex, pageSize, sorting, filters, globalFilter]);
+
+ 
+  
 
   return (
     <section>
@@ -585,6 +594,71 @@ const Admin = () => {
                   </Main>
 
 
+
+
+ {/* Dialog box */}
+                 {/* <Dialog open={open} onOpenChange={setOpen}>
+                  <DialogContent className="max-w-4xl">
+                    <DialogHeader>
+                      <DialogTitle>Record Details</DialogTitle>
+                      <DialogDescription>
+                        Editing details for record ID: {record.id}
+                      </DialogDescription>
+                    </DialogHeader>
+
+
+
+                    <form className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <Input name="khewatNo" value={formData.khewat_no} onChange={handleChange} />
+                        <Input name="khasraNo" value={formData.khasra_no} onChange={handleChange} />
+                        <Input name="khataNo" value={formData.khata_no} onChange={handleChange} />
+                        <Input name="areaKanal" value={formData.area_kanal} onChange={handleChange} />
+                        <Input name="areaMarla" value={formData.area_marla} onChange={handleChange} />
+                        <Input name="mutationNoList" value={formData.mutation_no_list} onChange={handleChange} />
+                        <Input name="mutationTypeList" value={formData.mutation_type_list} onChange={handleChange} />
+                        <Input name="qismZameen" value={formData.qism_zameen} onChange={handleChange} />
+                        <Input name="ownerStr" value={formData.owner_str} onChange={handleChange} />
+                        <Input name="kastStr" value={formData.kast_str} onChange={handleChange} />
+                      </div>
+
+                      <Textarea
+                        name="notes"
+                        value={record.notes}
+                        onChange={handleChange}
+                        placeholder="Enter additional notes..."
+                      />
+
+                      <div className="flex justify-end gap-2 pt-4">
+                        <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          onClick={() =>
+                            setrecord({
+                              field1: "",
+                              field2: "",
+                              field3: "",
+                              field4: "",
+                              field5: "",
+                              field6: "",
+                              field7: "",
+                              field8: "",
+                              field9: "",
+                              field10: "",
+                              notes: "",
+                            })
+                          }
+                        >
+                          Reset
+                        </Button>
+                        <Button type="submit">Save</Button>
+                      </div>
+                    </form>
+                  </DialogContent>
+                </Dialog> */}
 
                 </CardContent>
               </Card>
