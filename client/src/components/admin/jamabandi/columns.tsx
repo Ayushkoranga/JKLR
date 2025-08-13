@@ -321,32 +321,40 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               }
 
 
-              const updateJamabandi = async () => {
+              const updateJamabandi = async (updatedData: typeof formData) => {
                   try {
 
                        const param = {
-                        jamabandi: formData
+                        jamabandi: updatedData
                          }
 
-                    const response = await axiosPrivate.post("/api/v1/get-update-jamabandi", await e(param));
+                    const response = await axiosPrivate.post("/api/v1/update-jamabandi", await e(param));
                     if (response?.status === 200) {
               
                       const result = JSON.parse(await d(response.data))
                      
-                      console.log(result);
+                     // console.log(result);
+                      alert(result?.message)
+                     // window.location.reload();
                     }
                   } catch (error) {
-                    console.error("Failed to fetch districts:", error);
+                    console.error("Failed: ", error);
                   }
                 };
               
 
-              const handleSave = (action: string) => {
-                console.log("Action:", action);
-                console.log("Saving data:", formData);
-                updateJamabandi()
-               // setIsEditable(false);
-              };
+                const handleSave = (action: string) => {
+                  setFormData(prev => ({
+                    ...prev,
+                    status: action 
+                  }));
+                
+                //  console.log("Action:", action);
+                //  console.log("Saving data:", { ...formData, status: action });
+                
+                  updateJamabandi({ ...formData, status: action });
+                };
+                
 
 
               return (
@@ -399,13 +407,13 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                         />
 
                         <div className="flex justify-end gap-2 pt-4">
-                          <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Approve")}>
+                          <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Approved")}>
                             Approve
                           </Button>
                           <Button
                             type="button"
                             variant="outline"
-                            disabled={isButtonDisabled} onClick={() => handleSave("Reject")}
+                            disabled={isButtonDisabled} onClick={() => handleSave("Rejected")}
                           >
                             Reject
                           </Button>

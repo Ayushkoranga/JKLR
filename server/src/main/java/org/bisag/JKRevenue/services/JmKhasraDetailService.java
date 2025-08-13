@@ -13,10 +13,12 @@ import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
+import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
 import org.bisag.JKRevenue.models.jamabandi.JkVillage;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
+import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
@@ -27,6 +29,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class JmKhasraDetailService {
@@ -48,6 +51,10 @@ public class JmKhasraDetailService {
 
     @Autowired
     JmKhewatKhataRepository jmKhewatKhataRepository;
+
+    @Autowired
+    JamabandiHistoryRepository jamabandiHistoryRepository;
+    
 
  public Map<String, Object> getJamabandi(JsonNode json) {
         Map<String, Object> response = new HashMap<>();
@@ -116,8 +123,25 @@ public class JmKhasraDetailService {
     }
 
 
+    public JsonNode getJamabandiByKhasraId(String khasraId) {
+        try {
+         
+            JamabandiSummaryDto jamabandiByKhasra =jmKhasraDetailRepository.findJamabandiByKhasraId(khasraId);
+              ObjectMapper mapper = new ObjectMapper();
+            JsonNode jamabandiNode = mapper.valueToTree(jamabandiByKhasra);
+            System.out.println("jamabandiByKhasra  "+jamabandiNode);
+            return jamabandiNode;
+        } catch (Exception ex) {
+            throw new RuntimeException("Error getting data");
+        }
+    }
 
- public Map<String, Object> updateJamabandi(JsonNode json, User user) {
+
+
+ public Map<String, String> updateJamabandi(JsonNode json, User user) {
+   
+    Map<String, String> jamabandiData =new HashMap<>();
+
     try {
           
 
@@ -126,7 +150,9 @@ public class JmKhasraDetailService {
         String khasraId=jamabandi.get("id").asText();
         String khewatId=jamabandi.get("khewatId").asText();
         String khataId=jamabandi.get("khataId").asText();
+        String status=jamabandi.get("status").asText();
 
+        getJamabandiByKhasraId(khasraId);
         JmKhasraDetail jmKhasra=jmKhasraDetailRepository.findByKhasraId(khasraId);
         JmKhewatDetail jmKhewat=jmKhewatDetailService.findByKhewatId(khewatId);
         JmKhewatKhata  jmKhata=jmKhewatKhataService.findByKhKhataId(khataId);
@@ -138,7 +164,7 @@ public class JmKhasraDetailService {
         jmKhasra.setKhasraNo(jamabandi.get("khasra_no").asText());
         jmKhasra.setAreaKanal(kanal);
         jmKhasra.setAreaMarla(marla);
-       // jmKhasra.setStatus("khataId");
+        jmKhasra.setStatus(status);
       
         jmKhewat.setKhewatNo(jamabandi.get("khewat_no").asText());
         jmKhewat.setOwnerStr(jamabandi.get("owner_str").asText());
@@ -146,15 +172,23 @@ public class JmKhasraDetailService {
         jmKhata.setKhataNo(jamabandi.get("khewat_no").asText());
         jmKhata.setKastStr(jamabandi.get("kast_str").asText());
 
-        jmKhasraDetailRepository.save(jmKhasra);
-        jmKhewatDetailRepository.save(jmKhewat);
-        jmKhewatKhataRepository.save(jmKhata);
+        JamabandiHistory history1 = new JamabandiHistory();
+        history1.fromJson(getJamabandiByKhasraId(khasraId),user.getId());
+        jamabandiHistoryRepository.save(history1);
 
+       JamabandiHistory history = new JamabandiHistory();
+       history.fromJson(jamabandi,user.getId());
+       jamabandiHistoryRepository.save(history);
 
+       // jmKhasraDetailRepository.save(jmKhasra);
+       // jmKhewatDetailRepository.save(jmKhewat);
+       // jmKhewatKhataRepository.save(jmKhata);
 
       //  System.out.println("jmKhasra  "+jmKhasra+" jmKhewat"+jmKhewat+"  jmKhata "+jmKhata);
-           Map<String, Object> jamabandiCount =null;
-            return jamabandiCount;
+           jamabandiData.put("statusCode", "1");
+           jamabandiData.put("message", "Jamabandi updated successfully");
+
+            return jamabandiData;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting data");
         }

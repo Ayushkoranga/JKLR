@@ -43,4 +43,5 @@ public class JamabandiSummaryDto {
     private String mutation_type_list; // e.g., "Sale, Gift"
     private String khewatId;
     private String khataId;
+    private String status;
 }

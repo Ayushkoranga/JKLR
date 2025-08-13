@@ -1,0 +1,110 @@
+package org.bisag.JKRevenue.models.jamabandi;
+
+import java.math.BigDecimal;
+import java.util.Calendar;
+import java.util.Date;
+
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import com.fasterxml.jackson.databind.JsonNode;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class JamabandiHistory {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String khasraId;
+    private String khewat_no;
+    private String old_khewat_no;
+    private String taraf_patti_nm;
+    @Column(length = 3000)
+    private String owner_str;
+
+    private String khata_no;
+   
+    @Column(length = 3000)
+    private String kast_str;
+
+    private String khasra_no;
+    private String old_khasra_no;
+    private String khet_name;
+    private BigDecimal area_kanal;
+    private BigDecimal area_marla;
+
+    private String qism_zameen;
+
+    @Column(length = 3000)
+    private String soil_typ_id_list;
+
+    private String irrigation_source;
+
+    @Column(length = 3000)
+    private String irr_typ_id_list;
+
+    @Column(length = 3000)
+    private String mutation_no_list;
+
+    @Column(length = 3000)
+    private String mutation_type_list;
+    private String khewatId;
+    private String khataId;
+    private String status;
+
+    @Column(length = 3000)
+    private String remark;
+    private Long updatedBy;
+    private Date updatedDate;
+
+
+     public void fromJson(JsonNode data,Long userId) {
+        this.khasraId = getString(data, "id");
+        this.khewat_no = getString(data, "khewat_no");
+        this.old_khewat_no = getString(data, "old_khewat_no");
+        this.taraf_patti_nm = getString(data, "taraf_patti_nm");
+        this.owner_str = getString(data, "owner_str");
+        this.khata_no = getString(data, "khata_no");
+        this.kast_str = getString(data, "kast_str");
+        this.khasra_no = getString(data, "khasra_no");
+        this.old_khasra_no = getString(data, "old_khasra_no");
+        this.khet_name = getString(data, "khet_name");
+        this.area_kanal = getBigDecimal(data, "area_kanal");
+        this.area_marla = getBigDecimal(data, "area_marla");
+        this.qism_zameen = getString(data, "qism_zameen");
+        this.soil_typ_id_list = getString(data, "soil_typ_id_list");
+        this.irrigation_source = getString(data, "irrigation_source");
+        this.irr_typ_id_list = getString(data, "irr_typ_id_list");
+        this.mutation_no_list = getString(data, "mutation_no_list");
+        this.mutation_type_list = getString(data, "mutation_type_list");
+        this.khewatId = getString(data, "khewatId");
+        this.khataId = getString(data, "khataId");
+        this.status = getString(data, "status");
+        this.remark = getString(data, "remark");
+        this.updatedBy = userId;
+        this.updatedDate = Calendar.getInstance().getTime();
+    }
+
+    private String getString(JsonNode node, String field) {
+        return node.hasNonNull(field) ? node.get(field).asText() : null;
+    }
+
+    private BigDecimal getBigDecimal(JsonNode node, String field) {
+        BigDecimal bd = new BigDecimal(node.get(field).asText());
+        return node.hasNonNull(field) ? bd : null;
+    }
+
+    private Long getLong(JsonNode node, String field) {
+        return node.hasNonNull(field) ? node.get(field).asLong() : null;
+    }
+}

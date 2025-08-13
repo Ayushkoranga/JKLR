@@ -143,14 +143,16 @@ public class ApiController {
 		}
 	}
 
-	@PostMapping("/get-update-jamabandi")
+	@PostMapping("/update-jamabandi")
 	public ResponseEntity<String> updateJamabandi(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			
 			 JsonNode json = Json.deserialize(JsonNode.class, req);
-			 System.out.println("user  "+json);
-			Map<String, Object> res = jmKhasraDetailService.updateJamabandi(json,user);
+			// System.out.println("user  "+json);
+			Map<String, String> res = jmKhasraDetailService.updateJamabandi(json,user);
+		//Map<String, Object> res = null;
+
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
 			//ex.printStackTrace();
