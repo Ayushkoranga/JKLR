@@ -10,8 +10,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { DataTableColumnHeader } from "./data-table-column-header"
@@ -21,6 +19,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { axiosPrivate } from "@/axios/axios"
 import { d, e } from "@/components/utils/crypto"
+import JamabandiHistory from "./jamabandi-history"
 
 export type Jamabandi = {
   id: string
@@ -41,6 +40,7 @@ export type Jamabandi = {
   irr_typ_id_list: string | null
   mutation_no_list: string
   mutation_type_list: string
+  status: string
 }
 
 
@@ -288,22 +288,32 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               const [formData, setFormData] = useState({
                 ...record,
                 remark: "",
-                status:""
+                action: ""
               });
+
+              const [historyId, setHistoryId] = useState<string | null>(null);
+
 
 
               // When opening, copy fresh data
-              const handleOpen = () => {
-                setFormData({
-                  ...record,
-                  remark: "",
-                  status:""
-                });
-                setOpen(true);
-                setIsEditable(false);
-                setIsButtonDisabled(false)
-
+              const handleOpen = (value: string) => {
+                if (value === "Details") {
+                  setFormData({
+                    ...record,
+                    remark: "",
+                    action: ""
+                  });
+                  setOpen(true);
+                  setIsEditable(false);
+                  setIsButtonDisabled(false);
+                  setHistoryId(null); // ensure history is not shown
+                } else {
+                 // console.log("hello");
+                 // console.log(record.id); // better than formData.id here
+                  setHistoryId(record.id); // this triggers showing JamabandiHistory
+                }
               };
+
 
               const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
                 const { name, value } = e.target;
@@ -321,40 +331,72 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               }
 
 
+
+
+              const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+              const validateForm = () => {
+                let newErrors: { [key: string]: string } = {};
+
+                const kanalValue = Number(formData.area_kanal);
+                const marlaValue = Number(formData.area_marla);
+
+                if (!formData.khewat_no?.trim()) newErrors.khewat_no = "Khewat No is required";
+                if (!formData.khasra_no?.trim()) newErrors.khasra_no = "Khasra No is required";
+                if (!formData.khata_no?.trim()) newErrors.khata_no = "Khata No is required";
+                if (!formData.area_kanal || isNaN(kanalValue) || kanalValue < 0) {
+                  newErrors.area_kanal = "Area (Kanal) must be a positive number";
+                }
+
+                if (!formData.area_marla || isNaN(marlaValue) || marlaValue < 0) {
+                  newErrors.area_marla = "Area (Marla) must be a positive number";
+                }
+                if (!formData.mutation_no_list?.trim()) newErrors.mutation_no_list = "Mutation No List is required";
+                if (!formData.mutation_type_list?.trim()) newErrors.mutation_type_list = "Mutation Type List is required";
+                if (!formData.qism_zameen?.trim()) newErrors.qism_zameen = "Qism Zameen is required";
+                if (!formData.owner_str?.trim()) newErrors.owner_str = "Owner is required";
+                if (!formData.kast_str?.trim()) newErrors.kast_str = "Cultivator is required";
+                if (!formData.remark?.trim()) newErrors.remark = "Remark is required";
+
+                setErrors(newErrors);
+                return Object.keys(newErrors).length === 0;
+              };
+
+
               const updateJamabandi = async (updatedData: typeof formData) => {
-                  try {
+                try {
 
-                       const param = {
-                        jamabandi: updatedData
-                         }
-
-                    const response = await axiosPrivate.post("/api/v1/update-jamabandi", await e(param));
-                    if (response?.status === 200) {
-              
-                      const result = JSON.parse(await d(response.data))
-                     
-                     // console.log(result);
-                      alert(result?.message)
-                     // window.location.reload();
-                    }
-                  } catch (error) {
-                    console.error("Failed: ", error);
+                  const param = {
+                    jamabandi: updatedData
                   }
-                };
-              
 
-                const handleSave = (action: string) => {
-                  setFormData(prev => ({
-                    ...prev,
-                    status: action 
-                  }));
-                
-                //  console.log("Action:", action);
-                //  console.log("Saving data:", { ...formData, status: action });
-                
-                  updateJamabandi({ ...formData, status: action });
-                };
-                
+                  const response = await axiosPrivate.post("/api/v1/update-jamabandi", await e(param));
+                  if (response?.status === 200) {
+
+                    const result = JSON.parse(await d(response.data))
+
+                    // console.log(result);
+                    alert(result?.message)
+                    // window.location.reload();
+                  }
+                } catch (error) {
+                  console.error("Failed: ", error);
+                }
+              };
+
+
+
+              const handleSave = (action: string) => {
+
+                if (!validateForm()) {
+                  alert("Please fix the errors before saving.");
+                  return;
+                }
+
+                setFormData(prev => ({ ...prev, action: action }));
+                updateJamabandi({ ...formData, action: action });
+              };
+
 
 
               return (
@@ -368,9 +410,12 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem onClick={handleOpen}>
+                      {/* <DropdownMenuLabel>Actions</DropdownMenuLabel> */}
+                      <DropdownMenuItem onClick={() => handleOpen("Details")}>
                         View Detail
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleOpen("History")}>
+                        History
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -387,17 +432,67 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 
                       <form className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
-                          <Input name="khewat_no" value={formData.khewat_no} onChange={handleChange} disabled={!isEditable} />
-                          <Input name="khasra_no" value={formData.khasra_no} onChange={handleChange} disabled={!isEditable} />
-                          <Input name="khata_no" value={formData.khata_no} onChange={handleChange} disabled={!isEditable} />
-                          <Input name="area_kanal" value={formData.area_kanal} onChange={handleChange} disabled={!isEditable} />
-                          <Input name="area_marla" value={formData.area_marla} onChange={handleChange} disabled={!isEditable} />
-                          <Input name="mutation_no_list" value={formData.mutation_no_list} onChange={handleChange} disabled={!isEditable} />
-                          <Input name="mutation_type_list" value={formData.mutation_type_list} onChange={handleChange} disabled={!isEditable} />
-                          <Input name="qism_zameen" value={formData.qism_zameen} onChange={handleChange} disabled={!isEditable} />
-                          <Input name="owner_str" value={formData.owner_str} onChange={handleChange} disabled={!isEditable} />
-                          <Input name="kast_str" value={formData.kast_str} onChange={handleChange} disabled={!isEditable} />
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Khewat No</label>
+                            <Input name="khewat_no" value={formData.khewat_no} onChange={handleChange} disabled={!isEditable} />
+                            {errors.khewat_no && <p className="text-red-500 text-xs">{errors.khewat_no}</p>}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Khasra No</label>
+                            <Input name="khasra_no" value={formData.khasra_no} onChange={handleChange} disabled={!isEditable} />
+                            {errors.khasra_no && <p className="text-red-500 text-xs">{errors.khasra_no}</p>}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Khata No</label>
+                            <Input name="khata_no" value={formData.khata_no} onChange={handleChange} disabled={!isEditable} />
+                            {errors.khata_no && <p className="text-red-500 text-xs">{errors.khata_no}</p>}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Area (Kanal)</label>
+                            <Input name="area_kanal" value={formData.area_kanal} onChange={handleChange} disabled={!isEditable} />
+                            {errors.area_kanal && <p className="text-red-500 text-xs">{errors.area_kanal}</p>}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Area (Marla)</label>
+                            <Input name="area_marla" value={formData.area_marla} onChange={handleChange} disabled={!isEditable} />
+                            {errors.area_marla && <p className="text-red-500 text-xs">{errors.area_marla}</p>}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Mutation No List</label>
+                            <Input name="mutation_no_list" value={formData.mutation_no_list} onChange={handleChange} disabled={!isEditable} />
+                            {errors.mutation_no_list && <p className="text-red-500 text-xs">{errors.mutation_no_list}</p>}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Mutation Type List</label>
+                            <Input name="mutation_type_list" value={formData.mutation_type_list} onChange={handleChange} disabled={!isEditable} />
+                            {errors.mutation_type_list && <p className="text-red-500 text-xs">{errors.mutation_type_list}</p>}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Qism Zameen</label>
+                            <Input name="qism_zameen" value={formData.qism_zameen} onChange={handleChange} disabled={!isEditable} />
+                            {errors.qism_zameen && <p className="text-red-500 text-xs">{errors.qism_zameen}</p>}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Owner</label>
+                            <Input name="owner_str" value={formData.owner_str} onChange={handleChange} disabled={!isEditable} />
+                            {errors.owner_str && <p className="text-red-500 text-xs">{errors.owner_str}</p>}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
+                            <Input name="kast_str" value={formData.kast_str} onChange={handleChange} disabled={!isEditable} />
+                            {errors.kast_str && <p className="text-red-500 text-xs">{errors.kast_str}</p>}
+                          </div>
                         </div>
+
 
                         <Textarea
                           name="remark"
@@ -405,6 +500,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                           onChange={handleChange}
                           placeholder="Enter additional notes..."
                         />
+                        {errors.remark && <p className="text-red-500 text-xs">{errors.remark}</p>}
 
                         <div className="flex justify-end gap-2 pt-4">
                           <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Approved")}>
@@ -418,19 +514,24 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                             Reject
                           </Button>
                           {/* <Button type="button" onClick={handleEditClick}>Edit</Button> */}
-                          {!isEditable ? (
-                            <Button type="button" onClick={handleEditClick}>
-                              Edit
-                            </Button>
-                          ) : (
-                            <Button type="button" onClick={() => handleSave("Updated")}>
-                              Save
+
+                          {(formData.status == "" || formData.status == null) && (
+                            <Button
+                              type="button"
+                              onClick={isEditable ? () => handleSave("Updated") : handleEditClick}
+                            >
+                              {isEditable ? "Save" : "Edit"}
                             </Button>
                           )}
+
                         </div>
                       </form>
                     </DialogContent>
                   </Dialog>
+                
+                
+                          {historyId && <JamabandiHistory khasraId={historyId}  jamabandiColumns={jamabandiHistoryColumns} />}
+                
                 </>
               );
             }
@@ -440,3 +541,51 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   }
 ]
+
+
+const jamabandiHistoryColumns: ColumnDef<Jamabandi>[] = [
+
+
+    {
+      accessorKey: "sno",
+      header: ({ column }) => (
+          <DataTableColumnHeader column={column} title="S.No." />
+      ),
+      cell: ({ row, table }) => {
+          const pageIndex = table.getState().pagination.pageIndex; // current page
+          const pageSize = table.getState().pagination.pageSize;
+          return row.index + 1 + pageIndex * pageSize;
+      },
+      // enableSorting: false, // disable sorting for serial number
+      // enableColumnFilter: false,
+  },
+
+   {
+    accessorKey: "id",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="ID" />
+    ),
+  },
+
+    { accessorKey: "mutation_type_list", 
+      header: "Type"
+     },
+  
+     
+    // { accessorKey: "mutation_type_list", 
+    //   header: "Type"
+    //  },
+     
+    // { accessorKey: "mutation_type_list", 
+    //   header: "Type"
+    //  },
+     
+    // { accessorKey: "mutation_type_list", 
+    //   header: "Type"
+    //  },
+
+
+  
+
+]
+

@@ -31,6 +31,9 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 @Service
 public class JmKhasraDetailService {
 
@@ -54,39 +57,40 @@ public class JmKhasraDetailService {
 
     @Autowired
     JamabandiHistoryRepository jamabandiHistoryRepository;
-    
 
- public Map<String, Object> getJamabandi(JsonNode json) {
+    @Autowired
+    private EntityManager entityManager;
+
+    public Map<String, Object> getJamabandi(JsonNode json) {
         Map<String, Object> response = new HashMap<>();
         try {
             int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
-          //  String status = json.has("status") ? json.get("status").asText() : "";
-            Long villId= json.get("selectedData").get("village").asLong();
-           //  Long villId= 5686L;
+            // String status = json.has("status") ? json.get("status").asText() : "";
+            Long villId = json.get("selectedData").get("village").asLong();
+            // Long villId= 5686L;
 
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-         //   boolean checkEmpty = status.isBlank();
+            // boolean checkEmpty = status.isBlank();
 
             // Set<Role> roles = user.getRoles();
             // ERole userRole = null;
-            // List<Long> villages =  new ArrayList<>();
-           
+            // List<Long> villages = new ArrayList<>();
+
             // for(Role r:roles){
-            //      userRole=r.getName();  
-            //       if(userRole.equals(ERole.ROLE_TEHSILDAR)){
-            //  villages=jkVillageService.getVillageListByTehsil(user.getTehsilId());
+            // userRole=r.getName();
+            // if(userRole.equals(ERole.ROLE_TEHSILDAR)){
+            // villages=jkVillageService.getVillageListByTehsil(user.getTehsilId());
             // }
             // }
 
-            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search,villId,pageable);
+            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
 
-        
             response.put("draw", draw);
             response.put("data", result.getContent());
             response.put("recordsTotal", result.getTotalElements());
@@ -101,98 +105,124 @@ public class JmKhasraDetailService {
         return response;
     }
 
-
-
- public Map<String, Object> getJamabandiCount(User user) {
+    public Map<String, Object> getJamabandiCount(User user) {
         try {
-          Set<Role> roles = user.getRoles();
+            Set<Role> roles = user.getRoles();
             ERole userRole = null;
-            List<Long> villages =  new ArrayList<>();
-           
-            for(Role r:roles){
-                 userRole=r.getName();  
-                  if(userRole.equals(ERole.ROLE_TEHSILDAR)){
-             villages=jkVillageService.getVillageListByTehsil(user.getTehsilId());
+            List<Long> villages = new ArrayList<>();
+
+            for (Role r : roles) {
+                userRole = r.getName();
+                if (userRole.equals(ERole.ROLE_TEHSILDAR)) {
+                    villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
+                }
             }
-            }
-           Map<String, Object> jamabandiCount =jmKhasraDetailRepository.findJamabandiCount(villages);
+            Map<String, Object> jamabandiCount = jmKhasraDetailRepository.findJamabandiCount(villages);
             return jamabandiCount;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting data");
         }
     }
 
-
     public JsonNode getJamabandiByKhasraId(String khasraId) {
         try {
-         
-            JamabandiSummaryDto jamabandiByKhasra =jmKhasraDetailRepository.findJamabandiByKhasraId(khasraId);
-              ObjectMapper mapper = new ObjectMapper();
+
+            JamabandiSummaryDto jamabandiByKhasra = jmKhasraDetailRepository.findJamabandiByKhasraId(khasraId);
+            ObjectMapper mapper = new ObjectMapper();
             JsonNode jamabandiNode = mapper.valueToTree(jamabandiByKhasra);
-            System.out.println("jamabandiByKhasra  "+jamabandiNode);
+            // System.out.println("jamabandiByKhasra "+jamabandiNode);
             return jamabandiNode;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting data");
         }
     }
 
+  public Map<String, String> updateJamabandi(JsonNode json, User user) {
+    Map<String, String> jamabandiData = new HashMap<>();
 
+    JsonNode jamabandi = json.path("jamabandi");
 
- public Map<String, String> updateJamabandi(JsonNode json, User user) {
-   
-    Map<String, String> jamabandiData =new HashMap<>();
+    String khasraId = jamabandi.path("id").asText();
+    String khewatId = jamabandi.path("khewatId").asText();
+    String khataId  = jamabandi.path("khataId").asText();
+    String status   = jamabandi.path("action").asText();
 
     try {
-          
+        // Fetch entities
+        JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
+        JmKhewatDetail jmKhewat = jmKhewatDetailService.findByKhewatId(khewatId);
+        JmKhewatKhata jmKhata   = jmKhewatKhataService.findByKhKhataId(khataId);
 
-        JsonNode jamabandi=json.get("jamabandi");
-
-        String khasraId=jamabandi.get("id").asText();
-        String khewatId=jamabandi.get("khewatId").asText();
-        String khataId=jamabandi.get("khataId").asText();
-        String status=jamabandi.get("status").asText();
-
-        getJamabandiByKhasraId(khasraId);
-        JmKhasraDetail jmKhasra=jmKhasraDetailRepository.findByKhasraId(khasraId);
-        JmKhewatDetail jmKhewat=jmKhewatDetailService.findByKhewatId(khewatId);
-        JmKhewatKhata  jmKhata=jmKhewatKhataService.findByKhKhataId(khataId);
-
-        BigDecimal kanal = new BigDecimal(jamabandi.get("area_kanal").asText());
-        BigDecimal marla = new BigDecimal(jamabandi.get("area_marla").asText());
-
-
-        jmKhasra.setKhasraNo(jamabandi.get("khasra_no").asText());
-        jmKhasra.setAreaKanal(kanal);
-        jmKhasra.setAreaMarla(marla);
+        // Update fields in one place
+        jmKhasra.setKhasraNo(jamabandi.path("khasra_no").asText());
+        jmKhasra.setAreaKanal(new BigDecimal(jamabandi.path("area_kanal").asText("0")));
+        jmKhasra.setAreaMarla(new BigDecimal(jamabandi.path("area_marla").asText("0")));
         jmKhasra.setStatus(status);
-      
-        jmKhewat.setKhewatNo(jamabandi.get("khewat_no").asText());
-        jmKhewat.setOwnerStr(jamabandi.get("owner_str").asText());
 
-        jmKhata.setKhataNo(jamabandi.get("khewat_no").asText());
-        jmKhata.setKastStr(jamabandi.get("kast_str").asText());
+        jmKhewat.setKhewatNo(jamabandi.path("khewat_no").asText());
+        jmKhewat.setOwnerStr(jamabandi.path("owner_str").asText());
 
-        JamabandiHistory history1 = new JamabandiHistory();
-        history1.fromJson(getJamabandiByKhasraId(khasraId),user.getId());
-        jamabandiHistoryRepository.save(history1);
+        jmKhata.setKhataNo(jamabandi.path("khewat_no").asText());
+        jmKhata.setKastStr(jamabandi.path("kast_str").asText());
 
-       JamabandiHistory history = new JamabandiHistory();
-       history.fromJson(jamabandi,user.getId());
-       jamabandiHistoryRepository.save(history);
+        // Create history records (using helper method)
+        jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
+        jamabandiHistoryRepository.save(createHistoryFromJson(jamabandi, user.getId()));
 
-       // jmKhasraDetailRepository.save(jmKhasra);
-       // jmKhewatDetailRepository.save(jmKhewat);
-       // jmKhewatKhataRepository.save(jmKhata);
+        // Detach entities so they are not auto-updated in main table
+        entityManager.detach(jmKhasra);
+        entityManager.detach(jmKhewat);
+        entityManager.detach(jmKhata);
 
-      //  System.out.println("jmKhasra  "+jmKhasra+" jmKhewat"+jmKhewat+"  jmKhata "+jmKhata);
-           jamabandiData.put("statusCode", "1");
-           jamabandiData.put("message", "Jamabandi updated successfully");
+        jmKhasraDetailRepository.save(jmKhasra);
+        jmKhewatDetailRepository.save(jmKhewat);
+        jmKhewatKhataRepository.save(jmKhata);
 
-            return jamabandiData;
-        } catch (Exception ex) {
-            throw new RuntimeException("Error getting data");
+        jamabandiData.put("statusCode", "1");
+        jamabandiData.put("message", "Jamabandi updated successfully");
+    } catch (Exception ex) {
+        throw new RuntimeException("Error updating jamabandi: " + ex.getMessage(), ex);
+    }
+
+    return jamabandiData;
+}
+
+private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId) {
+    JamabandiHistory history = new JamabandiHistory();
+    history.fromJson(json, userId);
+    return history;
+}
+
+public Map<String, Object> getJamabandiByKhasra(JsonNode json) {
+    Map<String, Object> response = new HashMap<>();
+        try {
+            int page = json.has("page") ? json.get("page").asInt() : 0;
+            int size = json.has("size") ? json.get("size").asInt() : 10;
+            int draw = json.has("draw") ? json.get("draw").asInt() : 1;
+            String search = json.has("search") ? json.get("search").asText() : "";
+            // String status = json.has("status") ? json.get("status").asText() : "";
+            String khasraId = json.get("khasraId").asText();
+            // Long villId= 5686L;
+            String sortDirection = json.get("sortDirection").asText();
+            String sortField = json.get("sortField").asText();
+            PageRequest pageable = PageRequest.of(page, size,
+                    Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+           
+            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllByKhasraId(search,khasraId, pageable);
+
+            response.put("draw", draw);
+            response.put("data", result.getContent());
+            response.put("recordsTotal", result.getTotalElements());
+            response.put("recordsFiltered", result.getTotalElements());
+            response.put("statusCode", "1");
+
+        } catch (Exception e) {
+            response.put("statusCode", "0");
+            response.put("result", response);
+            e.printStackTrace();
         }
- }
+        return response;
+}
 
 
 }

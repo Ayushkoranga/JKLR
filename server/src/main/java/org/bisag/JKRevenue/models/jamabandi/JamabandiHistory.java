@@ -4,13 +4,10 @@ import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
 
-import org.springframework.security.core.context.SecurityContextHolder;
-
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.JsonNode;
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -65,6 +62,8 @@ public class JamabandiHistory {
     @Column(length = 3000)
     private String remark;
     private Long updatedBy;
+   
+    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private Date updatedDate;
 
 
@@ -89,10 +88,17 @@ public class JamabandiHistory {
         this.mutation_type_list = getString(data, "mutation_type_list");
         this.khewatId = getString(data, "khewatId");
         this.khataId = getString(data, "khataId");
-        this.status = getString(data, "status");
+        this.status = getString(data, "action");
         this.remark = getString(data, "remark");
         this.updatedBy = userId;
+       
+        String statusValue = getString(data, "action");
+        if (statusValue != null && 
+        (statusValue.equalsIgnoreCase("Updated") ||
+         statusValue.equalsIgnoreCase("Approved") ||
+         statusValue.equalsIgnoreCase("Rejected"))) {
         this.updatedDate = Calendar.getInstance().getTime();
+    }
     }
 
     private String getString(JsonNode node, String field) {

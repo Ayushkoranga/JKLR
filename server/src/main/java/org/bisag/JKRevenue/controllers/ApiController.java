@@ -161,4 +161,20 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/get-jamabandi-by-khasra")
+	public ResponseEntity<String> getJamabandiByKhasra(@RequestBody String req) throws Exception {
+		try {
+		
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+		//	System.out.println("filtersrd    "+json);
+			Map<String, Object> res = jmKhasraDetailService.getJamabandiByKhasra(json);
+			
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			//ex.printStackTrace();
+			//System.out.println(ex);
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
 }

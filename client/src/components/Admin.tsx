@@ -588,78 +588,8 @@ const Admin = () => {
                         }}
                       />
                       }
-
-
                     </div>
                   </Main>
-
-
-
-
- {/* Dialog box */}
-                 {/* <Dialog open={open} onOpenChange={setOpen}>
-                  <DialogContent className="max-w-4xl">
-                    <DialogHeader>
-                      <DialogTitle>Record Details</DialogTitle>
-                      <DialogDescription>
-                        Editing details for record ID: {record.id}
-                      </DialogDescription>
-                    </DialogHeader>
-
-
-
-                    <form className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <Input name="khewatNo" value={formData.khewat_no} onChange={handleChange} />
-                        <Input name="khasraNo" value={formData.khasra_no} onChange={handleChange} />
-                        <Input name="khataNo" value={formData.khata_no} onChange={handleChange} />
-                        <Input name="areaKanal" value={formData.area_kanal} onChange={handleChange} />
-                        <Input name="areaMarla" value={formData.area_marla} onChange={handleChange} />
-                        <Input name="mutationNoList" value={formData.mutation_no_list} onChange={handleChange} />
-                        <Input name="mutationTypeList" value={formData.mutation_type_list} onChange={handleChange} />
-                        <Input name="qismZameen" value={formData.qism_zameen} onChange={handleChange} />
-                        <Input name="ownerStr" value={formData.owner_str} onChange={handleChange} />
-                        <Input name="kastStr" value={formData.kast_str} onChange={handleChange} />
-                      </div>
-
-                      <Textarea
-                        name="notes"
-                        value={record.notes}
-                        onChange={handleChange}
-                        placeholder="Enter additional notes..."
-                      />
-
-                      <div className="flex justify-end gap-2 pt-4">
-                        <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                          Cancel
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          onClick={() =>
-                            setrecord({
-                              field1: "",
-                              field2: "",
-                              field3: "",
-                              field4: "",
-                              field5: "",
-                              field6: "",
-                              field7: "",
-                              field8: "",
-                              field9: "",
-                              field10: "",
-                              notes: "",
-                            })
-                          }
-                        >
-                          Reset
-                        </Button>
-                        <Button type="submit">Save</Button>
-                      </div>
-                    </form>
-                  </DialogContent>
-                </Dialog> */}
-
                 </CardContent>
               </Card>
             </div>
