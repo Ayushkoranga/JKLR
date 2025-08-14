@@ -165,7 +165,7 @@ public class AuthController {
 				.build();
 
 		return ResponseEntity.ok()
-				.header(HttpHeaders.SET_COOKIE, refreshTokenCookie.toString())
+				.header(HttpHeaders.SET_COOKIE, refreshTokenCookie.toString() + "; Priority=High")
 				.body(Json.serialize(new UserInfoResponse(
 						jwtToken,
 						userDetails.getUsername(),

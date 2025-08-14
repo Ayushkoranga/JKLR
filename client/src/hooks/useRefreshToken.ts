@@ -1,5 +1,6 @@
 
-import axios, { setupAxiosPrivate } from "../axios/axios";
+import axiosInstance from "../axios/axios";
+import { setupAxiosPrivate } from "../axios/axios";
 import { d } from "../components/utils/crypto";
 import useAuth from "./useAuth";
 
@@ -7,7 +8,7 @@ const useRefreshToken = () => {
   const { setAuth } = useAuth() as { setAuth: (value: any) => void };
 
   const refresh = async () => {
-    const res = await axios.get("/api/auth/refresh-token", {
+    const res = await axiosInstance.get("/api/auth/refresh-token", {
       withCredentials: true,
     });
 

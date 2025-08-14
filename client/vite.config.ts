@@ -1,13 +1,19 @@
 import path from "path";
 import { fileURLToPath } from "url";
-import { defineConfig, type PluginOption } from 'vite';
+import { defineConfig, type PluginOption, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export default defineConfig(({ command }) => {
+
+export default defineConfig(({ mode, command }) => {
+
+  const env = loadEnv(mode, __dirname, 'VITE_');
+  const base = env.VITE_BASE || "/";
+  const outDir = env.VITE_OUT_DIR || "dist";
+
   const plugins: PluginOption[] = [
     react(),
     tailwindcss(),
@@ -30,7 +36,7 @@ export default defineConfig(({ command }) => {
   }
 
   return {
-    base: '/jklr',
+    base,
     plugins,
     resolve: {
       alias: {
@@ -38,7 +44,8 @@ export default defineConfig(({ command }) => {
       },
     },
     build: {
-      sourcemap: false, // no .map files in dist/
+      outDir,
+      sourcemap: false,
     },
     esbuild: {
       sourcemap: false, // prevent esbuild map generation
