@@ -384,7 +384,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 
                     // console.log(result);
                     alert(result?.message)
-                    // window.location.reload();
+                    window.location.reload();
                   }
                 } catch (error) {
                   console.error("Failed: ", error);
