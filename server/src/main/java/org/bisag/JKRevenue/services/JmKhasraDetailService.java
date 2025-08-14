@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.bisag.JKRevenue.DTO.JamabandiHistoryDto;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
@@ -166,7 +167,9 @@ public class JmKhasraDetailService {
         jmKhata.setKastStr(jamabandi.path("kast_str").asText());
 
         // Create history records (using helper method)
+        if(status.equals("Updated"))
         jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
+       
         jamabandiHistoryRepository.save(createHistoryFromJson(jamabandi, user.getId()));
 
         // Detach entities so they are not auto-updated in main table
@@ -208,7 +211,7 @@ public Map<String, Object> getJamabandiByKhasra(JsonNode json) {
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
            
-            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllByKhasraId(search,khasraId, pageable);
+            Page<JamabandiHistoryDto> result = jmKhasraDetailRepository.findHistoryByKhasraId(search,khasraId, pageable);
 
             response.put("draw", draw);
             response.put("data", result.getContent());

@@ -20,6 +20,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { axiosPrivate } from "@/axios/axios"
 import { d, e } from "@/components/utils/crypto"
 import JamabandiHistory from "./jamabandi-history"
+import useAuth from "@/hooks/useAuth"
+import type { AuthType } from "@/context/AuthProvider"
 
 export type Jamabandi = {
   id: string
@@ -45,6 +47,7 @@ export type Jamabandi = {
 
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
+  
   // {
   //     accessorKey: "sno",
   //     header: ({ column }) => (
@@ -291,6 +294,10 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                 action: ""
               });
 
+              const { auth } = useAuth() as { auth: AuthType };
+  const roles = auth?.roles ?? []
+  const isTehsildar = roles.includes('ROLE_TEHSILDAR')
+
               const [historyId, setHistoryId] = useState<string | null>(null);
 
 
@@ -308,8 +315,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   setIsButtonDisabled(false);
                   setHistoryId(null); // ensure history is not shown
                 } else {
-                 // console.log("hello");
-                 // console.log(record.id); // better than formData.id here
+                  // console.log("hello");
+                  // console.log(record.id); // better than formData.id here
                   setHistoryId(record.id); // this triggers showing JamabandiHistory
                 }
               };
@@ -411,9 +418,11 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       {/* <DropdownMenuLabel>Actions</DropdownMenuLabel> */}
+                      {(formData.status !== "Approved" && formData.status !== "Rejected"  &&  isTehsildar) && (
                       <DropdownMenuItem onClick={() => handleOpen("Details")}>
                         View Detail
                       </DropdownMenuItem>
+                        )}
                       <DropdownMenuItem onClick={() => handleOpen("History")}>
                         History
                       </DropdownMenuItem>
@@ -528,10 +537,10 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                       </form>
                     </DialogContent>
                   </Dialog>
-                
-                
-                          {historyId && <JamabandiHistory khasraId={historyId}  jamabandiColumns={jamabandiHistoryColumns} />}
-                
+
+
+                  {historyId && <JamabandiHistory khasraId={historyId} jamabandiColumns={jamabandiHistoryColumns} />}
+
                 </>
               );
             }
@@ -546,46 +555,92 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 const jamabandiHistoryColumns: ColumnDef<Jamabandi>[] = [
 
 
-    {
-      accessorKey: "sno",
-      header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="S.No." />
-      ),
-      cell: ({ row, table }) => {
-          const pageIndex = table.getState().pagination.pageIndex; // current page
-          const pageSize = table.getState().pagination.pageSize;
-          return row.index + 1 + pageIndex * pageSize;
-      },
-      // enableSorting: false, // disable sorting for serial number
-      // enableColumnFilter: false,
+  {
+    accessorKey: "sno",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="S.No." />
+    ),
+    cell: ({ row, table }) => {
+      const pageIndex = table.getState().pagination.pageIndex; // current page
+      const pageSize = table.getState().pagination.pageSize;
+      return row.index + 1 + pageIndex * pageSize;
+    },
+    // enableSorting: false, // disable sorting for serial number
+    // enableColumnFilter: false,
   },
 
-   {
+  {
     accessorKey: "id",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="ID" />
     ),
   },
 
-    { accessorKey: "mutation_type_list", 
-      header: "Type"
-     },
-  
-     
-    // { accessorKey: "mutation_type_list", 
-    //   header: "Type"
-    //  },
-     
-    // { accessorKey: "mutation_type_list", 
-    //   header: "Type"
-    //  },
-     
-    // { accessorKey: "mutation_type_list", 
-    //   header: "Type"
-    //  },
+  {
+    accessorKey: "mutation_type_list",
+    header: "Mutation Type"
+  },
+
+  {
+    accessorKey: "mutation_no_list",
+    header: "Mutation Number"
+  },
+
+  {
+    accessorKey: "qism_zameen",
+    header: "Qism Zameen"
+  },
+
+  {
+    accessorKey: "area_marla",
+    header: "Area(Marla)"
+  },
+
+  {
+    accessorKey: "area_kanal",
+    header: "Area(Kanal)"
+  },
+
+  {
+    accessorKey: "khasra_no",
+    header: "Khasra No"
+  },
+  {
+    accessorKey: "kast_str",
+    header: "Cultivator Name"
+  },
+  {
+    accessorKey: "owner_str",
+    header: "Owner Name"
+  },
+  {
+    accessorKey: "khata_no",
+    header: "Khata No."
+  },
+  {
+    accessorKey: "khewat_no",
+    header: "Khewat No."
+  },
+
+  {
+    accessorKey: "name",
+    header: "Updated By."
+  },
+  {
+    accessorKey: "updatedDate",
+    header: "Updated On"
+  },
+  {
+    accessorKey: "remark",
+    header: "Remark"
+  },
+
+  {
+    accessorKey: "status",
+    header: "Status"
+  }
 
 
-  
 
 ]
 

@@ -168,7 +168,7 @@ public class ApiController {
 			JsonNode json = Json.deserialize(JsonNode.class, req);
 		//	System.out.println("filtersrd    "+json);
 			Map<String, Object> res = jmKhasraDetailService.getJamabandiByKhasra(json);
-			
+			//System.out.println("filtersrd    "+res.get("recordsTotal"));
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
 			//ex.printStackTrace();

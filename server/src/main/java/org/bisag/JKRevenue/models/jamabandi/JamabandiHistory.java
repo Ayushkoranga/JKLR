@@ -63,8 +63,8 @@ public class JamabandiHistory {
     private String remark;
     private Long updatedBy;
    
-    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
     private Date updatedDate;
+    
 
 
      public void fromJson(JsonNode data,Long userId) {

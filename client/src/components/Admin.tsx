@@ -156,7 +156,7 @@ const Admin = () => {
   const roles = auth?.roles ?? []
   const isTehsildar = roles.includes('ROLE_TEHSILDAR')
 
-  const [counts, setCounts] = useState({ total_count: 0, verified_count: 0, rejected_count: 0, updated_count: 0 });
+  const [counts, setCounts] = useState({ total_count: 0, approved_count: 0, rejected_count: 0, updated_count: 0 });
 
   // Access the dialog context
   // const { setOpen } = useGenericDialog<unknown>()
@@ -280,6 +280,7 @@ const Admin = () => {
       if (response?.status === 200) {
 
         const result = JSON.parse(await d(response.data))
+       // console.log(result)
         setCounts(result);
       }
     } catch (error) {
@@ -387,7 +388,7 @@ const Admin = () => {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
-                    Verified
+                    Approved
                   </CardTitle>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -405,7 +406,7 @@ const Admin = () => {
                   </svg>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{counts?.verified_count}</div>
+                  <div className="text-2xl font-bold">{counts?.approved_count}</div>
 
                 </CardContent>
               </Card>

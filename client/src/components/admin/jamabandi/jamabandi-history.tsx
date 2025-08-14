@@ -84,42 +84,38 @@ function JamabandiHistory(data: JamabandiHistoryProps) {
     return (
         <div>
             {/* Dialog box */}
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="sm:max-w-[90vw]">
-                    <DialogHeader>
-                        <DialogTitle>Record Details</DialogTitle>
-                        <DialogDescription>
-                            Jamabandi History
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
-                        {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
+            <Dialog open={open} onOpenChange={()=>setOpen(false)}>
+  <DialogContent className="sm:max-w-[90vw] max-h-[90vh] flex flex-col">
+    <DialogHeader>
+      <DialogTitle>Record Details</DialogTitle>
+      <DialogDescription>
+        Jamabandi History
+      </DialogDescription>
+    </DialogHeader>
 
-                        <DataTable
-                            columns={data.jamabandiColumns}
-                            data={jamabandis}
-                            pageCount={Math.ceil(total / pageSize)}
-                            totalRows={total}
-                            state={{ sorting, columnFilters: filters, globalFilter }}
-                            onSortingChange={setSorting}
-                            onColumnFiltersChange={setFilters}
-                            onGlobalFilterChange={setGlobalFilter}
-                            manualPagination
-                            manualSorting
-                            manualFiltering
-                            pageIndex={pageIndex}
-                            pageSize={pageSize}
-                            onPaginationChange={({ pageIndex, pageSize }) => {
-                                setPageIndex(pageIndex);
-                                setPageSize(pageSize);
-                            }}
-                        />
-
-                    </div>
-                </DialogContent>
-            </Dialog>
-
-
+    <div className="flex-1 overflow-y-auto -mx-4 px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
+      <DataTable
+        columns={data.jamabandiColumns}
+        data={jamabandis}
+        pageCount={Math.ceil(total / pageSize)}
+        totalRows={total}
+        state={{ sorting, columnFilters: filters, globalFilter }}
+        onSortingChange={setSorting}
+        onColumnFiltersChange={setFilters}
+        onGlobalFilterChange={setGlobalFilter}
+        manualPagination
+        manualSorting
+        manualFiltering
+        pageIndex={pageIndex}
+        pageSize={pageSize}
+        onPaginationChange={({ pageIndex, pageSize }) => {
+          setPageIndex(pageIndex);
+          setPageSize(pageSize);
+        }}
+      />
+    </div>
+  </DialogContent>
+</Dialog>
         </div>
     );
 }
