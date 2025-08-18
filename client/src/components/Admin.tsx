@@ -34,6 +34,10 @@ import { d, e } from "./utils/crypto";
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table"
 import { jamabandiColumns, type Jamabandi } from "./admin/jamabandi/columns";
 import { DataTable } from "./admin/jamabandi/data-table";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
+import { Button } from "./ui/button";
 
 
 interface ServerData<T> {
@@ -42,6 +46,7 @@ interface ServerData<T> {
   filteredTotal: number;
 }
 
+  // const [formData, setFormData] = useState({})
 
 async function getJamabandi({
   pageIndex,
@@ -74,9 +79,10 @@ async function getJamabandi({
     draw: 1,
   };
 
+
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data))
-  // console.log('paresed-data ', parsed)
+   console.log('paresed-data ', parsed)
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -85,32 +91,32 @@ async function getJamabandi({
 };
 
 
-const topNav = [
-  {
-    title: "Overview",
-    href: "dashboard/overview",
-    isActive: true,
-    disabled: false,
-  },
-  {
-    title: "Customers",
-    href: "dashboard/customers",
-    isActive: false,
-    disabled: true,
-  },
-  {
-    title: "Products",
-    href: "dashboard/products",
-    isActive: false,
-    disabled: true,
-  },
-  {
-    title: "Settings",
-    href: "dashboard/settings",
-    isActive: false,
-    disabled: true,
-  },
-];
+// const topNav = [
+//   {
+//     title: "Overview",
+//     href: "dashboard/overview",
+//     isActive: true,
+//     disabled: false,
+//   },
+//   {
+//     title: "Customers",
+//     href: "dashboard/customers",
+//     isActive: false,
+//     disabled: true,
+//   },
+//   {
+//     title: "Products",
+//     href: "dashboard/products",
+//     isActive: false,
+//     disabled: true,
+//   },
+//   {
+//     title: "Settings",
+//     href: "dashboard/settings",
+//     isActive: false,
+//     disabled: true,
+//   },
+// ];
 
 
 
@@ -150,7 +156,7 @@ const Admin = () => {
   const roles = auth?.roles ?? []
   const isTehsildar = roles.includes('ROLE_TEHSILDAR')
 
-  const [counts, setCounts] = useState({ total_count: 0, verified_count: 0, rejected_count: 0, updated_count: 0 });
+  const [counts, setCounts] = useState({ total_count: 0, approved_count: 0, rejected_count: 0, updated_count: 0 });
 
   // Access the dialog context
   // const { setOpen } = useGenericDialog<unknown>()
@@ -203,6 +209,7 @@ const Admin = () => {
     }
   };
 
+  
 
 
   const fetchTehsil = async (disrictId: string) => {
@@ -273,8 +280,7 @@ const Admin = () => {
       if (response?.status === 200) {
 
         const result = JSON.parse(await d(response.data))
-        console.log(result)
-
+       // console.log(result)
         setCounts(result);
       }
     } catch (error) {
@@ -294,6 +300,7 @@ const Admin = () => {
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
 
+ 
 
   // For server-side
   useEffect(() => {
@@ -308,6 +315,9 @@ const Admin = () => {
         })
     }
   }, [pageIndex, pageSize, sorting, filters, globalFilter]);
+
+ 
+  
 
   return (
     <section>
@@ -378,7 +388,7 @@ const Admin = () => {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
-                    Verified
+                    Approved
                   </CardTitle>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -396,7 +406,7 @@ const Admin = () => {
                   </svg>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{counts?.verified_count}</div>
+                  <div className="text-2xl font-bold">{counts?.approved_count}</div>
 
                 </CardContent>
               </Card>
@@ -579,13 +589,8 @@ const Admin = () => {
                         }}
                       />
                       }
-
-
                     </div>
                   </Main>
-
-
-
                 </CardContent>
               </Card>
             </div>

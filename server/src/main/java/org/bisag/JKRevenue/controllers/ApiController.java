@@ -143,4 +143,38 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/update-jamabandi")
+	public ResponseEntity<String> updateJamabandi(@RequestBody String req, Principal p) throws Exception {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+			
+			 JsonNode json = Json.deserialize(JsonNode.class, req);
+			// System.out.println("user  "+json);
+			Map<String, String> res = jmKhasraDetailService.updateJamabandi(json,user);
+		//Map<String, Object> res = null;
+
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			//ex.printStackTrace();
+			//System.out.println(ex);
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
+	@PostMapping("/get-jamabandi-by-khasra")
+	public ResponseEntity<String> getJamabandiByKhasra(@RequestBody String req) throws Exception {
+		try {
+		
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+		//	System.out.println("filtersrd    "+json);
+			Map<String, Object> res = jmKhasraDetailService.getJamabandiByKhasra(json);
+			//System.out.println("filtersrd    "+res.get("recordsTotal"));
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			//ex.printStackTrace();
+			//System.out.println(ex);
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
 }
