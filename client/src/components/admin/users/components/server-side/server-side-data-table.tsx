@@ -82,17 +82,11 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
         // 1. Add serial number (S.No.) column
         generatedColumns.push({
           accessorKey: "sno",
-          header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="S.No." />
-          ),
+          header: "S.No.",
           cell: ({ row, table }) => {
             const pageIndex = table.getState().pagination.pageIndex;
             const pageSize = table.getState().pagination.pageSize;
             return row.index + 1 + pageIndex * pageSize;
-          },
-          enableSorting: true, // explicitly enable
-          sortingFn: (rowA, rowB) => {
-            return rowA.index - rowB.index;
           },
         });
 
