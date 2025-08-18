@@ -42,10 +42,11 @@ const formSchema = z
   .object({
     district: z.string().min(1, "District is required."),
     tehsil: z.string().min(1, "Tehsil is required."),
+    username: z.string().min(1, "Username is required."),
     firstname: z.string().min(1, "First Name is required."),
+    middlename: z.string(),
     lastname: z.string().min(1, "Last Name is required."),
-   // username: z.string().min(1, "Username is required."),
-    mobile: z.string().min(1, "Mobile number is required."),
+    mobile: z.string().min(1, "Mobile number is required.").max(10),
     email: z
       .string()
       .min(1, "Email is required.")
@@ -131,9 +132,10 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       : {
         district: "",
         tehsil: "",
+        username: "",
         firstname: "",
+        middlename: "",
         lastname: "",
-      //  username: "",
         email: "",
         role: "",
         mobile: "",
@@ -192,17 +194,17 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
     }
   };
 
-const saveUser = async (data: UserForm) => {
+  const saveUser = async (data: UserForm) => {
 
-  //alert("sdsdsadasd")
-const formData = {
-  ...data,
-  role: [data.role],  // ✅ overwrite role with an array
-};
+    //alert("sdsdsadasd")
+    const formData = {
+      ...data,
+      role: [data.role],  // ✅ overwrite role with an array
+    };
 
-try {
+    try {
 
-     // console.log(formData)
+      // console.log(formData)
       const response = await axios.post("/api/auth/signup",
         await e(JSON.stringify(formData)),
         {
@@ -210,16 +212,17 @@ try {
           withCredentials: true,
         }
       );
-    
+
       // reset(); // Reset form fields after successful registration
       toast.success(JSON.parse(await d(response?.data.message)));
-       form.reset();
+      form.reset();
+      onOpenChange(false);
 
     } catch (err: any) {
       if (!err?.response) {
         toast.error("No Server Response");
       } else if (err?.response?.status === 409) {
-        toast.error("Username Taken");
+        toast.error("Username is already in use!");
       } else {
         toast.error("Registration Failed");
       }
@@ -241,8 +244,7 @@ try {
         <DialogHeader className="text-left">
           <DialogTitle>{isEdit ? "Edit User" : "Add New User"}</DialogTitle>
           <DialogDescription>
-            {isEdit ? "Update the user here. " : "Create new user here. "}
-            Click save when you&apos;re done.
+            {isEdit ? "Update the user here. " : "Add new user here. "}
           </DialogDescription>
         </DialogHeader>
         <div className="-mr-4 h-[26.25rem] w-full overflow-y-auto py-1 pr-4">
@@ -307,6 +309,30 @@ try {
                   </FormItem>
                 )}
               />
+
+              <FormField
+                control={form.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
+                    <FormLabel className="col-span-2 text-right">
+                      User Name
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="teh_tehsil"
+                        className="col-span-4"
+                        autoComplete="off"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="col-span-4 col-start-3" />
+                  </FormItem>
+                )}
+              />
+
+
+
               <FormField
                 control={form.control}
                 name="firstname"
@@ -327,6 +353,29 @@ try {
                   </FormItem>
                 )}
               />
+
+
+              <FormField
+                control={form.control}
+                name="middlename"
+                render={({ field }) => (
+                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
+                    <FormLabel className="col-span-2 text-right">
+                      Middle Name
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="teh_tehsil"
+                        className="col-span-4"
+                        autoComplete="off"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="col-span-4 col-start-3" />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="lastname"
@@ -397,6 +446,7 @@ try {
                       <Input
                         placeholder="9874563215"
                         className="col-span-4"
+                        maxLength={10}
                         {...field}
                       />
                     </FormControl>
@@ -470,7 +520,7 @@ try {
         </div>
         <DialogFooter>
           <Button type="submit" form="user-form">
-            Save changes
+            Add User
           </Button>
         </DialogFooter>
       </DialogContent>

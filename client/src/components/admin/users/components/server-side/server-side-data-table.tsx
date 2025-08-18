@@ -19,20 +19,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
 
 import { DataTablePagination } from "@/components/admin/tasks/components/data-table-pagination"
 import { useGenericDialog } from "./GenericDialogProvider"
-import { DotsHorizontalIcon } from "@radix-ui/react-icons"
-import { IconEdit, IconTrash } from "@tabler/icons-react"
 import { GenerticDataTableToolbar } from "./GenerticDataTableToolbar"
 import { DataTableColumnHeader } from "@/components/admin/tasks/components/data-table-column-header"
 
@@ -87,60 +76,91 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
       setTotal(res.total)
 
       if (res.columns?.length) {
-        const generatedColumns: ColumnDef<unknown>[] = res.columns.map((col) => ({
+
+        const generatedColumns: ColumnDef<unknown>[] = [];
+
+        // 1. Add serial number (S.No.) column
+        generatedColumns.push({
+          accessorKey: "sno",
+          header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="S.No." />
+          ),
+          cell: ({ row, table }) => {
+            const pageIndex = table.getState().pagination.pageIndex;
+            const pageSize = table.getState().pagination.pageSize;
+            return row.index + 1 + pageIndex * pageSize;
+          },
+          enableSorting: true, // explicitly enable
+          sortingFn: (rowA, rowB) => {
+            return rowA.index - rowB.index;
+          },
+        });
+
+        // 2. Add dynamic columns from the response
+        const dynamicColumns = res.columns.map((col): ColumnDef<unknown> => ({
           accessorKey: col,
           header: ({ column }) => (
             <DataTableColumnHeader
               column={column}
-              title={col.charAt(0).toUpperCase() + col.slice(1)} // Capitalize column name
+              title={col.charAt(0).toUpperCase() + col.slice(1)}
             />
           ),
           cell: (info) => String(info.getValue() ?? ""),
-        }))
+        }));
 
-        generatedColumns.push({
-          id: "actions",
-          header: "Actions",
-          cell: ({ row }) => {
-            const original = row.original
-            return (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="data-[state=open]:bg-muted flex h-8 w-8 p-0">
-                    <DotsHorizontalIcon className="h-4 w-4" />
-                    <span className="sr-only">Open menu</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[160px]">
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setCurrentRow(original)
-                      setOpen("edit")
-                    }}
-                  >
-                    Edit
-                    <DropdownMenuShortcut><IconEdit size={16} /></DropdownMenuShortcut>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setCurrentRow(original)
-                      setOpen("delete")
-                    }}
-                    className="text-red-500 focus:text-red-500"
-                  >
-                    Delete
-                    <DropdownMenuShortcut><IconTrash size={16} /></DropdownMenuShortcut>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )
-          },
-        })
+        generatedColumns.push(...dynamicColumns);
 
-        setColumns(generatedColumns)
+        // // 3. Add Actions column
+        // generatedColumns.push({
+        //   id: "actions",
+        //   header: "Actions",
+        //   cell: ({ row }) => {
+        //     const original = row.original;
+        //     return (
+        //       <DropdownMenu>
+        //         <DropdownMenuTrigger asChild>
+        //           <Button
+        //             variant="ghost"
+        //             className="data-[state=open]:bg-muted flex h-8 w-8 p-0"
+        //           >
+        //             <DotsHorizontalIcon className="h-4 w-4" />
+        //             <span className="sr-only">Open menu</span>
+        //           </Button>
+        //         </DropdownMenuTrigger>
+        //         <DropdownMenuContent align="end" className="w-[160px]">
+        //           <DropdownMenuItem
+        //             onClick={(e) => {
+        //               e.stopPropagation();
+        //               setCurrentRow(original);
+        //               setOpen("edit");
+        //             }}
+        //           >
+        //             Edit
+        //             <DropdownMenuShortcut>
+        //               <IconEdit size={16} />
+        //             </DropdownMenuShortcut>
+        //           </DropdownMenuItem>
+        //           <DropdownMenuSeparator />
+        //           <DropdownMenuItem
+        //             onClick={(e) => {
+        //               e.stopPropagation();
+        //               setCurrentRow(original);
+        //               setOpen("delete");
+        //             }}
+        //             className="text-red-500 focus:text-red-500"
+        //           >
+        //             Delete
+        //             <DropdownMenuShortcut>
+        //               <IconTrash size={16} />
+        //             </DropdownMenuShortcut>
+        //           </DropdownMenuItem>
+        //         </DropdownMenuContent>
+        //       </DropdownMenu>
+        //     );
+        //   },
+        // });
+        // 4. Set columns to state
+        setColumns(generatedColumns);
       }
     })
   }, [pageIndex, pageSize, sorting, columnFilters, testFilter, globalFilter, fetchData, setCurrentRow, setOpen])
