@@ -47,7 +47,7 @@ export type Jamabandi = {
 
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
-  
+
   // {
   //     accessorKey: "sno",
   //     header: ({ column }) => (
@@ -259,21 +259,38 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   },
 
 
-
   {
     header: "١", // Top-level group
     columns: [
       {
-        header: "Khewat No", // Second-level group
+        header: "Khewat No",
         columns: [
           {
-            accessorKey: "khewat_no", header: "",
-
+            id: "khewat_no_display",
+            accessorFn: (row) => row.khewat_no, // still needed for sorting/filtering
+            header: "",
+            cell: ({ row }) => {
+              const newKhewat = row.original.khewat_no;
+              const oldKhewat = row.original.old_khewat_no;
+              return (
+                <div>
+                  {newKhewat && (
+                    <span style={{ textDecoration: "underline" }}>
+                      {newKhewat}
+                    </span>
+                  )}
+                  {oldKhewat && (
+                    <div style={{ color: "red" }}>{oldKhewat}</div>
+                  )}
+                </div>
+              );
+            },
           },
         ],
       },
     ],
   },
+
 
 
   {
@@ -295,8 +312,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               });
 
               const { auth } = useAuth() as { auth: AuthType };
-  const roles = auth?.roles ?? []
-  const isTehsildar = roles.includes('ROLE_TEHSILDAR')
+              const roles = auth?.roles ?? []
+              const isTehsildar = roles.includes('ROLE_TEHSILDAR')
 
               const [historyId, setHistoryId] = useState<string | null>(null);
 
@@ -315,9 +332,9 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   setIsButtonDisabled(false);
                   setHistoryId(null); // ensure history is not shown
                 } else {
-                  // console.log("hello");
-                  // console.log(record.id); // better than formData.id here
-                  setHistoryId(record.id); // this triggers showing JamabandiHistory
+
+                  // console.log(record.id);
+                  setHistoryId(record.id);
                 }
               };
 
@@ -395,15 +412,18 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 
               const handleSave = (action: string) => {
 
-                if (!validateForm()) {
-                  alert("Please fix the errors before saving.");
-                  return;
+                if (action == "Updated") {
+                  if (!validateForm()) {
+                    alert("Please fix the errors before saving.");
+                    return;
+                  }
                 }
 
                 setFormData(prev => ({ ...prev, action: action }));
                 updateJamabandi({ ...formData, action: action });
               };
 
+              //console.log("status:", formData.status, "isTehsildar:", isTehsildar,"  khsra  ",formData.id);
 
 
               return (
@@ -418,11 +438,13 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       {/* <DropdownMenuLabel>Actions</DropdownMenuLabel> */}
-                      {(formData.status !== "Approved" && formData.status !== "Rejected"  &&  isTehsildar) && (
-                      <DropdownMenuItem onClick={() => handleOpen("Details")}>
-                        View Detail
-                      </DropdownMenuItem>
-                        )}
+                      {/* <Input name="khewat_no" value={formData.status}/> */}
+                      {(row.original.status !== "Approved" && row.original.status !== "Rejected" && isTehsildar) && (
+                        <DropdownMenuItem onClick={() => handleOpen("Details")}>
+                          View Detail
+                        </DropdownMenuItem>
+                      )}
+
                       <DropdownMenuItem onClick={() => handleOpen("History")}>
                         History
                       </DropdownMenuItem>
@@ -538,8 +560,22 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                     </DialogContent>
                   </Dialog>
 
+                  {/* {historyId && <JamabandiHistory khasraId={historyId} jamabandiColumns={jamabandiHistoryColumns} />} */}
 
-                  {historyId && <JamabandiHistory khasraId={historyId} jamabandiColumns={jamabandiHistoryColumns} />}
+                  <Dialog open={!!historyId} onOpenChange={() => setHistoryId(null)}>
+                    <DialogContent className="sm:max-w-[90vw] max-h-[90vh] flex flex-col">
+                      <DialogHeader>
+                        <DialogTitle>Record History</DialogTitle>
+                        <DialogDescription>Jamabandi History</DialogDescription>
+                      </DialogHeader>
+
+                      <JamabandiHistory
+                        khasraId={historyId!}
+                        jamabandiColumns={jamabandiHistoryColumns}
+                      />
+                    </DialogContent>
+                  </Dialog>
+
 
                 </>
               );
@@ -639,7 +675,6 @@ const jamabandiHistoryColumns: ColumnDef<Jamabandi>[] = [
     accessorKey: "status",
     header: "Status"
   }
-
 
 
 ]
