@@ -1,5 +1,7 @@
 package org.bisag.JKRevenue.services;
 
+import java.util.List;
+
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
@@ -20,6 +22,11 @@ public class JmKhewatKhataService {
         } catch (Exception ex) {
             throw new RuntimeException("Error getting districts");
         }
+    }
+
+    public List<JmKhewatKhata> findAllByKhewatId(String khewatId) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findAllByKhewatId'");
     }
 
 }

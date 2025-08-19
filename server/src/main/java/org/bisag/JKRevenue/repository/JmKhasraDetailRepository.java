@@ -169,4 +169,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                                                                            """, nativeQuery = true)
         Page<JamabandiHistoryDto> findHistoryByKhasraId(String search, String khasraId, PageRequest pageable);
 
+        List<JmKhasraDetail> findAllByKhKhataId(String khKhataId);
+
 }
