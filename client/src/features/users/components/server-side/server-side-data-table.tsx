@@ -20,10 +20,12 @@ import {
 } from "@/components/ui/table"
 
 
-import { DataTablePagination } from "@/components/admin/tasks/components/data-table-pagination"
+
 import { useGenericDialog } from "./GenericDialogProvider"
 import { GenerticDataTableToolbar } from "./GenerticDataTableToolbar"
-import { DataTableColumnHeader } from "@/components/admin/tasks/components/data-table-column-header"
+import { DataTableColumnHeader } from "../data-table-column-header"
+import { DataTablePagination } from "../data-table-pagination"
+
 
 interface ServerData {
   data: unknown[]

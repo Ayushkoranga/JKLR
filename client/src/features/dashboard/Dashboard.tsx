@@ -1,10 +1,10 @@
-import { Header } from "./header/Header";
-import { Main } from "./layout/main";
-import { TopNav } from "./layout/top-nav";
-import { NotificationDropdown } from "./notifications/NotificationDropdown";
-import { ProfileDropdown } from "./profile-dropdown";
-import { Search } from "./search";
-import { ThemeSwitch } from "./theme-switch";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Header } from "@/components/header/Header"
+import { Main } from "@/components/layout/main";
+import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
+import { ProfileDropdown } from "@/components/profile-dropdown";
+import { Search } from "@/components/search";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { Sun, CloudSun, Moon } from "lucide-react";
 import {
   Card,
@@ -12,13 +12,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import CreateAnnouncementDialog from "./notifications/CreateAnnouncementDialog";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
 
-import { useGenericDialog } from "./admin/users/components/server-side/GenericDialogProvider";
-import { IconMailPlus, IconUserPlus } from "@tabler/icons-react";
 import {
   Select,
   SelectTrigger,
@@ -29,16 +26,11 @@ import {
 
 import { useEffect, useState } from "react";
 import { axiosPrivate } from "@/axios/axios";
-import { d, e } from "./utils/crypto";
+import { d, e } from "@/components/utils/crypto";
 
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table"
-import { jamabandiColumns, type Jamabandi } from "./admin/jamabandi/columns";
-import { DataTable } from "./admin/jamabandi/data-table";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
-import { Input } from "./ui/input";
-import { Textarea } from "./ui/textarea";
-import { Button } from "./ui/button";
-
+import { jamabandiColumns, type Jamabandi } from "@/features/jamabandi/columns";
+import { DataTable } from "@/features/jamabandi/data-table";
 
 interface ServerData<T> {
   data: T[];
@@ -46,7 +38,6 @@ interface ServerData<T> {
   filteredTotal: number;
 }
 
-// const [formData, setFormData] = useState({})
 
 async function getJamabandi({
   pageIndex,
@@ -82,7 +73,6 @@ async function getJamabandi({
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data))
-  console.log('paresed-data ', parsed)
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -125,36 +115,8 @@ function addSummaryRows(data: any[]) {
   return result;
 }
 
-// const topNav = [
-//   {
-//     title: "Overview",
-//     href: "dashboard/overview",
-//     isActive: true,
-//     disabled: false,
-//   },
-//   {
-//     title: "Customers",
-//     href: "dashboard/customers",
-//     isActive: false,
-//     disabled: true,
-//   },
-//   {
-//     title: "Products",
-//     href: "dashboard/products",
-//     isActive: false,
-//     disabled: true,
-//   },
-//   {
-//     title: "Settings",
-//     href: "dashboard/settings",
-//     isActive: false,
-//     disabled: true,
-//   },
-// ];
 
-
-
-const Admin = () => {
+const Dashboard = () => {
 
   type District = {
     distId: number;
@@ -619,4 +581,4 @@ const Admin = () => {
   );
 };
 
-export default Admin;
+export default Dashboard;

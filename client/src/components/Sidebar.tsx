@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils'
-import { SearchProvider } from '@/context/search-context'
-import { SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { Outlet } from 'react-router-dom'
-import { GenericDialogProvider } from './admin/users/components/server-side/GenericDialogProvider'
+import { GenericDialogProvider } from '@/features/users/components/server-side/GenericDialogProvider'
+import { SearchProvider } from '@/context/search-context'
+import { SidebarProvider } from './ui/sidebar'
 
 interface Props {
   children?: React.ReactNode
