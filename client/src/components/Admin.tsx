@@ -82,7 +82,7 @@ async function getJamabandi({
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data))
-   console.log('paresed-data ', parsed)
+  // console.log('paresed-data ', parsed)
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -95,6 +95,7 @@ function addSummaryRows(data: any[]) {
   let currentGroup: any[] = [];
 
   data.forEach((row, index) => {
+
     currentGroup.push(row);
 
     const isLastRow =
@@ -111,16 +112,26 @@ function addSummaryRows(data: any[]) {
         0
       );
 
+       const sumMarla = currentGroup.reduce(
+        (acc, r) => acc + (parseFloat(r.area_marla) || 0),
+        0
+      );
+
+      const total_kanal_combined = sumKanal + Math.floor(sumMarla / 20);
+      const total_marla_combined = sumMarla % 20;
+
       // insert summary row
       result.push({
         isSummary: true,
         khewat_no: row.khewat_no,
-        area_kanal: sumKanal,
+        area_kanal: total_kanal_combined,
+        area_marla:total_marla_combined
       });
 
       currentGroup = [];
     }
   });
+    console.log(result)
 
   return result;
 }
@@ -344,7 +355,7 @@ const Admin = () => {
     if (selectedVillage) {
       getJamabandi({ pageIndex, pageSize, sorting, filters, globalFilter, selectedData })
         .then((res) => {
-          setJamabandis(res.data);
+          setJamabandis(addSummaryRows(res.data));
           setTotal(res.total);
         })
     }
@@ -603,7 +614,7 @@ const Admin = () => {
                     <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                       {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
 
-                      {selectedVillage && <DataTable
+                      {selectedVillage && <DataTable 
                         columns={jamabandiColumns}
                         data={jamabandis}
                         pageCount={Math.ceil(total / pageSize)}

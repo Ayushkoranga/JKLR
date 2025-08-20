@@ -43,41 +43,7 @@ export type Jamabandi = {
   mutation_no_list: string
   mutation_type_list: string
   status: string
-}
-
-function addSummaryRows(data: any[]) {
-  const result: any[] = [];
-  let currentGroup: any[] = [];
-
-  data.forEach((row, index) => {
-    currentGroup.push(row);
-
-    const isLastRow =
-      index === data.length - 1 ||
-      data[index + 1].khewat_no !== row.khewat_no;
-
-    if (isLastRow) {
-      // push group rows
-      result.push(...currentGroup);
-
-      // calculate sum for this khewat_no
-      const sumKanal = currentGroup.reduce(
-        (acc, r) => acc + (parseFloat(r.area_kanal) || 0),
-        0
-      );
-
-      // insert summary row
-      result.push({
-        isSummary: true,
-        khewat_no: row.khewat_no,
-        area_kanal: sumKanal,
-      });
-
-      currentGroup = [];
-    }
-  });
-
-  return result;
+  isSummary: boolean
 }
 
 
@@ -104,7 +70,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ),
   },
 
-  
+
   {
     header: "١٢", // Top-level group
     columns: [
@@ -179,8 +145,35 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
         header: "Area With Type",
         columns: [
           { accessorKey: "qism_zameen", header: "Qism Zameen" },
-          { accessorKey: "area_marla", header: "Marla" },
-          { accessorKey: "area_kanal", header: "Kanal" },
+          // { accessorKey: "area_marla", header: "Marla" },
+          {
+            accessorKey: "area_marla",
+            header: "Marla",
+            cell: ({ row }) => {
+              if (row.original.isSummary) {
+                return (
+                  <div className="font-bold text-blue-600">
+                    {row.original.area_marla}
+                  </div>
+                );
+              }
+              return row.original.area_marla;
+            },
+          },
+          {
+            accessorKey: "area_kanal",
+            header: "Kanal",
+            cell: ({ row }) => {
+              if (row.original.isSummary) {
+                return (
+                  <div className="font-bold text-blue-600">
+                    {row.original.area_kanal}
+                  </div>
+                );
+              }
+              return row.original.area_kanal;
+            },
+          },
         ],
       },
     ],
@@ -237,52 +230,53 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 
 
   {
-  header: "٤", // Top-level group header
-  columns: [
-    {
-      header: "Owners Name", // Second-level header
-      columns: [
-        {
-          id: "owner_str_display",
-          header: "", // Third-level (actual column header)
-          cell: ({ row, table }) => {
-            const allRows = table.getRowModel().rows;
-            const currentIndex = row.index;
-            const currentValue = row.original.owner_str;
+    header: "٤", // Top-level group header
+    columns: [
+      {
+        header: "Owners Name", // Second-level header
+        columns: [
+          {
+            id: "owner_str_display",
+            header: "", // Third-level (actual column header)
+            cell: ({ row, table }) => {
+              const allRows = table.getRowModel().rows;
+              const currentIndex = row.index;
+              const currentValue = row.original.owner_str;
 
-            // count how many consecutive rows share the same owner_str
-            let rowSpan = 1;
-            for (let i = currentIndex + 1; i < allRows.length; i++) {
-              if (allRows[i].original.owner_str === currentValue) {
-                rowSpan++;
-              } else {
-                break;
+              // count how many consecutive rows share the same owner_str
+              let rowSpan = 1;
+              for (let i = currentIndex + 1; i < allRows.length; i++) {
+                if (allRows[i].original.owner_str === currentValue) {
+                  rowSpan++;
+                } else {
+                  break;
+                }
               }
-            }
 
-            // skip rendering if previous row already has same owner_str
-            if (
-              currentIndex > 0 &&
-              allRows[currentIndex - 1].original.owner_str === currentValue
-            ) {
-              return null; // don't render <td>
-            }
+              // skip rendering if previous row already has same owner_str
+              if (
+                currentIndex > 0 &&
+                allRows[currentIndex - 1].original.owner_str === currentValue
+              ) {
+                return null; // don't render <td>
+              }
 
-            // render once with rowspan
-            return (
-              <td
-                rowSpan={rowSpan}
-                className="border px-2 py-1 text-left align-middle"
-              >
-                <div>{currentValue || "-"}</div>
-              </td>
-            );
+              // render once with rowspan
+              
+              return (
+                <td
+                  rowSpan={rowSpan}
+                  className="border px-2 py-1 text-left align-middle"
+                >
+                  <div  className={row.original.isSummary === true ? "font-bold text-blue-600" : ""}>{currentValue || "Total Area"}</div>
+                </td>
+              );
+            },
           },
-        },
-      ],
-    },
-  ],
-},
+        ],
+      },
+    ],
+  },
 
 
   {
@@ -318,62 +312,62 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   },
 
 
-{
-  header: "١", // Top-level group header
-  columns: [
-    {
-      header: "Khewat No", // Second-level header
-      columns: [
-        {
-          id: "khewat_no_display",
-          header: "", // Third-level (actual column header)
-          cell: ({ row, table }) => {
-            const allRows = table.getRowModel().rows;
-            const currentIndex = row.index;
-            const currentValue = row.original.khewat_no;
+  {
+    header: "١", // Top-level group header
+    columns: [
+      {
+        header: "Khewat No", // Second-level header
+        columns: [
+          {
+            id: "khewat_no_display",
+            header: "", // Third-level (actual column header)
+            cell: ({ row, table }) => {
+              const allRows = table.getRowModel().rows;
+              const currentIndex = row.index;
+              const currentValue = row.original.khewat_no;
 
-            // count how many consecutive rows share the same khewat_no
-            let rowSpan = 1;
-            for (let i = currentIndex + 1; i < allRows.length; i++) {
-              if (allRows[i].original.khewat_no === currentValue) {
-                rowSpan++;
-              } else {
-                break;
+              // count how many consecutive rows share the same khewat_no
+              let rowSpan = 1;
+              for (let i = currentIndex + 1; i < allRows.length; i++) {
+                if (allRows[i].original.khewat_no === currentValue) {
+                  rowSpan++;
+                } else {
+                  break;
+                }
               }
-            }
 
-            // skip rendering if previous row already has same khewat_no
-            if (
-              currentIndex > 0 &&
-              allRows[currentIndex - 1].original.khewat_no === currentValue
-            ) {
-              return null; // don't render <td>
-            }
+              // skip rendering if previous row already has same khewat_no
+              if (
+                currentIndex > 0 &&
+                allRows[currentIndex - 1].original.khewat_no === currentValue
+              ) {
+                return null; // don't render <td>
+              }
 
-            // render once with rowspan
-            return (
-              <td
-                rowSpan={rowSpan}
-                className="border px-2 py-1 text-center align-middle"
-              >
-                <div>
-                  {currentValue && (
-                    <span className="underline">{currentValue}</span>
-                  )}
-                  {row.original.old_khewat_no && (
-                    <div className="text-red-500">
-                      {row.original.old_khewat_no}
-                    </div>
-                  )}
-                </div>
-              </td>
-            );
+              // render once with rowspan
+              return (
+                <td
+                  rowSpan={rowSpan}
+                  className="border px-2 py-1 text-center align-middle"
+                >
+                  <div>
+                    {currentValue && (
+                      <span className="underline">{currentValue}</span>
+                    )}
+                    {row.original.old_khewat_no && (
+                      <div className="text-red-500">
+                        {row.original.old_khewat_no}
+                      </div>
+                    )}
+                  </div>
+                </td>
+              );
+            },
           },
-        },
-      ],
-    },
-  ],
-},
+        ],
+      },
+    ],
+  },
 
 
 
@@ -515,6 +509,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               return (
                 <>
                   {/* Actions Menu */}
+                
+                { !row.original.isSummary &&
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="h-8 w-8 p-0">
@@ -525,6 +521,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                     <DropdownMenuContent align="end">
                       {/* <DropdownMenuLabel>Actions</DropdownMenuLabel> */}
                       {/* <Input name="khewat_no" value={formData.status}/> */}
+                      
                       {(row.original.status !== "Approved" && row.original.status !== "Rejected" && isTehsildar) && (
                         <DropdownMenuItem onClick={() => handleOpen("Details")}>
                           View Detail
@@ -536,7 +533,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-
+            }
                   {/* Dialog box */}
                   <Dialog open={open} onOpenChange={setOpen}>
                     <DialogContent className="sm:max-w-[90vw]">
