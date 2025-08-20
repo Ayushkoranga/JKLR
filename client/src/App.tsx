@@ -1,4 +1,3 @@
-import UserHome from "./components/user/UserHome";
 import Login from "./components/auth/Login";
 import Missing from "./components/Missing";
 import PersistLogin from "./components/auth/PersistLogin";
@@ -6,7 +5,6 @@ import Register from "./components/auth/Register";
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/auth/Layout";
 import RequireAuth from "./components/auth/RequireAuth";
-import ApplyForm from "./components/user/ApplyForm";
 import Home from "@/components/Home";
 import Sidebar from "./components/Sidebar";
 import { Settings } from "lucide-react";
@@ -17,9 +15,8 @@ import SettingsNotifications from "./features/settings/notifications/SettingsNot
 import SettingsProfile from "./features/settings/profile/SettingsProfile";
 import AdminTasks from "./features/tasks/AdminTasks";
 import UsersData from "./features/users/UsersData";
-import OuterLayout from "./layouts/OuterLayout";
+import OuterLayout from "./components/layout/structure/OuterLayout";
 import Dashboard from "./features/dashboard/Dashboard";
-
 
 const ROLES = {
   USER: "ROLE_USER",
@@ -58,7 +55,9 @@ function App() {
               </Route>
               <Route
                 element={
-                  <RequireAuth allowedRoles={[ROLES.USER, ROLES.ADMIN, ROLES.TEHSILDAR]} />
+                  <RequireAuth
+                    allowedRoles={[ROLES.USER, ROLES.ADMIN, ROLES.TEHSILDAR]}
+                  />
                 }
               >
                 {/* <Route path="profile" element={<Profile />} /> */}
@@ -71,10 +70,10 @@ function App() {
                   />
                 </Route>
               </Route>
-              <Route element={<RequireAuth allowedRoles={[ROLES.USER]} />}>
+              {/* <Route element={<RequireAuth allowedRoles={[ROLES.USER]} />}>
                 <Route path="user" element={<UserHome />} />
                 <Route path="/user/apply" element={<ApplyForm />} />
-              </Route>
+              </Route> */}
             </Route>
           </Route>
 

@@ -6,7 +6,7 @@ import {
   IconUser,
 } from '@tabler/icons-react'
 import { Separator } from '@/components/ui/separator'
-import { Header } from '@/components/layout/header'
+import { Header } from '@/components/layout/structure/InnerHeader'
 import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'

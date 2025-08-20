@@ -1,10 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Header } from "@/components/header/Header";
 import { Main } from "@/components/layout/main";
-import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
-import { ProfileDropdown } from "@/components/profile-dropdown";
-import { Search } from "@/components/search";
-import { ThemeSwitch } from "@/components/theme-switch";
 import { Sun, CloudSun, Moon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -26,6 +21,7 @@ import { d, e } from "@/components/utils/crypto";
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
 import { jamabandiColumns, type Jamabandi } from "@/features/jamabandi/columns";
 import { DataTable } from "@/features/jamabandi/data-table";
+import { InnerHeader } from "@/components/layout/structure/InnerHeader";
 
 interface ServerData<T> {
   data: T[];
@@ -312,15 +308,7 @@ const Dashboard = () => {
 
   return (
     <section>
-      <Header>
-        {/* <TopNav links={topNav} /> */}
-        <div className="ml-auto flex items-center space-x-4">
-          <Search />
-          <NotificationDropdown />
-          <ThemeSwitch />
-          <ProfileDropdown />
-        </div>
-      </Header>
+      <InnerHeader />
 
       <Main>
         <div className="mb-2 flex items-center justify-between space-y-2">

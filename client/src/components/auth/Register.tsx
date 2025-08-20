@@ -9,7 +9,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { d, e } from "../utils/crypto";
 import DocumentTitle from "../DocumentTitle";
-import OuterHeader from "../header/OuterHeader";
 
 const REGISTER_URL = "/api/auth/signup";
 
