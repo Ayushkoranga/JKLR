@@ -21,11 +21,22 @@ export const fetchUsersFromServer = async ({
     filters: Filter
     globalFilter: string // ✅
 }): Promise<ServerData> => {
+
+    // Default sort
+    let sortField = "createdon";
+    let sortDirection: "ASC" | "DESC" = "DESC";
+
+    if (sorting.length > 0) {
+        // Use user's selected sort
+        sortField = sorting[0].id;
+        sortDirection = sorting[0].desc ? "DESC" : "ASC";
+    }
+
     const body = {
         page: pageIndex,
         size: pageSize,
-        sortField: sorting[0]?.id || "id",
-        sortDirection: sorting[0]?.desc ? "DESC" : "ASC",
+        sortField,
+        sortDirection,
 
         // ✅ Use globalFilter for full search
         search: globalFilter || "",

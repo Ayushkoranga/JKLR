@@ -1,0 +1,30 @@
+package org.bisag.JKRevenue.DTO;
+
+import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+public class UserDto {
+
+    // id, name, username, email, mobile, createdon, updatedon
+
+    // private Long id;
+    private String name;
+    private String username;
+    private String email;
+    private String mobile;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
+    private Date createdon;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
+    private Date updatedon;
+
+}

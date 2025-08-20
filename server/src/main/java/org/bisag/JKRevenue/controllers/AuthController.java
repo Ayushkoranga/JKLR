@@ -182,25 +182,34 @@ public class AuthController {
 
 		SignupRequest signUpRequest = Json.deserialize(SignupRequest.class, request);
 
-		if (userRepository.existsByEmail(signUpRequest.getEmail())) {
-			return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
+		if (userRepository.existsByUsername(signUpRequest.getUsername())) {
+			return ResponseEntity.status(HttpStatus.CONFLICT)
+					.body(new MessageResponse("Error: Username is already in use!"));
 		}
-		if (userRepository.existsByMobile(signUpRequest.getMobile())) {
-			return ResponseEntity.badRequest().body(new MessageResponse("Error: Mobile is already in use!"));
-		}
+
+		// if (userRepository.existsByEmail(signUpRequest.getEmail())) {
+		// 	return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
+		// }
+
+		// if (userRepository.existsByMobile(signUpRequest.getMobile())) {
+		// 	return ResponseEntity.badRequest().body(new MessageResponse("Error: Mobile is already in use!"));
+		// }
 
 		ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
 
 		// Create new user's account
 		User user = new User();
-		user.setUsername(signUpRequest.getEmail());
+		user.setUsername(signUpRequest.getUsername());
 		user.setEmail(signUpRequest.getEmail());
 
 		// Newly added fields - 02/05/2025
 		user.setFirstname(signUpRequest.getFirstname());
+		user.setMiddlename(signUpRequest.getMiddlename());
 		user.setLastname(signUpRequest.getLastname());
 		user.setMobile(signUpRequest.getMobile());
 		user.setPassword(encoder.encode(signUpRequest.getPassword()));
+
+
 
 		String defaultImageDir = mediaPath + File.separator + signUpRequest.getMobile() + File.separator
 				+ "ProfileImages";
@@ -288,15 +297,21 @@ public class AuthController {
 
 		for (SignupRequest signUpRequest : signUpRequests) {
 			try {
+
+				
 				// Email / Mobile duplicate checks
-				if (userRepository.existsByEmail(signUpRequest.getEmail())) {
-					errors.add("Email already in use: " + signUpRequest.getEmail());
+				if (userRepository.existsByUsername(signUpRequest.getUsername())) {
+					errors.add("Username is already in use: " + signUpRequest.getUsername());
 					continue;
 				}
-				if (userRepository.existsByMobile(signUpRequest.getMobile())) {
-					errors.add("Mobile already in use: " + signUpRequest.getMobile());
-					continue;
-				}
+				// if (userRepository.existsByEmail(signUpRequest.getEmail())) {
+				// 	errors.add("Email already in use: " + signUpRequest.getEmail());
+				// 	continue;
+				// }
+				// if (userRepository.existsByMobile(signUpRequest.getMobile())) {
+				// 	errors.add("Mobile already in use: " + signUpRequest.getMobile());
+				// 	continue;
+				// }
 
 				// Default profile image
 				ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");

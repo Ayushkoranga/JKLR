@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.stream.Collectors;
 
+import org.bisag.JKRevenue.DTO.UserDto;
 import org.bisag.JKRevenue.crypto.Crypto;
 import org.bisag.JKRevenue.models.RegOTP;
 import org.bisag.JKRevenue.models.User;
@@ -249,7 +250,7 @@ public class UserService {
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
             boolean checkEmpty = status.isBlank();
-            Page<User> result = userRepository.findAllUsers(search, checkEmpty, pageable);
+            Page<UserDto> result = userRepository.findAllUsers(search, checkEmpty, pageable);
 
             response.put("draw", draw);
             response.put("data", result.getContent());
