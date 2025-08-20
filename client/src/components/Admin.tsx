@@ -46,7 +46,7 @@ interface ServerData<T> {
   filteredTotal: number;
 }
 
-  // const [formData, setFormData] = useState({})
+// const [formData, setFormData] = useState({})
 
 async function getJamabandi({
   pageIndex,
@@ -82,7 +82,7 @@ async function getJamabandi({
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data))
-   console.log('paresed-data ', parsed)
+  console.log('paresed-data ', parsed)
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -243,7 +243,7 @@ const Admin = () => {
     }
   };
 
-  
+
 
 
   const fetchTehsil = async (disrictId: string) => {
@@ -314,7 +314,7 @@ const Admin = () => {
       if (response?.status === 200) {
 
         const result = JSON.parse(await d(response.data))
-       // console.log(result)
+        // console.log(result)
         setCounts(result);
       }
     } catch (error) {
@@ -334,7 +334,7 @@ const Admin = () => {
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
 
- 
+
 
   // For server-side
   useEffect(() => {
@@ -350,8 +350,8 @@ const Admin = () => {
     }
   }, [pageIndex, pageSize, sorting, filters, globalFilter]);
 
- 
-  
+
+
 
   return (
     <section>
@@ -493,29 +493,29 @@ const Admin = () => {
             <div className="grid grid-cols-1 gap-4">
               <Card className="col-span-1 lg:col-span-4">
                 <CardContent className="pl-2">
-
                   <Main>
-                    <div className="mb-2 flex flex-wrap items-center justify-between space-y-2">
+                    {/* Top Header */}
+                    <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                      {/* Heading */}
                       <div>
                         <h2 className="text-2xl font-bold tracking-tight">Jamabandi</h2>
                         <p className="text-muted-foreground">Manage jamabandi here.</p>
                       </div>
 
-                      {/* Right-side controls: District Dropdown + Buttons */}
-                      <div className="flex items-center gap-4">
-                        {/* District Selector */}
+                      {/* District / Tehsil / Village Selects */}
+                      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+                        {/* District */}
                         <Select
                           value={selectedDistrict}
                           onValueChange={(value) => {
-                             setSelectedVillages("");
-                             setSelectedTehsils("");
-                            setSelectedDistrict(value); // store selected district
+                            setSelectedVillages("");
+                            setSelectedTehsils("");
+                            setSelectedDistrict(value);
                             fetchTehsil(value);
-
                           }}
                           disabled={isTehsildar}
                         >
-                          <SelectTrigger className="w-48">
+                          <SelectTrigger className="w-full sm:w-48">
                             <SelectValue placeholder="Select District" />
                           </SelectTrigger>
                           <SelectContent>
@@ -530,104 +530,88 @@ const Admin = () => {
                           </SelectContent>
                         </Select>
 
+                        {/* Tehsil */}
                         <Select
                           value={selectedTehsils}
                           onValueChange={(value) => {
                             setSelectedTehsils(value);
                             setSelectedVillages("");
-                            // store selected district
-                            // setSelectedData(previous => {
-                            //   return { ...previous, tehsil: value }
-                            // })
                             fetchVillages(value);
                           }}
                           disabled={isTehsildar}
                         >
-                          <SelectTrigger className="w-48">
+                          <SelectTrigger className="w-full sm:w-48">
                             <SelectValue placeholder="Select Tehsil" />
                           </SelectTrigger>
                           <SelectContent>
                             {tehsils.map((teh) => (
-                              <SelectItem
-                                key={teh.tehId}
-                                value={teh.tehId.toString()}
-                              >
+                              <SelectItem key={teh.tehId} value={teh.tehId.toString()}>
                                 {teh.tehNameE}
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
 
+                        {/* Village */}
                         <Select
                           value={selectedVillage}
                           onValueChange={(value) => {
-                            setSelectedVillages(value); // store selected village
-                            setSelectedData(previous => {
-                              return { ...previous, village: value }
-                            })
+                            setSelectedVillages(value);
+                            setSelectedData((prev) => ({ ...prev, village: value }));
 
                             setFilters((oldFilters) => {
-                              // Always work with an array
                               const currentFilters = Array.isArray(oldFilters) ? oldFilters : [];
-
-                              // Remove any existing village filter
-                              const withoutVillage = currentFilters.filter(f => f.id !== "village");
-
-                              // Add the new one
+                              const withoutVillage = currentFilters.filter((f) => f.id !== "village");
                               return [...withoutVillage, { id: "village", value }];
                             });
-
-
-
                           }}
                         >
-                          <SelectTrigger className="w-48">
+                          <SelectTrigger className="w-full sm:w-48">
                             <SelectValue placeholder="Select Village" />
                           </SelectTrigger>
                           <SelectContent>
                             {villages.map((vill) => (
-                              <SelectItem
-                                key={vill.villId}
-                                value={vill.villId.toString()}
-                              >
+                              <SelectItem key={vill.villId} value={vill.villId.toString()}>
                                 {vill.villNameE}
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
-
-
                       </div>
                     </div>
 
-                    <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
-                      {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
-
-                      {selectedVillage && <DataTable
-                        columns={jamabandiColumns}
-                        data={jamabandis}
-                        pageCount={Math.ceil(total / pageSize)}
-                        totalRows={total}
-                        state={{ sorting, columnFilters: filters, globalFilter }}
-                        onSortingChange={setSorting}
-                        onColumnFiltersChange={setFilters}
-                        onGlobalFilterChange={setGlobalFilter}
-                        manualPagination
-                        manualSorting
-                        manualFiltering
-                        pageIndex={pageIndex}
-                        pageSize={pageSize}
-                        onPaginationChange={({ pageIndex, pageSize }) => {
-                          setPageIndex(pageIndex);
-                          setPageSize(pageSize);
-                        }}
-                      />
-                      }
+                    {/* Table */}
+                    <div className="w-full px-2 sm:px-4 py-1">
+                      {selectedVillage && (
+                        <div className="overflow-x-auto">
+                          <DataTable
+                            columns={jamabandiColumns}
+                            data={jamabandis}
+                            pageCount={Math.ceil(total / pageSize)}
+                            totalRows={total}
+                            state={{ sorting, columnFilters: filters, globalFilter }}
+                            onSortingChange={setSorting}
+                            onColumnFiltersChange={setFilters}
+                            onGlobalFilterChange={setGlobalFilter}
+                            manualPagination
+                            manualSorting
+                            manualFiltering
+                            pageIndex={pageIndex}
+                            pageSize={pageSize}
+                            onPaginationChange={({ pageIndex, pageSize }) => {
+                              setPageIndex(pageIndex);
+                              setPageSize(pageSize);
+                            }}
+                          />
+                        </div>
+                      )}
                     </div>
+
                   </Main>
                 </CardContent>
               </Card>
             </div>
+
           </TabsContent>
         </Tabs>
       </Main>
