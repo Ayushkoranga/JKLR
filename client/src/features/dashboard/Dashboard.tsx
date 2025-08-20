@@ -1,17 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Header } from "@/components/header/Header"
+import { Header } from "@/components/header/Header";
 import { Main } from "@/components/layout/main";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 import { ProfileDropdown } from "@/components/profile-dropdown";
 import { Search } from "@/components/search";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { Sun, CloudSun, Moon } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
@@ -21,14 +16,14 @@ import {
   SelectTrigger,
   SelectValue,
   SelectContent,
-  SelectItem
+  SelectItem,
 } from "@/components/ui/select";
 
 import { useEffect, useState } from "react";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 
-import type { ColumnFiltersState, SortingState } from "@tanstack/react-table"
+import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
 import { jamabandiColumns, type Jamabandi } from "@/features/jamabandi/columns";
 import { DataTable } from "@/features/jamabandi/data-table";
 
@@ -37,7 +32,6 @@ interface ServerData<T> {
   total: number;
   filteredTotal: number;
 }
-
 
 async function getJamabandi({
   pageIndex,
@@ -52,10 +46,10 @@ async function getJamabandi({
   sorting: SortingState;
   filters: ColumnFiltersState;
   selectedData: {
-    district: string,
-    tehsil: string,
-    village: string
-  }
+    district: string;
+    tehsil: string;
+    village: string;
+  };
   globalFilter: string;
 }): Promise<ServerData<Jamabandi>> {
   const params = {
@@ -70,15 +64,14 @@ async function getJamabandi({
     draw: 1,
   };
 
-
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
-  const parsed = JSON.parse(await d(res.data))
+  const parsed = JSON.parse(await d(res.data));
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
     filteredTotal: parsed.recordsFiltered,
   };
-};
+}
 
 function addSummaryRows(data: any[]) {
   const result: any[] = [];
@@ -88,8 +81,7 @@ function addSummaryRows(data: any[]) {
     currentGroup.push(row);
 
     const isLastRow =
-      index === data.length - 1 ||
-      data[index + 1].khewat_no !== row.khewat_no;
+      index === data.length - 1 || data[index + 1].khewat_no !== row.khewat_no;
 
     if (isLastRow) {
       // push group rows
@@ -101,23 +93,31 @@ function addSummaryRows(data: any[]) {
         0
       );
 
+      const sumMarla = currentGroup.reduce(
+        (acc, r) => acc + (parseFloat(r.area_marla) || 0),
+        0
+      );
+
+      const total_kanal_combined = sumKanal + Math.floor(sumMarla / 20);
+      const total_marla_combined = sumMarla % 20;
+
       // insert summary row
       result.push({
         isSummary: true,
         khewat_no: row.khewat_no,
-        area_kanal: sumKanal,
+        area_kanal: total_kanal_combined,
+        area_marla: total_marla_combined,
       });
 
       currentGroup = [];
     }
   });
+  // console.log(result)
 
   return result;
 }
 
-
 const Dashboard = () => {
-
   type District = {
     distId: number;
     distNameE: string;
@@ -131,7 +131,7 @@ const Dashboard = () => {
   type village = {
     villId: number;
     villNameE: string;
-  }
+  };
 
   const [districts, setDistricts] = useState<District[]>([]); // list from API
   const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
@@ -145,14 +145,19 @@ const Dashboard = () => {
   const [selectedData, setSelectedData] = useState({
     district: "",
     tehsil: "",
-    village: ""
-  })
+    village: "",
+  });
 
   const { auth } = useAuth() as { auth: AuthType };
-  const roles = auth?.roles ?? []
-  const isTehsildar = roles.includes('ROLE_TEHSILDAR')
+  const roles = auth?.roles ?? [];
+  const isTehsildar = roles.includes("ROLE_TEHSILDAR");
 
-  const [counts, setCounts] = useState({ total_count: 0, approved_count: 0, rejected_count: 0, updated_count: 0 });
+  const [counts, setCounts] = useState({
+    total_count: 0,
+    approved_count: 0,
+    rejected_count: 0,
+    updated_count: 0,
+  });
 
   // Access the dialog context
   // const { setOpen } = useGenericDialog<unknown>()
@@ -190,13 +195,11 @@ const Dashboard = () => {
     );
   };
 
-
   const fetchDistricts = async () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-districts");
       if (response?.status === 200) {
-
-        const result = JSON.parse(await d(response.data))
+        const result = JSON.parse(await d(response.data));
         //   console.log(result)
         setDistricts(result); // assuming response.data is an array
       }
@@ -205,18 +208,17 @@ const Dashboard = () => {
     }
   };
 
-
-
-
   const fetchTehsil = async (disrictId: string) => {
     try {
       const param = {
-        district: disrictId
-      }
-      const response = await axiosPrivate.post("/api/v1/get-tehsil-by-district", await e(param));
+        district: disrictId,
+      };
+      const response = await axiosPrivate.post(
+        "/api/v1/get-tehsil-by-district",
+        await e(param)
+      );
       if (response?.status === 200) {
-
-        const result = JSON.parse(await d(response.data))
+        const result = JSON.parse(await d(response.data));
         //   console.log(result)
         setTehsils(result); // assuming response.data is an array
       }
@@ -228,12 +230,14 @@ const Dashboard = () => {
   const fetchVillages = async (tehsilId: string) => {
     try {
       const param = {
-        tehsil: tehsilId
-      }
-      const response = await axiosPrivate.post("/api/v1/get-village-by-tehsil", await e(param));
+        tehsil: tehsilId,
+      };
+      const response = await axiosPrivate.post(
+        "/api/v1/get-village-by-tehsil",
+        await e(param)
+      );
       if (response?.status === 200) {
-
-        const result = JSON.parse(await d(response.data))
+        const result = JSON.parse(await d(response.data));
         //   console.log(result)
         setVillages(result); // assuming response.data is an array
       }
@@ -244,25 +248,20 @@ const Dashboard = () => {
 
   const fetchLoggedInUser = async () => {
     try {
-
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
       if (response?.status === 200) {
-
-        const result = JSON.parse(await d(response.data))
+        const result = JSON.parse(await d(response.data));
         // console.log(result)
         if (result.roles[0].name == "ROLE_TEHSILDAR") {
-
           const districtId = result.districtId?.toString() || "";
           const tehsilId = result.tehsilId?.toString() || "";
 
           setSelectedDistrict(districtId);
-          setSelectedTehsils(tehsilId)
+          setSelectedTehsils(tehsilId);
           fetchDistricts();
           fetchTehsil(districtId);
           fetchVillages(tehsilId);
-
         }
-
       }
     } catch (error) {
       console.error("Failed to fetch User:", error);
@@ -271,11 +270,9 @@ const Dashboard = () => {
 
   const jamabandiCount = async () => {
     try {
-
       const response = await axiosPrivate.post("/api/v1/get-jamabandi-count");
       if (response?.status === 200) {
-
-        const result = JSON.parse(await d(response.data))
+        const result = JSON.parse(await d(response.data));
         // console.log(result)
         setCounts(result);
       }
@@ -283,9 +280,6 @@ const Dashboard = () => {
       console.error("Failed to fetch Tehsil:", error);
     }
   };
-
-
-
 
   // For server-side
   const [jamabandis, setJamabandis] = useState<Jamabandi[]>([]);
@@ -296,24 +290,25 @@ const Dashboard = () => {
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
 
-
-
   // For server-side
   useEffect(() => {
     jamabandiCount();
     fetchLoggedInUser();
     fetchDistricts();
     if (selectedVillage) {
-      getJamabandi({ pageIndex, pageSize, sorting, filters, globalFilter, selectedData })
-        .then((res) => {
-          setJamabandis(res.data);
-          setTotal(res.total);
-        })
+      getJamabandi({
+        pageIndex,
+        pageSize,
+        sorting,
+        filters,
+        globalFilter,
+        selectedData,
+      }).then((res) => {
+        setJamabandis(addSummaryRows(res.data));
+        setTotal(res.total);
+      });
     }
   }, [pageIndex, pageSize, sorting, filters, globalFilter]);
-
-
-
 
   return (
     <section>
@@ -360,9 +355,7 @@ const Dashboard = () => {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
-                    Total
-                  </CardTitle>
+                  <CardTitle className="text-sm font-medium">Total</CardTitle>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
@@ -377,8 +370,9 @@ const Dashboard = () => {
                   </svg>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{counts?.total_count}</div>
-
+                  <div className="text-2xl font-bold">
+                    {counts?.total_count}
+                  </div>
                 </CardContent>
               </Card>
               <Card>
@@ -402,8 +396,9 @@ const Dashboard = () => {
                   </svg>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{counts?.approved_count}</div>
-
+                  <div className="text-2xl font-bold">
+                    {counts?.approved_count}
+                  </div>
                 </CardContent>
               </Card>
               <Card>
@@ -424,8 +419,9 @@ const Dashboard = () => {
                   </svg>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{counts?.updated_count}</div>
-
+                  <div className="text-2xl font-bold">
+                    {counts?.updated_count}
+                  </div>
                 </CardContent>
               </Card>
               <Card>
@@ -447,8 +443,9 @@ const Dashboard = () => {
                   </svg>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{counts?.rejected_count}</div>
-
+                  <div className="text-2xl font-bold">
+                    {counts?.rejected_count}
+                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -460,8 +457,12 @@ const Dashboard = () => {
                     <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                       {/* Heading */}
                       <div>
-                        <h2 className="text-2xl font-bold tracking-tight">Jamabandi</h2>
-                        <p className="text-muted-foreground">Manage jamabandi here.</p>
+                        <h2 className="text-2xl font-bold tracking-tight">
+                          Jamabandi
+                        </h2>
+                        <p className="text-muted-foreground">
+                          Manage jamabandi here.
+                        </p>
                       </div>
 
                       {/* District / Tehsil / Village Selects */}
@@ -507,7 +508,10 @@ const Dashboard = () => {
                           </SelectTrigger>
                           <SelectContent>
                             {tehsils.map((teh) => (
-                              <SelectItem key={teh.tehId} value={teh.tehId.toString()}>
+                              <SelectItem
+                                key={teh.tehId}
+                                value={teh.tehId.toString()}
+                              >
                                 {teh.tehNameE}
                               </SelectItem>
                             ))}
@@ -519,12 +523,22 @@ const Dashboard = () => {
                           value={selectedVillage}
                           onValueChange={(value) => {
                             setSelectedVillages(value);
-                            setSelectedData((prev) => ({ ...prev, village: value }));
+                            setSelectedData((prev) => ({
+                              ...prev,
+                              village: value,
+                            }));
 
                             setFilters((oldFilters) => {
-                              const currentFilters = Array.isArray(oldFilters) ? oldFilters : [];
-                              const withoutVillage = currentFilters.filter((f) => f.id !== "village");
-                              return [...withoutVillage, { id: "village", value }];
+                              const currentFilters = Array.isArray(oldFilters)
+                                ? oldFilters
+                                : [];
+                              const withoutVillage = currentFilters.filter(
+                                (f) => f.id !== "village"
+                              );
+                              return [
+                                ...withoutVillage,
+                                { id: "village", value },
+                              ];
                             });
                           }}
                         >
@@ -533,7 +547,10 @@ const Dashboard = () => {
                           </SelectTrigger>
                           <SelectContent>
                             {villages.map((vill) => (
-                              <SelectItem key={vill.villId} value={vill.villId.toString()}>
+                              <SelectItem
+                                key={vill.villId}
+                                value={vill.villId.toString()}
+                              >
                                 {vill.villNameE}
                               </SelectItem>
                             ))}
@@ -542,38 +559,39 @@ const Dashboard = () => {
                       </div>
                     </div>
 
-                    {/* Table */}
-                    <div className="w-full px-2 sm:px-4 py-1">
+                    <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
+                      {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
+
                       {selectedVillage && (
-                        <div className="overflow-x-auto">
-                          <DataTable
-                            columns={jamabandiColumns}
-                            data={jamabandis}
-                            pageCount={Math.ceil(total / pageSize)}
-                            totalRows={total}
-                            state={{ sorting, columnFilters: filters, globalFilter }}
-                            onSortingChange={setSorting}
-                            onColumnFiltersChange={setFilters}
-                            onGlobalFilterChange={setGlobalFilter}
-                            manualPagination
-                            manualSorting
-                            manualFiltering
-                            pageIndex={pageIndex}
-                            pageSize={pageSize}
-                            onPaginationChange={({ pageIndex, pageSize }) => {
-                              setPageIndex(pageIndex);
-                              setPageSize(pageSize);
-                            }}
-                          />
-                        </div>
+                        <DataTable
+                          columns={jamabandiColumns}
+                          data={jamabandis}
+                          pageCount={Math.ceil(total / pageSize)}
+                          totalRows={total}
+                          state={{
+                            sorting,
+                            columnFilters: filters,
+                            globalFilter,
+                          }}
+                          onSortingChange={setSorting}
+                          onColumnFiltersChange={setFilters}
+                          onGlobalFilterChange={setGlobalFilter}
+                          manualPagination
+                          manualSorting
+                          manualFiltering
+                          pageIndex={pageIndex}
+                          pageSize={pageSize}
+                          onPaginationChange={({ pageIndex, pageSize }) => {
+                            setPageIndex(pageIndex);
+                            setPageSize(pageSize);
+                          }}
+                        />
                       )}
                     </div>
-
                   </Main>
                 </CardContent>
               </Card>
             </div>
-
           </TabsContent>
         </Tabs>
       </Main>
