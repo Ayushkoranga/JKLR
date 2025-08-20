@@ -90,6 +90,40 @@ async function getJamabandi({
   };
 };
 
+function addSummaryRows(data: any[]) {
+  const result: any[] = [];
+  let currentGroup: any[] = [];
+
+  data.forEach((row, index) => {
+    currentGroup.push(row);
+
+    const isLastRow =
+      index === data.length - 1 ||
+      data[index + 1].khewat_no !== row.khewat_no;
+
+    if (isLastRow) {
+      // push group rows
+      result.push(...currentGroup);
+
+      // calculate sum for this khewat_no
+      const sumKanal = currentGroup.reduce(
+        (acc, r) => acc + (parseFloat(r.area_kanal) || 0),
+        0
+      );
+
+      // insert summary row
+      result.push({
+        isSummary: true,
+        khewat_no: row.khewat_no,
+        area_kanal: sumKanal,
+      });
+
+      currentGroup = [];
+    }
+  });
+
+  return result;
+}
 
 // const topNav = [
 //   {

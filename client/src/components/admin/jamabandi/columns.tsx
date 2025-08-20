@@ -45,6 +45,41 @@ export type Jamabandi = {
   status: string
 }
 
+function addSummaryRows(data: any[]) {
+  const result: any[] = [];
+  let currentGroup: any[] = [];
+
+  data.forEach((row, index) => {
+    currentGroup.push(row);
+
+    const isLastRow =
+      index === data.length - 1 ||
+      data[index + 1].khewat_no !== row.khewat_no;
+
+    if (isLastRow) {
+      // push group rows
+      result.push(...currentGroup);
+
+      // calculate sum for this khewat_no
+      const sumKanal = currentGroup.reduce(
+        (acc, r) => acc + (parseFloat(r.area_kanal) || 0),
+        0
+      );
+
+      // insert summary row
+      result.push({
+        isSummary: true,
+        khewat_no: row.khewat_no,
+        area_kanal: sumKanal,
+      });
+
+      currentGroup = [];
+    }
+  });
+
+  return result;
+}
+
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 
@@ -69,16 +104,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ),
   },
 
-  //   {
-  //     id: "remarks",
-  //     header: ({ column }) => (
-  //         <DataTableColumnHeader column={column} title="Remarks" />
-  //     ),
-  //     cell: () => {
-  //         return "";
-  //     },
-  // },
-
+  
   {
     header: "١٢", // Top-level group
     columns: [
@@ -211,19 +237,52 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 
 
   {
-    header: "٤", // Top-level group
-    columns: [
-      {
-        header: "Owners Name", // Second-level group
-        columns: [
-          {
-            accessorKey: "owner_str", header: "",
+  header: "٤", // Top-level group header
+  columns: [
+    {
+      header: "Owners Name", // Second-level header
+      columns: [
+        {
+          id: "owner_str_display",
+          header: "", // Third-level (actual column header)
+          cell: ({ row, table }) => {
+            const allRows = table.getRowModel().rows;
+            const currentIndex = row.index;
+            const currentValue = row.original.owner_str;
 
+            // count how many consecutive rows share the same owner_str
+            let rowSpan = 1;
+            for (let i = currentIndex + 1; i < allRows.length; i++) {
+              if (allRows[i].original.owner_str === currentValue) {
+                rowSpan++;
+              } else {
+                break;
+              }
+            }
+
+            // skip rendering if previous row already has same owner_str
+            if (
+              currentIndex > 0 &&
+              allRows[currentIndex - 1].original.owner_str === currentValue
+            ) {
+              return null; // don't render <td>
+            }
+
+            // render once with rowspan
+            return (
+              <td
+                rowSpan={rowSpan}
+                className="border px-2 py-1 text-left align-middle"
+              >
+                <div>{currentValue || "-"}</div>
+              </td>
+            );
           },
-        ],
-      },
-    ],
-  },
+        },
+      ],
+    },
+  ],
+},
 
 
   {
@@ -259,37 +318,64 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   },
 
 
-  {
-    header: "١", // Top-level group
-    columns: [
-      {
-        header: "Khewat No",
-        columns: [
-          {
-            id: "khewat_no_display",
-            accessorFn: (row) => row.khewat_no, // still needed for sorting/filtering
-            header: "",
-            cell: ({ row }) => {
-              const newKhewat = row.original.khewat_no;
-              const oldKhewat = row.original.old_khewat_no;
-              return (
+{
+  header: "١", // Top-level group header
+  columns: [
+    {
+      header: "Khewat No", // Second-level header
+      columns: [
+        {
+          id: "khewat_no_display",
+          header: "", // Third-level (actual column header)
+          cell: ({ row, table }) => {
+            const allRows = table.getRowModel().rows;
+            const currentIndex = row.index;
+            const currentValue = row.original.khewat_no;
+
+            // count how many consecutive rows share the same khewat_no
+            let rowSpan = 1;
+            for (let i = currentIndex + 1; i < allRows.length; i++) {
+              if (allRows[i].original.khewat_no === currentValue) {
+                rowSpan++;
+              } else {
+                break;
+              }
+            }
+
+            // skip rendering if previous row already has same khewat_no
+            if (
+              currentIndex > 0 &&
+              allRows[currentIndex - 1].original.khewat_no === currentValue
+            ) {
+              return null; // don't render <td>
+            }
+
+            // render once with rowspan
+            return (
+              <td
+                rowSpan={rowSpan}
+                className="border px-2 py-1 text-center align-middle"
+              >
                 <div>
-                  {newKhewat && (
-                    <span style={{ textDecoration: "underline" }}>
-                      {newKhewat}
-                    </span>
+                  {currentValue && (
+                    <span className="underline">{currentValue}</span>
                   )}
-                  {oldKhewat && (
-                    <div style={{ color: "red" }}>{oldKhewat}</div>
+                  {row.original.old_khewat_no && (
+                    <div className="text-red-500">
+                      {row.original.old_khewat_no}
+                    </div>
                   )}
                 </div>
-              );
-            },
+              </td>
+            );
           },
-        ],
-      },
-    ],
-  },
+        },
+      ],
+    },
+  ],
+},
+
+
 
 
 

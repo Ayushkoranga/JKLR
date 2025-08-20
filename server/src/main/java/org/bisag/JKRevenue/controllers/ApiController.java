@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.bisag.JKRevenue.DTO.KhewatDto;
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.TehsilMaster;
@@ -133,22 +132,22 @@ public class ApiController {
 		}
 	}
 
-	@PostMapping("/get-jamabandi-as-khewat-object")
-	public ResponseEntity<String> getJamabandiAsKhewatObject(@RequestBody String req,Principal p) throws Exception {
-		try {
-			//User user = userService.getCurrentUser(p.getName());
-		//	System.out.println("user  "+user.getRoles());
+	// @PostMapping("/get-jamabandi-as-khewat-object")
+	// public ResponseEntity<String> getJamabandiAsKhewatObject(@RequestBody String req,Principal p) throws Exception {
+	// 	try {
+	// 		//User user = userService.getCurrentUser(p.getName());
+	// 	//	System.out.println("user  "+user.getRoles());
 			
-            JsonNode json = Json.deserialize(JsonNode.class, req);
-			List<KhewatDto> res = jmKhewatDetailService.getPaginatedJamabandi(json);
-		//	 System.out.println("dsfddfdfd  " + json.get("filter").get("village").asLong());
-			return ResponseEntity.ok(Json.serialize(res));
-		} catch (Exception ex) {
-			ex.printStackTrace();
-			//System.out.println(ex);
-			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
-		}
-	}
+    //         JsonNode json = Json.deserialize(JsonNode.class, req);
+	// 		List<KhewatDto> res = jmKhewatDetailService.getPaginatedJamabandi(json);
+	// 	//	 System.out.println("dsfddfdfd  " + json.get("filter").get("village").asLong());
+	// 		return ResponseEntity.ok(Json.serialize(res));
+	// 	} catch (Exception ex) {
+	// 		ex.printStackTrace();
+	// 		//System.out.println(ex);
+	// 		return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+	// 	}
+	// }
 
 	@PostMapping("/get-jamabandi-count")
 	public ResponseEntity<String> getJamabandiCount(Principal p) throws Exception {
