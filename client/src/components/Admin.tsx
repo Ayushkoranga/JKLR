@@ -1,6 +1,5 @@
 import { Header } from "./header/Header";
 import { Main } from "./layout/main";
-import { TopNav } from "./layout/top-nav";
 import { NotificationDropdown } from "./notifications/NotificationDropdown";
 import { ProfileDropdown } from "./profile-dropdown";
 import { Search } from "./search";
@@ -12,13 +11,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import CreateAnnouncementDialog from "./notifications/CreateAnnouncementDialog";
+import { Tabs, TabsContent} from "@/components/ui/tabs";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
 
-import { useGenericDialog } from "./admin/users/components/server-side/GenericDialogProvider";
-import { IconMailPlus, IconUserPlus } from "@tabler/icons-react";
+
 import {
   Select,
   SelectTrigger,
@@ -34,10 +31,7 @@ import { d, e } from "./utils/crypto";
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table"
 import { jamabandiColumns, type Jamabandi } from "./admin/jamabandi/columns";
 import { DataTable } from "./admin/jamabandi/data-table";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
-import { Input } from "./ui/input";
-import { Textarea } from "./ui/textarea";
-import { Button } from "./ui/button";
+
 
 
 interface ServerData<T> {
@@ -46,7 +40,7 @@ interface ServerData<T> {
   filteredTotal: number;
 }
 
-  // const [formData, setFormData] = useState({})
+// const [formData, setFormData] = useState({})
 
 async function getJamabandi({
   pageIndex,
@@ -254,7 +248,7 @@ const Admin = () => {
     }
   };
 
-  
+
 
 
   const fetchTehsil = async (disrictId: string) => {
@@ -325,7 +319,7 @@ const Admin = () => {
       if (response?.status === 200) {
 
         const result = JSON.parse(await d(response.data))
-       // console.log(result)
+        // console.log(result)
         setCounts(result);
       }
     } catch (error) {
@@ -345,7 +339,7 @@ const Admin = () => {
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
 
- 
+
 
   // For server-side
   useEffect(() => {
@@ -361,8 +355,8 @@ const Admin = () => {
     }
   }, [pageIndex, pageSize, sorting, filters, globalFilter]);
 
- 
-  
+
+
 
   return (
     <section>
@@ -504,29 +498,29 @@ const Admin = () => {
             <div className="grid grid-cols-1 gap-4">
               <Card className="col-span-1 lg:col-span-4">
                 <CardContent className="pl-2">
-
                   <Main>
-                    <div className="mb-2 flex flex-wrap items-center justify-between space-y-2">
+                    {/* Top Header */}
+                    <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                      {/* Heading */}
                       <div>
                         <h2 className="text-2xl font-bold tracking-tight">Jamabandi</h2>
                         <p className="text-muted-foreground">Manage jamabandi here.</p>
                       </div>
 
-                      {/* Right-side controls: District Dropdown + Buttons */}
-                      <div className="flex items-center gap-4">
-                        {/* District Selector */}
+                      {/* District / Tehsil / Village Selects */}
+                      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+                        {/* District */}
                         <Select
                           value={selectedDistrict}
                           onValueChange={(value) => {
-                             setSelectedVillages("");
-                             setSelectedTehsils("");
-                            setSelectedDistrict(value); // store selected district
+                            setSelectedVillages("");
+                            setSelectedTehsils("");
+                            setSelectedDistrict(value);
                             fetchTehsil(value);
-
                           }}
                           disabled={isTehsildar}
                         >
-                          <SelectTrigger className="w-48">
+                          <SelectTrigger className="w-full sm:w-48">
                             <SelectValue placeholder="Select District" />
                           </SelectTrigger>
                           <SelectContent>
@@ -541,73 +535,53 @@ const Admin = () => {
                           </SelectContent>
                         </Select>
 
+                        {/* Tehsil */}
                         <Select
                           value={selectedTehsils}
                           onValueChange={(value) => {
                             setSelectedTehsils(value);
                             setSelectedVillages("");
-                            // store selected district
-                            // setSelectedData(previous => {
-                            //   return { ...previous, tehsil: value }
-                            // })
                             fetchVillages(value);
                           }}
                           disabled={isTehsildar}
                         >
-                          <SelectTrigger className="w-48">
+                          <SelectTrigger className="w-full sm:w-48">
                             <SelectValue placeholder="Select Tehsil" />
                           </SelectTrigger>
                           <SelectContent>
                             {tehsils.map((teh) => (
-                              <SelectItem
-                                key={teh.tehId}
-                                value={teh.tehId.toString()}
-                              >
+                              <SelectItem key={teh.tehId} value={teh.tehId.toString()}>
                                 {teh.tehNameE}
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
 
+                        {/* Village */}
                         <Select
                           value={selectedVillage}
                           onValueChange={(value) => {
-                            setSelectedVillages(value); // store selected village
-                            setSelectedData(previous => {
-                              return { ...previous, village: value }
-                            })
+                            setSelectedVillages(value);
+                            setSelectedData((prev) => ({ ...prev, village: value }));
 
                             setFilters((oldFilters) => {
-                              // Always work with an array
                               const currentFilters = Array.isArray(oldFilters) ? oldFilters : [];
-
-                              // Remove any existing village filter
-                              const withoutVillage = currentFilters.filter(f => f.id !== "village");
-
-                              // Add the new one
+                              const withoutVillage = currentFilters.filter((f) => f.id !== "village");
                               return [...withoutVillage, { id: "village", value }];
                             });
-
-
-
                           }}
                         >
-                          <SelectTrigger className="w-48">
+                          <SelectTrigger className="w-full sm:w-48">
                             <SelectValue placeholder="Select Village" />
                           </SelectTrigger>
                           <SelectContent>
                             {villages.map((vill) => (
-                              <SelectItem
-                                key={vill.villId}
-                                value={vill.villId.toString()}
-                              >
+                              <SelectItem key={vill.villId} value={vill.villId.toString()}>
                                 {vill.villNameE}
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
-
-
                       </div>
                     </div>
 
@@ -635,10 +609,12 @@ const Admin = () => {
                       />
                       }
                     </div>
+
                   </Main>
                 </CardContent>
               </Card>
             </div>
+
           </TabsContent>
         </Tabs>
       </Main>
