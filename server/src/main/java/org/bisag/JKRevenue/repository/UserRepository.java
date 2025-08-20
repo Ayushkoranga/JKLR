@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.bisag.JKRevenue.DTO.UserDto;
 import org.bisag.JKRevenue.models.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,7 +28,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByMobile(String mobile);
 
     @Query(value = """
-            SELECT * FROM users
+            SELECT name, username, email, mobile, createdon, updatedon FROM users
             WHERE (
                 :searchText IS NULL OR :searchText = '' OR
                 LOWER(CAST(name AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
@@ -41,7 +42,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
                  LOWER(CAST(mobile AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
                  )
             """, nativeQuery = true)
-    Page<User> findAllUsers(
+    Page<UserDto> findAllUsers(
             @Param("searchText") String searchText,
             @Param("checkEmpty") boolean checkEmpty,
             Pageable pageable);
