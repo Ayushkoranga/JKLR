@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -6,11 +6,13 @@ import { Search } from "@/components/search";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { ProfileDropdown } from "@/components/profile-dropdown";
+import { e } from "@/components/utils/crypto"
 
 interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
   fixed?: boolean;
   ref?: React.Ref<HTMLElement>;
 }
+
 
 export const InnerHeader = ({
   className,
@@ -31,6 +33,16 @@ export const InnerHeader = ({
     // Clean up the event listener on unmount
     return () => document.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const setPreviousPage = async () => {
+      const result = await e(window.location.pathname);
+      localStorage.setItem("previousPage", result);
+    };
+    setPreviousPage();
+  }, []);
+
+
 
   return (
     <header

@@ -1,20 +1,21 @@
-// src/components/header/OuterHeader.tsx
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeSwitch } from "../../theme-switch";
+import useAuth from "@/hooks/useAuth";
+import type { AuthType } from "@/context/AuthProvider";
 
 export default function OuterHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation(); // Get current route
 
-  const scrollTo = (id: string) => {
-    const section = document.getElementById(id);
-    if (section) section.scrollIntoView({ behavior: "smooth" });
-    setMenuOpen(false);
-  };
+  const { auth } = useAuth() as { auth: AuthType };
+
+
+  const isLoginRoute = location.pathname === "/login"; // Check if the current route is /login
 
   return (
     <header className="sticky top-0 z-50 bg-gradient-to-b from-indigo-100 to-purple-100 dark:from-gray-800 dark:to-gray-900 backdrop-blur-md border-b border-muted-foreground/20">
@@ -26,19 +27,17 @@ export default function OuterHeader() {
           JK Land Records
         </div>
 
-        {/* <nav className="hidden md:flex gap-6 items-center">
-                    <button onClick={() => scrollTo("features")} className="hover:text-indigo-500 transition-colors">Features</button>
-                    <button onClick={() => scrollTo("steps")} className="hover:text-indigo-500 transition-colors">How It Works</button>
-                    <button onClick={() => scrollTo("pricing")} className="hover:text-indigo-500 transition-colors">Pricing</button>
-                    <button onClick={() => scrollTo("footer")} className="hover:text-indigo-500 transition-colors">Contact</button>
-                </nav> */}
-
         <div className="flex items-center gap-3">
           <ThemeSwitch />
-          <div className="hidden md:flex gap-3">
-            <Button variant="outline" onClick={() => navigate("/login")}>
-              Login
-            </Button>
+          <div className="hidden md:flex md:items-center gap-3">
+            {!isLoginRoute && !auth?.user && (
+              <Button variant="outline" onClick={() => navigate("/login")}>
+                Login
+              </Button>
+            )}
+            {/* {auth?.user && (
+              <Link to={"/admin"}>Dashboard</Link>
+            )} */}
             {/* <Button onClick={() => navigate("/register")}>Register</Button> */}
           </div>
           <button
@@ -64,20 +63,16 @@ export default function OuterHeader() {
             transition={{ duration: 0.3 }}
             className="md:hidden bg-white dark:bg-gray-950 border-t border-muted-foreground/20 px-6 py-4 space-y-4"
           >
-            {/* <div className="flex flex-col gap-3 text-lg">
-                            <button onClick={() => scrollTo("features")}>Features</button>
-                            <button onClick={() => scrollTo("steps")}>How It Works</button>
-                            <button onClick={() => scrollTo("pricing")}>Pricing</button>
-                            <button onClick={() => scrollTo("footer")}>Contact</button>
-                        </div> */}
             <div className="flex flex-col gap-3 pt-4 border-t border-muted-foreground/20">
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => navigate("/login")}
-              >
-                Login
-              </Button>
+              {!isLoginRoute && (
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => navigate("/login")}
+                >
+                  Login
+                </Button>
+              )}
               {/* <Button className="w-full" onClick={() => navigate("/register")}>Register</Button> */}
             </div>
           </motion.div>

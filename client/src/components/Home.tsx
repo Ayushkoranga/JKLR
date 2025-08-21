@@ -1,11 +1,24 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import type { AuthType } from "@/context/AuthProvider";
+import useAuth from "@/hooks/useAuth";
+import { useEffect } from "react";
+import { useRoleRedirect } from "@/hooks/useRoleRedirect";
 
 export default function Home() {
 
+  useRoleRedirect();
 
-  const navigate = useNavigate();
+  // const { auth } = useAuth() as { auth: AuthType };
+
+  // const navigate = useNavigate();
+
+  // useEffect(() => {
+  //   if (auth?.user) {
+  //     navigate("/admin", { replace: true })
+  //   }
+  // }, []);
 
   return (
     <>

@@ -7,7 +7,6 @@ import Layout from "./components/auth/Layout";
 import RequireAuth from "./components/auth/RequireAuth";
 import Home from "@/components/Home";
 import Sidebar from "./components/Sidebar";
-import { Settings } from "lucide-react";
 import Chats from "./features/chats/Chats";
 import Jamabandi from "./features/jamabandi/Jamabandi";
 import SettingsAccount from "./features/settings/account/SettingsAccount";
@@ -17,10 +16,9 @@ import AdminTasks from "./features/tasks/AdminTasks";
 import UsersData from "./features/users/UsersData";
 import OuterLayout from "./components/layout/structure/OuterLayout";
 import Dashboard from "./features/dashboard/Dashboard";
+import Settings from "./features/settings/Settings";
 
 const ROLES = {
-  USER: "ROLE_USER",
-  EDITOR: "ROLE_EDITOR",
   ADMIN: "ROLE_ADMIN",
   TEHSILDAR: "ROLE_TEHSILDAR",
 };
@@ -30,15 +28,18 @@ function App() {
     <>
       <Routes>
         <Route path="/" element={<Layout />}>
-          {/* Public routes */}
-          <Route element={<OuterLayout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-          </Route>
-          {/* private/protected routes */}
           <Route element={<PersistLogin />}>
+            {/* Public routes */}
+            <Route element={<OuterLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+            </Route>
+
+            {/* private/protected routes */}
             <Route element={<Sidebar />}>
+
+              {/* Admin routes */}
               <Route element={<RequireAuth allowedRoles={[ROLES.ADMIN]} />}>
                 <Route path="admin" element={<Dashboard />} />
                 <Route path="admin/tasks" element={<AdminTasks />} />
@@ -47,20 +48,19 @@ function App() {
                 <Route path="admin/jamabandi" element={<Jamabandi />} />
               </Route>
 
+              {/* Tehsildar routes */}
               <Route element={<RequireAuth allowedRoles={[ROLES.TEHSILDAR]} />}>
                 <Route path="tehsildar" element={<Dashboard />} />
-                <Route path="tehsildar/tasks" element={<AdminTasks />} />
-                <Route path="tehsildar/chats" element={<Chats />} />
-                <Route path="tehsildar/users" element={<UsersData />} />
               </Route>
+
+              {/* Common routes */}
               <Route
                 element={
                   <RequireAuth
-                    allowedRoles={[ROLES.USER, ROLES.ADMIN, ROLES.TEHSILDAR]}
+                    allowedRoles={[ROLES.ADMIN, ROLES.TEHSILDAR]}
                   />
                 }
               >
-                {/* <Route path="profile" element={<Profile />} /> */}
                 <Route element={<Settings />}>
                   <Route path="profile" element={<SettingsProfile />} />
                   <Route path="profile/account" element={<SettingsAccount />} />
@@ -70,14 +70,8 @@ function App() {
                   />
                 </Route>
               </Route>
-              {/* <Route element={<RequireAuth allowedRoles={[ROLES.USER]} />}>
-                <Route path="user" element={<UserHome />} />
-                <Route path="/user/apply" element={<ApplyForm />} />
-              </Route> */}
             </Route>
           </Route>
-
-          {/* <Route index element={<Home />} /> */}
           {/* catch all */}
           <Route path="*" element={<Missing />} />
         </Route>
