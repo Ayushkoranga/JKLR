@@ -178,7 +178,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
                 alert(result?.message);
-                window.location.reload();
+               // window.location.reload();
             }
         } catch (error) {
             console.error("Failed: ", error);
@@ -193,7 +193,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         setFormData1((prev: any) => ({ ...prev, action }));
         console.log(formData1)
         // updateJamabandi({ ...formData1, action });
-        // updateJamabandi(formData1);
+         updateJamabandi(formData1);
     };
 
     return (

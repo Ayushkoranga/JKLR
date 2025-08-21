@@ -1,30 +1,7 @@
 import { type ColumnDef } from "@tanstack/react-table";
 
-import { MoreHorizontal } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { DataTableColumnHeader } from "./data-table-column-header";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { axiosPrivate } from "@/axios/axios";
-import { d, e } from "@/components/utils/crypto";
-import JamabandiHistory from "./jamabandi-history";
-import useAuth from "@/hooks/useAuth";
-import type { AuthType } from "@/context/AuthProvider";
+
 import JamabandiActions from "./jamabandiDetail";
 
 export type Jamabandi = {
