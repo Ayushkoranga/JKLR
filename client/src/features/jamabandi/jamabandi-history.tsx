@@ -55,7 +55,7 @@ function JamabandiHistory({ khasraId, jamabandiColumns }: JamabandiHistoryProps)
       draw: 1,
     };
 
-    const res = await axiosPrivate.post(`/api/v1/get-jamabandi-by-khasra`, await e(params));
+    const res = await axiosPrivate.post(`/api/v1/get-history-by-khasra`, await e(params));
     const parsed = JSON.parse(await d(res.data));
     return {
       data: parsed.data,

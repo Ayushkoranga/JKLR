@@ -182,13 +182,13 @@ public class ApiController {
 		}
 	}
 
-	@PostMapping("/get-jamabandi-by-khasra")
-	public ResponseEntity<String> getJamabandiByKhasra(@RequestBody String req) throws Exception {
+	@PostMapping("/get-history-by-khasra")
+	public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req) throws Exception {
 		try {
 		
 			JsonNode json = Json.deserialize(JsonNode.class, req);
 		//	System.out.println("filtersrd    "+json);
-			Map<String, Object> res = jmKhasraDetailService.getJamabandiByKhasra(json);
+			Map<String, Object> res = jmKhasraDetailService.getHistoryByKhasra(json);
 			//System.out.println("filtersrd    "+res.get("recordsTotal"));
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
@@ -197,5 +197,25 @@ public class ApiController {
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
+
+
+	@PostMapping("/get-jamabandi-by-khasra")
+	public ResponseEntity<String> getJamabandiByKhasra(@RequestBody String req) throws Exception {
+		try {
+		
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+		//	System.out.println("filtersrd    "+json);
+		    String khasraId=json.get("khasraId").asText();
+			Map<String, Object> res = jmKhasraDetailService.getJamabandiByKhasra(khasraId);
+			//System.out.println("filtersrd    "+res.get("recordsTotal"));
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			//ex.printStackTrace();
+			//System.out.println(ex);
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
+	
 
 }
