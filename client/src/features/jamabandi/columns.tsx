@@ -503,25 +503,22 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   {!row.original.isSummary && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
+                        <Button variant="ghost" className="h-8 w-8 p-0 relative">
                           <span className="sr-only">Open menu</span>
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {/* <DropdownMenuLabel>Actions</DropdownMenuLabel> */}
-                        {/* <Input name="khewat_no" value={formData.status}/> */}
-
+                      <DropdownMenuContent
+                        align="end"
+                        className="max-w-full sm:max-w-[320px] md:max-w-[400px] lg:max-w-[500px] xl:max-w-[600px] overflow-hidden"
+                      >
                         {row.original.status !== "Approved" &&
                           row.original.status !== "Rejected" &&
                           isTehsildar && (
-                            <DropdownMenuItem
-                              onClick={() => handleOpen("Details")}
-                            >
+                            <DropdownMenuItem onClick={() => handleOpen("Details")}>
                               View Detail
                             </DropdownMenuItem>
                           )}
-
                         <DropdownMenuItem onClick={() => handleOpen("History")}>
                           History
                         </DropdownMenuItem>

@@ -253,69 +253,65 @@ export function DataTable<TData, TValue>({
       </div>
 
       {/* Table */}
-      <section className="py-8">
-        <div className="container-fluid">
-          <div className="overflow-x-auto">
-            <table
-              className="min-w-full border border-gray-300 dark:border-gray-700 border-collapse"
-              cellPadding="5"
-            >
-              <thead className="bg-gray-100 dark:bg-gray-800">
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => (
-                      <th
-                        key={header.id}
-                        colSpan={header.colSpan}
-                        className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-left text-gray-900 dark:text-gray-100"
-                      >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                      </th>
-                    ))}
-                  </tr>
+      <div className="overflow-x-auto">
+        <table
+          className="min-w-full border border-gray-300 dark:border-gray-700 border-collapse"
+          cellPadding="5"
+        >
+          <thead className="bg-gray-100 dark:bg-gray-800">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <th
+                    key={header.id}
+                    colSpan={header.colSpan}
+                    className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-left text-gray-900 dark:text-gray-100"
+                  >
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                  </th>
                 ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows?.length ? (
-                  table.getRowModel().rows.map((row, idx) => (
-                    <tr
-                      key={row.id}
-                      className={
-                        idx % 2 === 0
-                          ? "bg-white dark:bg-gray-900"
-                          : "bg-gray-50 dark:bg-gray-800"
-                      }
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <td
-                          key={cell.id}
-                          className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-gray-900 dark:text-gray-100"
-                        >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
-                      ))}
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {table.getRowModel().rows?.length ? (
+              table.getRowModel().rows.map((row, idx) => (
+                <tr
+                  key={row.id}
+                  className={
+                    idx % 2 === 0
+                      ? "bg-white dark:bg-gray-900"
+                      : "bg-gray-50 dark:bg-gray-800"
+                  }
+                >
+                  {row.getVisibleCells().map((cell) => (
                     <td
-                      colSpan={columns.length}
-                      className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-center text-gray-900 dark:text-gray-100"
+                      key={cell.id}
+                      className="border border-gray-300 dark:border-gray-700 px-2 sm:px-4 py-2 text-gray-900 dark:text-gray-100 text-sm sm:text-base"
                     >
-                      No results.
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+                  ))}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan={columns.length}
+                  className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-center text-gray-900 dark:text-gray-100"
+                >
+                  No results.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
 
 
 
