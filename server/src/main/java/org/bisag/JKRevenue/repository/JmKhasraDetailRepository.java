@@ -171,4 +171,10 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
 
         List<JmKhasraDetail> findAllByKhKhataId(String khKhataId);
 
+        @Query(value = """
+                        select khasra_id , khasra_no , area_kanal, area_marla,khewat_id,kh_khata_id  from jm_khasra_detail where khasra_id=:khasraId
+                        """,
+                        nativeQuery = true)
+        Map<String,Object> getDataByKhasraId(String khasraId);
+
 }

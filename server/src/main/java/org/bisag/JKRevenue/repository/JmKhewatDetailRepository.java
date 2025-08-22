@@ -1,6 +1,7 @@
 package org.bisag.JKRevenue.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.springframework.data.domain.Pageable;
@@ -63,6 +64,12 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail,S
 List<Object[]> findAllFlatJamabandi(@Param("villId") Long villId);
 
     List<JmKhewatDetail> findAllByVillageId(Long villId);
+
+    @Query(value = """
+            select khewat_no,owner_str,khewat_id from jm_khewat_detail where khewat_id=:khewatId 
+            """,
+            nativeQuery = true)
+    Map<String,Object> getDataByKhewatId(String khewatId);
 
 
 }

@@ -1,0 +1,19 @@
+package org.bisag.JKRevenue.repository;
+
+import java.util.Map;
+
+import org.bisag.JKRevenue.models.jamabandi.JkMutation;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+public interface JkMutationRepository extends JpaRepository <JkMutation,String>{
+
+    JkMutation findByMutId(String mutType);
+
+    @Query(value = """
+            select mut_type_u,mut_id from jk_mutation where mut_id=:mutType
+            """,
+            nativeQuery = true)
+    Map<String, Object> getDataByMutId(String mutType);
+
+}

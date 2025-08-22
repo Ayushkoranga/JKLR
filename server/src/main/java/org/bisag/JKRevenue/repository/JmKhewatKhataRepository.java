@@ -1,14 +1,22 @@
 package org.bisag.JKRevenue.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata,String> {
 
     JmKhewatKhata findByKhKhataId(String khataId);
 
     List<JmKhewatKhata> findAllByKhewatId(String khewatId);
+
+    @Query(value = """
+            select kh_khata_id, khata_no,kast_str from jm_khewat_khata where kh_khata_id=:khKhataId
+            """,
+            nativeQuery = true)
+    Map<String, Object> getDataByKhKhataId(String khKhataId);
 
 }

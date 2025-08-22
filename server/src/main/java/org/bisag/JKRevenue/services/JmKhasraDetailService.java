@@ -15,14 +15,23 @@ import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
 import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
+import org.bisag.JKRevenue.models.jamabandi.JkMutation;
+import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JkVillage;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
+import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
+import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
+import org.bisag.JKRevenue.repository.JkMutationRepository;
+import org.bisag.JKRevenue.repository.JkSoilTypRepository;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
+import org.bisag.JKRevenue.repository.JmMutationDetailRepository;
+import org.bisag.JKRevenue.repository.JmSoilDetailRepository;
+import org.bisag.JKRevenue.utils.Json;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -31,6 +40,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -58,6 +68,18 @@ public class JmKhasraDetailService {
 
     @Autowired
     JamabandiHistoryRepository jamabandiHistoryRepository;
+
+    @Autowired
+    JmMutationDetailRepository mutationDetailRepository;
+
+    @Autowired
+    JkMutationRepository jkMutationRepository;
+
+    @Autowired
+    JmSoilDetailRepository jmSoilDetailRepository;
+
+    @Autowired
+    JkSoilTypRepository jkSoilTypRepository;
 
     @Autowired
     private EntityManager entityManager;
@@ -138,66 +160,147 @@ public class JmKhasraDetailService {
         }
     }
 
-  public Map<String, String> updateJamabandi(JsonNode json, User user) {
-    Map<String, String> jamabandiData = new HashMap<>();
+    public Map<String, String> updateJamabandi(JsonNode json, User user) {
 
-    JsonNode jamabandi = json.path("jamabandi");
+        System.out.println(json);
 
-    String khasraId = jamabandi.path("id").asText();
-    String khewatId = jamabandi.path("khewatId").asText();
-    String khataId  = jamabandi.path("khataId").asText();
-    String status   = jamabandi.path("action").asText();
+        Map<String, String> jamabandiData = new HashMap<>();
 
-    try {
-        // Fetch entities
-        JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
-        JmKhewatDetail jmKhewat = jmKhewatDetailService.findByKhewatId(khewatId);
-        JmKhewatKhata jmKhata   = jmKhewatKhataService.findByKhKhataId(khataId);
+        JsonNode jamabandi = json.path("jamabandi");
 
-        // Update fields in one place
-        jmKhasra.setKhasraNo(jamabandi.path("khasra_no").asText());
-        jmKhasra.setAreaKanal(new BigDecimal(jamabandi.path("area_kanal").asText("0")));
-        jmKhasra.setAreaMarla(new BigDecimal(jamabandi.path("area_marla").asText("0")));
-        jmKhasra.setStatus(status);
+        // String khasraId = jamabandi.path("id").asText();
+        JsonNode khasra = jamabandi.path("khasra");
+        JsonNode khewat = jamabandi.path("khewat");
+        JsonNode khata = jamabandi.path("khata");
+        JsonNode mutation = jamabandi.path("mutation");
+        JsonNode mutationDetail = jamabandi.path("mutationDetail");
+        JsonNode soilType = jamabandi.path("soilType");
 
-        jmKhewat.setKhewatNo(jamabandi.path("khewat_no").asText());
-        jmKhewat.setOwnerStr(jamabandi.path("owner_str").asText());
+        // System.out.println("khasraId "+khasraId);
 
-        jmKhata.setKhataNo(jamabandi.path("khewat_no").asText());
-        jmKhata.setKastStr(jamabandi.path("kast_str").asText());
+        String khasraId = khasra.path("khasra_id").asText();
+        String khewatId = khewat.path("khewat_id").asText();
+        String khataId = khata.path("kh_khata_id").asText();
+        String mutId = mutation.path("mut_id").asText();
+        String soilId = soilType.path("soil_id").asText();
 
-        // Create history records (using helper method)
-        if(status.equals("Updated"))
-        jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
-       
-        jamabandiHistoryRepository.save(createHistoryFromJson(jamabandi, user.getId()));
+        String status = jamabandi.path("action").asText();
+        String remark = jamabandi.path("remark").asText();
 
-        // Detach entities so they are not auto-updated in main table
-        entityManager.detach(jmKhasra);
-        entityManager.detach(jmKhewat);
-        entityManager.detach(jmKhata);
+        try {
+            // Fetch entities
+            JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
+            JmKhewatDetail jmKhewat = jmKhewatDetailService.findByKhewatId(khewatId);
+            JmKhewatKhata jmKhata = jmKhewatKhataService.findByKhKhataId(khataId);
+            JkMutation jkMut = jkMutationRepository.findByMutId(mutId);
+            JkSoilTyp jkSoilTyp = jkSoilTypRepository.findBySoilId(soilId);
 
-        jmKhasraDetailRepository.save(jmKhasra);
-        jmKhewatDetailRepository.save(jmKhewat);
-        jmKhewatKhataRepository.save(jmKhata);
+            // Update fields in one place
+            jmKhasra.setKhasraNo(khasra.path("khasra_no").asText());
+            jmKhasra.setAreaKanal(new BigDecimal(khasra.path("area_kanal").asText("0")));
+            jmKhasra.setAreaMarla(new BigDecimal(khasra.path("area_marla").asText("0")));
+            jmKhasra.setStatus(status);
 
-        jamabandiData.put("statusCode", "1");
-        jamabandiData.put("message", "Jamabandi updated successfully");
-    } catch (Exception ex) {
-        throw new RuntimeException("Error updating jamabandi: " + ex.getMessage(), ex);
+            jmKhewat.setKhewatNo(khewat.path("khewat_no").asText());
+            jmKhewat.setOwnerStr(khewat.path("owner_str").asText());
+
+            jmKhata.setKhataNo(khata.path("khata_no").asText());
+            jmKhata.setKastStr(khata.path("kast_str").asText());
+
+            jkMut.setMutTypeU(mutation.path("mut_type_u").asText());
+
+            List<JmMutationDetail> updatedList = new ArrayList<>();
+            List<String> mutNumbers = new ArrayList<>();
+
+            for (JsonNode mtDet : mutationDetail) {
+                String id = mtDet.path("mutdtl_id").asText(); // adjust type if it's String
+                JmMutationDetail jmMutDet = mutationDetailRepository.findByMutdtlId(id);
+
+                if (jmMutDet != null) {
+                    String mutNo = mtDet.path("mut_no").asText(); // use asText() not toString()
+                    jmMutDet.setMutNo(mutNo);
+
+                    updatedList.add(jmMutDet);
+                    mutNumbers.add(mutNo);
+                }
+            }
+
+            // save all at once
+            mutationDetailRepository.saveAll(updatedList);
+
+            // build comma-separated string
+            String mutString = String.join(",", mutNumbers);
+
+           // System.out.println("Comma separated mut_no values: " + mutString);
+
+            jkSoilTyp.setSoilNameU(soilType.path("soil_name_u").asText());
+
+            // Create history records (using helper method)
+            // if (status.equals("Updated"))
+            // jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId),
+            // 0L));
+
+            ObjectMapper mapper = new ObjectMapper();
+            ObjectNode hisJson = mapper.createObjectNode();
+
+            hisJson.put("khasraId", khasraId);
+            hisJson.put("khewat_no", khewat.path("khewat_no").asText());
+            hisJson.put("old_khewat_no", jmKhewat.getKhewatNo());
+            // hisJson.put("taraf_patti_nm", status);
+            hisJson.put("owner_str", khewat.path("owner_str").asText());
+            hisJson.put("khata_no", khata.path("khata_no").asText());
+            hisJson.put("kast_str", khata.path("kast_str").asText());
+            hisJson.put("khasra_no", khasra.path("khasra_no").asText());
+            hisJson.put("old_khasra_no", jmKhasra.getKhasraNo());
+            // hisJson.put("khet_name", status);
+            hisJson.put("area_kanal", khasra.path("area_kanal").asText("0"));
+            hisJson.put("area_marla", khasra.path("area_marla").asText("0"));
+            hisJson.put("qism_zameen", soilType.path("soil_name_u").asText());
+            // hisJson.put("soil_typ_id_list", status);
+            // hisJson.put("irrigation_source", status);
+            // hisJson.put("irr_typ_id_list", status);
+            hisJson.put("mutation_no_list", mutString);
+            hisJson.put("mutation_type_list", mutation.path("mut_type_u").asText());
+            hisJson.put("khewatId", khewatId);
+            hisJson.put("khataId", khataId);
+            hisJson.put("status", status);
+            hisJson.put("remark", remark);
+            hisJson.put("updatedBy", user.getId());
+            // jamabandiHistoryRepository.save(createHistoryFromJson(jamabandi,
+            // user.getId()));
+
+            // Detach entities so they are not auto-updated in main table
+            // entityManager.detach(jmKhasra);
+            // entityManager.detach(jmKhewat);
+            // entityManager.detach(jmKhata);
+            // entityManager.detach(jkMut);
+            // entityManager.detach(jkSoilTyp);
+            // entityManager.detach(updatedList);
+
+            // jmKhasraDetailRepository.save(jmKhasra);
+            // jmKhewatDetailRepository.save(jmKhewat);
+            // jmKhewatKhataRepository.save(jmKhata);
+            // jkMutationRepository.save(jkMut);
+            // jkSoilTypRepository.save(jkSoilTyp);
+            // mutationDetailRepository.saveAll(updatedList);
+            jamabandiData.put("statusCode", "1");
+            jamabandiData.put("message", "Jamabandi updated successfully");
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error updating jamabandi: " + ex.getMessage(), ex);
+        }
+
+        return jamabandiData;
     }
 
-    return jamabandiData;
-}
+    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId) {
+        JamabandiHistory history = new JamabandiHistory();
+        history.fromJson(json, userId);
+        return history;
+    }
 
-private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId) {
-    JamabandiHistory history = new JamabandiHistory();
-    history.fromJson(json, userId);
-    return history;
-}
-
-public Map<String, Object> getJamabandiByKhasra(JsonNode json) {
-    Map<String, Object> response = new HashMap<>();
+    public Map<String, Object> getHistoryByKhasra(JsonNode json) {
+        Map<String, Object> response = new HashMap<>();
         try {
             int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;
@@ -210,8 +313,9 @@ public Map<String, Object> getJamabandiByKhasra(JsonNode json) {
             String sortField = json.get("sortField").asText();
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-           
-            Page<JamabandiHistoryDto> result = jmKhasraDetailRepository.findHistoryByKhasraId(search,khasraId, pageable);
+
+            Page<JamabandiHistoryDto> result = jmKhasraDetailRepository.findHistoryByKhasraId(search, khasraId,
+                    pageable);
 
             response.put("draw", draw);
             response.put("data", result.getContent());
@@ -225,7 +329,45 @@ public Map<String, Object> getJamabandiByKhasra(JsonNode json) {
             e.printStackTrace();
         }
         return response;
-}
+    }
 
+    public Map<String, Object> getJamabandiByKhasra(String khasraId) {
+        try {
+
+            Map<String, Object> jamabandi = new HashMap<>();
+            Map<String, Object> khasra = jmKhasraDetailRepository.getDataByKhasraId(khasraId);
+            Map<String, Object> khewat = jmKhewatDetailRepository.getDataByKhewatId(khasra.get("khewat_id").toString());
+            Map<String, Object> khata = jmKhewatKhataRepository
+                    .getDataByKhKhataId(khasra.get("kh_khata_id").toString());
+            List<Map<String, Object>> mutDetail = mutationDetailRepository.getDataByKhasraId(khasraId);
+
+            // List<JkMutation> mtList=new ArrayList<>();
+            // for(JmMutationDetail mt:mutDetail){
+
+            // JkMutation mutation=jkMutationRepository.findByMutId(mt.getMutType());
+            // mtList.add(mutation);
+
+            // }
+            Map<String, Object> mutation = new HashMap<>();
+            if (!mutDetail.isEmpty()) {
+                mutation = jkMutationRepository.getDataByMutId(mutDetail.get(0).get("mut_type").toString());
+            }
+            JmSoilDetail soilDetail = jmSoilDetailRepository.findByKhasraId(khasraId);
+            Map<String, Object> soilType = jkSoilTypRepository.getDataBySoilId(soilDetail.getSoilTypId());
+
+            jamabandi.put("khasra", khasra);
+            jamabandi.put("khewat", khewat);
+            jamabandi.put("khata", khata);
+            jamabandi.put("mutationDetail", mutDetail);
+            jamabandi.put("mutation", mutation);
+            // jamabandi.put("soilDetail", soilDetail);
+            jamabandi.put("soilType", soilType);
+            // System.out.println("jamabandiByKhasra "+jamabandiNode);
+            return jamabandi;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting data");
+        }
+    }
 
 }
