@@ -15,6 +15,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import type { Jamabandi } from "./columns";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 export interface JamabandiResponse {
@@ -61,6 +62,16 @@ export interface JamabandiResponse {
 }
 
 
+  type SoilTypes = {
+    soilId: number;
+    irrigable:number;
+    isCultivable:string;
+    soilNameE:string;
+    soilNameH:string;
+    soilNameU:string;
+  };
+
+
 
 const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [open, setOpen] = useState(false);
@@ -78,6 +89,10 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [isButtonDisabled, setIsButtonDisabled] = useState(false);
     const [errors, setErrors] = useState<{ [key: string]: string }>({});
     const [formData1, setFormData1] = useState<JamabandiResponse | null>(null);
+    const [selectedSoilType, setSelectedSoilType] = useState<string>(""); 
+    const [soilType, setsoilType] = useState<SoilTypes[]>([]); // list from API
+
+
 
     const fetchDetail = async () => {
         try {
@@ -94,6 +109,21 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         }
     };
 
+    const fetchsoilType=async ()=>{
+         try {
+            const param = { khasraId: record.id };
+            const response = await axiosPrivate.post("/api/v1/get-soil-type", await e(param));
+            if (response?.status === 200) {
+                const result = JSON.parse(await d(response.data));
+                setSelectedSoilType(result);
+
+                console.log(result)
+            }
+        } catch (error) {
+            console.error("Failed: ", error);
+        } 
+    }
+
 
 
     // Handlers (same as your code, but scoped properly)
@@ -101,6 +131,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         if (value === "Details") {
             // setFormData1({ ...formData1, remark: "", action: "" });
             fetchDetail()
+            fetchsoilType()
             setOpen(true);
             setIsEditable(false);
             setIsButtonDisabled(false);
@@ -365,12 +396,35 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Qism Zameen
                                 </label>
-                                <Input
+                                {/* <Input
                                     name="soilType.soil_name_u"
                                     value={formData1?.soilType.soil_name_u}
                                     onChange={handleChange}
                                     disabled={!isEditable}
-                                />
+                                /> */}
+
+                                 <Select
+                          value={selectedSoilType}
+                          onValueChange={(value) => {
+                            setSelectedSoilType(value);
+                          }}
+                          disabled={isTehsildar}
+                        >
+                          <SelectTrigger className="w-full sm:w-48">
+                            <SelectValue placeholder="Select District" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {soilType.map((soil) => (
+                              <SelectItem
+                                key={soil.soilId}
+                                value={soil.soilId.toString()}
+                              >
+                                {soil.soilNameU}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        
                                 {errors.qism_zameen && (
                                     <p className="text-red-500 text-xs">
                                         {errors.qism_zameen}

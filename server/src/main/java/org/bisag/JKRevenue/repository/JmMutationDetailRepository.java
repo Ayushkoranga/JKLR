@@ -7,6 +7,8 @@ import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
 public interface JmMutationDetailRepository extends JpaRepository<JmMutationDetail,String> {
 
     List<JmMutationDetail> findByKhasraId(String khasraId);
@@ -16,5 +18,7 @@ public interface JmMutationDetailRepository extends JpaRepository<JmMutationDeta
             """,
             nativeQuery = true)
     List<Map<String, Object>> getDataByKhasraId(String khasraId);
+
+    JmMutationDetail findByMutdtlId(String path);
 
 }

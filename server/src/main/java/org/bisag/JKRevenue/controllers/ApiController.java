@@ -10,7 +10,9 @@ import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
+import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.services.DistrictMasterService;
+import org.bisag.JKRevenue.services.JkSoilTypService;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.JmKhewatDetailService;
 import org.bisag.JKRevenue.services.TehsilMasterService;
@@ -51,6 +53,9 @@ public class ApiController {
 
 	@Autowired
 	JmKhewatDetailService jmKhewatDetailService;
+
+	@Autowired
+	JkSoilTypService jkSoilTypService;
 
 	@PostMapping("/get-all-users")
 	public ResponseEntity<String> getAllUsers(@RequestBody String req) throws Exception {
@@ -213,6 +218,18 @@ public class ApiController {
 			//ex.printStackTrace();
 			//System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
+		@PostMapping("/get-soil-type")
+	public ResponseEntity<String> getSoilType() throws Exception {
+		// console.log("hello");
+		try {
+			List<JkSoilTyp> districts = jkSoilTypService.getAllSoilType();
+			return ResponseEntity.ok(Json.serialize(districts));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
 		}
 	}
 
