@@ -10,8 +10,10 @@ import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
+import org.bisag.JKRevenue.models.jamabandi.JkMutation;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.services.DistrictMasterService;
+import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JkSoilTypService;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.JmKhewatDetailService;
@@ -56,6 +58,9 @@ public class ApiController {
 
 	@Autowired
 	JkSoilTypService jkSoilTypService;
+
+	@Autowired
+	JkMutationService JkMutationService;
 
 	@PostMapping("/get-all-users")
 	public ResponseEntity<String> getAllUsers(@RequestBody String req) throws Exception {
@@ -225,14 +230,24 @@ public class ApiController {
 	public ResponseEntity<String> getSoilType() throws Exception {
 		// console.log("hello");
 		try {
-			List<JkSoilTyp> districts = jkSoilTypService.getAllSoilType();
-			return ResponseEntity.ok(Json.serialize(districts));
+			List<JkSoilTyp> soilType = jkSoilTypService.getAllSoilType();
+			return ResponseEntity.ok(Json.serialize(soilType));
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
 		}
 	}
 
-	
+		@PostMapping("/get-mutation-type")
+	public ResponseEntity<String> getMutationType() throws Exception {
+		// console.log("hello");
+		try {
+			List<Map<String,Object>> mutType = JkMutationService.getAllMutationType();
+			return ResponseEntity.ok(Json.serialize(mutType));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
+		}
+	}
 
 }

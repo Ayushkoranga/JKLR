@@ -62,14 +62,19 @@ export interface JamabandiResponse {
 }
 
 
-  type SoilTypes = {
+type SoilTypes = {
     soilId: number;
-    irrigable:number;
-    isCultivable:string;
-    soilNameE:string;
-    soilNameH:string;
-    soilNameU:string;
-  };
+    irrigable: number;
+    isCultivable: string;
+    soilNameE: string;
+    soilNameH: string;
+    soilNameU: string;
+};
+
+type MutationTypes = {
+    mut_id: number;
+    mut_type_u: string;
+};
 
 
 
@@ -89,49 +94,71 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [isButtonDisabled, setIsButtonDisabled] = useState(false);
     const [errors, setErrors] = useState<{ [key: string]: string }>({});
     const [formData1, setFormData1] = useState<JamabandiResponse | null>(null);
-    const [selectedSoilType, setSelectedSoilType] = useState<string>(""); 
-    const [soilType, setsoilType] = useState<SoilTypes[]>([]); // list from API
-
-
+    const [selectedSoilType, setSelectedSoilType] = useState<string>("");
+    const [soilType, setSoilType] = useState<SoilTypes[]>([]); // list from API
+    const [mutType, setMutType] = useState<MutationTypes[]>([]);
+     const [selectedMutationType, setSelectedMutationType] = useState<string>("");
 
     const fetchDetail = async () => {
         try {
             const param = { khasraId: record.id };
             const response = await axiosPrivate.post("/api/v1/get-jamabandi-by-khasra", await e(param));
+
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
-                setFormData1(result as JamabandiResponse);
+                setFormData1(result);
 
-                console.log(result)
+                // ✅ preselect soil type from detail
+                const soilId = result.soilType.soil_id?.toString() || "";
+                const mutId = result.mutation.mut_id?.toString() || "";
+                setSelectedSoilType(soilId);
+                setSelectedMutationType(mutId);
+
             }
         } catch (error) {
             console.error("Failed: ", error);
         }
     };
 
-    const fetchsoilType=async ()=>{
-         try {
-            const param = { khasraId: record.id };
-            const response = await axiosPrivate.post("/api/v1/get-soil-type", await e(param));
-            if (response?.status === 200) {
-                const result = JSON.parse(await d(response.data));
-                setSelectedSoilType(result);
+    const fetchSoilType = async () => {
+        try {
+            const response = await axiosPrivate.post("/api/v1/get-soil-type");
 
-                console.log(result)
+            if (response?.status === 200) {
+                const result: SoilTypes[] = JSON.parse(await d(response.data));
+                setSoilType(result);
+
+              //  console.log("Soil types: ", result);
             }
         } catch (error) {
             console.error("Failed: ", error);
-        } 
-    }
+        }
+    };
 
+    const fetchMutationType = async () => {
+        try {
+            const response = await axiosPrivate.post("/api/v1/get-mutation-type");
+
+            if (response?.status === 200) {
+                const result: MutationTypes[] = JSON.parse(await d(response.data));
+                setMutType(result);
+
+              //  console.log("Mutation types: ",result);
+            }
+        } catch (error) {
+            console.error("Failed: ", error);
+        }
+    };
 
 
     // Handlers (same as your code, but scoped properly)
     const handleOpen = (value: string) => {
         if (value === "Details") {
+          //  console.log("sss  ",mutType)
             // setFormData1({ ...formData1, remark: "", action: "" });
-            fetchDetail()
-            fetchsoilType()
+            fetchDetail();
+            fetchSoilType();
+            fetchMutationType();
             setOpen(true);
             setIsEditable(false);
             setIsButtonDisabled(false);
@@ -209,7 +236,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
                 alert(result?.message);
-               // window.location.reload();
+                // window.location.reload();
             }
         } catch (error) {
             console.error("Failed: ", error);
@@ -224,7 +251,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         setFormData1((prev: any) => ({ ...prev, action }));
         console.log(formData1)
         // updateJamabandi({ ...formData1, action });
-         updateJamabandi(formData1);
+          updateJamabandi(formData1);
     };
 
     return (
@@ -379,12 +406,48 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         Mutation Type List
                                     </label>
-                                    <Input
+                                    {/* <Input
                                         name="mutation.mut_type_u"
                                         value={formData1.mutation.mut_type_u}
                                         onChange={handleChange}
                                         disabled={!isEditable}
-                                    />
+                                    /> */}
+
+                                      <Select
+                                    value={selectedMutationType}
+                                    onValueChange={(value) => {
+                                        setSelectedMutationType(value);
+
+                                        // find full object from list
+                                        const selectedMutation = mutType.find((mut) => mut.mut_id.toString() === value);
+
+                                        if (selectedMutation) {
+                                            setFormData1((prev) =>
+                                                prev
+                                                    ? {
+                                                        ...prev,
+                                                        mutation: {
+                                                            mut_id: selectedMutation.mut_id.toString(),
+                                                            mut_type_u: selectedMutation.mut_type_u,
+                                                        },
+                                                    }
+                                                    : prev
+                                            );
+                                        }
+                                    }}
+                                    disabled={!isEditable}
+                                >
+                                    <SelectTrigger className="w-full sm:w-48">
+                                        <SelectValue placeholder="Select Mutation Type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {mutType.map((mut) => (
+                                            <SelectItem key={mut.mut_id} value={mut.mut_id.toString()}>
+                                                {mut.mut_type_u}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                     {errors.mutation_type_list && (
                                         <p className="text-red-500 text-xs">{errors.mutation_type_list}</p>
                                     )}
@@ -403,28 +466,43 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     disabled={!isEditable}
                                 /> */}
 
-                                 <Select
-                          value={selectedSoilType}
-                          onValueChange={(value) => {
-                            setSelectedSoilType(value);
-                          }}
-                          disabled={isTehsildar}
-                        >
-                          <SelectTrigger className="w-full sm:w-48">
-                            <SelectValue placeholder="Select District" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {soilType.map((soil) => (
-                              <SelectItem
-                                key={soil.soilId}
-                                value={soil.soilId.toString()}
-                              >
-                                {soil.soilNameU}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        
+                                <Select
+                                    value={selectedSoilType}
+                                    onValueChange={(value) => {
+                                        setSelectedSoilType(value);
+
+                                        // find full object from list
+                                        const selectedSoil = soilType.find((soil) => soil.soilId.toString() === value);
+
+                                        if (selectedSoil) {
+                                            setFormData1((prev) =>
+                                                prev
+                                                    ? {
+                                                        ...prev,
+                                                        soilType: {
+                                                            soil_id: selectedSoil.soilId.toString(),
+                                                            soil_name_u: selectedSoil.soilNameU,
+                                                        },
+                                                    }
+                                                    : prev
+                                            );
+                                        }
+                                    }}
+                                    disabled={!isEditable}
+                                >
+                                    <SelectTrigger className="w-full sm:w-48">
+                                        <SelectValue placeholder="Select Soil Type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {soilType.map((soil) => (
+                                            <SelectItem key={soil.soilId} value={soil.soilId.toString()}>
+                                                {soil.soilNameU}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+
+
                                 {errors.qism_zameen && (
                                     <p className="text-red-500 text-xs">
                                         {errors.qism_zameen}
