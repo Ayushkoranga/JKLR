@@ -343,6 +343,13 @@ public class JmKhasraDetailService {
             JmSoilDetail soilDetail = jmSoilDetailRepository.findByKhasraId(khasraId);
             Map<String, Object> soilType = jkSoilTypRepository.getDataBySoilId(soilDetail.getSoilTypId());
 
+            //    List<JmSoilDetail> soilDetail =  jmSoilDetailRepository.findByKhasraId(khasraId);
+            // List<Map<String, Object>> soilType=new ArrayList<>();
+            // for(JmSoilDetail sd:soilDetail){
+            //   soilType.add(jkSoilTypRepository.getDataBySoilId(sd.getSoilTypId()));
+            // }
+          
+
             jamabandi.put("khasra", khasra);
             jamabandi.put("khewat", khewat);
             jamabandi.put("khata", khata);

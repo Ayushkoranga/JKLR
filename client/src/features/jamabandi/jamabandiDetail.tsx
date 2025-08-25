@@ -267,7 +267,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         }
 
         if (!remark) {
-            newErrors.selectedSoilType = "Select Soil Type";
+            newErrors.remark = "Add Remark";
             valid = false;
         }
 
@@ -506,13 +506,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
                                 <Button type="button" variant="outline"  disabled={isButtonDisabled} onClick={() => handleSave("Approved")}>Approve</Button>
                                 <Button type="button" variant="outline"  disabled={isButtonDisabled} onClick={() => handleSave("Rejected")}>Reject</Button>
-                                {/* <Button
-                                    type="button"
-                                    onClick={() => (isEditable ? handleSave("Updated") : setIsEditable(true))}
-                                >
-                                    {isEditable ? "Save" : "Edit"}
-                                </Button> */}
-
+                             
                                   {(status == "" ||
                                    status == null) && (
                                     <Button
