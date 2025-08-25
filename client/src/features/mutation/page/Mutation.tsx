@@ -554,7 +554,7 @@ const Mutation = () => {
                                                                 Add Mutation
                                                             </Button>
                                                         </DialogTrigger>
-                                                        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                                                        <DialogContent className="sm:max-w-[90vw] max-h-[90vh]  overflow-y-auto">
                                                             <DialogHeader>
                                                                 <DialogTitle>Add Mutation</DialogTitle>
                                                             </DialogHeader>

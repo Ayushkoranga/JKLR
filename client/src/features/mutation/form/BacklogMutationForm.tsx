@@ -198,7 +198,7 @@ export default function BacklogMutationForm({
                     <Textarea name="remarks" className="mt-1 w-full" />
                 </div>
 
-                <div className="col-span-1 md:col-span-2 flex justify-end">
+                <div className="col-span-1 md:col-span-2 flex justify-center">
                     <Button type="submit" className="w-full sm:w-auto">
                         Save Mutation
                     </Button>
