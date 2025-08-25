@@ -87,7 +87,7 @@ const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
 
     if(isTehsildar){
     url1='/tehsildar';
-    url2='/tehsildar/users';
+    url2='/tehsildar/mutation';
   }
 
   return {
@@ -105,6 +105,21 @@ const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
             ? [
               {
                 title: 'Create Users',
+                url: url2,
+                icon: IconUsers,
+              },
+              // {
+              //   title: 'View Jamabandi',
+              //   url: url5,
+              //   icon: IconUsers,
+              // },
+            ]
+            : []),
+
+                      ...(isTehsildar
+            ? [
+              {
+                title: 'Mutation',
                 url: url2,
                 icon: IconUsers,
               },
