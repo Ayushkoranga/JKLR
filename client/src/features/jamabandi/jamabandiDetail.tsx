@@ -501,7 +501,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                             </div>
 
                             {/* Action Buttons */}
-                            <div className="flex gap-2 col-span-2 justify-end">
+                            <div className="flex gap-2 col-span-2 justify-center">
 
 
                                 <Button type="button" variant="outline"  disabled={isButtonDisabled} onClick={() => handleSave("Approved")}>Approve</Button>
