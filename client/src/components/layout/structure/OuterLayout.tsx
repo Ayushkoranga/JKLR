@@ -1,6 +1,6 @@
 // src/layouts/OuterLayout.jsx
-import OuterFooter from "@/components/outer/OuterFooter";
-import OuterHeader from "@/components/outer/OuterHeader";
+import OuterFooter from "@/components/layout/structure/OuterFooter";
+import OuterHeader from "@/components/layout/structure/OuterHeader";
 import { Outlet } from "react-router-dom";
 
 const OuterLayout = () => {

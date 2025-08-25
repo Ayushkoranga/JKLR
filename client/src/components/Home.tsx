@@ -1,9 +1,11 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { useRoleRedirect } from "@/hooks/useRoleRedirect";
 
 export default function Home() {
 
+  useRoleRedirect();
 
   const navigate = useNavigate();
 

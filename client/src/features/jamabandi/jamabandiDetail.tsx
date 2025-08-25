@@ -17,520 +17,551 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 // ---- Types
 type SoilTypes = {
-  soilId: number;
-  soilNameU: string;
+    soilId: number;
+    soilNameU: string;
 };
 type MutationTypes = {
-  mut_id: number;
-  mut_type_u: string;
+    mut_id: number;
+    mut_type_u: string;
 };
 
-type MutationDetails={
-    mutdtl_id:string,
-    mut_no:string
+type MutationDetails = {
+    mutdtl_id: string,
+    mut_no: string
 }
 
 // ---- Optimized Component
 const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
-  const [open, setOpen] = useState(false);
-  const [historyId, setHistoryId] = useState<string | null>(null);
-  const [isEditable, setIsEditable] = useState(false);
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+    const [open, setOpen] = useState(false);
+    const [historyId, setHistoryId] = useState<string | null>(null);
+    const [isEditable, setIsEditable] = useState(false);
+    const [errors, setErrors] = useState<{ [key: string]: string }>({});
+    const [isButtonDisabled, setIsButtonDisabled] = useState(false);
 
-  const [soilType, setSoilType] = useState<SoilTypes[]>([]);
-  const [mutType, setMutType] = useState<MutationTypes[]>([]);
 
-  // Split states instead of deep object
-  const [khewatId, setKhewatId] = useState("");
-  const [khasraId, setkhasraId] = useState("");
-  const [khataId, setkhataId] = useState("");
+    const [soilType, setSoilType] = useState<SoilTypes[]>([]);
+    const [mutType, setMutType] = useState<MutationTypes[]>([]);
 
-  const [mutationDetails, setMutationDetails] = useState<MutationDetails[]>([]);
+    // Split states instead of deep object
+    const [khewatId, setKhewatId] = useState("");
+    const [khasraId, setkhasraId] = useState("");
+    const [khataId, setkhataId] = useState("");
 
-  const [khewatNo, setKhewatNo] = useState("");
-  const [khasraNo, setKhasraNo] = useState("");
-  const [khataNo, setKhataNo] = useState("");
-  const [areaKanal, setAreaKanal] = useState("");
-  const [areaMarla, setAreaMarla] = useState("");
-  const [ownerStr, setOwnerStr] = useState("");
-  const [kastStr, setKastStr] = useState("");
-  const [remark, setRemark] = useState("");
-  //const [action, setAction] = useState("");
+    const [mutationDetails, setMutationDetails] = useState<MutationDetails[]>([]);
 
-  const [selectedSoilType, setSelectedSoilType] = useState("");
-  const [selectedMutationType, setSelectedMutationType] = useState("");
+    const [khewatNo, setKhewatNo] = useState("");
+    const [khasraNo, setKhasraNo] = useState("");
+    const [khataNo, setKhataNo] = useState("");
+    const [areaKanal, setAreaKanal] = useState("");
+    const [areaMarla, setAreaMarla] = useState("");
+    const [ownerStr, setOwnerStr] = useState("");
+    const [kastStr, setKastStr] = useState("");
+    const [remark, setRemark] = useState("");
+    const [status,setStatus] =useState("")
+    //const [action, setAction] = useState("");
 
-  const { auth } = useAuth() as { auth: AuthType };
-  const roles = auth?.roles ?? [];
-  const isTehsildar = roles.includes("ROLE_TEHSILDAR");
+    const [selectedSoilType, setSelectedSoilType] = useState("");
+    const [selectedMutationType, setSelectedMutationType] = useState("");
 
-  // ---- API Fetchers
-  const fetchDetail = useCallback(async () => {
-    try {
-      const response = await axiosPrivate.post("/api/v1/get-jamabandi-by-khasra", await e({ khasraId: record.id }));
-      if (response?.status === 200) {
-        const result = JSON.parse(await d(response.data));
+    const { auth } = useAuth() as { auth: AuthType };
+    const roles = auth?.roles ?? [];
+    const isTehsildar = roles.includes("ROLE_TEHSILDAR");
 
-        console.log(result)
+    // ---- API Fetchers
+    const fetchDetail = useCallback(async () => {
+        try {
+            const response = await axiosPrivate.post("/api/v1/get-jamabandi-by-khasra", await e({ khasraId: record.id }));
+            if (response?.status === 200) {
+                const result = JSON.parse(await d(response.data));
 
-        setKhewatNo(result.khewat.khewat_no || "");
-        setKhewatId(result.khewat.khewat_id)
-        setkhasraId(result.khasra.khasra_id)
-        setkhataId(result.khata.kh_khata_id)
-        setKhasraNo(result.khasra.khasra_no || "");
-        setKhataNo(result.khata.khata_no || "");
-        setAreaKanal(result.khasra.area_kanal?.toString() || "");
-        setAreaMarla(result.khasra.area_marla?.toString() || "");
-        setOwnerStr(result.khewat.owner_str || "");
-        setKastStr(result.khata.kast_str || "");
-        setRemark(result.remark || "");
-        setSelectedSoilType(result.soilType.soil_id?.toString() || "");
-        setSelectedMutationType(result.mutation.mut_id?.toString() || "");
-        setMutationDetails(result.mutationDetail)
+                console.log(result)
 
-       // console.log(mutationDetails);
+                setKhewatNo(result.khewat.khewat_no || "");
+                setKhewatId(result.khewat.khewat_id)
+                setkhasraId(result.khasra.khasra_id)
+                setkhataId(result.khata.kh_khata_id)
+                setKhasraNo(result.khasra.khasra_no || "");
+                setKhataNo(result.khata.khata_no || "");
+                setAreaKanal(result.khasra.area_kanal?.toString() || "");
+                setAreaMarla(result.khasra.area_marla?.toString() || "");
+                setOwnerStr(result.khewat.owner_str || "");
+                setKastStr(result.khata.kast_str || "");
+                setRemark(result.remark || "");
+                setSelectedSoilType(result.soilType.soil_id?.toString() || "");
+                setSelectedMutationType(result.mutation.mut_id?.toString() || "");
+                setMutationDetails(result.mutationDetail)
+                setStatus(result.status)
 
-      }
-    } catch (err) {
-      console.error("Failed: ", err);
-    }
-  }, [record.id]);
+                // console.log(mutationDetails);
 
-  useEffect(() => {
-    // Fetch soil + mutation only once (cached)
-    const fetchOptions = async () => {
-      try {
-        const soilRes = await axiosPrivate.post("/api/v1/get-soil-type");
-        const mutRes = await axiosPrivate.post("/api/v1/get-mutation-type");
-
-        if (soilRes?.status === 200) setSoilType(JSON.parse(await d(soilRes.data)));
-        if (mutRes?.status === 200) setMutType(JSON.parse(await d(mutRes.data)));
-      } catch (err) {
-        console.error("Options fetch failed", err);
-      }
-    };
-    fetchOptions();
-  }, []);
-
-  // ---- Handlers
-  const handleOpen = useCallback(
-    (value: string) => {
-      if (value === "Details") {
-        fetchDetail();
-        setOpen(true);
-        setIsEditable(false);
-        setErrors({});
-      } else {
-        setHistoryId(record.id);
-      }
-    },
-    [fetchDetail, record.id]
-  );
-
-  const handleSave = useCallback(
-    async (action: string) => {
-        if (!validateForm()) {
-            alert("Please fill all required fields correctly.");
-            return; // Stop updating
-          }
-      const payload = {
-        khewatId,
-        khasraId,
-        khataId,
-        khewatNo,
-        khasraNo,
-        khataNo,
-        areaKanal,
-        areaMarla,
-        ownerStr,
-        kastStr,
-        remark,
-        selectedSoilType,
-        selectedMutationType,
-        mutationDetails,
-        action,
-      };
-
-     // console.log(payload)
-      try {
-        const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
-        if (res?.status === 200) {
-          const result = JSON.parse(await d(res.data));
-          alert(result?.message);
+            }
+        } catch (err) {
+            console.error("Failed: ", err);
         }
-      } catch (err) {
-        console.error("Save failed", err);
-      }
-    },
-    [khewatId,khasraId,khataId,khewatNo, khasraNo, khataNo, areaKanal, areaMarla, ownerStr, kastStr, remark, selectedSoilType, selectedMutationType,mutationDetails]
-  );
+    }, [record.id]);
 
-  // ---- Memoized Dropdown Options
-  const soilOptions = useMemo(
-    () => soilType.map((s) => <SelectItem key={s.soilId} value={s.soilId.toString()}>{s.soilNameU}</SelectItem>),
-    [soilType]
-  );
-  const mutOptions = useMemo(
-    () => mutType.map((m) => <SelectItem key={m.mut_id} value={m.mut_id.toString()}>{m.mut_type_u}</SelectItem>),
-    [mutType]
-  );
+    useEffect(() => {
+        // Fetch soil + mutation only once (cached)
+        const fetchOptions = async () => {
+            try {
+                const soilRes = await axiosPrivate.post("/api/v1/get-soil-type");
+                const mutRes = await axiosPrivate.post("/api/v1/get-mutation-type");
 
-  const handleMutationChange = (index: number, field: string, value: string) => {
-    setMutationDetails((prev) => {
-      const updated = [...prev];
-      updated[index] = { ...updated[index], [field]: value };
-      return updated;
-    });
-  };
+                if (soilRes?.status === 200) setSoilType(JSON.parse(await d(soilRes.data)));
+                if (mutRes?.status === 200) setMutType(JSON.parse(await d(mutRes.data)));
+            } catch (err) {
+                console.error("Options fetch failed", err);
+            }
+        };
+        fetchOptions();
+    }, []);
 
-  // Allow only alphanumeric, numbers, spaces (no special characters)
-const validateText = (value: string) => {
-    return /^[a-zA-Z0-9\s]*$/.test(value);
-  };
-  
-  // Allow only numbers
-  const validateNumber = (value: string) => {
-    return /^[0-9]*$/.test(value);
-  };
+    // ---- Handlers
+    const handleOpen = useCallback(
+        (value: string) => {
+            if (value === "Details") {
+                fetchDetail();
+                setOpen(true);
+                setIsEditable(false);
+                setErrors({});
+                setIsButtonDisabled(false);
+            } else {
+                setHistoryId(record.id);
+            }
+            
+        },
+        [fetchDetail, record.id]
+    );
 
-  const isEmpty = (value: string) => value.trim() === "";
+    const handleEditClick = () => {
+        setIsEditable(true);
+        setIsButtonDisabled(true);
+    };
 
-  const validateForm = () => {
-    let valid = true;
-    const newErrors: { [key: string]: string } = {};
-  
-    // Khewat No
-    if (!khewatNo.trim()) {
-      newErrors.khewatNo = "Khewat No is required";
-      valid = false;
-    }
-  
-    // Khasra No
-    if (!khasraNo.trim()) {
-      newErrors.khasraNo = "Khasra No is required";
-      valid = false;
-    }
-  
-    // Khata No
-    if (!khataNo.trim()) {
-      newErrors.khataNo = "Khata No is required";
-      valid = false;
-    }
-  
-    // Area Kanal & Marla
-    if (!areaKanal.trim() || !/^\d+$/.test(areaKanal)) {
-      newErrors.areaKanal = "Valid Area (Kanal) is required";
-      valid = false;
-    }
-    if (!areaMarla.trim() || !/^\d+$/.test(areaMarla)) {
-      newErrors.areaMarla = "Valid Area (Marla) is required";
-      valid = false;
-    }
-  
-    // Owner & Cultivator
-    if (!ownerStr.trim()) {
-      newErrors.ownerStr = "Owner is required";
-      valid = false;
-    }
-    if (!kastStr.trim()) {
-      newErrors.kastStr = "Cultivator is required";
-      valid = false;
-    }
-  
-    // Mutation Details
-    mutationDetails.forEach((item, index) => {
-      if (!item.mut_no.trim()) {
-        newErrors[`mutation_${index}`] = "Mutation No is required";
-        valid = false;
-      }
-    });
-  
-    // Mutation Type & Soil Type
-    if (!selectedMutationType) {
-      newErrors.selectedMutationType = "Select Mutation Type";
-      valid = false;
-    }
-    if (!selectedSoilType) {
-      newErrors.selectedSoilType = "Select Soil Type";
-      valid = false;
-    }
+    const handleSave = useCallback(
+        async (action: string) => {
+            if (!validateForm()) {
+                alert("Please fill all required fields correctly.");
+                return; // Stop updating
+            }
+            const payload = {
+                khewatId,
+                khasraId,
+                khataId,
+                khewatNo,
+                khasraNo,
+                khataNo,
+                areaKanal,
+                areaMarla,
+                ownerStr,
+                kastStr,
+                remark,
+                selectedSoilType,
+                selectedMutationType,
+                mutationDetails,
+                action,
+            };
 
-    if (!remark) {
-        newErrors.selectedSoilType = "Select Soil Type";
-        valid = false;
-      }
-  
-    setErrors(newErrors);
-    return valid;
-  };
-  
+            // console.log(payload)
+            try {
+                const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
+                if (res?.status === 200) {
+                    const result = JSON.parse(await d(res.data));
+                    alert(result?.message);
+                }
+            } catch (err) {
+                console.error("Save failed", err);
+            }
+        },
+        [khewatId, khasraId, khataId, khewatNo, khasraNo, khataNo, areaKanal, areaMarla, ownerStr, kastStr, remark, selectedSoilType, selectedMutationType, mutationDetails]
+    );
 
-  return (
-    <>
-      {!record.isSummary && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {record.status !== "Approved" && record.status !== "Rejected" && isTehsildar && (
-              <DropdownMenuItem onClick={() => handleOpen("Details")}>View Detail</DropdownMenuItem>
+    // ---- Memoized Dropdown Options
+    const soilOptions = useMemo(
+        () => soilType.map((s) => <SelectItem key={s.soilId} value={s.soilId.toString()}>{s.soilNameU}</SelectItem>),
+        [soilType]
+    );
+    const mutOptions = useMemo(
+        () => mutType.map((m) => <SelectItem key={m.mut_id} value={m.mut_id.toString()}>{m.mut_type_u}</SelectItem>),
+        [mutType]
+    );
+
+    const handleMutationChange = (index: number, field: string, value: string) => {
+        setMutationDetails((prev) => {
+            const updated = [...prev];
+            updated[index] = { ...updated[index], [field]: value };
+            return updated;
+        });
+    };
+
+    // Allow only alphanumeric, numbers, spaces (no special characters)
+    const validateText = (value: string) => {
+        return /^[a-zA-Z0-9\s]*$/.test(value);
+    };
+
+    // Allow only numbers
+    const validateNumber = (value: string) => {
+        return /^[0-9]*$/.test(value);
+    };
+
+    const isEmpty = (value: string) => value.trim() === "";
+
+    const validateForm = () => {
+        let valid = true;
+        const newErrors: { [key: string]: string } = {};
+
+        // Khewat No
+        if (!khewatNo.trim()) {
+            newErrors.khewatNo = "Khewat No is required";
+            valid = false;
+        }
+
+        // Khasra No
+        if (!khasraNo.trim()) {
+            newErrors.khasraNo = "Khasra No is required";
+            valid = false;
+        }
+
+        // Khata No
+        if (!khataNo.trim()) {
+            newErrors.khataNo = "Khata No is required";
+            valid = false;
+        }
+
+        // Area Kanal & Marla
+        if (!areaKanal.trim() || !/^\d+$/.test(areaKanal)) {
+            newErrors.areaKanal = "Valid Area (Kanal) is required";
+            valid = false;
+        }
+        if (!areaMarla.trim() || !/^\d+$/.test(areaMarla)) {
+            newErrors.areaMarla = "Valid Area (Marla) is required";
+            valid = false;
+        }
+
+        // Owner & Cultivator
+        if (!ownerStr.trim()) {
+            newErrors.ownerStr = "Owner is required";
+            valid = false;
+        }
+        if (!kastStr.trim()) {
+            newErrors.kastStr = "Cultivator is required";
+            valid = false;
+        }
+
+        // Mutation Details
+        mutationDetails.forEach((item, index) => {
+            if (!item.mut_no.trim()) {
+                newErrors[`mutation_${index}`] = "Mutation No is required";
+                valid = false;
+            }
+        });
+
+        // Mutation Type & Soil Type
+        if (!selectedMutationType) {
+            newErrors.selectedMutationType = "Select Mutation Type";
+            valid = false;
+        }
+        if (!selectedSoilType) {
+            newErrors.selectedSoilType = "Select Soil Type";
+            valid = false;
+        }
+
+        if (!remark) {
+            newErrors.selectedSoilType = "Select Soil Type";
+            valid = false;
+        }
+
+        setErrors(newErrors);
+        return valid;
+    };
+
+
+    return (
+        <>
+            {!record.isSummary && (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        {record.status !== "Approved" && record.status !== "Rejected" && isTehsildar && (
+                            <DropdownMenuItem onClick={() => handleOpen("Details")}>View Detail</DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem onClick={() => handleOpen("History")}>History</DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             )}
-            <DropdownMenuItem onClick={() => handleOpen("History")}>History</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
 
-      {/* Details Dialog */}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-[90vw]">
-          <DialogHeader>
-            <DialogTitle>Record Details</DialogTitle>
-            <DialogDescription>Khasra ID: {record.id}</DialogDescription>
-          </DialogHeader>
+            {/* Details Dialog */}
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="sm:max-w-[90vw]">
+                    <DialogHeader>
+                        <DialogTitle>Record Details</DialogTitle>
+                        <DialogDescription>Khasra ID: {record.id}</DialogDescription>
+                    </DialogHeader>
 
-          {/* Only render form when open */}
-          {open && (
-      <form className="grid grid-cols-2 gap-4">
-      {/* Khewat No */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Khewat No</label>
-        <Input
-          value={khewatNo}
-          onChange={(e) => {
-            if (validateNumber(e.target.value)) {
-              setKhewatNo(e.target.value);
-            }
-          }}
-          disabled={!isEditable}
-          placeholder="Enter Khewat No"
-        />
-          {isEmpty(khewatNo) && <p className="text-red-500 text-xs">Khewat No is required</p>}
-          
+                    {/* Only render form when open */}
+                    {open && (
+                        <form className="grid grid-cols-2 gap-4">
+                            {/* Khewat No */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Khewat No</label>
+                                <Input
+                                    value={khewatNo}
+                                    onChange={(e) => {
+                                        if (validateNumber(e.target.value)) {
+                                            setKhewatNo(e.target.value);
+                                        }
+                                    }}
+                                    disabled={!isEditable}
+                                    placeholder="Enter Khewat No"
+                                />
+                                {isEmpty(khewatNo) && <p className="text-red-500 text-xs">Khewat No is required</p>}
 
-      </div>
-    
-      {/* Khasra No */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Khasra No</label>
-        <Input
-          value={khasraNo}
-          onChange={(e) =>{
-            if (validateNumber(e.target.value)) {
-                setKhasraNo(e.target.value)}
-            }
-          } 
-          disabled={!isEditable}
-          placeholder="Enter Khasra No"
-        />
-                  {isEmpty(khasraNo) && <p className="text-red-500 text-xs">Khasra No is required</p>}
 
-      </div>
-    
-      {/* Khata No */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Khata No</label>
-        <Input
-          value={khataNo}
-          onChange={(e) =>{
-            if (validateNumber(e.target.value)) {
-                setKhataNo(e.target.value)}
-            }
-          } 
-          disabled={!isEditable}
-          placeholder="Enter Khata No"
-        />
-                          {isEmpty(khataNo) && <p className="text-red-500 text-xs">Khata No is required</p>}
+                            </div>
 
-      </div>
-    
-      {/* Area Kanal */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Area (Kanal)</label>
-        <Input
-          value={areaKanal}
-          onChange={(e) => {           
-             if (validateNumber(e.target.value)) {
-            setAreaKanal(e.target.value)}
-                  }        }
-          disabled={!isEditable}
-          placeholder="Enter Area in Kanal"
-        />
-        {isEmpty(areaKanal) && <p className="text-red-500 text-xs">Area kanal is required</p>}
+                            {/* Khasra No */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Khasra No</label>
+                                <Input
+                                    value={khasraNo}
+                                    onChange={(e) => {
+                                        if (validateNumber(e.target.value)) {
+                                            setKhasraNo(e.target.value)
+                                        }
+                                    }
+                                    }
+                                    disabled={!isEditable}
+                                    placeholder="Enter Khasra No"
+                                />
+                                {isEmpty(khasraNo) && <p className="text-red-500 text-xs">Khasra No is required</p>}
 
-      </div>
-    
-      {/* Area Marla */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Area (Marla)</label>
-        <Input
-          value={areaMarla}
-          onChange={(e) => {
-            if (validateNumber(e.target.value)) {
-                setAreaMarla(e.target.value)}
-            }
-          }
-          disabled={!isEditable}
-          placeholder="Enter Area in Marla"
-        />
-        {isEmpty(areaMarla) && <p className="text-red-500 text-xs">Area mmarla is required</p>}
+                            </div>
 
-      </div>
-    
-      {/* Owner */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Owner</label>
-        <Input
-          value={ownerStr}
-          onChange={(e) =>{
-            if (validateText(e.target.value)) {
-                setOwnerStr(e.target.value)}
-            }
-          } 
-          disabled={!isEditable}
-          placeholder="Enter Owner Name"
-        />
-        {isEmpty(ownerStr) && <p className="text-red-500 text-xs">Owner name is required</p>}
+                            {/* Khata No */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Khata No</label>
+                                <Input
+                                    value={khataNo}
+                                    onChange={(e) => {
+                                        if (validateNumber(e.target.value)) {
+                                            setKhataNo(e.target.value)
+                                        }
+                                    }
+                                    }
+                                    disabled={!isEditable}
+                                    placeholder="Enter Khata No"
+                                />
+                                {isEmpty(khataNo) && <p className="text-red-500 text-xs">Khata No is required</p>}
 
-      </div>
-    
-      {/* Cultivator */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
-        <Input
-          value={kastStr}
-          onChange={(e) =>{
-            if (validateText(e.target.value)) {
-                setKastStr(e.target.value)}
-            }
-          } 
-          disabled={!isEditable}
-          placeholder="Enter Cultivator Name"
-        />
-                {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>}
+                            </div>
 
-      </div>
-    
-      {/* Soil Type */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Soil Type</label>
-        <Select
-          value={selectedSoilType}
-          onValueChange={setSelectedSoilType}
-          disabled={!isEditable}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Select Soil Type" />
-          </SelectTrigger>
-          <SelectContent>{soilOptions}</SelectContent>
-        </Select>
-      </div>
+                            {/* Area Kanal */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Area (Kanal)</label>
+                                <Input
+                                    value={areaKanal}
+                                    onChange={(e) => {
+                                        if (validateNumber(e.target.value)) {
+                                            setAreaKanal(e.target.value)
+                                        }
+                                    }}
+                                    disabled={!isEditable}
+                                    placeholder="Enter Area in Kanal"
+                                />
+                                {isEmpty(areaKanal) && <p className="text-red-500 text-xs">Area kanal is required</p>}
 
-      {/* Dynamic Mutation Details */}
-<div className="col-span-2">
-  <label className="block text-sm font-medium text-gray-700 mb-2">
-    Mutation No
-  </label>
+                            </div>
 
-  <div >
-    {mutationDetails.map((item, index) => (
-      <div
-        key={index}
-        className="grid grid-cols-3 gap-4 p-3"
-      >   
-       
-          <Input
-            value={item.mut_no}
-            onChange={(e) => handleMutationChange(index, "mut_no", e.target.value)}
-            disabled={!isEditable}
-          />
-         {isEmpty(item.mut_no) && <p className="text-red-500 text-xs">Miutation no. is required</p>}
+                            {/* Area Marla */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Area (Marla)</label>
+                                <Input
+                                    value={areaMarla}
+                                    onChange={(e) => {
+                                        if (validateNumber(e.target.value)) {
+                                            setAreaMarla(e.target.value)
+                                        }
+                                    }
+                                    }
+                                    disabled={!isEditable}
+                                    placeholder="Enter Area in Marla"
+                                />
+                                {isEmpty(areaMarla) && <p className="text-red-500 text-xs">Area mmarla is required</p>}
 
-      </div>
-    ))}
-  </div>
-</div>
+                            </div>
 
-    
-      {/* Mutation Type */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Mutation Type</label>
-        <Select
-          value={selectedMutationType}
-          onValueChange={setSelectedMutationType}
-          disabled={!isEditable}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Select Mutation Type" />
-          </SelectTrigger>
-          <SelectContent>{mutOptions}</SelectContent>
-        </Select>
-      </div>
-    
-      {/* Remark */}
-      <div className="col-span-2">
-        <label className="block text-sm font-medium text-gray-700 mb-1">Remark</label>
-        <Textarea
-          value={remark}
-          onChange={(e) =>{
-            if (validateText(e.target.value)) {
-                setRemark(e.target.value)}
-            }
-          } 
-          placeholder="Enter Remark"
-        />
-                 {isEmpty(remark) && <p className="text-red-500 text-xs">Remark is required</p>}
+                            {/* Owner */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Owner</label>
+                                <Input
+                                    value={ownerStr}
+                                    onChange={(e) => {
+                                        if (validateText(e.target.value)) {
+                                            setOwnerStr(e.target.value)
+                                        }
+                                    }
+                                    }
+                                    disabled={!isEditable}
+                                    placeholder="Enter Owner Name"
+                                />
+                                {isEmpty(ownerStr) && <p className="text-red-500 text-xs">Owner name is required</p>}
 
-      </div>
-    
-      {/* Action Buttons */}
-      <div className="flex gap-2 col-span-2 justify-end">
-     
+                            </div>
 
-        <Button type="button" variant="outline" onClick={() => handleSave("Approved")}>Approve</Button>
-        <Button type="button" variant="outline" onClick={() => handleSave("Rejected")}>Reject</Button>
-        <Button
-          type="button"
-          onClick={() => (isEditable ? handleSave("Updated") : setIsEditable(true))}
-        >
-          {isEditable ? "Save" : "Edit"}
-        </Button>
-      </div>
-    </form>
-    
-          )}
-        </DialogContent>
-      </Dialog>
+                            {/* Cultivator */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
+                                <Input
+                                    value={kastStr}
+                                    onChange={(e) => {
+                                        if (validateText(e.target.value)) {
+                                            setKastStr(e.target.value)
+                                        }
+                                    }
+                                    }
+                                    disabled={!isEditable}
+                                    placeholder="Enter Cultivator Name"
+                                />
+                                {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>}
 
-      {/* History Dialog */}
-      <Dialog open={!!historyId} onOpenChange={() => setHistoryId(null)}>
-        <DialogContent className="sm:max-w-[90vw] max-h-[90vh] flex flex-col">
-          <DialogHeader><DialogTitle>Record History</DialogTitle></DialogHeader>
-          {historyId && <JamabandiHistory khasraId={historyId} jamabandiColumns={jamabandiHistoryColumns} />}
-        </DialogContent>
-      </Dialog>
-    </>
-  );
+                            </div>
+
+                            {/* Soil Type */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Soil Type</label>
+                                <Select
+                                    value={selectedSoilType}
+                                    onValueChange={setSelectedSoilType}
+                                    disabled={!isEditable}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select Soil Type" />
+                                    </SelectTrigger>
+                                    <SelectContent>{soilOptions}</SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Dynamic Mutation Details */}
+                            <div className="col-span-2">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Mutation No
+                                </label>
+
+                                <div >
+                                    {mutationDetails.map((item, index) => (
+                                        <div
+                                            key={index}
+                                            className="grid grid-cols-3 gap-4 p-3"
+                                        >
+                                            <Input
+                                                value={item.mut_no}
+                                                onChange={(e) => handleMutationChange(index, "mut_no", e.target.value)}
+                                                disabled={!isEditable}
+                                            />
+                                            {isEmpty(item.mut_no) && <p className="text-red-500 text-xs">Miutation no. is required</p>}
+
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+
+                            {/* Mutation Type */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Mutation Type</label>
+                                <Select
+                                    value={selectedMutationType}
+                                    onValueChange={setSelectedMutationType}
+                                    disabled={!isEditable}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select Mutation Type" />
+                                    </SelectTrigger>
+                                    <SelectContent>{mutOptions}</SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Remark */}
+                            <div className="col-span-2">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Remark</label>
+                                <Textarea
+                                    value={remark}
+                                    onChange={(e) => {
+                                        if (validateText(e.target.value)) {
+                                            setRemark(e.target.value)
+                                        }
+                                    }
+                                    }
+                                    placeholder="Enter Remark"
+                                />
+                                {isEmpty(remark) && <p className="text-red-500 text-xs">Remark is required</p>}
+
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="flex gap-2 col-span-2 justify-end">
+
+
+                                <Button type="button" variant="outline"  disabled={isButtonDisabled} onClick={() => handleSave("Approved")}>Approve</Button>
+                                <Button type="button" variant="outline"  disabled={isButtonDisabled} onClick={() => handleSave("Rejected")}>Reject</Button>
+                                {/* <Button
+                                    type="button"
+                                    onClick={() => (isEditable ? handleSave("Updated") : setIsEditable(true))}
+                                >
+                                    {isEditable ? "Save" : "Edit"}
+                                </Button> */}
+
+                                  {(status == "" ||
+                                   status == null) && (
+                                    <Button
+                                        type="button"
+                                        onClick={
+                                            isEditable
+                                                ? () => handleSave("Updated")
+                                                : handleEditClick
+                                        }
+                                    >
+                                        {isEditable ? "Save" : "Edit"}
+                                    </Button>
+                                )}
+                            </div>
+                        </form>
+
+                    )}
+                </DialogContent>
+            </Dialog>
+
+            {/* History Dialog */}
+            <Dialog open={!!historyId} onOpenChange={() => setHistoryId(null)}>
+                <DialogContent className="sm:max-w-[90vw] max-h-[90vh] flex flex-col">
+                    <DialogHeader><DialogTitle>Record History</DialogTitle></DialogHeader>
+                    {historyId && <JamabandiHistory khasraId={historyId} jamabandiColumns={jamabandiHistoryColumns} />}
+                </DialogContent>
+            </Dialog>
+        </>
+    );
 };
 
 // History table columns
 const jamabandiHistoryColumns: ColumnDef<Jamabandi>[] = [
-  { accessorKey: "sno", header: "S.No.", cell: ({ row, table }) => row.index + 1 + table.getState().pagination.pageIndex * table.getState().pagination.pageSize },
-  { accessorKey: "id", header: "ID" },
-  { accessorKey: "mutation_type_list", header: "Mutation Type" },
-  { accessorKey: "mutation_no_list", header: "Mutation Number" },
-  { accessorKey: "qism_zameen", header: "Qism Zameen" },
-  { accessorKey: "area_marla", header: "Area(Marla)" },
-  { accessorKey: "area_kanal", header: "Area(Kanal)" },
-  { accessorKey: "khasra_no", header: "Khasra No" },
-  { accessorKey: "kast_str", header: "Cultivator" },
-  { accessorKey: "owner_str", header: "Owner" },
-  { accessorKey: "khata_no", header: "Khata No." },
-  { accessorKey: "khewat_no", header: "Khewat No." },
-  { accessorKey: "name", header: "Updated By" },
-  { accessorKey: "updatedDate", header: "Updated On" },
-  { accessorKey: "remark", header: "Remark" },
-  { accessorKey: "status", header: "Status" },
+    { accessorKey: "sno", header: "S.No.", cell: ({ row, table }) => row.index + 1 + table.getState().pagination.pageIndex * table.getState().pagination.pageSize },
+    { accessorKey: "id", header: "ID" },
+    { accessorKey: "mutation_type_list", header: "Mutation Type" },
+    { accessorKey: "mutation_no_list", header: "Mutation Number" },
+    { accessorKey: "qism_zameen", header: "Qism Zameen" },
+    { accessorKey: "area_marla", header: "Area(Marla)" },
+    { accessorKey: "area_kanal", header: "Area(Kanal)" },
+    { accessorKey: "khasra_no", header: "Khasra No" },
+    { accessorKey: "kast_str", header: "Cultivator" },
+    { accessorKey: "owner_str", header: "Owner" },
+    { accessorKey: "khata_no", header: "Khata No." },
+    { accessorKey: "khewat_no", header: "Khewat No." },
+    { accessorKey: "name", header: "Updated By" },
+    { accessorKey: "updatedDate", header: "Updated On" },
+    { accessorKey: "remark", header: "Remark" },
+    { accessorKey: "status", header: "Status" },
 ];
 
 export default JamabandiActions;
