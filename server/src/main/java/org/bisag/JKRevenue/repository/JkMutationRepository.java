@@ -1,5 +1,6 @@
 package org.bisag.JKRevenue.repository;
 
+import java.util.List;
 import java.util.Map;
 
 import org.bisag.JKRevenue.models.jamabandi.JkMutation;
@@ -15,5 +16,11 @@ public interface JkMutationRepository extends JpaRepository <JkMutation,String>{
             """,
             nativeQuery = true)
     Map<String, Object> getDataByMutId(String mutType);
+
+    @Query(value = """
+            select mut_id  ,mut_type_u from jk_mutation
+            """,
+            nativeQuery = true)
+    List<Map<String, Object>> getAllMutations();
 
 }

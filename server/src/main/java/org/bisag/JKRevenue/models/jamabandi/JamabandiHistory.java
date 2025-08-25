@@ -59,6 +59,8 @@ public class JamabandiHistory {
     private String khataId;
     private String status;
 
+    private String mutdtl_id;
+
     @Column(length = 3000)
     private String remark;
     private Long updatedBy;
@@ -90,6 +92,7 @@ public class JamabandiHistory {
         this.khataId = getString(data, "khataId");
         this.status = getString(data, "action");
         this.remark = getString(data, "remark");
+        this.mutdtl_id = getString(data, "mutdtl_id");
         this.updatedBy = userId;
        
         String statusValue = getString(data, "action");
