@@ -105,17 +105,6 @@ public class JmKhasraDetailService {
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
             // boolean checkEmpty = status.isBlank();
 
-            // Set<Role> roles = user.getRoles();
-            // ERole userRole = null;
-            // List<Long> villages = new ArrayList<>();
-
-            // for(Role r:roles){
-            // userRole=r.getName();
-            // if(userRole.equals(ERole.ROLE_TEHSILDAR)){
-            // villages=jkVillageService.getVillageListByTehsil(user.getTehsilId());
-            // }
-            // }
-
             Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
 
             response.put("draw", draw);
@@ -340,14 +329,14 @@ public class JmKhasraDetailService {
             if (!mutDetail.isEmpty()) {
                 mutation = jkMutationRepository.getDataByMutId(mutDetail.get(0).get("mut_type").toString());
             }
-            JmSoilDetail soilDetail = jmSoilDetailRepository.findByKhasraId(khasraId);
-            Map<String, Object> soilType = jkSoilTypRepository.getDataBySoilId(soilDetail.getSoilTypId());
+            // JmSoilDetail soilDetail = jmSoilDetailRepository.findByKhasraId(khasraId);
+            // Map<String, Object> soilType = jkSoilTypRepository.getDataBySoilId(soilDetail.getSoilTypId());
 
-            //    List<JmSoilDetail> soilDetail =  jmSoilDetailRepository.findByKhasraId(khasraId);
-            // List<Map<String, Object>> soilType=new ArrayList<>();
-            // for(JmSoilDetail sd:soilDetail){
-            //   soilType.add(jkSoilTypRepository.getDataBySoilId(sd.getSoilTypId()));
-            // }
+            List<JmSoilDetail> soilDetail =  jmSoilDetailRepository.findByKhasraId(khasraId);
+            List<Map<String, Object>> soilType=new ArrayList<>();
+            for(JmSoilDetail sd:soilDetail){
+              soilType.add(jkSoilTypRepository.getDataBySoilId(sd.getSoilTypId()));
+            }
           
 
             jamabandi.put("khasra", khasra);
