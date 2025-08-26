@@ -1,6 +1,7 @@
 package org.bisag.JKRevenue.controllers;
 
 import java.security.Principal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -17,6 +18,7 @@ import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JkSoilTypService;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.JmKhewatDetailService;
+import org.bisag.JKRevenue.services.JmMutationDetailService;
 import org.bisag.JKRevenue.services.TehsilMasterService;
 import org.bisag.JKRevenue.services.UserService;
 import org.bisag.JKRevenue.services.VillageMasterService;
@@ -49,6 +51,9 @@ public class ApiController {
 
 	@Autowired
 	JmKhasraDetailService jmKhasraDetailService;
+
+	@Autowired
+	JmMutationDetailService jmMutationDetailService;
 
 	@Autowired
 	VillageMasterService villageMasterService;
@@ -104,7 +109,7 @@ public class ApiController {
 
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			List<VillageMaster> villages = villageMasterService.getVillageBytehsil(jsonData.get("tehsil").asLong());
-		//	System.out.println("villages "+villages.size());
+			// System.out.println("villages "+villages.size());
 			return ResponseEntity.ok(Json.serialize(villages));
 		} catch (Exception ex) {
 			ex.printStackTrace();
@@ -124,52 +129,55 @@ public class ApiController {
 		}
 	}
 
-
 	@PostMapping("/get-jamabandi")
-	public ResponseEntity<String> getJamabandi(@RequestBody String req,Principal p) throws Exception {
+	public ResponseEntity<String> getJamabandi(@RequestBody String req, Principal p) throws Exception {
 		try {
-			//User user = userService.getCurrentUser(p.getName());
-		//	System.out.println("user  "+user.getRoles());
-			
-            JsonNode json = Json.deserialize(JsonNode.class, req);
+			// User user = userService.getCurrentUser(p.getName());
+			// System.out.println("user "+user.getRoles());
+
+			JsonNode json = Json.deserialize(JsonNode.class, req);
 			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json);
-		//	 System.out.println("dsfddfdfd  " + json.get("filter").get("village").asLong());
+			// System.out.println("dsfddfdfd " +
+			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			//ex.printStackTrace();
-			//System.out.println(ex);
+			// ex.printStackTrace();
+			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
 
 	// @PostMapping("/get-jamabandi-as-khewat-object")
-	// public ResponseEntity<String> getJamabandiAsKhewatObject(@RequestBody String req,Principal p) throws Exception {
-	// 	try {
-	// 		//User user = userService.getCurrentUser(p.getName());
-	// 	//	System.out.println("user  "+user.getRoles());
-			
-    //         JsonNode json = Json.deserialize(JsonNode.class, req);
-	// 		List<KhewatDto> res = jmKhewatDetailService.getPaginatedJamabandi(json);
-	// 	//	 System.out.println("dsfddfdfd  " + json.get("filter").get("village").asLong());
-	// 		return ResponseEntity.ok(Json.serialize(res));
-	// 	} catch (Exception ex) {
-	// 		ex.printStackTrace();
-	// 		//System.out.println(ex);
-	// 		return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
-	// 	}
+	// public ResponseEntity<String> getJamabandiAsKhewatObject(@RequestBody String
+	// req,Principal p) throws Exception {
+	// try {
+	// //User user = userService.getCurrentUser(p.getName());
+	// // System.out.println("user "+user.getRoles());
+
+	// JsonNode json = Json.deserialize(JsonNode.class, req);
+	// List<KhewatDto> res = jmKhewatDetailService.getPaginatedJamabandi(json);
+	// // System.out.println("dsfddfdfd " +
+	// json.get("filter").get("village").asLong());
+	// return ResponseEntity.ok(Json.serialize(res));
+	// } catch (Exception ex) {
+	// ex.printStackTrace();
+	// //System.out.println(ex);
+	// return ResponseEntity.badRequest().body(Json.serialize("Error getting
+	// data"));
+	// }
 	// }
 
 	@PostMapping("/get-jamabandi-count")
 	public ResponseEntity<String> getJamabandiCount(Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
-		//	System.out.println("user  "+user.getRoles());
-			
+			// System.out.println("user "+user.getRoles());
+
 			Map<String, Object> res = jmKhasraDetailService.getJamabandiCount(user);
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			//ex.printStackTrace();
-			//System.out.println(ex);
+			// ex.printStackTrace();
+			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
@@ -178,16 +186,16 @@ public class ApiController {
 	public ResponseEntity<String> updateJamabandi(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
-			
-			 JsonNode json = Json.deserialize(JsonNode.class, req);
-			// System.out.println("user  "+json);
-			Map<String, String> res = jmKhasraDetailService.updateJamabandi(json,user);
-		//Map<String, Object> res = null;
+
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			// System.out.println("user "+json);
+			Map<String, String> res = jmKhasraDetailService.updateJamabandi(json, user);
+			// Map<String, Object> res = null;
 
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			//ex.printStackTrace();
-			//System.out.println(ex);
+			// ex.printStackTrace();
+			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
@@ -195,38 +203,37 @@ public class ApiController {
 	@PostMapping("/get-history-by-khasra")
 	public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req) throws Exception {
 		try {
-		
+
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-		//	System.out.println("filtersrd    "+json);
+			// System.out.println("filtersrd "+json);
 			Map<String, Object> res = jmKhasraDetailService.getHistoryByKhasra(json);
-			//System.out.println("filtersrd    "+res.get("recordsTotal"));
+			// System.out.println("filtersrd "+res.get("recordsTotal"));
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			//ex.printStackTrace();
-			//System.out.println(ex);
+			// ex.printStackTrace();
+			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
-
 
 	@PostMapping("/get-jamabandi-by-khasra")
 	public ResponseEntity<String> getJamabandiByKhasra(@RequestBody String req) throws Exception {
 		try {
-		
+
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-		//	System.out.println("filtersrd    "+json);
-		    String khasraId=json.get("khasraId").asText();
+			// System.out.println("filtersrd "+json);
+			String khasraId = json.get("khasraId").asText();
 			Map<String, Object> res = jmKhasraDetailService.getJamabandiByKhasra(khasraId);
-			//System.out.println("filtersrd    "+res.get("recordsTotal"));
+			// System.out.println("filtersrd "+res.get("recordsTotal"));
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			//ex.printStackTrace();
-			//System.out.println(ex);
+			// ex.printStackTrace();
+			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
 
-		@PostMapping("/get-soil-type")
+	@PostMapping("/get-soil-type")
 	public ResponseEntity<String> getSoilType() throws Exception {
 		// console.log("hello");
 		try {
@@ -238,16 +245,54 @@ public class ApiController {
 		}
 	}
 
-		@PostMapping("/get-mutation-type")
+	@PostMapping("/get-mutation-type")
 	public ResponseEntity<String> getMutationType() throws Exception {
 		// console.log("hello");
 		try {
-			List<Map<String,Object>> mutType = JkMutationService.getAllMutationType();
+			List<Map<String, Object>> mutType = JkMutationService.getAllMutationType();
 			return ResponseEntity.ok(Json.serialize(mutType));
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
 		}
 	}
+
+	@PostMapping("/backlog-mutation-entry")
+	public ResponseEntity<String> backlogMutationEntry(@RequestBody String req, Principal p) throws Exception {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			// System.out.println("backlog-Mutation-Entry: "+json);
+
+			JsonNode backlogMutation = json.path("mutation");
+			System.out.println("backlog-Mutation-Entry: " + backlogMutation);
+
+			Map<String, String> res = jmMutationDetailService.insertBacklogMutation(json, user);
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			// ex.printStackTrace();
+			// System.out.println(ex);
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	// @PostMapping("/get-backlog-mutation")
+	// public ResponseEntity<String> getBacklogMutation(@RequestBody String req, Principal p) throws Exception {
+	// 	try {
+	// 		// User user = userService.getCurrentUser(p.getName());
+	// 		// System.out.println("user "+user.getRoles());
+
+	// 		JsonNode json = Json.deserialize(JsonNode.class, req);
+	// 		Map<String, Object> res = jmMutationDetailService.getBacklogMutation(json);
+	// 		// System.out.println("dsfddfdfd " +
+	// 		// json.get("filter").get("village").asLong());
+	// 		return ResponseEntity.ok(Json.serialize(res));
+	// 	} catch (Exception ex) {
+	// 		// ex.printStackTrace();
+	// 		// System.out.println(ex);
+	// 		return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+	// 	}
+	// }
 
 }

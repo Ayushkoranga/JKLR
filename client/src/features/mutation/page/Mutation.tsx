@@ -21,7 +21,7 @@ import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
 import { jamabandiColumns, type Jamabandi } from "@/features/jamabandi/columns";
 import { DataTable } from "@/features/jamabandi/data-table";
 import { InnerHeader } from "@/components/layout/structure/InnerHeader";
-import BacklogMutationForm from "@/features/mutation/form/BacklogMutationForm";
+import BacklogMutationForm from "@/features/mutation/component/BacklogMutationForm";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
@@ -123,16 +123,19 @@ const Mutation = () => {
     type District = {
         distId: number;
         distNameE: string;
+        distNameU: string;
     };
 
     type Tehsil = {
         tehId: number;
         tehNameE: string;
+        tehNameU: string;
     };
 
     type village = {
         villId: number;
         villNameE: string;
+        villNameU: string;
     };
 
     const [districts, setDistricts] = useState<District[]>([]); // list from API
@@ -482,7 +485,7 @@ const Mutation = () => {
                                                                 key={district.distId}
                                                                 value={district.distId.toString()}
                                                             >
-                                                                {district.distNameE}
+                                                                {district.distNameE} / {district.distNameU}
                                                             </SelectItem>
                                                         ))}
                                                     </SelectContent>
@@ -507,14 +510,13 @@ const Mutation = () => {
                                                                 key={teh.tehId}
                                                                 value={teh.tehId.toString()}
                                                             >
-                                                                {teh.tehNameE}
+                                                                {teh.tehNameE} / {teh.tehNameU}
                                                             </SelectItem>
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
 
                                                 {/* Village */}
-                                                {/* Village Select */}
                                                 <Select
                                                     value={selectedVillage}
                                                     onValueChange={(value) => {
@@ -540,7 +542,7 @@ const Mutation = () => {
                                                                 key={vill.villId}
                                                                 value={vill.villId.toString()}
                                                             >
-                                                                {vill.villNameE}
+                                                                {vill.villNameE} / {vill.villNameU}
                                                             </SelectItem>
                                                         ))}
                                                     </SelectContent>
@@ -548,13 +550,11 @@ const Mutation = () => {
 
                                                 {/* Add Mutation button + dialog */}
                                                 {selectedVillage && (
-                                                    <Dialog>
+                                                    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
                                                         <DialogTrigger asChild>
-                                                            <Button variant="default">
-                                                                Add Mutation
-                                                            </Button>
+                                                            <Button variant="default">Add Mutation</Button>
                                                         </DialogTrigger>
-                                                        <DialogContent className="sm:max-w-[90vw] max-h-[90vh]  overflow-y-auto">
+                                                        <DialogContent className="sm:max-w-[90vw] max-h-[90vh] overflow-y-auto">
                                                             <DialogHeader>
                                                                 <DialogTitle>Add Mutation</DialogTitle>
                                                             </DialogHeader>
@@ -562,14 +562,15 @@ const Mutation = () => {
                                                                 districtId={selectedDistrict}
                                                                 tehsilId={selectedTehsils}
                                                                 villageId={selectedVillage}
-                                                                onSuccess={() => setOpenDialog(false)} // auto close after save
+                                                                onSuccess={() => {
+                                                                    setTimeout(() => {
+                                                                        setOpenDialog(false);
+                                                                    }, 100); // 1 seconds delay (1000ms)
+                                                                }}
                                                             />
                                                         </DialogContent>
-
                                                     </Dialog>
                                                 )}
-
-
                                             </div>
                                         </div>
 

@@ -345,3 +345,27 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   }
 
 ];
+
+
+export type BacklogMutation = {
+  id: number;
+  khewat_no: string;
+  old_khewat_no: string;
+  taraf_patti_nm: string;
+  owner_str: string;
+  khata_no: string;
+  kast_str: string;
+  khasra_no: string;
+  old_khasra_no: string | null;
+  khet_name: string | null;
+  area_kanal: number;
+  area_marla: number;
+  qism_zameen: string;
+  soil_typ_id_list: string;
+  irrigation_source: string | null;
+  irr_typ_id_list: string | null;
+  mutation_no_list: string;
+  mutation_type_list: string;
+  status: string;
+  isSummary: boolean;
+};
