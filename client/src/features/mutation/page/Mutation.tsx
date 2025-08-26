@@ -18,14 +18,13 @@ import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
-import { jamabandiColumns, type Jamabandi } from "@/features/jamabandi/columns";
+import { backlogMutationColumns, type BacklogMutation } from "@/features/jamabandi/columns";
 import { DataTable } from "@/features/jamabandi/data-table";
 import { InnerHeader } from "@/components/layout/structure/InnerHeader";
 import BacklogMutationForm from "@/features/mutation/component/BacklogMutationForm";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 
@@ -35,7 +34,7 @@ interface ServerData<T> {
     filteredTotal: number;
 }
 
-async function getJamabandi({
+async function getBackLogMutationEntry({
     pageIndex,
     pageSize,
     sorting,
@@ -53,7 +52,7 @@ async function getJamabandi({
         village: string;
     };
     globalFilter: string;
-}): Promise<ServerData<Jamabandi>> {
+}): Promise<ServerData<BacklogMutation>> {
     const params = {
         page: pageIndex,
         size: pageSize,
@@ -66,8 +65,9 @@ async function getJamabandi({
         draw: 1,
     };
 
-    const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
+    const res = await axiosPrivate.post(`/api/v1/get-backlog-mutation`, await e(params));
     const parsed = JSON.parse(await d(res.data));
+    console.log('DATA: ', parsed);
     return {
         data: parsed.data,
         total: parsed.recordsTotal,
@@ -75,49 +75,6 @@ async function getJamabandi({
     };
 }
 
-function addSummaryRows(data: any[]) {
-    const result: any[] = [];
-    let currentGroup: any[] = [];
-
-    data.forEach((row, index) => {
-        currentGroup.push(row);
-
-        const isLastRow =
-            index === data.length - 1 || data[index + 1].khewat_no !== row.khewat_no;
-
-        if (isLastRow) {
-            // push group rows
-            result.push(...currentGroup);
-
-            // calculate sum for this khewat_no
-            const sumKanal = currentGroup.reduce(
-                (acc, r) => acc + (parseFloat(r.area_kanal) || 0),
-                0
-            );
-
-            const sumMarla = currentGroup.reduce(
-                (acc, r) => acc + (parseFloat(r.area_marla) || 0),
-                0
-            );
-
-            const total_kanal_combined = sumKanal + Math.floor(sumMarla / 20);
-            const total_marla_combined = sumMarla % 20;
-
-            // insert summary row
-            result.push({
-                isSummary: true,
-                khewat_no: row.khewat_no,
-                area_kanal: total_kanal_combined,
-                area_marla: total_marla_combined,
-            });
-
-            currentGroup = [];
-        }
-    });
-    // console.log(result)
-
-    return result;
-}
 
 const Mutation = () => {
     type District = {
@@ -148,23 +105,6 @@ const Mutation = () => {
     const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village
 
     const [openDialog, setOpenDialog] = useState(false); // for backlog mutation entry form
-
-    const handleVillageChange = (value: string) => {
-        setSelectedVillages(value);
-        if (value) {
-            setOpenDialog(true); // ✅ open dialog when village selected
-        }
-    };
-
-    const handleFormSuccess = () => {
-        toast.success("Form submitted successfully!");
-        setOpenDialog(false); // ✅ auto-close on success
-    };
-
-    const handleFormError = (errMsg?: string) => {
-        toast.error(errMsg || "Form submission failed. Please try again.");
-        // ✅ keep dialog open
-    };
 
     const [selectedData, setSelectedData] = useState({
         district: "",
@@ -297,7 +237,7 @@ const Mutation = () => {
     };
 
     // For server-side
-    const [jamabandis, setJamabandis] = useState<Jamabandi[]>([]);
+    const [backlogmutation, setBacklogMutation] = useState<BacklogMutation[]>([]);
     const [total, setTotal] = useState(0);
     const [pageIndex, setPageIndex] = useState(0);
     const [pageSize, setPageSize] = useState(10);
@@ -305,23 +245,30 @@ const Mutation = () => {
     const [filters, setFilters] = useState<ColumnFiltersState>([]);
     const [globalFilter, setGlobalFilter] = useState("");
 
+    const fetchMutationData = async () => {
+    if (!selectedVillage) return;
+
+    const res = await getBackLogMutationEntry({
+        pageIndex,
+        pageSize,
+        sorting,
+        filters,
+        globalFilter,
+        selectedData,
+    });
+
+    setBacklogMutation(res.data);
+    setTotal(res.total);
+};
+
+
     // For server-side
     useEffect(() => {
         jamabandiCount();
         fetchLoggedInUser();
         fetchDistricts();
         if (selectedVillage) {
-            getJamabandi({
-                pageIndex,
-                pageSize,
-                sorting,
-                filters,
-                globalFilter,
-                selectedData,
-            }).then((res) => {
-                setJamabandis(addSummaryRows(res.data));
-                setTotal(res.total);
-            });
+            fetchMutationData();
         }
     }, [pageIndex, pageSize, sorting, filters, globalFilter]);
 
@@ -560,11 +507,12 @@ const Mutation = () => {
                                                             </DialogHeader>
                                                             <BacklogMutationForm
                                                                 districtId={selectedDistrict}
-                                                                tehsilId={selectedTehsils}
+                                                                tehsilId={selectedTehsxils}
                                                                 villageId={selectedVillage}
                                                                 onSuccess={() => {
                                                                     setTimeout(() => {
                                                                         setOpenDialog(false);
+                                                                        fetchMutationData();
                                                                     }, 100); // 1 seconds delay (1000ms)
                                                                 }}
                                                             />
@@ -579,8 +527,8 @@ const Mutation = () => {
 
                                             {selectedVillage && (
                                                 <DataTable
-                                                    columns={jamabandiColumns}
-                                                    data={jamabandis}
+                                                    columns={backlogMutationColumns}
+                                                    data={backlogmutation}
                                                     pageCount={Math.ceil(total / pageSize)}
                                                     totalRows={total}
                                                     state={{

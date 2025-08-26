@@ -277,22 +277,22 @@ public class ApiController {
 		}
 	}
 
-	// @PostMapping("/get-backlog-mutation")
-	// public ResponseEntity<String> getBacklogMutation(@RequestBody String req, Principal p) throws Exception {
-	// 	try {
-	// 		// User user = userService.getCurrentUser(p.getName());
-	// 		// System.out.println("user "+user.getRoles());
+	@PostMapping("/get-backlog-mutation")
+	public ResponseEntity<String> getBacklogMutation(@RequestBody String req, Principal p) throws Exception {
+		try {
+			// User user = userService.getCurrentUser(p.getName());
+			// System.out.println("user "+user.getRoles());
 
-	// 		JsonNode json = Json.deserialize(JsonNode.class, req);
-	// 		Map<String, Object> res = jmMutationDetailService.getBacklogMutation(json);
-	// 		// System.out.println("dsfddfdfd " +
-	// 		// json.get("filter").get("village").asLong());
-	// 		return ResponseEntity.ok(Json.serialize(res));
-	// 	} catch (Exception ex) {
-	// 		// ex.printStackTrace();
-	// 		// System.out.println(ex);
-	// 		return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
-	// 	}
-	// }
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			Map<String, Object> res = jmMutationDetailService.getBacklogMutation(json);
+			// System.out.println("dsfddfdfd " +
+			// json.get("filter").get("village").asLong());
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			// ex.printStackTrace();
+			// System.out.println(ex);
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
 
 }

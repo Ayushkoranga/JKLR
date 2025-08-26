@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.bisag.JKRevenue.DTO.BacklogMutationDto;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.MutationStatus;
@@ -94,7 +95,7 @@ public class JmMutationDetailService {
             // }
             // }
 
-            Page<JamabandiSummaryDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,
+            Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,
                     pageable);
 
             response.put("draw", draw);

@@ -347,25 +347,138 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 ];
 
 
+// For Backlog Mutation DataTable
 export type BacklogMutation = {
-  id: number;
-  khewat_no: string;
-  old_khewat_no: string;
-  taraf_patti_nm: string;
-  owner_str: string;
-  khata_no: string;
-  kast_str: string;
-  khasra_no: string;
-  old_khasra_no: string | null;
-  khet_name: string | null;
-  area_kanal: number;
-  area_marla: number;
-  qism_zameen: string;
-  soil_typ_id_list: string;
-  irrigation_source: string | null;
-  irr_typ_id_list: string | null;
-  mutation_no_list: string;
-  mutation_type_list: string;
-  status: string;
-  isSummary: boolean;
+  id: number,
+  districtID: number,
+  districtName: string,
+  tehsilID: number,
+  tehsilName: string,
+  villageID: number,
+  villageName: string,
+  khataNo: string,
+  khewatNo: string,
+  khasraNo: string,
+  mutationNo: string,
+  mutationType: string,
+  mutationDate: string,
+  remarks: string,
+  ownerName: string,
+  areaKanal: number,
+  areaMarla: number,
+  newKhasraNo: string,
+  oldKhasraNo: string,
+  patwariName: string,
+  soilType: string
 };
+
+export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
+  {
+    accessorKey: "id",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="ID" />
+    ),
+  },
+  {
+    accessorKey: "districtName",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="District" />
+    ),
+  },
+  {
+    accessorKey: "tehsilName",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Tehsil" />
+    ),
+  },
+  {
+    accessorKey: "villageName",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Village" />
+    ),
+  },
+  {
+    accessorKey: "khataNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Khata No" />
+    ),
+  },
+  {
+    accessorKey: "khewatNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Khewat No" />
+    ),
+  },
+  {
+    accessorKey: "khasraNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Khasra No" />
+    ),
+  },
+  {
+    accessorKey: "mutationNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Mutation No" />
+    ),
+  },
+  {
+    accessorKey: "mutationType",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Mutation Type" />
+    ),
+  },
+  {
+    accessorKey: "mutationDate",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Mutation Date" />
+    ),
+  },
+  {
+    accessorKey: "remarks",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Remarks" />
+    ),
+  },
+  {
+    accessorKey: "ownerName",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Owner Name" />
+    ),
+  },
+  {
+    accessorKey: "areaKanal",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Area Kanal" />
+    ),
+  },
+  {
+    accessorKey: "areaMarla",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Area Marla" />
+    ),
+  },
+  {
+    accessorKey: "newKhasraNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="New Khasra No" />
+    ),
+  },
+  {
+    accessorKey: "oldKhasraNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Old Khasra No" />
+    ),
+  },
+  {
+    accessorKey: "patwariName",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Patwari Name" />
+    ),
+  },
+  {
+    accessorKey: "soilType",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Soil Type" />
+    ),
+  },
+];
