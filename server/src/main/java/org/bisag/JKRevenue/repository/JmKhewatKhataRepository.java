@@ -7,7 +7,7 @@ import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata,String> {
+public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, String> {
 
     JmKhewatKhata findByKhKhataId(String khataId);
 
@@ -15,8 +15,12 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata,Str
 
     @Query(value = """
             select kh_khata_id, khata_no,kast_str from jm_khewat_khata where kh_khata_id=:khKhataId
-            """,
-            nativeQuery = true)
+            """, nativeQuery = true)
     Map<String, Object> getDataByKhKhataId(String khKhataId);
+
+    @Query(value = """
+            SELECT khata_no AS khatano, kh_khata_id AS khataid FROM jm_khewat_khata where village_id=:villId AND khewat_id=:khewatId ORDER BY khataid ASC
+            """, nativeQuery = true)
+    List<Map<String, Object>> getKhewatByVillage(Long villId, String khewatId);
 
 }

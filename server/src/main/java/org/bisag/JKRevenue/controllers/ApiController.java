@@ -13,11 +13,13 @@ import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.jamabandi.JkMutation;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
+import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JkSoilTypService;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.JmKhewatDetailService;
+import org.bisag.JKRevenue.services.JmKhewatKhataService;
 import org.bisag.JKRevenue.services.JmMutationDetailService;
 import org.bisag.JKRevenue.services.TehsilMasterService;
 import org.bisag.JKRevenue.services.UserService;
@@ -60,6 +62,9 @@ public class ApiController {
 
 	@Autowired
 	JmKhewatDetailService jmKhewatDetailService;
+
+	@Autowired
+	JmKhewatKhataService jmKhewatKhataService;
 
 	@Autowired
 	JkSoilTypService jkSoilTypService;
@@ -292,6 +297,47 @@ public class ApiController {
 			// ex.printStackTrace();
 			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
+	@PostMapping("/get-khewat-by-village")
+	public ResponseEntity<String> getKhewat(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			List<Map<String, Object>> khewat = jmKhewatDetailService
+					.getKhewatByVillage(jsonData.get("villageId").asLong());
+			return ResponseEntity.ok(Json.serialize(khewat));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/get-khata-by-khewat")
+	public ResponseEntity<String> getKhata(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("JSON: " + jsonData);
+			List<Map<String, Object>> khata = jmKhewatKhataService
+					.getKhataByKhewatByVillage(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
+			return ResponseEntity.ok(Json.serialize(khata));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/get-khasra-by-khata")
+	public ResponseEntity<String> getKhasra(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			System.out.println("JSON: " + jsonData);
+			List<Map<String, Object>> khata = jmKhasraDetailService
+					.getKhasraByKhataByVillage(jsonData.get("villageId").asLong(), jsonData.get("khataId").asText());
+			return ResponseEntity.ok(Json.serialize(khata));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}
 

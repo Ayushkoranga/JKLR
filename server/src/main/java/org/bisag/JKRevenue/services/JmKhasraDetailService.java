@@ -175,7 +175,7 @@ public class JmKhasraDetailService {
             JmKhewatDetail jmKhewat = jmKhewatDetailService.findByKhewatId(khewatId);
             JmKhewatKhata jmKhata = jmKhewatKhataService.findByKhKhataId(khataId);
             List<JmMutationDetail> khasraMutations = jmMutationDetailRepository.findByKhasraId(khasraId);
-            JmSoilDetail jmSoilDet = jmSoilDetailRepository.findByKhasraId(khasraId);
+            JmSoilDetail jmSoilDet = (JmSoilDetail) jmSoilDetailRepository.findByKhasraId(khasraId);
     
             // ✅ Update Khasra
            // JsonNode khasraNode = jamabandi.path("khasra");
@@ -351,6 +351,17 @@ public class JmKhasraDetailService {
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new RuntimeException("Error getting data");
+        }
+    }
+
+
+    public List<Map<String, Object>> getKhasraByKhataByVillage(Long villageID, String khasraId) {
+        try {
+            List<Map<String, Object>> khataDtls = jmKhasraDetailRepository.getKhasraByVillage(villageID, khasraId);
+            return khataDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khasra");
         }
     }
 

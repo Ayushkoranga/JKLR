@@ -173,8 +173,12 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
 
         @Query(value = """
                         select khasra_id , khasra_no , area_kanal, area_marla,khewat_id,kh_khata_id  from jm_khasra_detail where khasra_id=:khasraId
-                        """,
-                        nativeQuery = true)
-        Map<String,Object> getDataByKhasraId(String khasraId);
+                        """, nativeQuery = true)
+        Map<String, Object> getDataByKhasraId(String khasraId);
+
+        @Query(value = """
+                        SELECT khasra_no AS khasrano, khasra_id AS khasraid FROM jm_khasra_detail where village_id=:villId AND kh_khata_id=:khasraId ORDER BY khasraid ASC
+                        """, nativeQuery = true)
+        List<Map<String, Object>> getKhasraByVillage(Long villId, String khasraId);
 
 }

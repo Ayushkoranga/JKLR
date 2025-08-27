@@ -88,6 +88,4 @@ public class JmKhewatDetail {
     @Column(name = "isshamlat", precision = 38, scale = 0)
     private BigDecimal isshamlat;
 
-   
-    }
-
+}

@@ -6,14 +6,12 @@ import { d, e } from "@/components/utils/crypto";
 import type { AuthType } from "@/context/AuthProvider";
 import useAuth from "@/hooks/useAuth";
 import { MoreHorizontal } from "lucide-react";
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback } from "react";
 import JamabandiHistory from "./jamabandi-history";
-import { DataTableColumnHeader } from "./data-table-column-header";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { Jamabandi } from "./columns";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ReactSelect from "react-select";
 import { boolean } from "zod";
 

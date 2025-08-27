@@ -5,14 +5,6 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
 
-import {
-    Select,
-    SelectTrigger,
-    SelectValue,
-    SelectContent,
-    SelectItem,
-} from "@/components/ui/select";
-
 import { useEffect, useState } from "react";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
@@ -26,6 +18,7 @@ import BacklogMutationForm from "@/features/mutation/component/BacklogMutationFo
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
+import ReactSelect from "react-select";
 
 
 interface ServerData<T> {
@@ -413,87 +406,94 @@ const Mutation = () => {
                                             <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
 
                                                 {/* District */}
-                                                <Select
-                                                    value={selectedDistrict}
-                                                    onValueChange={(value) => {
-                                                        setSelectedVillages("");
-                                                        setSelectedTehsils("");
-                                                        setSelectedDistrict(value);
-                                                        fetchTehsil(value);
+                                                <ReactSelect
+                                                    options={districts.map((dist) => ({ value: dist.distId, label: `${dist.distNameE} / ${dist.distNameU}` }))}
+                                                    value={
+                                                        selectedDistrict
+                                                            ? (() => {
+                                                                const dist = districts.find(
+                                                                    (d) => d.distId.toString() === selectedDistrict
+                                                                );
+                                                                return dist
+                                                                    ? { value: dist.distId, label: `${dist.distNameE} / ${dist.distNameU}` }
+                                                                    : null;
+                                                            })()
+                                                            : null
+                                                    }
+                                                    onChange={(option) => {
+                                                        if (!option) return;
+                                                        setSelectedDistrict(option.value.toString());
                                                     }}
-                                                    disabled={isTehsildar}
-                                                >
-                                                    <SelectTrigger className="w-full sm:w-48">
-                                                        <SelectValue placeholder="Select District" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {districts.map((district) => (
-                                                            <SelectItem
-                                                                key={district.distId}
-                                                                value={district.distId.toString()}
-                                                            >
-                                                                {district.distNameE} / {district.distNameU}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
+                                                    isDisabled={isTehsildar}
+                                                    placeholder="Select District"
+                                                    className="w-full sm:w-48 text-sm"
+                                                    classNamePrefix="react-select"
+                                                    menuPlacement="auto"
+                                                />
 
                                                 {/* Tehsil */}
-                                                <Select
-                                                    value={selectedTehsils}
-                                                    onValueChange={(value) => {
-                                                        setSelectedTehsils(value);
+                                                <ReactSelect
+                                                    options={tehsils.map((teh) => ({ value: teh.tehId, label: `${teh.tehNameE} / ${teh.tehNameU}` }))}
+                                                    value={
+                                                        selectedTehsils
+                                                            ? (() => {
+                                                                const teh = tehsils.find(
+                                                                    (t) => t.tehId.toString() === selectedTehsils
+                                                                );
+                                                                return teh
+                                                                    ? { value: teh.tehId, label: `${teh.tehNameE} / ${teh.tehNameU}` }
+                                                                    : null;
+                                                            })()
+                                                            : null
+                                                    }
+                                                    onChange={(option) => {
+                                                        if (!option) return;
+                                                        setSelectedTehsils(option.value.toString());
                                                         setSelectedVillages("");
-                                                        fetchVillages(value);
+                                                        fetchVillages(option.value.toString());
                                                     }}
-                                                    disabled={isTehsildar}
-                                                >
-                                                    <SelectTrigger className="w-full sm:w-48">
-                                                        <SelectValue placeholder="Select Tehsil" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {tehsils.map((teh) => (
-                                                            <SelectItem
-                                                                key={teh.tehId}
-                                                                value={teh.tehId.toString()}
-                                                            >
-                                                                {teh.tehNameE} / {teh.tehNameU}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
+                                                    isDisabled={isTehsildar}
+                                                    placeholder="Select Tehsil"
+                                                    className="w-full sm:w-48 text-sm"
+                                                    classNamePrefix="react-select"
+                                                    menuPlacement="auto"
+                                                />
 
                                                 {/* Village */}
-                                                <Select
-                                                    value={selectedVillage}
-                                                    onValueChange={(value) => {
-                                                        setSelectedVillages(value);
+                                                <ReactSelect
+                                                    options={villages.map((vill) => ({ value: vill.villId, label: `${vill.villNameE} / ${vill.villNameU}` }))}
+                                                    value={
+                                                        selectedVillage
+                                                            ? (() => {
+                                                                const vill = villages.find(
+                                                                    (t) => t.villId.toString() === selectedVillage
+                                                                );
+                                                                return vill
+                                                                    ? { value: vill.villId, label: `${vill.villNameE} / ${vill.villNameU}` }
+                                                                    : null;
+                                                            })()
+                                                            : null
+                                                    }
+                                                    onChange={(option) => {
+                                                        if (!option) return;
+                                                        setSelectedVillages(option.value.toString());
                                                         setSelectedData((prev) => ({
                                                             ...prev,
-                                                            village: value,
+                                                            village: option.value.toString(),
                                                         }));
 
                                                         setFilters((oldFilters) => {
                                                             const currentFilters = Array.isArray(oldFilters) ? oldFilters : [];
                                                             const withoutVillage = currentFilters.filter((f) => f.id !== "village");
-                                                            return [...withoutVillage, { id: "village", value }];
+                                                            return [...withoutVillage, { id: "village", value: option.value.toString() }];
                                                         });
                                                     }}
-                                                >
-                                                    <SelectTrigger className="w-full sm:w-48">
-                                                        <SelectValue placeholder="Select Village" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {villages.map((vill) => (
-                                                            <SelectItem
-                                                                key={vill.villId}
-                                                                value={vill.villId.toString()}
-                                                            >
-                                                                {vill.villNameE} / {vill.villNameU}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
+                                                    // isDisabled={isTehsildar}
+                                                    placeholder="Select Village"
+                                                    className="w-full sm:w-48 text-sm"
+                                                    classNamePrefix="react-select"
+                                                    menuPlacement="auto"
+                                                />
 
                                                 {/* Add Mutation button + dialog */}
                                                 {selectedVillage && (
@@ -513,12 +513,13 @@ const Mutation = () => {
                                                                     setTimeout(() => {
                                                                         setOpenDialog(false);
                                                                         fetchMutationData();
-                                                                    }, 100); // 1 seconds delay (1000ms)
+                                                                    }, 500); // .5 seconds delay (500ms)
                                                                 }}
                                                             />
                                                         </DialogContent>
                                                     </Dialog>
                                                 )}
+
                                             </div>
                                         </div>
 
