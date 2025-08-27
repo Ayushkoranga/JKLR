@@ -43,12 +43,6 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
                 LOWER(CAST(bkmut.id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
             )
           ORDER BY bkmut.id DESC
-      """, countQuery = """
-          SELECT COUNT(*)
-          FROM jk_backlog_mutation bkmut
-          WHERE (
-              :searchText IS NULL OR :searchText = ''
-          )
       """, nativeQuery = true)
   Page<BacklogMutationDto> findAllBacklogMutation(
       @Param("searchText") String searchText,

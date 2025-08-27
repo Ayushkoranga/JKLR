@@ -246,20 +246,20 @@ const Mutation = () => {
     const [globalFilter, setGlobalFilter] = useState("");
 
     const fetchMutationData = async () => {
-    if (!selectedVillage) return;
+        if (!selectedVillage) return;
 
-    const res = await getBackLogMutationEntry({
-        pageIndex,
-        pageSize,
-        sorting,
-        filters,
-        globalFilter,
-        selectedData,
-    });
+        const res = await getBackLogMutationEntry({
+            pageIndex,
+            pageSize,
+            sorting,
+            filters,
+            globalFilter,
+            selectedData,
+        });
 
-    setBacklogMutation(res.data);
-    setTotal(res.total);
-};
+        setBacklogMutation(res.data);
+        setTotal(res.total);
+    };
 
 
     // For server-side
@@ -507,7 +507,7 @@ const Mutation = () => {
                                                             </DialogHeader>
                                                             <BacklogMutationForm
                                                                 districtId={selectedDistrict}
-                                                                tehsilId={selectedTehsxils}
+                                                                tehsilId={selectedTehsils}
                                                                 villageId={selectedVillage}
                                                                 onSuccess={() => {
                                                                     setTimeout(() => {
