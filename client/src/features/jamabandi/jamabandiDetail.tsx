@@ -14,10 +14,13 @@ import type { Jamabandi } from "./columns";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import ReactSelect from "react-select";
+import { boolean } from "zod";
+
 
 // ---- Types
 type SoilTypes = {
-    soilId: number;
+    soilId: string;
     soilNameU: string;
 };
 type MutationTypes = {
@@ -57,11 +60,13 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [ownerStr, setOwnerStr] = useState("");
     const [kastStr, setKastStr] = useState("");
     const [remark, setRemark] = useState("");
-    const [status,setStatus] =useState("")
+    const [status, setStatus] = useState("")
     //const [action, setAction] = useState("");
 
-    const [selectedSoilType, setSelectedSoilType] = useState("");
+    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string }[]>([]);
     const [selectedMutationType, setSelectedMutationType] = useState("");
+    const [isMutExist, setIsMutExist] = useState<boolean>(false);
+
 
     const { auth } = useAuth() as { auth: AuthType };
     const roles = auth?.roles ?? [];
@@ -87,12 +92,20 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setOwnerStr(result.khewat.owner_str || "");
                 setKastStr(result.khata.kast_str || "");
                 setRemark(result.remark || "");
-                setSelectedSoilType(result.soilType.soil_id?.toString() || "");
+                // setSelectedSoilType(result.soilType.soil_id?.to || "");
+                setSelectedSoilType(result.soilType || []);
                 setSelectedMutationType(result.mutation.mut_id?.toString() || "");
                 setMutationDetails(result.mutationDetail)
                 setStatus(result.status)
 
-                // console.log(mutationDetails);
+                // if(selectedSoilType.length>0)
+                // const mutExist=true;
+
+                if(selectedMutationType){
+                    setIsMutExist(true);
+                }
+                     
+                // console.log(selectedMutationType || "NA");
 
             }
         } catch (err) {
@@ -128,7 +141,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             } else {
                 setHistoryId(record.id);
             }
-            
+
         },
         [fetchDetail, record.id]
     );
@@ -162,7 +175,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 action,
             };
 
-            // console.log(payload)
+            console.log(payload)
             try {
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
                 if (res?.status === 200) {
@@ -176,15 +189,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         [khewatId, khasraId, khataId, khewatNo, khasraNo, khataNo, areaKanal, areaMarla, ownerStr, kastStr, remark, selectedSoilType, selectedMutationType, mutationDetails]
     );
 
-    // ---- Memoized Dropdown Options
-    const soilOptions = useMemo(
-        () => soilType.map((s) => <SelectItem key={s.soilId} value={s.soilId.toString()}>{s.soilNameU}</SelectItem>),
-        [soilType]
-    );
-    const mutOptions = useMemo(
-        () => mutType.map((m) => <SelectItem key={m.mut_id} value={m.mut_id.toString()}>{m.mut_type_u}</SelectItem>),
-        [mutType]
-    );
 
     const handleMutationChange = (index: number, field: string, value: string) => {
         setMutationDetails((prev) => {
@@ -248,6 +252,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             valid = false;
         }
 
+        console.log(isMutExist)
+        if(isMutExist){
         // Mutation Details
         mutationDetails.forEach((item, index) => {
             if (!item.mut_no.trim()) {
@@ -261,6 +267,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             newErrors.selectedMutationType = "Select Mutation Type";
             valid = false;
         }
+    }
         if (!selectedSoilType) {
             newErrors.selectedSoilType = "Select Soil Type";
             valid = false;
@@ -429,21 +436,59 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                             </div>
 
                             {/* Soil Type */}
-                            <div>
+                            {/* Soil Type */}
+                            <div className="flex flex-col gap-4">
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Soil Type</label>
-                                <Select
-                                    value={selectedSoilType}
-                                    onValueChange={setSelectedSoilType}
-                                    disabled={!isEditable}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select Soil Type" />
-                                    </SelectTrigger>
-                                    <SelectContent>{soilOptions}</SelectContent>
-                                </Select>
+                                {selectedSoilType.map((soil, index) => (
+                                    <ReactSelect
+                                        key={index}
+                                        options={soilType.map((s) => ({ value: s.soilId, label: s.soilNameU }))}
+                                        value={soil ? { value: soil.soil_id, label: soil.soil_name_u } : null}
+                                        onChange={(option) => {
+                                            if (!option) return;
+                                            setSelectedSoilType((prev) => {
+                                                const updated = [...prev];
+                                                updated[index] = { soil_id: option.value, soil_name_u: option.label };
+                                                return updated;
+                                            });
+                                        }}
+                                        isDisabled={!isEditable}
+                                        placeholder="Select Soil Type"
+                                        className="w-60"
+                                        classNamePrefix="react-select"
+                                        menuPlacement="auto"
+                                    />
+                                ))}
                             </div>
 
+                            {/* Mutation Type */}
+                     {selectedMutationType   && 
+                         <div className="w-60">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Mutation Type</label>
+                                <ReactSelect
+                                    options={mutType.map((m) => ({ value: m.mut_id, label: m.mut_type_u }))}
+                                    value={
+                                        selectedMutationType
+                                            ? { value: Number(selectedMutationType), label: mutType.find(m => m.mut_id.toString() === selectedMutationType)?.mut_type_u || "" }
+                                            : null
+                                    }
+                                    onChange={(option) => {
+                                        if (!option) return;
+                                        setSelectedMutationType(option.value.toString());
+                                    }}
+                                    isDisabled={!isEditable}
+                                    placeholder="Select Mutation Type"
+                                    className="w-full"
+                                    classNamePrefix="react-select"
+                                    menuPlacement="auto"
+                                />
+                            </div>
+
+                                }
+
                             {/* Dynamic Mutation Details */}
+                            {mutationDetails.length>0 &&      
+
                             <div className="col-span-2">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
                                     Mutation No
@@ -467,21 +512,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 </div>
                             </div>
 
+}
 
-                            {/* Mutation Type */}
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Mutation Type</label>
-                                <Select
-                                    value={selectedMutationType}
-                                    onValueChange={setSelectedMutationType}
-                                    disabled={!isEditable}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select Mutation Type" />
-                                    </SelectTrigger>
-                                    <SelectContent>{mutOptions}</SelectContent>
-                                </Select>
-                            </div>
 
                             {/* Remark */}
                             <div className="col-span-2">
@@ -504,22 +536,22 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                             <div className="flex gap-2 col-span-2 justify-center">
 
 
-                                <Button type="button" variant="outline"  disabled={isButtonDisabled} onClick={() => handleSave("Approved")}>Approve</Button>
-                                <Button type="button" variant="outline"  disabled={isButtonDisabled} onClick={() => handleSave("Rejected")}>Reject</Button>
-                             
-                                  {(status == "" ||
-                                   status == null) && (
-                                    <Button
-                                        type="button"
-                                        onClick={
-                                            isEditable
-                                                ? () => handleSave("Updated")
-                                                : handleEditClick
-                                        }
-                                    >
-                                        {isEditable ? "Save" : "Edit"}
-                                    </Button>
-                                )}
+                                <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Approved")}>Approve</Button>
+                                <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Rejected")}>Reject</Button>
+
+                                {(status == "" ||
+                                    status == null) && (
+                                        <Button
+                                            type="button"
+                                            onClick={
+                                                isEditable
+                                                    ? () => handleSave("Updated")
+                                                    : handleEditClick
+                                            }
+                                        >
+                                            {isEditable ? "Save" : "Edit"}
+                                        </Button>
+                                    )}
                             </div>
                         </form>
 
