@@ -9,4 +9,6 @@ public interface JmSoilDetailRepository extends JpaRepository<JmSoilDetail,Strin
 
     List<JmSoilDetail> findByKhasraId(String khasraId);
 
+    JmSoilDetail findBySoilId(String soildtid);
+
 }
