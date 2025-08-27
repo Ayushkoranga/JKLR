@@ -266,18 +266,20 @@ public class ApiController {
 	public ResponseEntity<String> backlogMutationEntry(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
-
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			// System.out.println("backlog-Mutation-Entry: "+json);
-
-			JsonNode backlogMutation = json.path("mutation");
-			System.out.println("backlog-Mutation-Entry: " + backlogMutation);
-
 			Map<String, String> res = jmMutationDetailService.insertBacklogMutation(json, user);
+			if ("1".equals(res.get("statusCode"))) {
+				System.out.println("Backlog Mutation Entry Success");
+				// Also do insertion, based on backlogMutation data IN [jamabandi, khasra,
+				// khewat, khata, etc...]
+
+				// After successful insertion, then map the backlog mutation id's to the newly
+				// created records [for khasra, khewat, khata, etc...] in the new table
+
+				// LOGIC
+			}
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			// ex.printStackTrace();
-			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}
