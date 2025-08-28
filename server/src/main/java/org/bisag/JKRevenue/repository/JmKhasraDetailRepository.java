@@ -71,7 +71,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                                              khasra.area_marla,
                                              khasra.khasra_id,
                         khata.kh_khata_id
-                                             ORDER BY khewat.khewat_no ASC, khasra.khasra_no
+                                             ORDER BY khewat.khewat_no ASC,khata.khata_no, khasra.khasra_no
 
                                                                            """, nativeQuery = true)
         Page<JamabandiSummaryDto> findAllJamabandi(
