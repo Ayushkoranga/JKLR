@@ -20,6 +20,7 @@ import { boolean } from "zod";
 type SoilTypes = {
     soilId: string;
     soilNameU: string;
+    soildtid: string;
 };
 type MutationTypes = {
     mut_id: number;
@@ -58,12 +59,13 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [ownerStr, setOwnerStr] = useState("");
     const [kastStr, setKastStr] = useState("");
     const [remark, setRemark] = useState("");
-    const [status, setStatus] = useState("")
+    const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
-    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string }[]>([]);
+    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soildetid: string }[]>([]);
     const [selectedMutationType, setSelectedMutationType] = useState("");
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
+    const [isKastStrExist, setIsKastStrExist] = useState<boolean>(false);
 
 
     const { auth } = useAuth() as { auth: AuthType };
@@ -94,16 +96,17 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setSelectedSoilType(result.soilType || []);
                 setSelectedMutationType(result.mutation.mut_id?.toString() || "");
                 setMutationDetails(result.mutationDetail)
-                setStatus(result.status)
+                setJamabandiStatus(result.khasra.status)
 
-                // if(selectedSoilType.length>0)
-                // const mutExist=true;
+                if (result.khata.kast_str && result.khata.kast_str.trim() !== "") {
+                    console.log("innnn")
+                    setIsKastStrExist(true)
+                }
 
-                if(selectedMutationType){
+
+                if (selectedMutationType) {
                     setIsMutExist(true);
                 }
-                     
-                // console.log(selectedMutationType || "NA");
 
             }
         } catch (err) {
@@ -136,6 +139,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setIsEditable(false);
                 setErrors({});
                 setIsButtonDisabled(false);
+
+                console.log(isKastStrExist)
             } else {
                 setHistoryId(record.id);
             }
@@ -203,8 +208,9 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
     // Allow only numbers
     const validateNumber = (value: string) => {
-        return /^[0-9]*$/.test(value);
+        return /^[0-9]*\.?[0-9]*$/.test(value);
     };
+
 
     const isEmpty = (value: string) => value.trim() === "";
 
@@ -231,11 +237,13 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         }
 
         // Area Kanal & Marla
-        if (!areaKanal.trim() || !/^\d+$/.test(areaKanal)) {
+        if (!areaKanal.trim() || !/^\d+(\.\d+)?$/.test(areaKanal)
+        ) {
             newErrors.areaKanal = "Valid Area (Kanal) is required";
             valid = false;
         }
-        if (!areaMarla.trim() || !/^\d+$/.test(areaMarla)) {
+        if (!areaMarla.trim() || !/^\d+(\.\d+)?$/.test(areaMarla)
+        ) {
             newErrors.areaMarla = "Valid Area (Marla) is required";
             valid = false;
         }
@@ -245,27 +253,30 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             newErrors.ownerStr = "Owner is required";
             valid = false;
         }
-        if (!kastStr.trim()) {
-            newErrors.kastStr = "Cultivator is required";
-            valid = false;
-        }
 
-        console.log(isMutExist)
-        if(isMutExist){
-        // Mutation Details
-        mutationDetails.forEach((item, index) => {
-            if (!item.mut_no.trim()) {
-                newErrors[`mutation_${index}`] = "Mutation No is required";
+
+        if (isKastStrExist) {
+            if (!kastStr.trim()) {
+                newErrors.kastStr = "Cultivator is required";
                 valid = false;
             }
-        });
-
-        // Mutation Type & Soil Type
-        if (!selectedMutationType) {
-            newErrors.selectedMutationType = "Select Mutation Type";
-            valid = false;
         }
-    }
+
+        if (isMutExist) {
+            // Mutation Details
+            mutationDetails.forEach((item, index) => {
+                if (!item.mut_no.trim()) {
+                    newErrors[`mutation_${index}`] = "Mutation No is required";
+                    valid = false;
+                }
+            });
+
+            // Mutation Type & Soil Type
+            if (!selectedMutationType) {
+                newErrors.selectedMutationType = "Select Mutation Type";
+                valid = false;
+            }
+        }
         if (!selectedSoilType) {
             newErrors.selectedSoilType = "Select Soil Type";
             valid = false;
@@ -275,6 +286,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             newErrors.remark = "Add Remark";
             valid = false;
         }
+
 
         setErrors(newErrors);
         return valid;
@@ -326,23 +338,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
                             </div>
 
-                            {/* Khasra No */}
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Khasra No</label>
-                                <Input
-                                    value={khasraNo}
-                                    onChange={(e) => {
-                                        if (validateNumber(e.target.value)) {
-                                            setKhasraNo(e.target.value)
-                                        }
-                                    }
-                                    }
-                                    disabled={!isEditable}
-                                    placeholder="Enter Khasra No"
-                                />
-                                {isEmpty(khasraNo) && <p className="text-red-500 text-xs">Khasra No is required</p>}
-
-                            </div>
+                           
 
                             {/* Khata No */}
                             <div>
@@ -359,6 +355,24 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     placeholder="Enter Khata No"
                                 />
                                 {isEmpty(khataNo) && <p className="text-red-500 text-xs">Khata No is required</p>}
+
+                            </div>
+
+                             {/* Khasra No */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Khasra No</label>
+                                <Input
+                                    value={khasraNo}
+                                    onChange={(e) => {
+                                        if (validateNumber(e.target.value)) {
+                                            setKhasraNo(e.target.value)
+                                        }
+                                    }
+                                    }
+                                    disabled={!isEditable}
+                                    placeholder="Enter Khasra No"
+                                />
+                                {isEmpty(khasraNo) && <p className="text-red-500 text-xs">Khasra No is required</p>}
 
                             </div>
 
@@ -416,24 +430,25 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                             </div>
 
                             {/* Cultivator */}
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
-                                <Input
-                                    value={kastStr}
-                                    onChange={(e) => {
-                                        if (validateText(e.target.value)) {
-                                            setKastStr(e.target.value)
+                            {isKastStrExist &&
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
+                                    <Input
+                                        value={kastStr}
+                                        onChange={(e) => {
+                                            if (validateText(e.target.value)) {
+                                                setKastStr(e.target.value)
+                                            }
                                         }
-                                    }
-                                    }
-                                    disabled={!isEditable}
-                                    placeholder="Enter Cultivator Name"
-                                />
-                                {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>}
+                                        }
+                                        disabled={!isEditable}
+                                        placeholder="Enter Cultivator Name"
+                                    />
+                                    {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>}
 
-                            </div>
+                                </div>
+                            }
 
-                            {/* Soil Type */}
                             {/* Soil Type */}
                             <div className="flex flex-col gap-4">
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Soil Type</label>
@@ -446,7 +461,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                             if (!option) return;
                                             setSelectedSoilType((prev) => {
                                                 const updated = [...prev];
-                                                updated[index] = { soil_id: option.value, soil_name_u: option.label };
+                                                updated[index] = {
+                                                    soildetid: prev[index].soildetid,
+                                                    soil_id: option.value,
+                                                    soil_name_u: option.label,
+                                                };
                                                 return updated;
                                             });
                                         }}
@@ -460,57 +479,57 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                             </div>
 
                             {/* Mutation Type */}
-                     {selectedMutationType   && 
-                         <div className="w-60">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Mutation Type</label>
-                                <ReactSelect
-                                    options={mutType.map((m) => ({ value: m.mut_id, label: m.mut_type_u }))}
-                                    value={
-                                        selectedMutationType
-                                            ? { value: Number(selectedMutationType), label: mutType.find(m => m.mut_id.toString() === selectedMutationType)?.mut_type_u || "" }
-                                            : null
-                                    }
-                                    onChange={(option) => {
-                                        if (!option) return;
-                                        setSelectedMutationType(option.value.toString());
-                                    }}
-                                    isDisabled={!isEditable}
-                                    placeholder="Select Mutation Type"
-                                    className="w-full"
-                                    classNamePrefix="react-select"
-                                    menuPlacement="auto"
-                                />
-                            </div>
+                            {selectedMutationType &&
+                                <div className="w-60">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Mutation Type</label>
+                                    <ReactSelect
+                                        options={mutType.map((m) => ({ value: m.mut_id, label: m.mut_type_u }))}
+                                        value={
+                                            selectedMutationType
+                                                ? { value: Number(selectedMutationType), label: mutType.find(m => m.mut_id.toString() === selectedMutationType)?.mut_type_u || "" }
+                                                : null
+                                        }
+                                        onChange={(option) => {
+                                            if (!option) return;
+                                            setSelectedMutationType(option.value.toString());
+                                        }}
+                                        isDisabled={!isEditable}
+                                        placeholder="Select Mutation Type"
+                                        className="w-full"
+                                        classNamePrefix="react-select"
+                                        menuPlacement="auto"
+                                    />
+                                </div>
 
-                                }
+                            }
 
                             {/* Dynamic Mutation Details */}
-                            {mutationDetails.length>0 &&      
+                            {mutationDetails.length > 0 &&
 
-                            <div className="col-span-2">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Mutation No
-                                </label>
+                                <div className="col-span-2">
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Mutation No
+                                    </label>
 
-                                <div >
-                                    {mutationDetails.map((item, index) => (
-                                        <div
-                                            key={index}
-                                            className="grid grid-cols-3 gap-4 p-3"
-                                        >
-                                            <Input
-                                                value={item.mut_no}
-                                                onChange={(e) => handleMutationChange(index, "mut_no", e.target.value)}
-                                                disabled={!isEditable}
-                                            />
-                                            {isEmpty(item.mut_no) && <p className="text-red-500 text-xs">Miutation no. is required</p>}
+                                    <div >
+                                        {mutationDetails.map((item, index) => (
+                                            <div
+                                                key={index}
+                                                className="grid grid-cols-3 gap-4 p-3"
+                                            >
+                                                <Input
+                                                    value={item.mut_no}
+                                                    onChange={(e) => handleMutationChange(index, "mut_no", e.target.value)}
+                                                    disabled={!isEditable}
+                                                />
+                                                {isEmpty(item.mut_no) && <p className="text-red-500 text-xs">Miutation no. is required</p>}
 
-                                        </div>
-                                    ))}
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
 
-}
+                            }
 
 
                             {/* Remark */}
@@ -537,19 +556,18 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Approved")}>Approve</Button>
                                 <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Rejected")}>Reject</Button>
 
-                                {(status == "" ||
-                                    status == null) && (
-                                        <Button
-                                            type="button"
-                                            onClick={
-                                                isEditable
-                                                    ? () => handleSave("Updated")
-                                                    : handleEditClick
-                                            }
-                                        >
-                                            {isEditable ? "Save" : "Edit"}
-                                        </Button>
-                                    )}
+                                {(jamabandiStatus == "" || jamabandiStatus == null) && (
+                                    <Button
+                                        type="button"
+                                        onClick={
+                                            isEditable
+                                                ? () => handleSave("Updated")
+                                                : handleEditClick
+                                        }
+                                    >
+                                        {isEditable ? "Save" : "Edit"}
+                                    </Button>
+                                )}
                             </div>
                         </form>
 
