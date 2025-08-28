@@ -1,5 +1,6 @@
 package org.bisag.JKRevenue.services;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,29 +33,32 @@ public class JmMutationDetailService {
             JsonNode mutationNode = json.path("mutation");
 
             BacklogMutation backlogMutation = BacklogMutation.builder()
-                    .khataNo(mutationNode.path("khata_no").asText())
-                    .khewatNo(mutationNode.path("khewat_no").asText())
-                    .khasraNo(mutationNode.path("khasra_no").asText())
+                    .oldKhewatNo(mutationNode.path("old_khewat_no").asText())
+                    .oldKhewatId(mutationNode.path("old_khewat_id").asText())
+                    .oldKhataNo(mutationNode.path("old_khata_no").asText())
+                    .oldKhataId(mutationNode.path("old_khata_id").asText())
+                    .newKhataNo(mutationNode.path("new_khata_no").asText())
+                    .oldKhasraNo(mutationNode.path("old_khasra_no").asText())
+                    .oldKhasraId(mutationNode.path("old_khasra_id").asText())
+                    .newKhasraNo(mutationNode.path("new_khasra_no").asText())
                     .mutationNumber(mutationNode.path("mutation_number").asText())
                     .mutationType(mutationNode.path("mutation_type").asText())
                     .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
                     .remarks(mutationNode.path("remarks").asText())
                     .ownerName(mutationNode.path("owner_name").asText())
-                    .areaKanal(Long.parseLong(mutationNode.path("area_kanal").asText("0")))
-                    .areaMarla(Long.parseLong(mutationNode.path("area_marla").asText("0")))
-                    .newKhasraNo(mutationNode.path("new_khasra_no").asText())
-                    .oldKhasraNo(mutationNode.path("khasra_no").asText()) // or use another field if needed
+                    .areaKanal(new BigDecimal(mutationNode.path("area_kanal").asText("0")))
+                    .areaMarla(new BigDecimal(mutationNode.path("area_marla").asText("0")))
                     .patwariName(mutationNode.path("patwari_name").asText())
                     .soilType(mutationNode.path("soil_type").asText())
-                    .districtId(Long.parseLong(mutationNode.path("district_id").asText()))
-                    .tehsilId(Long.parseLong(mutationNode.path("tehsil_id").asText()))
-                    .villageId(Long.parseLong(mutationNode.path("village_id").asText()))
-                    .status(MutationStatus.MUTATION_SUBMITTED) // or any default or derived status
+                    .districtId(mutationNode.path("district_id").asLong())
+                    .tehsilId(mutationNode.path("tehsil_id").asLong())
+                    .villageId(mutationNode.path("village_id").asLong())
+                    .status(MutationStatus.MUTATION_SUBMITTED)
+                    .createdById(user.getId())
                     .updatedById(user.getId())
                     .isDeleted(false)
                     .build();
 
-            // Save to DB
             jmMutationBacklogRepository.save(backlogMutation);
 
             mutationMap.put("statusCode", "1");

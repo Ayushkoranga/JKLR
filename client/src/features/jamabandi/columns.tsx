@@ -356,9 +356,11 @@ export type BacklogMutation = {
   tehsilName: string,
   villageID: number,
   villageName: string,
-  khataNo: string,
-  khewatNo: string,
-  khasraNo: string,
+  oldKhewatNo: string,
+  oldKhataNo: string,
+  newKhataNo: string,
+  oldKhasraNo: string,
+  newKhasraNo: string,
   mutationNo: string,
   mutationType: string,
   mutationDate: string,
@@ -366,8 +368,6 @@ export type BacklogMutation = {
   ownerName: string,
   areaKanal: number,
   areaMarla: number,
-  newKhasraNo: string,
-  oldKhasraNo: string,
   patwariName: string,
   soilType: string
 };
@@ -398,21 +398,49 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
     ),
   },
   {
-    accessorKey: "khataNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khata No" />
-    ),
-  },
-  {
-    accessorKey: "khewatNo",
+    accessorKey: "oldKhewatNo",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Khewat No" />
     ),
   },
   {
-    accessorKey: "khasraNo",
+    accessorKey: "oldKhataNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Khata No" />
+    ),
+  },
+  {
+    accessorKey: "newKhataNo",
+    id: "newKhataDisplay",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="New Khata No" />
+    ),
+    cell: ({ row }) => {
+      const newKhata = row.original.newKhataNo;
+      const oldKhata = row.original.oldKhataNo;
+
+      return (
+        <>
+          {oldKhata && (
+            <span className="underline block">{oldKhata}</span>
+          )}
+          {newKhata && (
+            <span className="text-red-500 block">{newKhata}</span>
+          )}
+        </>
+      );
+    },
+  },
+  {
+    accessorKey: "oldKhasraNo",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Khasra No" />
+    ),
+  },
+    {
+    accessorKey: "newKhasraNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="New Khasra No" />
     ),
   },
   {
@@ -455,18 +483,6 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
     accessorKey: "areaMarla",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Area Marla" />
-    ),
-  },
-  {
-    accessorKey: "newKhasraNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="New Khasra No" />
-    ),
-  },
-  {
-    accessorKey: "oldKhasraNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Old Khasra No" />
     ),
   },
   {

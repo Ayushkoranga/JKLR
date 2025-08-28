@@ -267,6 +267,7 @@ public class ApiController {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			JsonNode json = Json.deserialize(JsonNode.class, req);
+			// System.out.println("JSON: " + json);
 			Map<String, String> res = jmMutationDetailService.insertBacklogMutation(json, user);
 			if ("1".equals(res.get("statusCode"))) {
 				System.out.println("Backlog Mutation Entry Success");
@@ -277,6 +278,9 @@ public class ApiController {
 				// created records [for khasra, khewat, khata, etc...] in the new table
 
 				// LOGIC
+
+
+
 			}
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {

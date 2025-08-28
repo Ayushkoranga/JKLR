@@ -7,6 +7,7 @@ import org.bisag.JKRevenue.models.enums.MutationStatus;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -22,14 +23,41 @@ public class BacklogMutation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "khata_no", nullable = false)
-    private String khataNo;
+    @Column(name = "old_khewat_no", nullable = false)
+    private String oldKhewatNo;
 
-    @Column(name = "khewat_no", nullable = false)
-    private String khewatNo;
+    @Column(name = "old_khewat_id", nullable = false)
+    private String oldKhewatId;
 
-    @Column(name = "khasra_no", nullable = false)
-    private String khasraNo;
+    @Column(name = "new_khewat_no")
+    private String newKhewatNo;
+
+    @Column(name = "new_khewat_id")
+    private String newKhewatId;
+
+    @Column(name = "old_khata_no", nullable = false)
+    private String oldKhataNo;
+
+    @Column(name = "old_khata_id", nullable = false)
+    private String oldKhataId;
+
+    @Column(name = "new_khata_no")
+    private String newKhataNo;
+
+    @Column(name = "new_khata_id")
+    private String newKhataId;
+
+    @Column(name = "old_khasra_no", nullable = false)
+    private String oldKhasraNo;
+
+    @Column(name = "old_khasra_id", nullable = false)
+    private String oldKhasraId;
+
+    @Column(name = "new_khasra_no")
+    private String newKhasraNo;
+
+    @Column(name = "new_khasra_id")
+    private String newKhasraId;
 
     @Column(name = "mutation_number", nullable = false)
     private String mutationNumber;
@@ -46,17 +74,11 @@ public class BacklogMutation {
     @Column(name = "owner_name", nullable = false)
     private String ownerName;
 
-    @Column(name = "area_kanal")
-    private Long areaKanal;
+    @Column(name = "area_kanal", precision = 38, scale = 0)
+    private BigDecimal areaKanal;
 
-    @Column(name = "area_marla")
-    private Long areaMarla;
-
-    @Column(name = "new_khasra_no")
-    private String newKhasraNo;
-
-    @Column(name = "old_khasra_no")
-    private String oldKhasraNo;
+    @Column(name = "area_marla", precision = 38, scale = 2)
+    private BigDecimal areaMarla;
 
     @Column(name = "patwari_name")
     private String patwariName;
@@ -81,8 +103,15 @@ public class BacklogMutation {
     @Column(name = "status", nullable = false)
     private MutationStatus status;
 
+    @Column(name = "created_by_id")
+    private Long createdById;
+
     @Column(name = "updated_by_id")
     private Long updatedById;
+
+    @CreationTimestamp
+    @Column(name = "created_on", nullable = false, updatable = false)
+    private LocalDateTime createdOn;
 
     @UpdateTimestamp
     @Column(name = "updated_on")

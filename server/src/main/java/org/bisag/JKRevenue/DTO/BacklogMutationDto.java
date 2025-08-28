@@ -1,5 +1,6 @@
 package org.bisag.JKRevenue.DTO;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -20,19 +21,19 @@ public class BacklogMutationDto {
     private String tehsilName;
     private Long villageID;
     private String villageName;
-    private String khataNo;
-    private String khewatNo;
-    private String khasraNo;
+    private String oldKhewatNo;
+    private String oldKhataNo;
+    private String newKhataNo;
+    private String oldKhasraNo;
+    private String newKhasraNo;
     private String mutationNo;
     private String mutationType;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
     private Date mutationDate;
     private String remarks;
     private String ownerName;
-    private Long areaKanal;
-    private Long areaMarla;
-    private String newKhasraNo;
-    private String oldKhasraNo;
+    private BigDecimal areaKanal;
+    private BigDecimal areaMarla;
     private String patwariName;
     private String soilType;
 }
