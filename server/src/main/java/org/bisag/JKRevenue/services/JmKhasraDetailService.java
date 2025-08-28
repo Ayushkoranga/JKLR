@@ -156,7 +156,7 @@ public class JmKhasraDetailService {
     public Map<String, String> updateJamabandi(JsonNode json, User user) {
         Map<String, String> jamabandiData = new HashMap<>();
 
-     //   System.out.println("jason  " + json);
+        // System.out.println("jason " + json);
         try {
             JsonNode jamabandi = json.path("jamabandi");
 
@@ -178,19 +178,25 @@ public class JmKhasraDetailService {
             // JmSoilDetail jmSoilDet = jmSoilDetailRepository.findByKhasraId(khasraId);
 
             // ✅ Update Khasra
-            // JsonNode khasraNode = jamabandi.path("khasra");
+
+            if (!jmKhasra.getKhasraNo().trim().equals(jamabandi.path("khasraNo").asText().trim()))
+                jmKhasra.setOldKhasraNo(jmKhasra.getKhasraNo());
+            
             jmKhasra.setKhasraNo(jamabandi.path("khasraNo").asText());
             jmKhasra.setAreaKanal(new BigDecimal(jamabandi.path("areaKanal").asText("0")));
             jmKhasra.setAreaMarla(new BigDecimal(jamabandi.path("areaMarla").asText("0")));
+
             jmKhasra.setStatus(status);
 
             // ✅ Update Khewat
-            // JsonNode khewatNode = jamabandi.path("khewat");
+            if (!jmKhewat.getOldKhewatNo().trim().equals(jamabandi.path("khewatNo").asText().trim()))
+                jmKhewat.setOldKhewatNo(jmKhewat.getKhewatNo());
             jmKhewat.setKhewatNo(jamabandi.path("khewatNo").asText());
             jmKhewat.setOwnerStr(jamabandi.path("ownerStr").asText());
 
             // ✅ Update Khata
-            // JsonNode khataNode = jamabandi.path("khata");
+            if (!jmKhata.getKhataNo().trim().equals(jamabandi.path("khataNo").asText().trim()))
+                jmKhata.setOldKhataNo(jmKhata.getKhataNo());
             jmKhata.setKhataNo(jamabandi.path("khataNo").asText());
             jmKhata.setKastStr(jamabandi.path("kastStr").asText());
 
@@ -368,6 +374,16 @@ public class JmKhasraDetailService {
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new RuntimeException("Error getting data");
+        }
+    }
+
+    public List<Map<String, Object>> getKhasraByKhataByVillage(Long villageID, String khasraId) {
+        try {
+            List<Map<String, Object>> khataDtls = jmKhasraDetailRepository.getKhasraByVillage(villageID, khasraId);
+            return khataDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khasra");
         }
     }
 

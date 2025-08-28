@@ -6,14 +6,12 @@ import { d, e } from "@/components/utils/crypto";
 import type { AuthType } from "@/context/AuthProvider";
 import useAuth from "@/hooks/useAuth";
 import { MoreHorizontal } from "lucide-react";
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback } from "react";
 import JamabandiHistory from "./jamabandi-history";
-import { DataTableColumnHeader } from "./data-table-column-header";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { Jamabandi } from "./columns";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ReactSelect from "react-select";
 import { boolean } from "zod";
 
@@ -67,6 +65,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soildetid: string }[]>([]);
     const [selectedMutationType, setSelectedMutationType] = useState("");
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
+    const [isKastStrExist, setIsKastStrExist] = useState<boolean>(false);
 
 
     const { auth } = useAuth() as { auth: AuthType };
@@ -99,13 +98,15 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setMutationDetails(result.mutationDetail)
                 setJamabandiStatus(result.khasra.status)
 
-                // if(selectedSoilType.length>0)
-                // const mutExist=true;
+                if (result.khata.kast_str && result.khata.kast_str.trim() !== "") {
+                    console.log("innnn")
+                    setIsKastStrExist(true)
+                }
+
+
                 if (selectedMutationType) {
                     setIsMutExist(true);
                 }
-
-               
 
             }
         } catch (err) {
@@ -138,6 +139,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setIsEditable(false);
                 setErrors({});
                 setIsButtonDisabled(false);
+
+                console.log(isKastStrExist)
             } else {
                 setHistoryId(record.id);
             }
@@ -205,8 +208,9 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
     // Allow only numbers
     const validateNumber = (value: string) => {
-        return /^[0-9]*$/.test(value);
+        return /^[0-9]*\.?[0-9]*$/.test(value);
     };
+
 
     const isEmpty = (value: string) => value.trim() === "";
 
@@ -233,11 +237,13 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         }
 
         // Area Kanal & Marla
-        if (!areaKanal.trim() || !/^\d+$/.test(areaKanal)) {
+        if (!areaKanal.trim() || !/^\d+(\.\d+)?$/.test(areaKanal)
+        ) {
             newErrors.areaKanal = "Valid Area (Kanal) is required";
             valid = false;
         }
-        if (!areaMarla.trim() || !/^\d+$/.test(areaMarla)) {
+        if (!areaMarla.trim() || !/^\d+(\.\d+)?$/.test(areaMarla)
+        ) {
             newErrors.areaMarla = "Valid Area (Marla) is required";
             valid = false;
         }
@@ -247,12 +253,15 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             newErrors.ownerStr = "Owner is required";
             valid = false;
         }
-        if (!kastStr.trim()) {
-            newErrors.kastStr = "Cultivator is required";
-            valid = false;
+
+
+        if (isKastStrExist) {
+            if (!kastStr.trim()) {
+                newErrors.kastStr = "Cultivator is required";
+                valid = false;
+            }
         }
 
-        console.log(isMutExist)
         if (isMutExist) {
             // Mutation Details
             mutationDetails.forEach((item, index) => {
@@ -277,6 +286,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             newErrors.remark = "Add Remark";
             valid = false;
         }
+
 
         setErrors(newErrors);
         return valid;
@@ -328,23 +338,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
                             </div>
 
-                            {/* Khasra No */}
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Khasra No</label>
-                                <Input
-                                    value={khasraNo}
-                                    onChange={(e) => {
-                                        if (validateNumber(e.target.value)) {
-                                            setKhasraNo(e.target.value)
-                                        }
-                                    }
-                                    }
-                                    disabled={!isEditable}
-                                    placeholder="Enter Khasra No"
-                                />
-                                {isEmpty(khasraNo) && <p className="text-red-500 text-xs">Khasra No is required</p>}
-
-                            </div>
+                           
 
                             {/* Khata No */}
                             <div>
@@ -361,6 +355,24 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     placeholder="Enter Khata No"
                                 />
                                 {isEmpty(khataNo) && <p className="text-red-500 text-xs">Khata No is required</p>}
+
+                            </div>
+
+                             {/* Khasra No */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Khasra No</label>
+                                <Input
+                                    value={khasraNo}
+                                    onChange={(e) => {
+                                        if (validateNumber(e.target.value)) {
+                                            setKhasraNo(e.target.value)
+                                        }
+                                    }
+                                    }
+                                    disabled={!isEditable}
+                                    placeholder="Enter Khasra No"
+                                />
+                                {isEmpty(khasraNo) && <p className="text-red-500 text-xs">Khasra No is required</p>}
 
                             </div>
 
@@ -418,22 +430,24 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                             </div>
 
                             {/* Cultivator */}
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
-                                <Input
-                                    value={kastStr}
-                                    onChange={(e) => {
-                                        if (validateText(e.target.value)) {
-                                            setKastStr(e.target.value)
+                            {isKastStrExist &&
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
+                                    <Input
+                                        value={kastStr}
+                                        onChange={(e) => {
+                                            if (validateText(e.target.value)) {
+                                                setKastStr(e.target.value)
+                                            }
                                         }
-                                    }
-                                    }
-                                    disabled={!isEditable}
-                                    placeholder="Enter Cultivator Name"
-                                />
-                                {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>}
+                                        }
+                                        disabled={!isEditable}
+                                        placeholder="Enter Cultivator Name"
+                                    />
+                                    {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>}
 
-                            </div>
+                                </div>
+                            }
 
                             {/* Soil Type */}
                             <div className="flex flex-col gap-4">
@@ -543,17 +557,17 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Rejected")}>Reject</Button>
 
                                 {(jamabandiStatus == "" || jamabandiStatus == null) && (
-                                        <Button
-                                            type="button"
-                                            onClick={
-                                                isEditable
-                                                    ? () => handleSave("Updated")
-                                                    : handleEditClick
-                                            }
-                                        >
-                                            {isEditable ? "Save" : "Edit"}
-                                        </Button>
-                                    )}
+                                    <Button
+                                        type="button"
+                                        onClick={
+                                            isEditable
+                                                ? () => handleSave("Updated")
+                                                : handleEditClick
+                                        }
+                                    >
+                                        {isEditable ? "Save" : "Edit"}
+                                    </Button>
+                                )}
                             </div>
                         </form>
 

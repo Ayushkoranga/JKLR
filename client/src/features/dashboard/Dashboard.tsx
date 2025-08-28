@@ -114,20 +114,23 @@ function addSummaryRows(data: any[]) {
 }
 
 const Dashboard = () => {
-  type District = {
-    distId: number;
-    distNameE: string;
-  };
+    type District = {
+        distId: number;
+        distNameE: string;
+        distNameU: string;
+    };
 
-  type Tehsil = {
-    tehId: number;
-    tehNameE: string;
-  };
+    type Tehsil = {
+        tehId: number;
+        tehNameE: string;
+        tehNameU: string;
+    };
 
-  type village = {
-    villId: number;
-    villNameE: string;
-  };
+    type village = {
+        villId: number;
+        villNameE: string;
+        villNameU: string;
+    };
 
   const [districts, setDistricts] = useState<District[]>([]); // list from API
   const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
@@ -475,7 +478,7 @@ const Dashboard = () => {
                                 key={district.distId}
                                 value={district.distId.toString()}
                               >
-                                {district.distNameE}
+                                {district.distNameE} / {district.distNameU}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -500,7 +503,7 @@ const Dashboard = () => {
                                 key={teh.tehId}
                                 value={teh.tehId.toString()}
                               >
-                                {teh.tehNameE}
+                                {teh.tehNameE} / {teh.tehNameU}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -539,7 +542,7 @@ const Dashboard = () => {
                                 key={vill.villId}
                                 value={vill.villId.toString()}
                               >
-                                {vill.villNameE}
+                                {vill.villNameE} / {vill.villNameU}
                               </SelectItem>
                             ))}
                           </SelectContent>

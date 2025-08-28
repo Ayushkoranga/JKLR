@@ -17,6 +17,7 @@ import UsersData from "./features/users/UsersData";
 import OuterLayout from "./components/layout/structure/OuterLayout";
 import Dashboard from "./features/dashboard/Dashboard";
 import Settings from "./features/settings/Settings";
+import Mutation from "@/features/mutation/page/Mutation";
 
 const ROLES = {
   ADMIN: "ROLE_ADMIN",
@@ -51,6 +52,7 @@ function App() {
               {/* Tehsildar routes */}
               <Route element={<RequireAuth allowedRoles={[ROLES.TEHSILDAR]} />}>
                 <Route path="tehsildar" element={<Dashboard />} />
+                <Route path="tehsildar/mutation" element={<Mutation />} />
               </Route>
 
               {/* Common routes */}

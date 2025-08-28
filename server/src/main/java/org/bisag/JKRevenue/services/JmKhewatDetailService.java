@@ -1,103 +1,108 @@
 package org.bisag.JKRevenue.services;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-
-import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
-import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.databind.JsonNode;
 
 @Service
 public class JmKhewatDetailService {
 
-    @Autowired JmKhewatDetailRepository  jmKhewatDetailRepository;
+    @Autowired
+    JmKhewatDetailRepository jmKhewatDetailRepository;
 
-    @Autowired JmKhewatKhataRepository jmKhewatKhataRepository;
+    @Autowired
+    JmKhewatKhataRepository jmKhewatKhataRepository;
 
-    @Autowired JmKhasraDetailRepository jmKhasraDetailRepository;
+    @Autowired
+    JmKhasraDetailRepository jmKhasraDetailRepository;
 
     public JmKhewatDetail findByKhewatId(String khewatId) {
-         try {
+        try {
             // get all districts from the database
-            JmKhewatDetail khewatData =jmKhewatDetailRepository.findByKhewatId(khewatId);
+            JmKhewatDetail khewatData = jmKhewatDetailRepository.findByKhewatId(khewatId);
             return khewatData;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting districts");
         }
     }
 
+    public List<Map<String, Object>> getKhewatByVillage(Long villageID) {
+        try {
+            List<Map<String, Object>> khewatDtls = jmKhewatDetailRepository.getKhewatByVillage(villageID);
+            return khewatDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Tehsil");
+        }
+    }
 
-    
-//   public List<KhewatDto> getPaginatedJamabandi(JsonNode json) {
-       
-//             int page = json.has("page") ? json.get("page").asInt() : 0;
-//             int size = json.has("size") ? json.get("size").asInt() : 10;
-//             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
-//             String search = json.has("search") ? json.get("search").asText() : "";
-//             // String status = json.has("status") ? json.get("status").asText() : "";
-//          //   String khasraId = json.get("khasraId").asText();
-//              Long villId= 3006L;
-//             String sortDirection = json.get("sortDirection").asText();
-//             String sortField = json.get("sortField").asText();
-//             PageRequest pageable = PageRequest.of(page, size,
-//                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-//             // List<Object[]> rows = jmKhewatDetailRepository.findAllFlatJamabandi(search, villId, pageable);
-//           //  List<Object[]> rows = jmKhewatDetailRepository.findAllFlatJamabandi(villId);
+    // public List<KhewatDto> getPaginatedJamabandi(JsonNode json) {
 
-//         List<JmKhewatDetail> khewats = jmKhewatDetailRepository.findAllByVillageId(villId);
+    // int page = json.has("page") ? json.get("page").asInt() : 0;
+    // int size = json.has("size") ? json.get("size").asInt() : 10;
+    // int draw = json.has("draw") ? json.get("draw").asInt() : 1;
+    // String search = json.has("search") ? json.get("search").asText() : "";
+    // // String status = json.has("status") ? json.get("status").asText() : "";
+    // // String khasraId = json.get("khasraId").asText();
+    // Long villId= 3006L;
+    // String sortDirection = json.get("sortDirection").asText();
+    // String sortField = json.get("sortField").asText();
+    // PageRequest pageable = PageRequest.of(page, size,
+    // Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+    // // List<Object[]> rows =
+    // jmKhewatDetailRepository.findAllFlatJamabandi(search, villId, pageable);
+    // // List<Object[]> rows =
+    // jmKhewatDetailRepository.findAllFlatJamabandi(villId);
 
-//         List<KhewatDto> result = new ArrayList<>();
+    // List<JmKhewatDetail> khewats =
+    // jmKhewatDetailRepository.findAllByVillageId(villId);
 
-//     for (JmKhewatDetail kh : khewats) {
-//         KhewatDto khewatDto = new KhewatDto();
-//         khewatDto.setKhewatNo(kh.getKhewatNo());
-//         khewatDto.setOldKhewatNo(kh.getOldKhewatNo());
-//         khewatDto.setOwnerStr(kh.getOwnerStr());
-//         khewatDto.setTarafPattiNm(kh.getTarafPattiNm());
+    // List<KhewatDto> result = new ArrayList<>();
 
-//         // Fetch khatas for this khewat
-//         List<JmKhewatKhata> khatas = jmKhewatKhataRepository.findAllByKhewatId(kh.getKhewatId());
-//         for (JmKhewatKhata kha : khatas) {
-//             KhataDto khataDto = new KhataDto();
-//             khataDto.setKhataNo(kha.getKhataNo());
-//             khataDto.setKastStr(kha.getKastStr());
+    // for (JmKhewatDetail kh : khewats) {
+    // KhewatDto khewatDto = new KhewatDto();
+    // khewatDto.setKhewatNo(kh.getKhewatNo());
+    // khewatDto.setOldKhewatNo(kh.getOldKhewatNo());
+    // khewatDto.setOwnerStr(kh.getOwnerStr());
+    // khewatDto.setTarafPattiNm(kh.getTarafPattiNm());
 
-//             // Fetch khasras for this khata
-//             List<JmKhasraDetail> khasras = jmKhasraDetailRepository.findAllByKhKhataId(kha.getKhKhataId());
-//             for (JmKhasraDetail khas : khasras) {
+    // // Fetch khatas for this khewat
+    // List<JmKhewatKhata> khatas =
+    // jmKhewatKhataRepository.findAllByKhewatId(kh.getKhewatId());
+    // for (JmKhewatKhata kha : khatas) {
+    // KhataDto khataDto = new KhataDto();
+    // khataDto.setKhataNo(kha.getKhataNo());
+    // khataDto.setKastStr(kha.getKastStr());
 
-//              //   System.out.println("khasraId  "+khas.getKhasraId()+"  khasra_no  "+khas.getKhasraNo());
+    // // Fetch khasras for this khata
+    // List<JmKhasraDetail> khasras =
+    // jmKhasraDetailRepository.findAllByKhKhataId(kha.getKhKhataId());
+    // for (JmKhasraDetail khas : khasras) {
 
-//                 KhasraDto khasraDto = new KhasraDto();
-//                 khasraDto.setKhasraNo(khas.getKhasraNo());
-//                 khasraDto.setOldKhasraNo(khas.getOldKhasraNo());
-//                 khasraDto.setKhetName(khas.getKhetName());
-//                 khasraDto.setAreaKanal(khas.getAreaKanal());
-//                 khasraDto.setAreaMarla(khas.getAreaMarla());
+    // // System.out.println("khasraId "+khas.getKhasraId()+" khasra_no
+    // "+khas.getKhasraNo());
 
-//                 khataDto.getKhasras().add(khasraDto);
-//             }
-//             khewatDto.getKhatas().add(khataDto);
-//         }
-//         result.add(khewatDto);
-//     }
+    // KhasraDto khasraDto = new KhasraDto();
+    // khasraDto.setKhasraNo(khas.getKhasraNo());
+    // khasraDto.setOldKhasraNo(khas.getOldKhasraNo());
+    // khasraDto.setKhetName(khas.getKhetName());
+    // khasraDto.setAreaKanal(khas.getAreaKanal());
+    // khasraDto.setAreaMarla(khas.getAreaMarla());
 
-//     return result;
+    // khataDto.getKhasras().add(khasraDto);
+    // }
+    // khewatDto.getKhatas().add(khataDto);
+    // }
+    // result.add(khewatDto);
+    // }
 
-//     }
+    // return result;
+
+    // }
 }
-
-
