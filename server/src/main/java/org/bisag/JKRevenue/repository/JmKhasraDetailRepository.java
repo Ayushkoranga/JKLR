@@ -28,9 +28,9 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                                            khasra.khasra_no,
                                            khasra.old_khasra_no,
                                            khasra.khet_name,
-                                           khasra.area_kanal,
-                                           khasra.area_marla,
-                                           string_agg(DISTINCT soiltyp.soil_name_u, ', ') AS qism_zameen,
+                                           sdetail.area_kanal,
+                                           sdetail.area_marla,
+                                           soiltyp.soil_name_u AS qism_zameen,
                                            string_agg(DISTINCT sdetail.soil_typ_id::text, ', ') AS soil_typ_id_list,
                                            string_agg(DISTINCT irrtype.irr_name_u, ', ') AS irrigation_source,
                                            string_agg(DISTINCT irrig.irr_typ_id::text, ', ') AS irr_typ_id_list,
@@ -38,7 +38,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                                            string_agg(DISTINCT muttype.mut_type_u, ', ') AS mutation_type_list,
                                            khasra.khewat_id as khewatId,
                                            khata.kh_khata_id as khataId,
-                                           khasra.status
+                                           khasra.status,
+                                           sdetail.soil_typ_id
                                            FROM jm_khasra_detail khasra
                                            LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
                                            LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
@@ -48,7 +49,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                                            LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
                                            LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
                                            LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
-                                            WHERE  khasra.village_id in (:villId)
+                                            WHERE  khasra.khasra_id='DI0000006196197'
 
                                                                        AND (
                                                                :searchText IS NULL OR :searchText = '' OR
@@ -67,10 +68,12 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                                              khasra.khasra_no,
                                              khasra.old_khasra_no,
                                              khasra.khet_name,
-                                             khasra.area_kanal,
-                                             khasra.area_marla,
+                                             sdetail.area_kanal,
+                                             sdetail.area_marla,
                                              khasra.khasra_id,
-                        khata.kh_khata_id
+                                             khata.kh_khata_id,
+                                             soiltyp.soil_name_u,
+                                              sdetail.soil_typ_id
                                              ORDER BY khewat.khewat_no ASC,khata.khata_no, khasra.khasra_no
 
                                                                            """, nativeQuery = true)

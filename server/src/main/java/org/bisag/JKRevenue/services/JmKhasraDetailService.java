@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -149,6 +150,7 @@ public class JmKhasraDetailService {
             // System.out.println("jamabandiByKhasra "+jamabandiNode);
             return jamabandiNode;
         } catch (Exception ex) {
+            ex.printStackTrace();
             throw new RuntimeException("Error getting data");
         }
     }
@@ -156,7 +158,7 @@ public class JmKhasraDetailService {
     public Map<String, String> updateJamabandi(JsonNode json, User user) {
         Map<String, String> jamabandiData = new HashMap<>();
 
-        // System.out.println("jason " + json);
+        System.out.println("jason " + json);
         try {
             JsonNode jamabandi = json.path("jamabandi");
 
@@ -181,10 +183,12 @@ public class JmKhasraDetailService {
 
             if (!jmKhasra.getKhasraNo().trim().equals(jamabandi.path("khasraNo").asText().trim()))
                 jmKhasra.setOldKhasraNo(jmKhasra.getKhasraNo());
-            
+
             jmKhasra.setKhasraNo(jamabandi.path("khasraNo").asText());
-            jmKhasra.setAreaKanal(new BigDecimal(jamabandi.path("areaKanal").asText("0")));
-            jmKhasra.setAreaMarla(new BigDecimal(jamabandi.path("areaMarla").asText("0")));
+            // jmKhasra.setAreaKanal(new
+            // BigDecimal(jamabandi.path("areaKanal").asText("0")));
+            // jmKhasra.setAreaMarla(new
+            // BigDecimal(jamabandi.path("areaMarla").asText("0")));
 
             jmKhasra.setStatus(status);
 
@@ -226,7 +230,23 @@ public class JmKhasraDetailService {
 
                 if (jmSoilDet != null) {
 
+                    BigDecimal kanal = new BigDecimal(jamabandi.path("areaKanal").asText("0"));
+                    BigDecimal marla = new BigDecimal(jamabandi.path("areaMarla").asText("0"));
+
+                    // Convert everything to Marla first (1 Kanal = 20 Marla)
+                    BigDecimal totalMarla = kanal.multiply(new BigDecimal("20")).add(marla);
+
+                    // Convert Marla to Sq Ft (1 Marla = 272.25 sq ft)
+                    BigDecimal marlaToSqFt = new BigDecimal("272.25");
+                    BigDecimal totalSqFt = totalMarla.multiply(marlaToSqFt);
+
+                   // System.out.println("Total Kanal + Marla in Sq Ft: " + totalSqFt);
+
                     jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
+                    jmSoilDet.get().setAreaKanal(kanal);
+                    jmSoilDet.get().setAreaMarla(marla);
+                    jmSoilDet.get().setAreaSqft(totalSqFt);
+
                     updatedSoilDet.add(jmSoilDet.get());
 
                     Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository.findById(slDt.get("soil_id").asText());
@@ -238,8 +258,8 @@ public class JmKhasraDetailService {
 
             // ✅ Save History (before update if status = "Updated")
             if ("Updated".equals(status)) {
-                jamabandiHistoryRepository.save(
-                        createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
+            jamabandiHistoryRepository.save(
+            createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
             }
 
             Optional<JkMutation> jkMutDtl = jkMutationRepository.findById(mutId);
@@ -266,16 +286,33 @@ public class JmKhasraDetailService {
                     .put("remark", remark)
                     .put("updatedBy", user.getId());
 
-            jamabandiHistoryRepository.save(createHistoryFromJson(hisJson, user.getId()));
+            jamabandiHistoryRepository.save(createHistoryFromJson(hisJson,
+            user.getId()));
 
             // ✅ Save all entities
-            jmKhasraDetailRepository.save(jmKhasra);
             jmKhewatDetailRepository.save(jmKhewat);
             jmKhewatKhataRepository.save(jmKhata);
             // jmSoilDetailRepository.save(jmSoilDet);
             mutationDetailRepository.saveAll(updatedMutations);
             mutationDetailRepository.saveAll(khasraMutations);
             jmSoilDetailRepository.saveAll(updatedSoilDet);
+
+            List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
+            BigDecimal totalKanal = jmSoDet.stream()
+                    .map(JmSoilDetail::getAreaKanal)
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal totalMarla = jmSoDet.stream()
+                    .map(JmSoilDetail::getAreaMarla)
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            jmKhasra.setAreaKanal(totalKanal);
+            jmKhasra.setAreaMarla(totalMarla);
+            jmKhasraDetailRepository.save(jmKhasra);
+
+            // System.out.println("kanalSum " + totalKanal + " marlaSum " + totalMarla);
 
             jamabandiData.put("statusCode", "1");
             jamabandiData.put("message", "Jamabandi updated successfully");
@@ -326,8 +363,11 @@ public class JmKhasraDetailService {
         return response;
     }
 
-    public Map<String, Object> getJamabandiByKhasra(String khasraId) {
+    public Map<String, Object> getJamabandiByKhasra(JsonNode json) {
         try {
+
+            String khasraId = json.get("param").get("khasraId").asText();
+            String soilTypeId = json.get("param").get("soilTypeId").asText();
 
             Map<String, Object> jamabandi = new HashMap<>();
             Map<String, Object> khasra = jmKhasraDetailRepository.getDataByKhasraId(khasraId);
@@ -360,7 +400,7 @@ public class JmKhasraDetailService {
             // soilType.add(jkSoilTypRepository.getDataBySoilId(sd.getSoilTypId()));
             // }
 
-            List<Map<String, Object>> soilType = jkSoilTypRepository.getSoilType(khasraId);
+            List<Map<String, Object>> soilType = jkSoilTypRepository.getSoilType(khasraId, soilTypeId);
 
             jamabandi.put("khasra", khasra);
             jamabandi.put("khewat", khewat);

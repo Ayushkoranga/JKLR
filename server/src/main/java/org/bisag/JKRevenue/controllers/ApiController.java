@@ -142,11 +142,11 @@ public class ApiController {
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
 			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json);
-			// System.out.println("dsfddfdfd " +
+			 System.out.println("dsfddfdfd " +res);
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			// ex.printStackTrace();
+			 ex.printStackTrace();
 			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
@@ -226,9 +226,8 @@ public class ApiController {
 		try {
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			// System.out.println("filtersrd "+json);
-			String khasraId = json.get("khasraId").asText();
-			Map<String, Object> res = jmKhasraDetailService.getJamabandiByKhasra(khasraId);
+			//System.out.println("filtersrd "+json);
+			Map<String, Object> res = jmKhasraDetailService.getJamabandiByKhasra(json);
 			// System.out.println("filtersrd "+res.get("recordsTotal"));
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {

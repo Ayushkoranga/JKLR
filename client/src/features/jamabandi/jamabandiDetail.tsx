@@ -75,7 +75,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     // ---- API Fetchers
     const fetchDetail = useCallback(async () => {
         try {
-            const response = await axiosPrivate.post("/api/v1/get-jamabandi-by-khasra", await e({ khasraId: record.id }));
+
+            const param={
+                khasraId: record.id,
+                soilTypeId: record.soil_typ_id
+            }
+
+            console.log("dd dd  ",param)
+            const response = await axiosPrivate.post("/api/v1/get-jamabandi-by-khasra", await e({ param }));
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
 
@@ -87,8 +94,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setkhataId(result.khata.kh_khata_id)
                 setKhasraNo(result.khasra.khasra_no || "");
                 setKhataNo(result.khata.khata_no || "");
-                setAreaKanal(result.khasra.area_kanal?.toString() || "");
-                setAreaMarla(result.khasra.area_marla?.toString() || "");
+                setAreaKanal(result.soilType[0].area_kanal?.toString() || "");
+                setAreaMarla(result.soilType[0].area_marla?.toString() || "");
                 setOwnerStr(result.khewat.owner_str || "");
                 setKastStr(result.khata.kast_str || "");
                 setRemark(result.remark || "");
@@ -97,12 +104,10 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setSelectedMutationType(result.mutation.mut_id?.toString() || "");
                 setMutationDetails(result.mutationDetail)
                 setJamabandiStatus(result.khasra.status)
-
+                
                 if (result.khata.kast_str && result.khata.kast_str.trim() !== "") {
-                    console.log("innnn")
                     setIsKastStrExist(true)
                 }
-
 
                 if (selectedMutationType) {
                     setIsMutExist(true);
@@ -140,7 +145,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setErrors({});
                 setIsButtonDisabled(false);
 
-                console.log(isKastStrExist)
             } else {
                 setHistoryId(record.id);
             }
