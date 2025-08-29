@@ -23,7 +23,7 @@ export function useRoleRedirect() {
                 );
                 if (hasRestrictedRole) {
                     // Redirect to previously visited page or fallback
-                    const previousPage = localStorage.getItem("previousPage");
+                    const previousPage = localStorage.getItem("_|_");
                     if (previousPage) {
                         try {
                             const decryptedPreviousPage = await d(previousPage);
@@ -36,6 +36,8 @@ export function useRoleRedirect() {
                         navigate("/default", { replace: true });
                     }
                 }
+            } else {
+                localStorage.removeItem("_|_");
             }
         };
         redirectToPreviousPage();

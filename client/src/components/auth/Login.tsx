@@ -221,7 +221,11 @@ const Login = () => {
 
               {step === "captcha" && (
                 <form onSubmit={handleCaptchaSubmit}>
-                  {captchaImage && <img src={captchaImage} alt="CAPTCHA" className="mb-2 w-full h-auto rounded" />}
+                  {captchaImage && (
+                    <img src={captchaImage} alt="CAPTCHA" className="w-full h-auto rounded mb-2 p-4 bg-line-pattern dark:bg-white" />
+                  )}
+
+
                   <input type="text" value={captchaInput} onChange={(e) => setCaptchaInput(e.target.value)} placeholder="Enter CAPTCHA" required className="w-full px-3 py-2 border text-black dark:text-white border-gray-300 rounded-md mb-3" />
                   <button type="submit" className="w-full py-2 text-white font-bold rounded-md bg-blue-600 hover:bg-blue-700">Verify CAPTCHA</button>
                 </form>
@@ -232,7 +236,7 @@ const Login = () => {
                   <InputOTP
                     maxLength={6}
                     value={otp}
-                     onChange={(value) => setOtp(value.replace(/\D/g, ""))}
+                    onChange={(value) => setOtp(value.replace(/\D/g, ""))}
                     containerClassName="w-full py-2 mb-2"
                   >
                     <InputOTPGroup className="w-full flex justify-between">

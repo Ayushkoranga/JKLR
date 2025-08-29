@@ -37,7 +37,7 @@ export const InnerHeader = ({
   useEffect(() => {
     const setPreviousPage = async () => {
       const result = await e(window.location.pathname);
-      localStorage.setItem("previousPage", result);
+      localStorage.setItem("_|_", result);
     };
     setPreviousPage();
   }, []);

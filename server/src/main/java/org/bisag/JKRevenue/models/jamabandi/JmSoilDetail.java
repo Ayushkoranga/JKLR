@@ -18,7 +18,7 @@ public class JmSoilDetail {
     @Column(name = "soil_id", length = 15, nullable = false)
     private String soilId;
 
-    @Column(name = "soil_typ_id", length = 15)
+    @Column(name = "soil_typ_id", length = 100)
     private String soilTypId;
 
     @Column(name = "area_kanal")
