@@ -38,8 +38,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                                            string_agg(DISTINCT muttype.mut_type_u, ', ') AS mutation_type_list,
                                            khasra.khewat_id as khewatId,
                                            khata.kh_khata_id as khataId,
-                                           khasra.status,
-                                           sdetail.soil_typ_id
+                                           khasra.status
+                                          
                                            FROM jm_khasra_detail khasra
                                            LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
                                            LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
@@ -72,8 +72,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                                              sdetail.area_marla,
                                              khasra.khasra_id,
                                              khata.kh_khata_id,
-                                             soiltyp.soil_name_u,
-                                              sdetail.soil_typ_id
+                                             soiltyp.soil_name_u
+                                             
                                              ORDER BY khewat.khewat_no ASC,khata.khata_no, khasra.khasra_no
 
                                                                            """, nativeQuery = true)

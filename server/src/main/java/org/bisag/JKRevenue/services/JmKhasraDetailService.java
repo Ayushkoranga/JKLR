@@ -158,7 +158,7 @@ public class JmKhasraDetailService {
     public Map<String, String> updateJamabandi(JsonNode json, User user) {
         Map<String, String> jamabandiData = new HashMap<>();
 
-        System.out.println("jason " + json);
+    //    System.out.println("jason " + json);
         try {
             JsonNode jamabandi = json.path("jamabandi");
 
@@ -230,8 +230,8 @@ public class JmKhasraDetailService {
 
                 if (jmSoilDet != null) {
 
-                    BigDecimal kanal = new BigDecimal(jamabandi.path("areaKanal").asText("0"));
-                    BigDecimal marla = new BigDecimal(jamabandi.path("areaMarla").asText("0"));
+                    BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
+                    BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
 
                     // Convert everything to Marla first (1 Kanal = 20 Marla)
                     BigDecimal totalMarla = kanal.multiply(new BigDecimal("20")).add(marla);
@@ -240,7 +240,7 @@ public class JmKhasraDetailService {
                     BigDecimal marlaToSqFt = new BigDecimal("272.25");
                     BigDecimal totalSqFt = totalMarla.multiply(marlaToSqFt);
 
-                   // System.out.println("Total Kanal + Marla in Sq Ft: " + totalSqFt);
+                  //  System.out.println("Total Kanal + Marla in Sq Ft: " + kanal);
 
                     jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                     jmSoilDet.get().setAreaKanal(kanal);
@@ -262,40 +262,15 @@ public class JmKhasraDetailService {
             createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
             }
 
-            Optional<JkMutation> jkMutDtl = jkMutationRepository.findById(mutId);
-
-            ObjectNode hisJson = new ObjectMapper().createObjectNode()
-                    .put("id", khasraId)
-                    .put("khewat_no", jamabandi.path("khewatNo").asText())
-                    .put("old_khewat_no", jmKhewat.getKhewatNo())
-                    .put("owner_str", jamabandi.path("ownerStr").asText())
-                    .put("khata_no", jamabandi.path("khataNo").asText())
-                    .put("kast_str", jamabandi.path("kastStr").asText())
-                    .put("khasra_no", jamabandi.path("khasraNo").asText())
-                    .put("old_khasra_no", jmKhasra.getKhasraNo())
-                    .put("area_kanal", jamabandi.path("areaKanal").asText("0"))
-                    .put("area_marla", jamabandi.path("areaMarla").asText("0"))
-                    .put("qism_zameen", String.join(",", soilTypes))
-                    // .put("soil_typ_id_list", soilId)
-                    .put("mutdtl_id", mutId)
-                    .put("mutation_no_list", String.join(",", mutNumbers))
-                    .put("mutation_type_list", jkMutDtl.get().getMutTypeU())
-                    .put("khewatId", khewatId)
-                    .put("khataId", khataId)
-                    .put("action", status)
-                    .put("remark", remark)
-                    .put("updatedBy", user.getId());
-
-            jamabandiHistoryRepository.save(createHistoryFromJson(hisJson,
-            user.getId()));
+           
 
             // ✅ Save all entities
-            jmKhewatDetailRepository.save(jmKhewat);
-            jmKhewatKhataRepository.save(jmKhata);
-            // jmSoilDetailRepository.save(jmSoilDet);
-            mutationDetailRepository.saveAll(updatedMutations);
-            mutationDetailRepository.saveAll(khasraMutations);
-            jmSoilDetailRepository.saveAll(updatedSoilDet);
+           jmKhewatDetailRepository.save(jmKhewat);
+           jmKhewatKhataRepository.save(jmKhata);
+         //   jmSoilDetailRepository.save(jmSoilDet);
+           mutationDetailRepository.saveAll(updatedMutations);
+           mutationDetailRepository.saveAll(khasraMutations);
+           jmSoilDetailRepository.saveAll(updatedSoilDet);
 
             List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
             BigDecimal totalKanal = jmSoDet.stream()
@@ -312,7 +287,33 @@ public class JmKhasraDetailService {
             jmKhasra.setAreaMarla(totalMarla);
             jmKhasraDetailRepository.save(jmKhasra);
 
-            // System.out.println("kanalSum " + totalKanal + " marlaSum " + totalMarla);
+             Optional<JkMutation> jkMutDtl = jkMutationRepository.findById(mutId);
+            ObjectNode hisJson = new ObjectMapper().createObjectNode()
+                    .put("id", khasraId)
+                    .put("khewat_no", jamabandi.path("khewatNo").asText())
+                    .put("old_khewat_no", jmKhewat.getKhewatNo())
+                    .put("owner_str", jamabandi.path("ownerStr").asText())
+                    .put("khata_no", jamabandi.path("khataNo").asText())
+                    .put("kast_str", jamabandi.path("kastStr").asText())
+                    .put("khasra_no", jamabandi.path("khasraNo").asText())
+                    .put("old_khasra_no", jmKhasra.getKhasraNo())
+                    .put("area_kanal", totalKanal)
+                    .put("area_marla",totalMarla)
+                    .put("qism_zameen", String.join(",", soilTypes))
+                    // .put("soil_typ_id_list", soilId)
+                    .put("mutdtl_id", mutId)
+                    .put("mutation_no_list", String.join(",", mutNumbers))
+                    .put("mutation_type_list", jkMutDtl.get().getMutTypeU())
+                    .put("khewatId", khewatId)
+                    .put("khataId", khataId)
+                    .put("action", status)
+                    .put("remark", remark)
+                    .put("updatedBy", user.getId());
+
+            jamabandiHistoryRepository.save(createHistoryFromJson(hisJson,
+            user.getId()));
+
+           //  System.out.println("kanalSum " + totalKanal + " marlaSum " + totalMarla);
 
             jamabandiData.put("statusCode", "1");
             jamabandiData.put("message", "Jamabandi updated successfully");
@@ -367,13 +368,12 @@ public class JmKhasraDetailService {
         try {
 
             String khasraId = json.get("param").get("khasraId").asText();
-            String soilTypeId = json.get("param").get("soilTypeId").asText();
+          //  String soilTypeId = json.get("param").get("soilTypeId").asText();
 
             Map<String, Object> jamabandi = new HashMap<>();
             Map<String, Object> khasra = jmKhasraDetailRepository.getDataByKhasraId(khasraId);
             Map<String, Object> khewat = jmKhewatDetailRepository.getDataByKhewatId(khasra.get("khewat_id").toString());
-            Map<String, Object> khata = jmKhewatKhataRepository
-                    .getDataByKhKhataId(khasra.get("kh_khata_id").toString());
+            Map<String, Object> khata = jmKhewatKhataRepository.getDataByKhKhataId(khasra.get("kh_khata_id").toString());
             List<Map<String, Object>> mutDetail = mutationDetailRepository.getDataByKhasraId(khasraId);
 
             // List<JkMutation> mtList=new ArrayList<>();
@@ -400,7 +400,7 @@ public class JmKhasraDetailService {
             // soilType.add(jkSoilTypRepository.getDataBySoilId(sd.getSoilTypId()));
             // }
 
-            List<Map<String, Object>> soilType = jkSoilTypRepository.getSoilType(khasraId, soilTypeId);
+            List<Map<String, Object>> soilType = jkSoilTypRepository.getSoilType(khasraId);
 
             jamabandi.put("khasra", khasra);
             jamabandi.put("khewat", khewat);

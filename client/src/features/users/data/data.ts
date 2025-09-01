@@ -37,4 +37,14 @@ export const userTypes = [
     value: 'Tehsildar',
     icon: IconCash,
   },
+   {
+    label: 'Naib Tehsildar',
+    value: 'NaibTehsildar',
+    icon: IconCash,
+  },
+  {
+    label: 'Patwari',
+    value: 'Patwari',
+    icon: IconCash,
+  },
 ] as const

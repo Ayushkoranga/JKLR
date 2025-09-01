@@ -42,6 +42,7 @@ const formSchema = z
   .object({
     district: z.string().min(1, "District is required."),
     tehsil: z.string().min(1, "Tehsil is required."),
+    village: z.string().min(1, "Village is required."),
     username: z.string().min(1, "Username is required."),
     firstname: z.string().min(1, "First Name is required."),
     middlename: z.string(),
@@ -132,6 +133,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       : {
         district: "",
         tehsil: "",
+        village: "",
         username: "",
         firstname: "",
         middlename: "",
@@ -156,6 +158,9 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
   const [districts, setDistricts] = useState([]);
 
   const [tehsils, setTehsils] = useState([]);
+
+  const [village, setVillage] = useState([]);
+  const [selectedRole, setSelectedRole] = useState("");
 
 
   const fetchDistricts = async () => {
@@ -188,6 +193,25 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
         const result = JSON.parse(await d(response.data))
         //   console.log(result)
         setTehsils(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
+  const fetchVillage = async (tehsilId: string) => {
+    try {
+      const param = {
+        tehsil: tehsilId
+      }
+
+      console.log(param)
+      const response = await axiosPrivate.post("/api/v1/get-village-by-tehsil", await e(param));
+      if (response?.status === 200) {
+
+        const result = JSON.parse(await d(response.data))
+        console.log(result)
+        setVillage(result); // assuming response.data is an array
       }
     } catch (error) {
       console.error("Failed to fetch Tehsil:", error);
@@ -265,6 +289,8 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                     <Select onValueChange={(value) => {
                       field.onChange(value);      // ✅ Update form value
                       fetchTehsil(value);
+                      setTehsils([]);
+                      setVillage([]);
                     }} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -290,10 +316,13 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                     <FormLabel className="col-span-2 text-right">
                       Tehsil
                     </FormLabel>
-                    <Select
-                      onValueChange={field.onChange}  // ✅ Bind to form
-                      defaultValue={field.value.toString()}
-                    >
+
+                    <Select onValueChange={(value) => {
+                      field.onChange(value);      // ✅ Update form value
+                      fetchVillage(value);
+                      setVillage([]);
+
+                    }} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select Tehsil" />
@@ -309,6 +338,8 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                   </FormItem>
                 )}
               />
+
+
 
               <FormField
                 control={form.control}
@@ -459,12 +490,13 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                 name="role"
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      Role
-                    </FormLabel>
+                    <FormLabel className="col-span-2 text-right">Role</FormLabel>
                     <SelectDropdown
                       defaultValue={field.value}
-                      onValueChange={field.onChange}
+                      onValueChange={(val) => {
+                        field.onChange(val);   // ✅ call it
+                        setSelectedRole(val);  // optional local state
+                      }}
                       placeholder="Select a role"
                       className="col-span-4"
                       items={userTypes.map(({ label, value }) => ({
@@ -476,6 +508,37 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                   </FormItem>
                 )}
               />
+
+              {selectedRole == "Patwari" &&
+                <FormField
+                  control={form.control}
+                  name="village"
+                  render={({ field }) => (
+                    <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
+                      <FormLabel className="col-span-2 text-right">
+                        Village
+                      </FormLabel>
+                      <Select
+                        onValueChange={field.onChange}  // ✅ Bind to form
+                        defaultValue={field.value.toString()}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Village" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {village?.map((vill, index) => (
+                            <SelectItem key={index} value={vill.villId.toString()}>{vill.villNameE}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage className="col-span-4 col-start-3" />
+                    </FormItem>
+                  )}
+                />
+              }
+
               <FormField
                 control={form.control}
                 name="password"

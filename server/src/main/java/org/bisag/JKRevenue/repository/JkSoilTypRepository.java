@@ -19,8 +19,8 @@ public interface JkSoilTypRepository extends JpaRepository<JkSoilTyp, String> {
         @Query(value = """
                        select sd.soil_id as soilDetId, st.soil_id ,st.soil_name_e,st.soil_name_u,st.soil_name_h,sd.area_kanal, sd.area_marla from  jk_soil_typ st
                         left join jm_soil_detail sd on sd.soil_typ_id=st.soil_id
-                        where sd.khasra_id=:khasraId and st.soil_id=:soilTypeId
+                        where sd.khasra_id=:khasraId
                                     """, nativeQuery = true)
-        List<Map<String, Object>> getSoilType(String khasraId, String soilTypeId);
+        List<Map<String, Object>> getSoilType(String khasraId);
 
 }

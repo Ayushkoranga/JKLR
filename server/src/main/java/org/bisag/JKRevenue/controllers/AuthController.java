@@ -267,6 +267,20 @@ public class AuthController {
 						user.setTehsilId(signUpRequest.getTehsil());
 
 					}
+					case "Patwari" -> {
+							Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)
+								.orElse(null);
+
+						if (patwariRole == null) {
+							patwariRole = new Role();
+							patwariRole.setName(ERole.ROLE_PATWARI);
+							roleRepository.save(patwariRole);
+						}
+						roles.add(patwariRole);
+						user.setDistrictId(signUpRequest.getDistrict());
+						user.setTehsilId(signUpRequest.getTehsil());
+						user.setVillageId(signUpRequest.getVillage());
+					}
 					default -> {
 						Role userRole = roleRepository.findByName(ERole.ROLE_USER)
 								.orElse(null);

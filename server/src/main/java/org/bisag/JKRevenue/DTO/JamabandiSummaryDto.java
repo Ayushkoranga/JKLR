@@ -46,6 +46,6 @@ public class JamabandiSummaryDto {
     private String khataId;
     private String status;
 
-    private String soil_typ_id;
+   // private String soil_typ_id;
 
 }

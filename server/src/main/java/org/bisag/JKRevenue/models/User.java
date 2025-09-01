@@ -93,6 +93,9 @@ public class User {
 	@Column
 	private Long tehsilId;
 
+	@Column
+	private Long villageId;
+
 	@NotNull
 	@Column(nullable = false)
 	private Long creatorId = 0L;

@@ -142,7 +142,7 @@ public class ApiController {
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
 			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json);
-			 System.out.println("dsfddfdfd " +res);
+		//	 System.out.println("dsfddfdfd " +res);
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
