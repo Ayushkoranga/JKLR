@@ -1,7 +1,9 @@
-SELECT jkd.dist_id, jkd.dist_name_e, jkt.teh_id, jkt.teh_name_e
+SELECT jkd.dist_id, jkd.dist_name_e, jkt.teh_id, jkt.teh_name_e, jkv.vill_id, jkv.vill_name_e
 FROM jk_district jkd 
 INNER JOIN jk_tehsil jkt ON jkd.dist_id = jkt.dist_id
-ORDER BY jkd.dist_name_e, jkt.teh_name_e
+INNER JOIN jk_village jkv ON jkt.teh_id = jkv.teh_id
+ORDER BY jkd.dist_name_e, jkt.teh_name_e, jkv.vill_name_e
+
 
 ALTER TABLE jm_soil_detail ALTER COLUMN soil_typ_id TYPE VARCHAR(100)
 

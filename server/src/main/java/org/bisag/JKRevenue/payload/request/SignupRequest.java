@@ -14,6 +14,8 @@ public class SignupRequest {
 
     private String email;
 
+    private String maskedEmail;
+
     private String password;
 
     @NotBlank
@@ -41,6 +43,8 @@ public class SignupRequest {
     private Long district;
 
     private Long tehsil;
+
+    private Long village;
 
     @JsonProperty("isEdit")
     private boolean isEdit;
