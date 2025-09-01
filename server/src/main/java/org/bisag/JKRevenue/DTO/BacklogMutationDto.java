@@ -28,6 +28,8 @@ public class BacklogMutationDto {
     private String newKhasraNo;
     private String mutationNo;
     private String mutationType;
+    // private String mutTypeId;
+    // private String soilTypeId;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
     private Date mutationDate;
     private String remarks;

@@ -1,19 +1,14 @@
 package org.bisag.JKRevenue.controllers;
 
 import java.security.Principal;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-
 import org.bisag.JKRevenue.models.DistrictMasters;
-import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
-import org.bisag.JKRevenue.models.jamabandi.JkMutation;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
-import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
+import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JkSoilTypService;
@@ -21,6 +16,7 @@ import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.JmKhewatDetailService;
 import org.bisag.JKRevenue.services.JmKhewatKhataService;
 import org.bisag.JKRevenue.services.JmMutationDetailService;
+import org.bisag.JKRevenue.services.JmSoilDetailService;
 import org.bisag.JKRevenue.services.TehsilMasterService;
 import org.bisag.JKRevenue.services.UserService;
 import org.bisag.JKRevenue.services.VillageMasterService;
@@ -71,6 +67,9 @@ public class ApiController {
 
 	@Autowired
 	JkMutationService JkMutationService;
+
+	@Autowired
+	JmSoilDetailService jmSoilDetailService;
 
 	@PostMapping("/get-all-users")
 	public ResponseEntity<String> getAllUsers(@RequestBody String req) throws Exception {
@@ -262,28 +261,58 @@ public class ApiController {
 		}
 	}
 
+
 	@PostMapping("/backlog-mutation-entry")
 	public ResponseEntity<String> backlogMutationEntry(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			// System.out.println("JSON: " + json);
-			Map<String, String> res = jmMutationDetailService.insertBacklogMutation(json, user);
-			if ("1".equals(res.get("statusCode"))) {
-				System.out.println("Backlog Mutation Entry Success");
-				// Also do insertion, based on backlogMutation data IN [jamabandi, khasra,
-				// khewat, khata, etc...]
+			System.out.println("JSON: " + json);
 
-				// After successful insertion, then map the backlog mutation id's to the newly
-				// created records [for khasra, khewat, khata, etc...] in the new table
-
-				// LOGIC
-
-
-
+			// Step 1: Create new khewat khata record
+			var khataRes = jmKhewatKhataService.insertKhewatKhataRecord(json, user);
+			if (!"1".equals(khataRes.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while creating new khewat khata!"));
 			}
-			return ResponseEntity.ok(Json.serialize(res));
-		} catch (Exception ex) {
+			String khKhataId = khataRes.get("newKhKhataId");
+
+			// Step 2: Create new khasra record
+			var khasraRes = jmKhasraDetailService.insertKhasraRecord(json, user, khKhataId);
+			if (!"1".equals(khasraRes.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while creating new khasra!"));
+			}
+			String khasraId = khasraRes.get("newKhasraId");
+
+			// Step 3: Create new soil record
+			var soilRes = jmSoilDetailService.insertSoilRecord(json, user, khasraId);
+			if (!"1".equals(soilRes.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while creating new soil!"));
+			}
+			String soilId = soilRes.get("soilId");
+
+			// Step 4: Create new mutation detail record
+			var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(json, user, khasraId);
+			if (!"1".equals(mutationDtlRes.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while creating new mutation detail!"));
+			}
+			String mutDtlId = mutationDtlRes.get("mutDtlId");
+
+			// Step 5: Insert new record in Backlog Mutation
+			var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user, khKhataId,
+					khasraId, soilId, mutDtlId);
+			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
+			}
+
+			return ResponseEntity.ok(Json.serialize(backlogMutationInsertion));
+		} catch (
+
+		Exception ex) {
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}

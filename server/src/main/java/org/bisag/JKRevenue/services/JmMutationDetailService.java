@@ -6,9 +6,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.bisag.JKRevenue.DTO.BacklogMutationDto;
-import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.MutationStatus;
+import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
+import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
+import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
 import org.bisag.JKRevenue.repository.JmMutationBacklogRepository;
 import org.bisag.JKRevenue.repository.JmMutationDetailRepository;
@@ -26,7 +28,37 @@ public class JmMutationDetailService {
     @Autowired
     JmMutationBacklogRepository jmMutationBacklogRepository;
 
-    public Map<String, String> insertBacklogMutation(JsonNode json, User user) {
+    @Autowired
+    JmMutationDetailRepository jmMutationDetailRepository;
+
+    public Map<String, String> insertMutationDtlRecord(JsonNode json, User user, String khasraId) {
+        Map<String, String> khasraMap = new HashMap<>();
+
+        try {
+            JsonNode mutationDtlNode = json.path("mutation");
+
+            JmMutationDetail jmMutationDetail = JmMutationDetail.builder()
+                    .khasraId(khasraId)
+                    .mutNo(mutationDtlNode.path("mutation_number").asText())
+                    .mutType(mutationDtlNode.path("mut_type_id").asText())
+                    .build();
+
+            jmMutationDetailRepository.save(jmMutationDetail);
+
+            khasraMap.put("message", "Mutation detail Created Successfully!");
+            khasraMap.put("mutDtlId", jmMutationDetail.getMutdtlId());
+            khasraMap.put("statusCode", "1");
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error saving Mutation detail: " + ex.getMessage(), ex);
+        }
+
+        return khasraMap;
+    }
+
+    public Map<String, String> insertBacklogMutation(JsonNode json, User user, String newKhKhataId,
+            String newKhasraId, String soilId, String mutDtlId) {
         Map<String, String> mutationMap = new HashMap<>();
 
         try {
@@ -37,12 +69,15 @@ public class JmMutationDetailService {
                     .oldKhewatId(mutationNode.path("old_khewat_id").asText())
                     .oldKhataNo(mutationNode.path("old_khata_no").asText())
                     .oldKhataId(mutationNode.path("old_khata_id").asText())
+                    .newKhataId(newKhKhataId)
                     .newKhataNo(mutationNode.path("new_khata_no").asText())
                     .oldKhasraNo(mutationNode.path("old_khasra_no").asText())
                     .oldKhasraId(mutationNode.path("old_khasra_id").asText())
+                    .newKhasraId(newKhasraId)
                     .newKhasraNo(mutationNode.path("new_khasra_no").asText())
                     .mutationNumber(mutationNode.path("mutation_number").asText())
                     .mutationType(mutationNode.path("mutation_type").asText())
+                    .mutDtlId(mutDtlId)
                     .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
                     .remarks(mutationNode.path("remarks").asText())
                     .ownerName(mutationNode.path("owner_name").asText())
@@ -50,6 +85,7 @@ public class JmMutationDetailService {
                     .areaMarla(new BigDecimal(mutationNode.path("area_marla").asText("0")))
                     .patwariName(mutationNode.path("patwari_name").asText())
                     .soilType(mutationNode.path("soil_type").asText())
+                    .soilId(soilId)
                     .districtId(mutationNode.path("district_id").asLong())
                     .tehsilId(mutationNode.path("tehsil_id").asLong())
                     .villageId(mutationNode.path("village_id").asLong())
@@ -62,10 +98,10 @@ public class JmMutationDetailService {
             jmMutationBacklogRepository.save(backlogMutation);
 
             mutationMap.put("statusCode", "1");
-            mutationMap.put("message", "Mutation Saved Successfully!");
+            mutationMap.put("message", "Backlog Mutation Saved Successfully!");
         } catch (Exception ex) {
             ex.printStackTrace();
-            throw new RuntimeException("Error saving mutation: " + ex.getMessage(), ex);
+            throw new RuntimeException("Error saving backlog mutation: " + ex.getMessage(), ex);
         }
 
         return mutationMap;
@@ -78,26 +114,11 @@ public class JmMutationDetailService {
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
-            // String status = json.has("status") ? json.get("status").asText() : "";
             Long villId = json.get("selectedData").get("village").asLong();
-            // Long villId= 5686L;
-
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-            // boolean checkEmpty = status.isBlank();
-
-            // Set<Role> roles = user.getRoles();
-            // ERole userRole = null;
-            // List<Long> villages = new ArrayList<>();
-
-            // for(Role r:roles){
-            // userRole=r.getName();
-            // if(userRole.equals(ERole.ROLE_TEHSILDAR)){
-            // villages=jkVillageService.getVillageListByTehsil(user.getTehsilId());
-            // }
-            // }
 
             Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,
                     pageable);
