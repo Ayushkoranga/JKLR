@@ -1,177 +1,176 @@
 import {
-  IconBarrierBlock,
-  IconBug,
-  IconChecklist,
-  IconError404,
+  IconDatabasePlus,
+  IconEyePlus,
   IconLayoutDashboard,
-  IconLock,
-  IconLockAccess,
-  IconMessages,
+  IconMessage,
   IconNotification,
-  IconServerOff,
+  IconPlus,
   IconSettings,
+  IconSubtask,
   IconTool,
   IconUserCog,
-  IconUserOff,
   IconUsers,
 } from '@tabler/icons-react'
-import { AudioWaveform, Command, GalleryVerticalEnd } from 'lucide-react'
+import { Command } from 'lucide-react'
 import { type SidebarData } from '../types'
 import useAuth from '@/hooks/useAuth'
 import type { AuthType } from '@/context/AuthProvider'
 
- 
+const ROLES = {
+  MASTER_ADMIN: "ROLE_MASTER_ADMIN",
+  SUPER_ADMIN: "ROLE_SUPER_ADMIN",
+  DISTRICT_ADMIN: "ROLE_DISTRICT_ADMIN",
+  TEHSILDAR: "ROLE_TEHSILDAR",
+  NAIB_TEHSILDAR: "ROLE_NAIB_TEHSILDAR",
+  PATWARI: "ROLE_PATWARI"
+}
 
+const roleDashboardMap: { [key: string]: string } = {
+  [ROLES.MASTER_ADMIN]: '/masterAdmin',
+  [ROLES.SUPER_ADMIN]: '/superAdmin',
+  [ROLES.DISTRICT_ADMIN]: '/districtAdmin',
+  [ROLES.TEHSILDAR]: '/tehsildar',
+  [ROLES.NAIB_TEHSILDAR]: '/naibTehsildar',
+  [ROLES.PATWARI]: '/patwari',
+}
 
 
 export function getSidebarData(): SidebarData {
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const { auth } = useAuth() as { auth: AuthType }
   const roles = auth?.roles ?? []
-  const isAdmin = roles.includes('ROLE_ADMIN')
-  const isTehsildar = roles.includes('ROLE_TEHSILDAR')
-  
-const baseSidebarData: Omit<SidebarData, 'navGroups'> = {
-  
-  user: {
-    name: 'satnaing',
-    email: 'satnaingdev@gmail.com',
-    avatar: '/avatars/shadcn.jpg',
-  },
- teams: [
-  ...(isAdmin
-    ? [
-        {
-          name: 'Admin',
-          logo: Command,
-          plan: 'Revenue Dashboard',
-        },
-      ]
-    : []),
+  const hasRole = (role: string) => roles.includes(role)
 
-     ...(isTehsildar
-    ? [
-        {
-          name: 'Tehsildar',
-          logo: Command, // Replace with an appropriate icon
-          plan: 'Tehsil Dashboard',
-        },
-      ]
-    : []),
+  const dashboardUrl =
+    roles.find((role) => roleDashboardMap[role])
+      ? roleDashboardMap[roles.find((role) => roleDashboardMap[role])!]
+      : ''
 
-  // {
-  //   name: 'Acme Inc',
-  //   logo: GalleryVerticalEnd,
-  //   plan: 'Enterprise',
-  // },
-  // {
-  //   name: 'Acme Corp.',
-  //   logo: AudioWaveform,
-  //   plan: 'Startup',
-  // },
-]
+  const isMasterAdmin = hasRole(ROLES.MASTER_ADMIN)
+  const isSuperAdmin = hasRole(ROLES.SUPER_ADMIN)
+  const isDistrictAdmin = hasRole(ROLES.DISTRICT_ADMIN)
+  const isTehsildar = hasRole(ROLES.TEHSILDAR)
+  const isNaibTehsildar = hasRole(ROLES.NAIB_TEHSILDAR)
+  const isPatwari = hasRole(ROLES.PATWARI)
 
-}
-
-  var url1="";
-   var url2="";
-    var url3="";
-    var url4="";
-    var url5="";
-  if(isAdmin){
-    url1='/admin';
-    url2='/admin/users';
-    url3='/admin/tasks';
-    url4='/admin/chats';
-    url5='/admin/jamabandi';
+  const baseTeams = []
+  if (isMasterAdmin) {
+    baseTeams.push({ name: 'Master Admin', logo: Command, plan: 'Revenue Dashboard' })
+  }
+  if (isSuperAdmin) {
+    baseTeams.push({ name: 'Super Admin', logo: Command, plan: 'Revenue Dashboard' })
+  }
+  if (isDistrictAdmin) {
+    baseTeams.push({ name: 'District Admin', logo: Command, plan: 'Revenue Dashboard' })
+  }
+  if (isTehsildar) {
+    baseTeams.push({ name: 'Tehsildar', logo: Command, plan: 'Revenue Dashboard' })
+  }
+  if (isNaibTehsildar) {
+    baseTeams.push({ name: 'Naib Tehsildar', logo: Command, plan: 'Revenue Dashboard' })
+  }
+  if (isPatwari) {
+    baseTeams.push({ name: 'Patwari', logo: Command, plan: 'Revenue Dashboard' })
   }
 
-    if(isTehsildar){
-    url1='/tehsildar';
-    url2='/tehsildar/mutation';
+  // URLs based on roles
+  const urls = {
+    dashboard: dashboardUrl,
+    users: `${dashboardUrl}/users`,
+    mutation: `${dashboardUrl}/mutation`,
+    tasks: `${dashboardUrl}/tasks`,
+    chats: `${dashboardUrl}/chats`,
   }
+
+
+  const navItems = [
+    {
+      title: 'Dashboard',
+      url: urls.dashboard,
+      icon: IconLayoutDashboard,
+    },
+
+    ...(isMasterAdmin ? [
+      {
+        title: 'Create Users',
+        url: urls.users,
+        icon: IconUsers,
+      },
+      {
+        title: 'Mutation',
+        url: urls.mutation,
+        icon: IconDatabasePlus,
+      },
+      {
+        title: 'Tasks',
+        url: urls.tasks,
+        icon: IconSubtask,
+      },
+      {
+        title: 'Chats',
+        url: urls.chats,
+        icon: IconMessage,
+      },
+    ] : []),
+
+    ...(isSuperAdmin
+      ? [
+        {
+          title: 'Create Users',
+          url: urls.users,
+          icon: IconUsers,
+        },
+      ]
+      : []),
+
+    ...(isDistrictAdmin
+      ? [
+        {
+          title: 'Create Users',
+          url: urls.users,
+          icon: IconUsers,
+        },
+      ]
+      : []),
+
+    ...(isTehsildar
+      ? [
+        // {
+        //   title: 'Mutation',
+        //   url: urls.mutation,
+        //   icon: IconDatabasePlus,
+        // },
+      ]
+      : []),
+
+    ...(isNaibTehsildar
+      ? [
+        // {
+        //   title: 'Mutation',
+        //   url: urls.mutation,
+        //   icon: IconDatabasePlus,
+        // },
+      ]
+      : []),
+
+    ...(isPatwari
+      ? [
+        {
+          title: 'Mutation',
+          url: urls.mutation,
+          icon: IconDatabasePlus,
+        },
+      ]
+      : []),
+  ]
 
   return {
-    ...baseSidebarData,
+    teams: baseTeams,
     navGroups: [
       {
         title: 'General',
-        items: [
-          {
-            title: 'Dashboard',
-            url: url1,
-            icon: IconLayoutDashboard,
-          },
-          ...(isAdmin
-            ? [
-              {
-                title: 'Create Users',
-                url: url2,
-                icon: IconUsers,
-              },
-              // {
-              //   title: 'View Jamabandi',
-              //   url: url5,
-              //   icon: IconUsers,
-              // },
-            ]
-            : []),
-
-                      ...(isTehsildar
-            ? [
-              {
-                title: 'Mutation',
-                url: url2,
-                icon: IconUsers,
-              },
-              // {
-              //   title: 'View Jamabandi',
-              //   url: url5,
-              //   icon: IconUsers,
-              // },
-            ]
-            : []),
-            
-          // {
-          //   title: 'Tasks',
-          //   url: url3,
-          //   icon: IconChecklist,
-          // },
-          // {
-          //   title: 'Chats',
-          //   url: url4,
-          //   badge: '3',
-          //   icon: IconMessages,
-          // },
-
-        ],
+        items: navItems,
       },
-      // {
-      //   title: 'Pages',
-      //   items: [
-      //     {
-      //       title: 'Auth',
-      //       icon: IconLockAccess,
-      //       items: [
-      //         { title: 'Sign In', url: '/sign-in' },
-      //         { title: 'Sign In (2 Col)', url: '/sign-in-2' },
-      //         { title: 'Sign Up', url: '/sign-up' },
-      //         { title: 'Forgot Password', url: '/forgot-password' },
-      //         { title: 'OTP', url: '/otp' },
-      //       ],
-      //     },
-      //     {
-      //       title: 'Errors',
-      //       icon: IconBug,
-      //       items: [
-      //         { title: 'Unauthorized', url: '/401', icon: IconLock },
-      //         { title: 'Forbidden', url: '/403', icon: IconUserOff },
-      //         { title: 'Not Found', url: '/404', icon: IconError404 },
-      //         { title: 'Internal Server Error', url: '/500', icon: IconServerOff },
-      //         { title: 'Maintenance Error', url: '/503', icon: IconBarrierBlock },
-      //       ],
-      //     },
-      //   ],
-      // },
       {
         title: 'Other',
         items: [

@@ -318,7 +318,7 @@ public class AuthController {
 						roles.add(patwariRole);
 						user.setDistrictId(signUpRequest.getDistrict());
 						user.setTehsilId(signUpRequest.getTehsil());
-						// user.setVillageId(signUpRequest.getVillage());
+						user.setVillageId(signUpRequest.getVillage());
 
 					}
 					default -> {
@@ -454,7 +454,7 @@ public class AuthController {
 								roles.add(naibTehsilRole);
 								user.setDistrictId(signUpRequest.getDistrict());
 								user.setTehsilId(signUpRequest.getTehsil());
-								user.setVillageId(signUpRequest.getVillage());
+								// user.setVillageId(signUpRequest.getVillage());
 							}
 							case "PATWARI" -> {
 								Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)
