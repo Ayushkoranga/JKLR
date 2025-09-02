@@ -5,8 +5,12 @@ import type { AuthType } from "@/context/AuthProvider";
 import { d } from "@/components/utils/crypto";
 
 const RESTRICTED_ROLES = [
-    "ROLE_ADMIN",
-    "ROLE_TEHSILDAR"
+    "ROLE_MASTER_ADMIN",
+    "ROLE_SUPER_ADMIN",
+    "ROLE_DISTRICT_ADMIN",
+    "ROLE_TEHSILDAR",
+    "ROLE_NAIB_TEHSILDAR",
+    "ROLE_PATWARI",
 ];
 
 export function useRoleRedirect() {
@@ -23,7 +27,7 @@ export function useRoleRedirect() {
                 );
                 if (hasRestrictedRole) {
                     // Redirect to previously visited page or fallback
-                    const previousPage = localStorage.getItem("previousPage");
+                    const previousPage = localStorage.getItem("_|_");
                     if (previousPage) {
                         try {
                             const decryptedPreviousPage = await d(previousPage);
@@ -36,6 +40,8 @@ export function useRoleRedirect() {
                         navigate("/default", { replace: true });
                     }
                 }
+            } else {
+                localStorage.removeItem("_|_");
             }
         };
         redirectToPreviousPage();

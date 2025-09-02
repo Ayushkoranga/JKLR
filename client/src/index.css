@@ -248,3 +248,19 @@ html {
 .react-select__indicator-separator {
   display: none;
 }
+
+/* For Captcha Background */
+
+.bg-line-pattern {
+  background-image: repeating-linear-gradient(
+    45deg,
+    #e0e0e0 0,
+    #e0e0e0 2px,
+    #f9f9f9 2px,
+    #f9f9f9 10px
+  );
+}
+
+.dark .bg-line-pattern {
+  background-color: white; /* Background white for dark mode */
+}

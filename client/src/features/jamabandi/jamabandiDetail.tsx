@@ -71,6 +71,9 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const { auth } = useAuth() as { auth: AuthType };
     const roles = auth?.roles ?? [];
     const isTehsildar = roles.includes("ROLE_TEHSILDAR");
+    const isPatwari = roles.includes("ROLE_PATWARI");
+    const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
+
 
     // ---- API Fetchers
     const fetchDetail = useCallback(async () => {
@@ -78,10 +81,10 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
             const param = {
                 khasraId: record.id,
-             //   soilTypeId: record.soil_typ_id
+                //   soilTypeId: record.soil_typ_id
             }
 
-            console.log("dd dd  ", param)
+            //  console.log("dd dd  ", param)
             const response = await axiosPrivate.post("/api/v1/get-jamabandi-by-khasra", await e({ param }));
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
@@ -94,8 +97,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setkhataId(result.khata.kh_khata_id)
                 setKhasraNo(result.khasra.khasra_no || "");
                 setKhataNo(result.khata.khata_no || "");
-               //   setAreaKanal(result.soilType[0].area_kanal?.toString() || "");
-              //  setAreaMarla(result.soilType[0].area_marla?.toString() || "");
+                //   setAreaKanal(result.soilType[0].area_kanal?.toString() || "");
+                //  setAreaMarla(result.soilType[0].area_marla?.toString() || "");
                 setOwnerStr(result.khewat.owner_str || "");
                 setKastStr(result.khata.kast_str || "");
                 setRemark(result.remark || "");
@@ -120,7 +123,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     }, [record.id]);
 
     useEffect(() => {
-        // Fetch soil + mutation only once (cached)
+        console.log(record.status)
         const fetchOptions = async () => {
             try {
                 const soilRes = await axiosPrivate.post("/api/v1/get-soil-type");
@@ -171,8 +174,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 khewatNo,
                 khasraNo,
                 khataNo,
-               // areaKanal,
-              //  areaMarla,
+                // areaKanal,
+                //  areaMarla,
                 ownerStr,
                 kastStr,
                 remark,
@@ -182,7 +185,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 action,
             };
 
-            console.log(payload)
+            //    console.log(payload)
             try {
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
                 if (res?.status === 200) {
@@ -305,9 +308,16 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                         <Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        {record.status !== "Approved" && record.status !== "Rejected" && isTehsildar && (
-                            <DropdownMenuItem onClick={() => handleOpen("Details")}>View Detail</DropdownMenuItem>
-                        )}
+                        {(
+                            (isPatwari && ["Jamabandi_Clarification_Required", null, "", undefined].includes(record.status)) ||
+                            (isNaibTehsildar && ["Jamabandi_Edited"].includes(record.status)) || 
+                             (isTehsildar && ["Jamabandi_Verified"].includes(record.status))
+                        ) && (
+                                <DropdownMenuItem onClick={() => handleOpen("Details")}>
+                                    View Detail
+                                </DropdownMenuItem>
+                            )}
+
                         <DropdownMenuItem onClick={() => handleOpen("History")}>History</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -535,14 +545,28 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
                             {/* Action Buttons */}
                             <div className="flex gap-2 col-span-2 justify-center mt-4">
-                                <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Approved")}>
-                                    Approve
-                                </Button>
-                                <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Rejected")}>
-                                    Reject
-                                </Button>
-                                {(jamabandiStatus === "" || jamabandiStatus == null) && (
-                                    <Button type="button" onClick={isEditable ? () => handleSave("Updated") : handleEditClick}>
+                                {isTehsildar &&
+                                    <div>
+                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Jamabandi_Approved")}>
+                                            Approve
+                                        </Button>
+                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Jamabandi_Rejected")}>
+                                            Reject
+                                        </Button>
+                                    </div>
+                                }
+                                {isNaibTehsildar &&
+                                    <div>
+                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Jamabandi_Verified")}>
+                                            Verify
+                                        </Button>
+                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Jamabandi_Clarification_Required")}>
+                                            Seek Clarification
+                                        </Button>
+                                    </div>
+                                }
+                                {(jamabandiStatus === "" || jamabandiStatus == null) && isPatwari && (
+                                    <Button type="button" onClick={isEditable ? () => handleSave("Jamabandi_Edited") : handleEditClick}>
                                         {isEditable ? "Save" : "Edit"}
                                     </Button>
                                 )}

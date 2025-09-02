@@ -4,18 +4,25 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.Date;
+
+import org.bisag.JKRevenue.common.GenerateId;
+import org.bisag.JKRevenue.models.enums.MutationStatus;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@Builder
+@GenerateId(prefix = "DI000000", idField = "khasraId", idDb = "khasra_id", table = "jm_khasra_detail")
+@EntityListeners(org.bisag.JKRevenue.common.EntityIdListener.class)
 @Table(name = "jm_khasra_detail")
 public class JmKhasraDetail {
 
     @Id
-    @Column(name = "khasra_id", nullable = false, length = 15)
+    @Column(name = "khasra_id", nullable = false, length = 15, unique = true)
     private String khasraId;
 
     @Column(name = "khewat_id", length = 15)
@@ -43,12 +50,14 @@ public class JmKhasraDetail {
     @Column(name = "min_khasra", length = 1)
     private String minKhasra;
 
+    @CreationTimestamp
     @Column(name = "create_date", columnDefinition = "TIMESTAMP WITHOUT TIME ZONE")
     private Date createDate;
 
     @Column(name = "create_by", length = 10)
     private String createBy;
 
+    @UpdateTimestamp
     @Column(name = "update_date", columnDefinition = "TIMESTAMP WITHOUT TIME ZONE")
     private Date updateDate;
 

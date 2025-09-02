@@ -27,7 +27,7 @@ import type { AuthType } from '@/context/AuthProvider'
 export function getSidebarData(): SidebarData {
   const { auth } = useAuth() as { auth: AuthType }
   const roles = auth?.roles ?? []
-  const isAdmin = roles.includes('ROLE_ADMIN')
+  const isAdmin = roles.includes('ROLE_SUPER_ADMIN')
   const isTehsildar = roles.includes('ROLE_TEHSILDAR')
   
 const baseSidebarData: Omit<SidebarData, 'navGroups'> = {

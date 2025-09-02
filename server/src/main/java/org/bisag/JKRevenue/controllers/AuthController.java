@@ -188,11 +188,13 @@ public class AuthController {
 		}
 
 		// if (userRepository.existsByEmail(signUpRequest.getEmail())) {
-		// 	return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
+		// return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is
+		// already in use!"));
 		// }
 
 		// if (userRepository.existsByMobile(signUpRequest.getMobile())) {
-		// 	return ResponseEntity.badRequest().body(new MessageResponse("Error: Mobile is already in use!"));
+		// return ResponseEntity.badRequest().body(new MessageResponse("Error: Mobile is
+		// already in use!"));
 		// }
 
 		ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
@@ -201,6 +203,7 @@ public class AuthController {
 		User user = new User();
 		user.setUsername(signUpRequest.getUsername());
 		user.setEmail(signUpRequest.getEmail());
+		user.setMaskedEmail(signUpRequest.getMaskedEmail());
 
 		// Newly added fields - 02/05/2025
 		user.setFirstname(signUpRequest.getFirstname());
@@ -208,8 +211,6 @@ public class AuthController {
 		user.setLastname(signUpRequest.getLastname());
 		user.setMobile(signUpRequest.getMobile());
 		user.setPassword(encoder.encode(signUpRequest.getPassword()));
-
-
 
 		String defaultImageDir = mediaPath + File.separator + signUpRequest.getMobile() + File.separator
 				+ "ProfileImages";
@@ -242,18 +243,41 @@ public class AuthController {
 		} else {
 			strRoles.forEach(role -> {
 				switch (role) {
-					case "admin" -> {
-						Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN)
+					case "MASTER_ADMIN" -> {
+						Role masterAdminRole = roleRepository.findByName(ERole.ROLE_MASTER_ADMIN)
 								.orElse(null);
 
-						if (adminRole == null) {
-							adminRole = new Role();
-							adminRole.setName(ERole.ROLE_ADMIN);
-							roleRepository.save(adminRole);
+						if (masterAdminRole == null) {
+							masterAdminRole = new Role();
+							masterAdminRole.setName(ERole.ROLE_MASTER_ADMIN);
+							roleRepository.save(masterAdminRole);
 						}
-						roles.add(adminRole);
+						roles.add(masterAdminRole);
 					}
-					case "Tehsildar" -> {
+					case "SUPER_ADMIN" -> {
+						Role superAdminRole = roleRepository.findByName(ERole.ROLE_SUPER_ADMIN)
+								.orElse(null);
+
+						if (superAdminRole == null) {
+							superAdminRole = new Role();
+							superAdminRole.setName(ERole.ROLE_SUPER_ADMIN);
+							roleRepository.save(superAdminRole);
+						}
+						roles.add(superAdminRole);
+					}
+					case "DISTRICT_ADMIN" -> {
+						Role districtAdminRole = roleRepository.findByName(ERole.ROLE_DISTRICT_ADMIN)
+								.orElse(null);
+
+						if (districtAdminRole == null) {
+							districtAdminRole = new Role();
+							districtAdminRole.setName(ERole.ROLE_DISTRICT_ADMIN);
+							roleRepository.save(districtAdminRole);
+						}
+						roles.add(districtAdminRole);
+						user.setDistrictId(signUpRequest.getDistrict());
+					}
+					case "TEHSILDAR" -> {
 						Role tehsilRole = roleRepository.findByName(ERole.ROLE_TEHSILDAR)
 								.orElse(null);
 
@@ -267,8 +291,23 @@ public class AuthController {
 						user.setTehsilId(signUpRequest.getTehsil());
 
 					}
-					case "Patwari" -> {
-							Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)
+					case "NAIB_TEHSILDAR" -> {
+						Role naibTehsilRole = roleRepository.findByName(ERole.ROLE_NAIB_TEHSILDAR)
+								.orElse(null);
+
+						if (naibTehsilRole == null) {
+							naibTehsilRole = new Role();
+							naibTehsilRole.setName(ERole.ROLE_NAIB_TEHSILDAR);
+							roleRepository.save(naibTehsilRole);
+						}
+						roles.add(naibTehsilRole);
+						user.setDistrictId(signUpRequest.getDistrict());
+						user.setTehsilId(signUpRequest.getTehsil());
+						// user.setVillageId(signUpRequest.getVillage());
+
+					}
+					case "PATWARI" -> {
+						Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)
 								.orElse(null);
 
 						if (patwariRole == null) {
@@ -279,7 +318,8 @@ public class AuthController {
 						roles.add(patwariRole);
 						user.setDistrictId(signUpRequest.getDistrict());
 						user.setTehsilId(signUpRequest.getTehsil());
-						user.setVillageId(signUpRequest.getVillage());
+					    user.setVillageId(signUpRequest.getVillage());
+
 					}
 					default -> {
 						Role userRole = roleRepository.findByName(ERole.ROLE_USER)
@@ -312,19 +352,18 @@ public class AuthController {
 		for (SignupRequest signUpRequest : signUpRequests) {
 			try {
 
-				
 				// Email / Mobile duplicate checks
 				if (userRepository.existsByUsername(signUpRequest.getUsername())) {
 					errors.add("Username is already in use: " + signUpRequest.getUsername());
 					continue;
 				}
 				// if (userRepository.existsByEmail(signUpRequest.getEmail())) {
-				// 	errors.add("Email already in use: " + signUpRequest.getEmail());
-				// 	continue;
+				// errors.add("Email already in use: " + signUpRequest.getEmail());
+				// continue;
 				// }
 				// if (userRepository.existsByMobile(signUpRequest.getMobile())) {
-				// 	errors.add("Mobile already in use: " + signUpRequest.getMobile());
-				// 	continue;
+				// errors.add("Mobile already in use: " + signUpRequest.getMobile());
+				// continue;
 				// }
 
 				// Default profile image
@@ -344,6 +383,7 @@ public class AuthController {
 				User user = new User();
 				user.setUsername(signUpRequest.getUsername());
 				user.setEmail(signUpRequest.getEmail());
+				user.setMaskedEmail(signUpRequest.getMaskedEmail());
 				user.setFirstname(signUpRequest.getFirstname());
 				user.setLastname(signUpRequest.getLastname());
 				user.setMobile(signUpRequest.getMobile());
@@ -365,16 +405,35 @@ public class AuthController {
 				} else {
 					for (String role : strRoles) {
 						switch (role) {
-							case "admin" -> {
-								Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN)
+							case "MASTER_ADMIN" -> {
+								Role masterAdminRole = roleRepository.findByName(ERole.ROLE_MASTER_ADMIN)
 										.orElseGet(() -> {
 											Role r = new Role();
-											r.setName(ERole.ROLE_ADMIN);
+											r.setName(ERole.ROLE_MASTER_ADMIN);
 											return roleRepository.save(r);
 										});
-								roles.add(adminRole);
+								roles.add(masterAdminRole);
 							}
-							case "Tehsildar" -> {
+							case "SUPER_ADMIN" -> {
+								Role superAdminRole = roleRepository.findByName(ERole.ROLE_SUPER_ADMIN)
+										.orElseGet(() -> {
+											Role r = new Role();
+											r.setName(ERole.ROLE_SUPER_ADMIN);
+											return roleRepository.save(r);
+										});
+								roles.add(superAdminRole);
+							}
+							case "DISTRICT_ADMIN" -> {
+								Role districtAdminRole = roleRepository.findByName(ERole.ROLE_DISTRICT_ADMIN)
+										.orElseGet(() -> {
+											Role r = new Role();
+											r.setName(ERole.ROLE_DISTRICT_ADMIN);
+											return roleRepository.save(r);
+										});
+								roles.add(districtAdminRole);
+								user.setDistrictId(signUpRequest.getDistrict());
+							}
+							case "TEHSILDAR" -> {
 								Role tehsilRole = roleRepository.findByName(ERole.ROLE_TEHSILDAR)
 										.orElseGet(() -> {
 											Role r = new Role();
@@ -384,6 +443,30 @@ public class AuthController {
 								roles.add(tehsilRole);
 								user.setDistrictId(signUpRequest.getDistrict());
 								user.setTehsilId(signUpRequest.getTehsil());
+							}
+							case "NAIB_TEHSILDAR" -> {
+								Role naibTehsilRole = roleRepository.findByName(ERole.ROLE_NAIB_TEHSILDAR)
+										.orElseGet(() -> {
+											Role r = new Role();
+											r.setName(ERole.ROLE_NAIB_TEHSILDAR);
+											return roleRepository.save(r);
+										});
+								roles.add(naibTehsilRole);
+								user.setDistrictId(signUpRequest.getDistrict());
+								user.setTehsilId(signUpRequest.getTehsil());
+							//	user.setVillageId(signUpRequest.getVillage());
+							}
+							case "PATWARI" -> {
+								Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)
+										.orElseGet(() -> {
+											Role r = new Role();
+											r.setName(ERole.ROLE_PATWARI);
+											return roleRepository.save(r);
+										});
+								roles.add(patwariRole);
+								user.setDistrictId(signUpRequest.getDistrict());
+								user.setTehsilId(signUpRequest.getTehsil());
+								user.setVillageId(signUpRequest.getVillage());
 							}
 							default -> {
 								Role userRole = roleRepository.findByName(ERole.ROLE_USER)

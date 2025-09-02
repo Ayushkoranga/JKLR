@@ -12,7 +12,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "jk_backlog_mutation")
+@Table(name = "jm_backlog_mutation")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -65,6 +65,9 @@ public class BacklogMutation {
     @Column(name = "mutation_type", nullable = false)
     private String mutationType;
 
+    @Column(name = "mutdtl_id", nullable = false, length = 20)
+    private String mutDtlId;
+
     @Column(name = "mutation_date", nullable = false)
     private LocalDate mutationDate;
 
@@ -80,11 +83,17 @@ public class BacklogMutation {
     @Column(name = "area_marla", precision = 38, scale = 2)
     private BigDecimal areaMarla;
 
+    @Column(name = "area_sqft", precision = 38, scale = 0)
+    private BigDecimal areaSqft;
+
     @Column(name = "patwari_name")
     private String patwariName;
 
     @Column(name = "soil_type")
     private String soilType;
+
+    @Column(name = "soil_id", nullable = false, length = 20)
+    private String soilId;
 
     @Column(name = "district_id", nullable = false)
     private Long districtId;

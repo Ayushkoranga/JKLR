@@ -14,6 +14,8 @@ public class SignupRequest {
 
     private String email;
 
+    private String maskedEmail;
+
     private String password;
 
     @NotBlank

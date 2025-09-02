@@ -33,7 +33,7 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
                     bkmut.area_marla,
                     bkmut.patwari_name,
                     bkmut.soil_type
-                FROM jk_backlog_mutation bkmut
+                FROM jm_backlog_mutation bkmut
                 LEFT JOIN jk_district jkd ON bkmut.district_id = jkd.dist_id
                 LEFT JOIN jk_tehsil jkt ON bkmut.tehsil_id = jkt.teh_id
                 LEFT JOIN jk_village jkv ON bkmut.village_id = jkv.vill_id

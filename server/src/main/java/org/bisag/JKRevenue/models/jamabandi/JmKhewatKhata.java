@@ -1,21 +1,30 @@
 package org.bisag.JKRevenue.models.jamabandi;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 
+import org.bisag.JKRevenue.common.GenerateId;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@GenerateId(prefix = "SR0000000", idField = "khKhataId", idDb = "kh_khata_id", table = "jm_khewat_khata")
+@EntityListeners(org.bisag.JKRevenue.common.EntityIdListener.class)
 @Table(name = "jm_khewat_khata")
+@Builder
 public class JmKhewatKhata {
 
     @Id
-    @Column(name = "kh_khata_id", length = 15, nullable = false)
+    @Column(name = "kh_khata_id", length = 15, nullable = false, unique = true)
     private String khKhataId;
 
     @Column(name = "khewat_id", length = 15)
@@ -48,12 +57,14 @@ public class JmKhewatKhata {
     @Column(name = "create_by", length = 10)
     private String createBy;
 
+    @CreationTimestamp
     @Column(name = "create_date")
     private Timestamp createDate;
 
     @Column(name = "update_by", length = 10)
     private String updateBy;
 
+    @UpdateTimestamp
     @Column(name = "update_date")
     private Timestamp updateDate;
 

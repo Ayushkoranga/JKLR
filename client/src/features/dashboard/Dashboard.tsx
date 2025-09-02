@@ -94,15 +94,15 @@ function addSummaryRows(data: any[]) {
         0
       );
 
-      const total_kanal_combined = sumKanal + Math.floor(sumMarla / 20);
-      const total_marla_combined = sumMarla % 20;
+      // const total_kanal_combined = sumKanal + Math.floor(sumMarla / 20);
+      // const total_marla_combined = sumMarla % 20;
 
       // insert summary row
       result.push({
         isSummary: true,
         khewat_no: row.khewat_no,
-        area_kanal: total_kanal_combined,
-        area_marla: total_marla_combined,
+        area_kanal: sumKanal,
+        area_marla: sumMarla,
       });
 
       currentGroup = [];
@@ -114,23 +114,23 @@ function addSummaryRows(data: any[]) {
 }
 
 const Dashboard = () => {
-    type District = {
-        distId: number;
-        distNameE: string;
-        distNameU: string;
-    };
+  type District = {
+    distId: number;
+    distNameE: string;
+    distNameU: string;
+  };
 
-    type Tehsil = {
-        tehId: number;
-        tehNameE: string;
-        tehNameU: string;
-    };
+  type Tehsil = {
+    tehId: number;
+    tehNameE: string;
+    tehNameU: string;
+  };
 
-    type village = {
-        villId: number;
-        villNameE: string;
-        villNameU: string;
-    };
+  type village = {
+    villId: number;
+    villNameE: string;
+    villNameU: string;
+  };
 
   const [districts, setDistricts] = useState<District[]>([]); // list from API
   const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
@@ -150,6 +150,9 @@ const Dashboard = () => {
   const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
   const isTehsildar = roles.includes("ROLE_TEHSILDAR");
+  const isPatwari = roles.includes("ROLE_PATWARI");
+  const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
+
 
   const [counts, setCounts] = useState({
     total_count: 0,
@@ -251,7 +254,8 @@ const Dashboard = () => {
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
         // console.log(result)
-        if (result.roles[0].name == "ROLE_TEHSILDAR") {
+        if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
+          result.roles[0].name.includes(role))) {
           const districtId = result.districtId?.toString() || "";
           const tehsilId = result.tehsilId?.toString() || "";
 
@@ -260,6 +264,19 @@ const Dashboard = () => {
           fetchDistricts();
           fetchTehsil(districtId);
           fetchVillages(tehsilId);
+        } else if (result.roles[0].name == "ROLE_PATWARI") {
+
+          const districtId = result.districtId?.toString() || "";
+          const tehsilId = result.tehsilId?.toString() || "";
+          const villId = result.villageId?.toString() || "";
+
+          setSelectedDistrict(districtId);
+          setSelectedTehsils(tehsilId);
+          setSelectedVillages(villId);
+          fetchDistricts();
+          fetchTehsil(districtId);
+          fetchVillages(tehsilId);
+
         }
       }
     } catch (error) {
@@ -307,7 +324,7 @@ const Dashboard = () => {
         setTotal(res.total);
       });
     }
-  }, [pageIndex, pageSize, sorting, filters, globalFilter]);
+  }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage]);
 
   return (
     <section>
@@ -467,7 +484,7 @@ const Dashboard = () => {
                             setSelectedDistrict(value);
                             fetchTehsil(value);
                           }}
-                          disabled={isTehsildar}
+                          disabled={isTehsildar || isPatwari || isNaibTehsildar}
                         >
                           <SelectTrigger className="w-full sm:w-48">
                             <SelectValue placeholder="Select District" />
@@ -492,7 +509,7 @@ const Dashboard = () => {
                             setSelectedVillages("");
                             fetchVillages(value);
                           }}
-                          disabled={isTehsildar}
+                          disabled={isTehsildar || isPatwari || isNaibTehsildar}
                         >
                           <SelectTrigger className="w-full sm:w-48">
                             <SelectValue placeholder="Select Tehsil" />
@@ -519,6 +536,7 @@ const Dashboard = () => {
                               village: value,
                             }));
 
+
                             setFilters((oldFilters) => {
                               const currentFilters = Array.isArray(oldFilters)
                                 ? oldFilters
@@ -532,6 +550,7 @@ const Dashboard = () => {
                               ];
                             });
                           }}
+                          disabled={isPatwari}
                         >
                           <SelectTrigger className="w-full sm:w-48">
                             <SelectValue placeholder="Select Village" />

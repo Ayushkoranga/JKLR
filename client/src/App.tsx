@@ -20,8 +20,13 @@ import Settings from "./features/settings/Settings";
 import Mutation from "@/features/mutation/page/Mutation";
 
 const ROLES = {
-  ADMIN: "ROLE_ADMIN",
+  MASTER_ADMIN: "ROLE_MASTER_ADMIN",
+  SUPER_ADMIN: "ROLE_SUPER_ADMIN",
+  DISTRICT_ADMIN: "ROLE_DISTRICT_ADMIN",
   TEHSILDAR: "ROLE_TEHSILDAR",
+  NAIB_TEHSILDAR: "ROLE_NAIB_TEHSILDAR",
+  PATWARI: "ROLE_PATWARI"
+  
 };
 
 function App() {
@@ -41,7 +46,7 @@ function App() {
             <Route element={<Sidebar />}>
 
               {/* Admin routes */}
-              <Route element={<RequireAuth allowedRoles={[ROLES.ADMIN]} />}>
+              <Route element={<RequireAuth allowedRoles={[ROLES.SUPER_ADMIN]} />}>
                 <Route path="admin" element={<Dashboard />} />
                 <Route path="admin/tasks" element={<AdminTasks />} />
                 <Route path="admin/chats" element={<Chats />} />
@@ -55,11 +60,23 @@ function App() {
                 <Route path="tehsildar/mutation" element={<Mutation />} />
               </Route>
 
+               {/*Naib Tehsildar routes */}
+              <Route element={<RequireAuth allowedRoles={[ROLES.NAIB_TEHSILDAR]} />}>
+                <Route path="naib_tehsildar" element={<Dashboard />} />
+                {/* <Route path="tehsildar/mutation" element={<Mutation />} /> */}
+              </Route>
+
+                {/* Patwari routes */}
+              <Route element={<RequireAuth allowedRoles={[ROLES.PATWARI]} />}>
+                <Route path="patwari" element={<Dashboard />} />
+                {/* <Route path="patwari/mutation" element={<Mutation />} /> */}
+              </Route>
+
               {/* Common routes */}
               <Route
                 element={
                   <RequireAuth
-                    allowedRoles={[ROLES.ADMIN, ROLES.TEHSILDAR]}
+                    allowedRoles={[ROLES.SUPER_ADMIN, ROLES.TEHSILDAR]}
                   />
                 }
               >

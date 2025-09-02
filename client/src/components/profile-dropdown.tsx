@@ -32,7 +32,7 @@ export function ProfileDropdown() {
           <Avatar className="h-8 w-8">
             <AvatarImage src={`${import.meta.env.VITE_APP_API_BASE_URL}/files/load-file-by-path?path=${auth?.profileImage}`} alt={auth?.email} />
             <AvatarFallback>
-              <img src="/male_profile.jpg" />
+              <img src={import.meta.env.VITE_BASE + `/male_profile.jpg`} />
             </AvatarFallback>
           </Avatar>
         </Button>

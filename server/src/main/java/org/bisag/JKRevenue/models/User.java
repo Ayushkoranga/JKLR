@@ -75,6 +75,12 @@ public class User {
 
 	@NotBlank
 	@Size(max = 50)
+	@Email(message = "Masked Email should be valid")
+	@Column(nullable = false)
+	private String maskedEmail;
+
+	@NotBlank
+	@Size(max = 50)
 	@Column(unique = true, nullable = false)
 	private String username;
 
@@ -117,6 +123,9 @@ public class User {
 	@Column(nullable = false)
 	private Boolean emailverified = false;
 
+	@Column(nullable = false)
+	private Boolean mobileVerified = false;
+
 	@Enumerated(EnumType.STRING)
 	@Column(length = 2, nullable = false)
 	private Locale locale;
@@ -141,5 +150,8 @@ public class User {
 		if (this.locale == null) {
 			this.locale = Locale.EN;
 		}
+
+		this.maskedEmail = this.maskedEmail != null ? this.maskedEmail : this.email.trim().toLowerCase();
+
 	}
 }

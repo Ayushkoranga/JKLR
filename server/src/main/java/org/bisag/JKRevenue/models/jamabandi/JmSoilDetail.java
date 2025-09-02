@@ -2,15 +2,21 @@ package org.bisag.JKRevenue.models.jamabandi;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+import org.bisag.JKRevenue.common.GenerateId;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@Builder
+@GenerateId(prefix = "DI000000", idField = "soilId", idDb = "soil_id", table = "jm_soil_detail")
+@EntityListeners(org.bisag.JKRevenue.common.EntityIdListener.class)
 @Table(name = "jm_soil_detail")
 public class JmSoilDetail {
 
@@ -37,4 +43,3 @@ public class JmSoilDetail {
     private BigDecimal areaSqft = BigDecimal.ZERO;
 
 }
-

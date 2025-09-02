@@ -183,8 +183,48 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
         header: "Cultivator Name", // Second-level group
         columns: [
           {
-            accessorKey: "kast_str",
+            id: "Cultivator",
             header: "",
+               cell: ({ row, table }) => {
+              const allRows = table.getRowModel().rows;
+              const currentIndex = row.index;
+              const currentValue = row.original.kast_str;
+
+              // count how many consecutive rows share the same owner_str
+              let rowSpan = 1;
+              for (let i = currentIndex + 1; i < allRows.length; i++) {
+                if (allRows[i].original.kast_str === currentValue) {
+                  rowSpan++;
+                } else {
+                  break;
+                }
+              }
+
+              // skip rendering if previous row already has same owner_str
+              if (
+                currentIndex > 0 &&
+                allRows[currentIndex - 1].original.kast_str === currentValue
+              ) {
+                return null; // don't render <td>
+              }
+
+              // render once with rowspan
+
+              return (
+                <div
+                  className="px-2 py-1 text-left align-middle"
+                  style={{ gridRow: `span ${rowSpan}` }}
+                >
+                  <div
+                    className={
+                      row.original.isSummary ? "font-bold text-blue-600" : ""
+                    }
+                  >
+                    {currentValue}
+                  </div>
+                </div>
+              );
+            },
           },
         ],
       },
@@ -268,8 +308,48 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
         header: "Khata No", // Second-level group
         columns: [
           {
-            accessorKey: "khata_no",
+            id: "Khata No",
             header: "",
+                  cell: ({ row, table }) => {
+              const allRows = table.getRowModel().rows;
+              const currentIndex = row.index;
+              const currentValue = row.original.khata_no;
+
+              // count how many consecutive rows share the same owner_str
+              let rowSpan = 1;
+              for (let i = currentIndex + 1; i < allRows.length; i++) {
+                if (allRows[i].original.khata_no === currentValue) {
+                  rowSpan++;
+                } else {
+                  break;
+                }
+              }
+
+              // skip rendering if previous row already has same owner_str
+              if (
+                currentIndex > 0 &&
+                allRows[currentIndex - 1].original.khata_no === currentValue
+              ) {
+                return null; // don't render <td>
+              }
+
+              // render once with rowspan
+
+              return (
+                <div
+                  className="px-2 py-1 text-left align-middle"
+                  style={{ gridRow: `span ${rowSpan}` }}
+                >
+                  <div
+                    className={
+                      row.original.isSummary ? "font-bold text-blue-600" : ""
+                    }
+                  >
+                    {currentValue}
+                  </div>
+                </div>
+              );
+            },
           },
         ],
       },
