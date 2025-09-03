@@ -26,8 +26,56 @@ const ROLES = {
   TEHSILDAR: "ROLE_TEHSILDAR",
   NAIB_TEHSILDAR: "ROLE_NAIB_TEHSILDAR",
   PATWARI: "ROLE_PATWARI"
-  
 };
+
+const roleRoutes = [
+  {
+    role: ROLES.MASTER_ADMIN,
+    basePath: "masterAdmin",
+    routes: [
+      { path: "", element: <Dashboard /> },
+      { path: "users", element: <UsersData /> },
+      { path: "mutation", element: <Mutation /> },
+      { path: "tasks", element: <AdminTasks /> },
+      { path: "chats", element: <Chats /> },
+    ],
+  },
+  {
+    role: ROLES.SUPER_ADMIN,
+    basePath: "superAdmin",
+    routes: [
+      { path: "", element: <Dashboard /> },
+      { path: "users", element: <UsersData /> },
+    ],
+  },
+  {
+    role: ROLES.DISTRICT_ADMIN,
+    basePath: "districtAdmin",
+    routes: [
+      { path: "", element: <Dashboard /> },
+      { path: "users", element: <UsersData /> },
+    ],
+  },
+  {
+    role: ROLES.TEHSILDAR,
+    basePath: "tehsildar",
+    routes: [{ path: "", element: <Dashboard /> }],
+
+  },
+  {
+    role: ROLES.NAIB_TEHSILDAR,
+    basePath: "naibTehsildar",
+    routes: [{ path: "", element: <Dashboard /> }],
+  },
+  {
+    role: ROLES.PATWARI,
+    basePath: "patwari",
+    routes: [
+      { path: "", element: <Dashboard /> },
+      { path: "mutation", element: <Mutation /> },
+    ],
+  },
+];
 
 function App() {
   return (
@@ -42,41 +90,29 @@ function App() {
               <Route path="/register" element={<Register />} />
             </Route>
 
-            {/* private/protected routes */}
+            {/* Protected routes inside Sidebar */}
             <Route element={<Sidebar />}>
+              {/* Role-based routes */}
+              {roleRoutes.map(({ role, basePath, routes }) => (
+                <Route
+                  key={role}
+                  element={<RequireAuth allowedRoles={[role]} />}
+                >
+                  {routes.map(({ path, element }) => (
+                    <Route
+                      key={path}
+                      path={`${basePath}/${path}`}
+                      element={element}
+                    />
+                  ))}
+                </Route>
+              ))}
 
-              {/* Admin routes */}
-              <Route element={<RequireAuth allowedRoles={[ROLES.SUPER_ADMIN]} />}>
-                <Route path="admin" element={<Dashboard />} />
-                <Route path="admin/tasks" element={<AdminTasks />} />
-                <Route path="admin/chats" element={<Chats />} />
-                <Route path="admin/users" element={<UsersData />} />
-                <Route path="admin/jamabandi" element={<Jamabandi />} />
-              </Route>
-
-              {/* Tehsildar routes */}
-              <Route element={<RequireAuth allowedRoles={[ROLES.TEHSILDAR]} />}>
-                <Route path="tehsildar" element={<Dashboard />} />
-                <Route path="tehsildar/mutation" element={<Mutation />} />
-              </Route>
-
-               {/*Naib Tehsildar routes */}
-              <Route element={<RequireAuth allowedRoles={[ROLES.NAIB_TEHSILDAR]} />}>
-                <Route path="naib_tehsildar" element={<Dashboard />} />
-                {/* <Route path="tehsildar/mutation" element={<Mutation />} /> */}
-              </Route>
-
-                {/* Patwari routes */}
-              <Route element={<RequireAuth allowedRoles={[ROLES.PATWARI]} />}>
-                <Route path="patwari" element={<Dashboard />} />
-                {/* <Route path="patwari/mutation" element={<Mutation />} /> */}
-              </Route>
-
-              {/* Common routes */}
+              {/* Common authenticated settings routes */}
               <Route
                 element={
                   <RequireAuth
-                    allowedRoles={[ROLES.SUPER_ADMIN, ROLES.TEHSILDAR]}
+                    allowedRoles={Object.values(ROLES)}
                   />
                 }
               >
@@ -91,7 +127,8 @@ function App() {
               </Route>
             </Route>
           </Route>
-          {/* catch all */}
+
+          {/* Catch-all */}
           <Route path="*" element={<Missing />} />
         </Route>
       </Routes>

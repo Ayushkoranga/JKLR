@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Entity
 @Builder
-@GenerateId(prefix = "DI0000000", idField = "mutdtlId", idDb = "mutdtl_id", table = "jm_mutation_detail")
+@GenerateId(prefix = "DI000000", idField = "mutdtlId", idDb = "mutdtl_id", table = "jm_mutation_detail")
 @EntityListeners(org.bisag.JKRevenue.common.EntityIdListener.class)
 @Table(name = "jm_mutation_detail")
 public class JmMutationDetail {

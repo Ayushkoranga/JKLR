@@ -147,7 +147,7 @@ export default function BacklogMutationForm({
                 setSoilType(JSON.parse(await d(soilRes.data)));
             // console.log(JSON.parse(await d(soilRes.data)));
             if (mutRes?.status === 200) setMutType(JSON.parse(await d(mutRes.data)));
-            console.log(JSON.parse(await d(mutRes.data)));
+            // console.log(JSON.parse(await d(mutRes.data)));
         } catch (err) {
             console.error("Options fetch failed", err);
         }
@@ -191,7 +191,7 @@ export default function BacklogMutationForm({
             data["soil_type_id"] = selectedSoilType.id.toString();
 
             // Simulate API call (replace with real fetch/axios call)
-            console.log("Submitted Data:", data);
+            // console.log("Submitted Data:", data);
 
             try {
                 const res = await axiosPrivate.post(

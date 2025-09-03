@@ -107,7 +107,8 @@ const Mutation = () => {
 
     const { auth } = useAuth() as { auth: AuthType };
     const roles = auth?.roles ?? [];
-    const isTehsildar = roles.includes("ROLE_TEHSILDAR");
+    const isPatwari = roles.includes("ROLE_PATWARI");
+    const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
 
     const [counts, setCounts] = useState({
         total_count: 0,
@@ -200,15 +201,24 @@ const Mutation = () => {
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
                 // console.log(result)
-                if (result.roles[0].name == "ROLE_TEHSILDAR") {
+                if (result.roles[0].name == "ROLE_PATWARI") {
                     const districtId = result.districtId?.toString() || "";
                     const tehsilId = result.tehsilId?.toString() || "";
+                    const villId = result.villageId?.toString() || "";
+
+                    setSelectedData((prev) => ({
+                        ...prev,
+                        village: villId,
+                    }));
 
                     setSelectedDistrict(districtId);
                     setSelectedTehsils(tehsilId);
+                    setSelectedVillages(villId);
                     fetchDistricts();
                     fetchTehsil(districtId);
                     fetchVillages(tehsilId);
+                } else if (isMasterAdmin) {
+                    fetchDistricts();
                 }
             }
         } catch (error) {
@@ -263,7 +273,7 @@ const Mutation = () => {
         if (selectedVillage) {
             fetchMutationData();
         }
-    }, [pageIndex, pageSize, sorting, filters, globalFilter]);
+    }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage]);
 
     return (
         <section>
@@ -423,8 +433,9 @@ const Mutation = () => {
                                                     onChange={(option) => {
                                                         if (!option) return;
                                                         setSelectedDistrict(option.value.toString());
+                                                        if (isMasterAdmin) { fetchTehsil(option.value.toString()) }
                                                     }}
-                                                    isDisabled={isTehsildar}
+                                                    isDisabled={isPatwari}
                                                     placeholder="Select District"
                                                     className="w-full sm:w-48 text-sm"
                                                     classNamePrefix="react-select"
@@ -452,7 +463,7 @@ const Mutation = () => {
                                                         setSelectedVillages("");
                                                         fetchVillages(option.value.toString());
                                                     }}
-                                                    isDisabled={isTehsildar}
+                                                    isDisabled={isPatwari}
                                                     placeholder="Select Tehsil"
                                                     className="w-full sm:w-48 text-sm"
                                                     classNamePrefix="react-select"
@@ -488,7 +499,7 @@ const Mutation = () => {
                                                             return [...withoutVillage, { id: "village", value: option.value.toString() }];
                                                         });
                                                     }}
-                                                    // isDisabled={isTehsildar}
+                                                    isDisabled={isPatwari}
                                                     placeholder="Select Village"
                                                     className="w-full sm:w-48 text-sm"
                                                     classNamePrefix="react-select"
@@ -496,7 +507,7 @@ const Mutation = () => {
                                                 />
 
                                                 {/* Add Mutation button + dialog */}
-                                                {selectedVillage && (
+                                                {isPatwari && selectedVillage && (
                                                     <Dialog open={openDialog} onOpenChange={setOpenDialog}>
                                                         <DialogTrigger asChild>
                                                             <Button variant="default">Add Mutation</Button>

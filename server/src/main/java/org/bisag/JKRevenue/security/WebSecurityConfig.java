@@ -106,7 +106,8 @@ public class WebSecurityConfig {
             .requestMatchers("/api/dashboard/**",
                 "/api/profile/**",
                 "/api/user/upload-profile-image", "/api/v1/**")
-            .hasAnyRole("ADMIN", "USER", "TEHSILDAR", "SUPER_ADMIN","PATWARI","NAIB_TEHSILDAR")
+            .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN", "DISTRICT_ADMIN", "TEHSILDAR",
+                "NAIB_TEHSILDAR", "PATWARI")
             .requestMatchers("/api/user/**").hasRole("USER")
             .requestMatchers("/api/admin/**").hasAnyAuthority("SUPER_ADMIN", "ADMIN")
             .requestMatchers("/api/tehsildar/**").hasRole("TEHSILDAR")

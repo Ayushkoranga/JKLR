@@ -25,6 +25,15 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 
+const roleRedirectMap: Record<string, string> = {
+  ROLE_MASTER_ADMIN: "/masterAdmin",
+  ROLE_SUPER_ADMIN: "/superAdmin",
+  ROLE_DISTRICT_ADMIN: "/districtAdmin",
+  ROLE_TEHSILDAR: "/tehsildar",
+  ROLE_NAIB_TEHSILDAR: "/naibTehsildar",
+  ROLE_PATWARI: "/patwari",
+};
+
 const LOGIN_URL = "/api/auth/signin";
 
 const Login = () => {
@@ -116,6 +125,7 @@ const Login = () => {
   };
 
 
+
   const handleOtpSubmit = async (event: FormEvent) => {
     event.preventDefault();
     try {
@@ -132,44 +142,17 @@ const Login = () => {
 
       setupAxiosPrivate(response.accessToken);
 
-      const roles = response?.roles || [];
-
-      if (roles.includes("ROLE_SUPER_ADMIN")) {
-        navigate("/admin", { replace: true });
-      } else if (roles.includes("ROLE_USER")) {
-        navigate(from, { replace: true });
-      } else if (roles.includes("ROLE_TEHSILDAR")) {
-        navigate("/tehsildar", { replace: true });
-      }else if (roles.includes("ROLE_NAIB_TEHSILDAR")) {
-        navigate("/naib_tehsildar", { replace: true });
-      }else if (roles.includes("ROLE_PATWARI")) {
-        navigate("/patwari", { replace: true });
-      } else {
-        navigate("/unauthorized", { replace: true });
-      }
+      // 🔁 Redirect based on role
+      const roles: string[] = response?.roles || [];
+      const matchedRole = roles.find((r: string) => roleRedirectMap[r]);
+      const destination = matchedRole ? roleRedirectMap[matchedRole] : "/unauthorized";
+      navigate(destination, { replace: true });
 
     } catch (err) {
       toast.error("Invalid OTP");
     }
   };
 
-  useEffect(() => {
-    if (auth?.user) navigate(from, { replace: true });
-  }, [auth?.user, navigate]);
-
-  useEffect(() => {
-    if (auth?.roles?.includes("ROLE_SUPER_ADMIN")) {
-      navigate("/admin", { replace: true });
-    } else if (auth?.roles?.includes("ROLE_USER")) {
-      navigate(from, { replace: true });
-    } else if (auth?.roles?.includes("ROLE_TEHSILDAR")) {
-      navigate("/tehsildar", { replace: true });
-    } else if (auth?.roles?.includes("ROLE_NAIB_TEHSILDAR")) {
-      navigate("/naib_tehsildar", { replace: true });
-    }else if (auth?.roles?.includes("ROLE_PATWARI")) {
-      navigate("/patwari", { replace: true });
-    }
-  }, [auth?.roles, navigate]);
 
   useEffect(() => {
     userRef?.current?.focus();

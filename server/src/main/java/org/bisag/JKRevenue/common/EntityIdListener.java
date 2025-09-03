@@ -41,6 +41,8 @@ public class EntityIdListener {
                     WHERE %s LIKE '%s%%'
                 """, idDb, prefix.length() + 1, 15 - prefix.length(), table, idDb, prefix);
 
+             //   System.out.println("SQL: " + sql);
+
         Long max = jdbcTemplate.queryForObject(sql, Long.class);
         if (max == null) {
             max = 1000000L;
@@ -49,6 +51,9 @@ public class EntityIdListener {
         }
 
         String newId = prefix + String.format("%0" + (15 - prefix.length()) + "d", max);
+
+        System.out.println("NEW_ID: " + newId);
+
         wrapper.setPropertyValue(idField, newId);
     }
 }

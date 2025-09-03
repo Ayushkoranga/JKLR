@@ -10,7 +10,7 @@ const RESTRICTED_ROLES = [
     "ROLE_DISTRICT_ADMIN",
     "ROLE_TEHSILDAR",
     "ROLE_NAIB_TEHSILDAR",
-    "ROLE_PATWARI",
+    "ROLE_PATWARI"
 ];
 
 export function useRoleRedirect() {
