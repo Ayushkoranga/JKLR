@@ -5,7 +5,6 @@ import java.util.Map;
 
 import org.bisag.JKRevenue.DTO.JamabandiHistoryDto;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
-import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -17,68 +16,64 @@ import org.springframework.data.repository.query.Param;
 public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, String> {
 
         @Query(value = """
-                                             SELECT
-                        khasra.khasra_id as id,
-                        khewat.khewat_no,
-                        khewat.old_khewat_no,
-                        khewat.taraf_patti_nm,
-                        khewat.owner_str,
-                        khata.khata_no,
-                        khata.kast_str,
-                        khasra.khasra_no,
-                        khasra.old_khasra_no,
-                        khasra.khet_name,
-                        sdetail.area_kanal,
-                        sdetail.area_marla,
-                        soiltyp.soil_name_u AS qism_zameen,
-                        string_agg(DISTINCT sdetail.soil_typ_id::text, ', ') AS soil_typ_id_list,
-                        string_agg(DISTINCT irrtype.irr_name_u, ', ') AS irrigation_source,
-                        string_agg(DISTINCT irrig.irr_typ_id::text, ', ') AS irr_typ_id_list,
-                        string_agg(DISTINCT mutdtl.mut_no::text, ', ') AS mutation_no_list,
-                        string_agg(DISTINCT muttype.mut_type_u, ', ') AS mutation_type_list,
-                        khasra.khewat_id as khewatId,
-                        khata.kh_khata_id as khataId,
-                        khasra.status
-
-                        FROM jm_khasra_detail khasra
-                        LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
-                        LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
-                        LEFT JOIN jm_soil_detail sdetail ON khasra.khasra_id = sdetail.khasra_id
-                        LEFT JOIN jk_soil_typ soiltyp ON sdetail.soil_typ_id = soiltyp.soil_id
-                        LEFT JOIN jm_irrigation_detail irrig ON khasra.khasra_id = irrig.khasra_id
-                        LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
-                        LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
-                        LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
-                         WHERE  khasra.village_id=:villId
-
-                                                    AND (
-                                            :searchText IS NULL OR :searchText = '' OR
-                                            LOWER(CAST(khasra.khasra_id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
-
-                                             )
-
-                                              GROUP BY
-                                               khasra.khewat_id,
-                          khewat.khewat_no,
-                          khewat.old_khewat_no,
-                          khata.khata_no,
-                          khewat.taraf_patti_nm,
-                          khewat.owner_str,
-                          khata.kast_str,
-                          khasra.khasra_no,
-                          khasra.old_khasra_no,
-                          khasra.khet_name,
-                          sdetail.area_kanal,
-                          sdetail.area_marla,
-                          khasra.khasra_id,
-                          khata.kh_khata_id,
-                          soiltyp.soil_name_u
-
-                          ORDER BY khewat.khewat_no ASC,khata.khata_no, khasra.khasra_no
-
-                                                        """, nativeQuery = true)
+                            SELECT
+                                khasra.khasra_id as id,
+                                COALESCE(khewat.khewat_no, '') as khewat_no,
+                                COALESCE(khewat.old_khewat_no, '') as old_khewat_no,
+                                COALESCE(khewat.taraf_patti_nm, '') as taraf_patti_nm,
+                                COALESCE(khewat.owner_str, '') as owner_str,
+                                COALESCE(khata.khata_no, '') as khata_no,
+                                COALESCE(khata.kast_str, '') as kast_str,
+                                COALESCE(khasra.khasra_no, '') as khasra_no,
+                                COALESCE(khasra.old_khasra_no, '') as old_khasra_no,
+                                COALESCE(khasra.khet_name, '') as khet_name,
+                                COALESCE(sdetail.area_kanal, 0.00) as area_kanal,
+                                COALESCE(sdetail.area_marla, 0.00) as area_marla,
+                                COALESCE(soiltyp.soil_name_u, '') AS qism_zameen,
+                                COALESCE(string_agg(DISTINCT sdetail.soil_typ_id::text, ', '), '') AS soil_typ_id_list,
+                                COALESCE(string_agg(DISTINCT irrtype.irr_name_u, ', '), '') AS irrigation_source,
+                                COALESCE(string_agg(DISTINCT irrig.irr_typ_id::text, ', '), '') AS irr_typ_id_list,
+                                COALESCE(string_agg(DISTINCT mutdtl.mut_no::text, ', '), '') AS mutation_no_list,
+                                COALESCE(string_agg(DISTINCT muttype.mut_type_u, ', '), '') AS mutation_type_list,
+                                khasra.khewat_id as khewatId,
+                                khata.kh_khata_id as khataId,
+                                COALESCE(khasra.status, '') as status
+                            FROM jm_khasra_detail khasra
+                            LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
+                            LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
+                            LEFT JOIN jm_soil_detail sdetail ON khasra.khasra_id = sdetail.khasra_id
+                            LEFT JOIN jk_soil_typ soiltyp ON sdetail.soil_typ_id = soiltyp.soil_id
+                            LEFT JOIN jm_irrigation_detail irrig ON khasra.khasra_id = irrig.khasra_id
+                            LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
+                            LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
+                            LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
+                            WHERE khasra.village_id = :villId
+                                AND (
+                                    :searchText IS NULL
+                                    OR :searchText = ''
+                                    OR LOWER(CAST(khasra.khasra_id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
+                                )
+                            GROUP BY
+                                khasra.khewat_id,
+                                khewat.khewat_no,
+                                khewat.old_khewat_no,
+                                khata.khata_no,
+                                khewat.taraf_patti_nm,
+                                khewat.owner_str,
+                                khata.kast_str,
+                                khasra.khasra_no,
+                                khasra.old_khasra_no,
+                                khasra.khet_name,
+                                sdetail.area_kanal,
+                                sdetail.area_marla,
+                                khasra.khasra_id,
+                                khata.kh_khata_id,
+                                soiltyp.soil_name_u
+                            ORDER BY khewat.khewat_no ASC, khata.khata_no, khasra.khasra_no
+                        """, nativeQuery = true)
         Page<JamabandiSummaryDto> findAllJamabandi(
-                        @Param("searchText") String searchText, Long villId,
+                        @Param("searchText") String searchText,
+                        Long villId,
                         Pageable pageable);
 
         @Query(value = """

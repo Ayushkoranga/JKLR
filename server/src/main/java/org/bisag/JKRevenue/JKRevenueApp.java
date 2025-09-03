@@ -37,5 +37,4 @@ public class JKRevenueApp extends SpringBootServletInitializer {
 			console.log("[NOT STARTED] Redis Server is not running");
 		}
 	}
-
 }

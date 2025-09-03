@@ -30,6 +30,8 @@ import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
 import org.bisag.JKRevenue.repository.JmMutationDetailRepository;
 import org.bisag.JKRevenue.repository.JmSoilDetailRepository;
+import org.bisag.JKRevenue.utils.TransliterationUtil;
+import org.json.JSONArray;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -44,6 +46,12 @@ import jakarta.persistence.EntityManager;
 
 @Service
 public class JmKhasraDetailService {
+
+    @Autowired
+    ObjectMapper objectMapper;
+
+    @Autowired
+    TransliterationUtil transliterationUtil;
 
     @Autowired
     JmKhasraDetailRepository jmKhasraDetailRepository;
@@ -81,9 +89,6 @@ public class JmKhasraDetailService {
     @Autowired
     JmMutationDetailRepository jmMutationDetailRepository;
 
-    @Autowired
-    private EntityManager entityManager;
-
     public Map<String, Object> getJamabandi(JsonNode json,User user) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -113,8 +118,15 @@ public class JmKhasraDetailService {
 
             Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
 
+            Map<String, Object> forTransliteration = Map.of(
+                    "data", objectMapper.convertValue(result.getContent(), List.class));
+
+            Map<String, Object> output = transliterationUtil.transliteration(forTransliteration);
+            // System.out.println("OUTPUT: " + output);
+
             response.put("draw", draw);
-            response.put("data", result.getContent());
+            // response.put("data", result.getContent());
+            response.put("data", output.get("afterData"));
             response.put("recordsTotal", result.getTotalElements());
             response.put("recordsFiltered", result.getTotalElements());
             response.put("statusCode", "1");
@@ -126,6 +138,7 @@ public class JmKhasraDetailService {
         }
         return response;
     }
+
 
     public Map<String, Object> getJamabandiCount(User user) {
         try {

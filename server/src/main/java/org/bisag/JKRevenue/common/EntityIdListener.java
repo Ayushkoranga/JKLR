@@ -16,44 +16,33 @@ public class EntityIdListener {
     @PrePersist
     public void generateId(Object entity) {
         Class<?> clazz = entity.getClass();
-
         if (!clazz.isAnnotationPresent(GenerateId.class)) {
             return;
         }
-
         GenerateId config = clazz.getAnnotation(GenerateId.class);
-
         String prefix = config.prefix();
         String idField = config.idField();
         String idDb = config.idDb();
         String table = config.table();
-
         BeanWrapper wrapper = new BeanWrapperImpl(entity);
         Object existingId = wrapper.getPropertyValue(idField);
         if (existingId != null && !existingId.toString().isEmpty()) {
             return; // Already has ID
         }
-
         // Query for max numeric part of ID
         String sql = String.format("""
                     SELECT MAX(CAST(SUBSTRING(%s, %d, %d) AS BIGINT))
                     FROM %s
                     WHERE %s LIKE '%s%%'
                 """, idDb, prefix.length() + 1, 15 - prefix.length(), table, idDb, prefix);
-
-             //   System.out.println("SQL: " + sql);
-
+        // System.out.println("SQL: " + sql);
         Long max = jdbcTemplate.queryForObject(sql, Long.class);
         if (max == null) {
             max = 1000000L;
         } else {
             max += 1;
         }
-
         String newId = prefix + String.format("%0" + (15 - prefix.length()) + "d", max);
-
-        System.out.println("NEW_ID: " + newId);
-
         wrapper.setPropertyValue(idField, newId);
     }
 }
