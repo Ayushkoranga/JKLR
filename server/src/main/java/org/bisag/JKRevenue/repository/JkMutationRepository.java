@@ -12,7 +12,7 @@ public interface JkMutationRepository extends JpaRepository <JkMutation,String>{
     JkMutation findByMutId(String mutType);
 
     @Query(value = """
-            select mut_type_u,mut_id from jk_mutation where mut_id=:mutType
+            select mut_type_u,mut_type_e,mut_id from jk_mutation where mut_id=:mutType
             """,
             nativeQuery = true)
     Map<String, Object> getDataByMutId(String mutType);

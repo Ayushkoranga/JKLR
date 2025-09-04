@@ -33,7 +33,8 @@ async function getJamabandi({
   pageIndex,
   pageSize,
   sorting,
-  filters,
+  //filters,
+  filterStatus,
   selectedData,
   globalFilter,
 }: {
@@ -41,6 +42,7 @@ async function getJamabandi({
   pageSize: number;
   sorting: SortingState;
   filters: ColumnFiltersState;
+  filterStatus:string
   selectedData: {
     district: string;
     tehsil: string;
@@ -54,14 +56,18 @@ async function getJamabandi({
     sortField: sorting[0]?.id || "id",
     sortDirection: sorting[0]?.desc ? "DESC" : "ASC",
     search: globalFilter || "",
-    status: filters.find((f) => f.id === "status")?.value || "",
+   // status: filters.find((f) => f.id === "status")?.value || "",
     //   filters:filters,
+    status:filterStatus,
     selectedData,
     draw: 1,
   };
 
+  console.log(params)
+
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data));
+  console.log(parsed)
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -158,7 +164,11 @@ const Dashboard = () => {
     total_count: 0,
     approved_count: 0,
     rejected_count: 0,
-    updated_count: 0,
+    submitted_count: 0,
+    verified_count: 0,
+    edited_count: 0,
+    resubmitted_count: 0,
+    clarificationrequired_count: 0
   });
 
   // Access the dialog context
@@ -305,6 +315,8 @@ const Dashboard = () => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
+  const [filterStatus,setFilterStatus]=useState("");
+
 
   // For server-side
   useEffect(() => {
@@ -318,6 +330,7 @@ const Dashboard = () => {
         sorting,
         filters,
         globalFilter,
+        filterStatus,
         selectedData,
       }).then((res) => {
         setJamabandis(addSummaryRows(res.data));
@@ -325,6 +338,23 @@ const Dashboard = () => {
       });
     }
   }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage]);
+
+  const filteredData = async (countValue: string) => {
+    setFilterStatus(countValue);
+    getJamabandi({
+      pageIndex,
+      pageSize,
+      sorting,
+      filters,
+      globalFilter,
+      filterStatus,
+      selectedData,
+    }).then((res) => {
+      setJamabandis(addSummaryRows(res.data));
+      setTotal(res.total);
+    });
+
+  }
 
   return (
     <section>
@@ -361,7 +391,7 @@ const Dashboard = () => {
 
           <TabsContent value="overview" className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card>
+              <Card onClick={() => filteredData("Total")}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total</CardTitle>
                   <svg
@@ -383,7 +413,7 @@ const Dashboard = () => {
                   </div>
                 </CardContent>
               </Card>
-              <Card>
+              <Card onClick={() => filteredData("JAMABANDI_APPROVED")}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
                     Approved
@@ -409,29 +439,7 @@ const Dashboard = () => {
                   </div>
                 </CardContent>
               </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Updated</CardTitle>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    className="text-muted-foreground h-4 w-4"
-                  >
-                    <rect width="20" height="14" x="2" y="5" rx="2" />
-                    <path d="M2 10h20" />
-                  </svg>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">
-                    {counts?.updated_count}
-                  </div>
-                </CardContent>
-              </Card>
+
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
@@ -453,6 +461,121 @@ const Dashboard = () => {
                 <CardContent>
                   <div className="text-2xl font-bold">
                     {counts?.rejected_count}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Pending</CardTitle>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    className="text-muted-foreground h-4 w-4"
+                  >
+                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                    <path d="M2 10h20" />
+                  </svg>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {counts?.submitted_count}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Verified</CardTitle>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    className="text-muted-foreground h-4 w-4"
+                  >
+                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                    <path d="M2 10h20" />
+                  </svg>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {counts?.verified_count}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Edited</CardTitle>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    className="text-muted-foreground h-4 w-4"
+                  >
+                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                    <path d="M2 10h20" />
+                  </svg>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {counts?.edited_count}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Re-Submitted</CardTitle>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    className="text-muted-foreground h-4 w-4"
+                  >
+                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                    <path d="M2 10h20" />
+                  </svg>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {counts?.resubmitted_count}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Sent For Clarification</CardTitle>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    className="text-muted-foreground h-4 w-4"
+                  >
+                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                    <path d="M2 10h20" />
+                  </svg>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {counts?.clarificationrequired_count}
                   </div>
                 </CardContent>
               </Card>

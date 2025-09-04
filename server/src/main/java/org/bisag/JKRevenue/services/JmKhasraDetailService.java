@@ -86,6 +86,7 @@ public class JmKhasraDetailService {
 
     public Map<String, Object> getJamabandi(JsonNode json,User user) {
         Map<String, Object> response = new HashMap<>();
+        System.out.println("json  "+json);
         try {
             int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;
@@ -135,7 +136,7 @@ public class JmKhasraDetailService {
 
             for (Role r : roles) {
                 userRole = r.getName();
-                if (userRole.equals(ERole.ROLE_TEHSILDAR)) {
+                if (userRole.equals(ERole.ROLE_TEHSILDAR) || userRole.equals(ERole.ROLE_NAIB_TEHSILDAR)) {
                     villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
                 }else   if (userRole.equals(ERole.ROLE_PATWARI)) {
                     villages =  Collections.singletonList(user.getVillageId());
@@ -385,6 +386,7 @@ public class JmKhasraDetailService {
             Map<String, Object> khasra = jmKhasraDetailRepository.getDataByKhasraId(khasraId);
             Map<String, Object> khewat = jmKhewatDetailRepository.getDataByKhewatId(khasra.get("khewat_id").toString());
             Map<String, Object> khata = jmKhewatKhataRepository.getDataByKhKhataId(khasra.get("kh_khata_id").toString());
+            List<JamabandiHistoryDto> clarification=jamabandiHistoryRepository.getClarificationByKhasraId(khasraId);
             List<Map<String, Object>> mutDetail = mutationDetailRepository.getDataByKhasraId(khasraId);
 
             // List<JkMutation> mtList=new ArrayList<>();
@@ -420,6 +422,7 @@ public class JmKhasraDetailService {
             jamabandi.put("mutation", mutation);
             // jamabandi.put("soilDetail", soilDetail);
             jamabandi.put("soilType", soilType);
+            jamabandi.put("clarification",clarification);
             // System.out.println("jamabandiByKhasra "+jamabandiNode);
             return jamabandi;
         } catch (Exception ex) {

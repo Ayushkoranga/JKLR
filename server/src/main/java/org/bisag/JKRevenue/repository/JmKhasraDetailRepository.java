@@ -30,12 +30,12 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         khasra.khet_name,
                         sdetail.area_kanal,
                         sdetail.area_marla,
-                        soiltyp.soil_name_u AS qism_zameen,
+                        soiltyp.soil_name_e AS qism_zameen,
                         string_agg(DISTINCT sdetail.soil_typ_id::text, ', ') AS soil_typ_id_list,
                         string_agg(DISTINCT irrtype.irr_name_u, ', ') AS irrigation_source,
                         string_agg(DISTINCT irrig.irr_typ_id::text, ', ') AS irr_typ_id_list,
                         string_agg(DISTINCT mutdtl.mut_no::text, ', ') AS mutation_no_list,
-                        string_agg(DISTINCT muttype.mut_type_u, ', ') AS mutation_type_list,
+                        string_agg(DISTINCT muttype.mut_type_e, ', ') AS mutation_type_list,
                         khasra.khewat_id as khewatId,
                         khata.kh_khata_id as khataId,
                         khasra.status
@@ -72,9 +72,9 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                           sdetail.area_marla,
                           khasra.khasra_id,
                           khata.kh_khata_id,
-                          soiltyp.soil_name_u
+                          soiltyp.soil_name_e
 
-                          ORDER BY khewat.khewat_no ASC,khata.khata_no, khasra.khasra_no
+                          ORDER BY khewat.khewat_no :: numeric ASC,khata.khata_no :: numeric, khasra.khasra_no
 
                                                         """, nativeQuery = true)
         Page<JamabandiSummaryDto> findAllJamabandi(
@@ -84,10 +84,14 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         @Query(value = """
                         SELECT
                         COUNT(*) AS total_count,
-                        COUNT(CASE WHEN status = 'Updated' THEN 1 END) AS Updated_count,
-                        COUNT(CASE WHEN status = 'Approved' THEN 1 END) AS Approved_count,
-                        COUNT(CASE WHEN status = 'Rejected' THEN 1 END) AS Rejected_count,
-                        COUNT(CASE WHEN status = 'Edited' THEN 1 END) AS Edited_count
+                        COUNT(CASE WHEN status = 'JAMABANDI_VERIFIED' THEN 1 END) AS Verified_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_APPROVED' THEN 1 END) AS Approved_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_REJECTED' THEN 1 END) AS Rejected_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_EDITED' THEN 1 END) AS Edited_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_SUBMITTED' THEN 1 END) AS Submitted_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_RESUBMITTED' THEN 1 END) AS Resubmitted_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_CLARIFICATION_REQUIRED' THEN 1 END) AS Clarificationrequired_count
+
                         FROM jm_khasra_detail where (:villages is null or village_id in (:villages))
 
                                                               """, nativeQuery = true)
