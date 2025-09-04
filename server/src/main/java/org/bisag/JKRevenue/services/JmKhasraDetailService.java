@@ -122,7 +122,7 @@ public class JmKhasraDetailService {
                     "data", objectMapper.convertValue(result.getContent(), List.class));
 
             Map<String, Object> output = transliterationUtil.transliteration(forTransliteration);
-            // System.out.println("OUTPUT: " + output);
+            // System.out.println("OUTPUT: " + output.get("afterData"));
 
             response.put("draw", draw);
             // response.put("data", result.getContent());
@@ -472,7 +472,7 @@ public class JmKhasraDetailService {
                     .updateBy(user.getId().toString())
                     .khewatPeriod(khewatPeriod)
                     .villageId(new BigDecimal(khasraNode.path("village_id").asText("0")))
-                    .status("KHASRA_CREATED")
+                    .status("JAMABANDI_SUBMITTED")
                     .build();
                     
             jmKhasraDetailRepository.save(jmKhasraDetail);
