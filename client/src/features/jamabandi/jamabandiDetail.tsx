@@ -13,18 +13,20 @@ import type { Jamabandi } from "./columns";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import ReactSelect from "react-select";
-import { boolean } from "zod";
+import { toast } from "sonner";
 
 
 // ---- Types
 type SoilTypes = {
     soilId: string;
     soilNameU: string;
+    soilNameE: string;
     soildtid: string;
 };
 type MutationTypes = {
     mut_id: number;
     mut_type_u: string;
+    mut_type_e: string;
 };
 
 type MutationDetails = {
@@ -32,8 +34,16 @@ type MutationDetails = {
     mut_no: string
 }
 
+type Clarifications = {
+    remark: string,
+    name: string
+}
+
 // ---- Optimized Component
 const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
+
+   // console.log(record)
+
     const [open, setOpen] = useState(false);
     const [historyId, setHistoryId] = useState<string | null>(null);
     const [isEditable, setIsEditable] = useState(false);
@@ -62,10 +72,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
-    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soildetid: string, area_kanal: number, area_marla: number }[]>([]);
+    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string,soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number }[]>([]);
     const [selectedMutationType, setSelectedMutationType] = useState("");
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
     const [isKastStrExist, setIsKastStrExist] = useState<boolean>(false);
+    const [clarification, setClarification] = useState<Clarifications[]>([]);
 
 
     const { auth } = useAuth() as { auth: AuthType };
@@ -80,7 +91,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         try {
 
             const param = {
-                khasraId: record.id,
+                khasraId: record.id.toUpperCase(),
                 //   soilTypeId: record.soil_typ_id
             }
 
@@ -89,7 +100,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
 
-                console.log(result)
+               // console.log(result)
 
                 setKhewatNo(result.khewat.khewat_no || "");
                 setKhewatId(result.khewat.khewat_id)
@@ -107,6 +118,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setSelectedMutationType(result.mutation.mut_id?.toString() || "");
                 setMutationDetails(result.mutationDetail)
                 setJamabandiStatus(result.khasra.status)
+                setClarification(result.clarification);
 
                 if (result.khata.kast_str && result.khata.kast_str.trim() !== "") {
                     setIsKastStrExist(true)
@@ -123,7 +135,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     }, [record.id]);
 
     useEffect(() => {
-        console.log(record.status)
         const fetchOptions = async () => {
             try {
                 const soilRes = await axiosPrivate.post("/api/v1/get-soil-type");
@@ -190,7 +201,12 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
                 if (res?.status === 200) {
                     const result = JSON.parse(await d(res.data));
-                    alert(result?.message);
+                    if (result?.message === "Jamabandi updated successfully") {
+                        toast.success(result?.message);
+                        window.location.reload();
+                    } else {
+                        toast.error(result?.message);
+                    }
                 }
             } catch (err) {
                 console.error("Save failed", err);
@@ -300,6 +316,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     };
 
 
+
     return (
         <>
             {!record.isSummary && (
@@ -309,9 +326,9 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         {(
-                            (isPatwari && ["Jamabandi_Clarification_Required", null, "", undefined].includes(record.status)) ||
-                            (isNaibTehsildar && ["Jamabandi_Edited"].includes(record.status)) || 
-                             (isTehsildar && ["Jamabandi_Verified"].includes(record.status))
+                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED","JAMABANDI_SUBMITTED" ].includes(record.status)) ||
+                            (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED"].includes(record.status)) ||
+                            (isTehsildar && ["JAMABANDI_VERIFIED"].includes(record.status))
                         ) && (
                                 <DropdownMenuItem onClick={() => handleOpen("Details")}>
                                     View Detail
@@ -427,8 +444,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 {selectedSoilType.map((soil, index) => (
                                     <div key={index} className="flex gap-4 items-center">
                                         <ReactSelect
-                                            options={soilType.map((s) => ({ value: s.soilId, label: s.soilNameU }))}
-                                            value={soil ? { value: soil.soil_id, label: soil.soil_name_u } : null}
+                                            options={soilType.map((s) => ({ value: s.soilId, label: s.soilNameE }))}
+                                            value={soil ? { value: soil.soil_id, label: soil.soil_name_e } : null}
                                             onChange={(option) => {
                                                 if (!option) return;
                                                 setSelectedSoilType((prev) => {
@@ -496,12 +513,12 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 <div className="w-60">
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Mutation Type</label>
                                     <ReactSelect
-                                        options={mutType.map((m) => ({ value: m.mut_id, label: m.mut_type_u }))}
+                                        options={mutType.map((m) => ({ value: m.mut_id, label: m.mut_type_e }))}
                                         value={
                                             selectedMutationType
                                                 ? {
                                                     value: Number(selectedMutationType),
-                                                    label: mutType.find((m) => m.mut_id.toString() === selectedMutationType)?.mut_type_u || "",
+                                                    label: mutType.find((m) => m.mut_id.toString() === selectedMutationType)?.mut_type_e || "",
                                                 }
                                                 : null
                                         }
@@ -532,6 +549,37 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 </div>
                             )}
 
+
+
+                            {/* {clarification.map((cl, index) => {
+                                const isRight = index % 2 === 1; // even index -> left, odd index -> right
+                                return (
+                                    <div
+                                        key={index}
+                                        className={`flex w-full mb-4 ${isRight ? "justify-end" : "justify-start"}`}
+                                    >
+                                        <div className="max-w-xs">
+                                            <p
+                                                className={`text-xs font-semibold mb-1 ${isRight ? "text-right" : "text-left"
+                                                    }`}
+                                            >
+                                                {cl.name}
+                                            </p>
+                                            <div
+                                                className={`rounded-2xl px-4 py-2 text-sm shadow 
+            ${isRight ? "bg-blue-500 text-white rounded-br-none" : "bg-gray-200 text-gray-900 rounded-bl-none"}`}
+                                            >
+                                                {cl.remark}
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })} */}
+
+
+
+
+
                             {/* Remark */}
                             <div className="col-span-2">
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Remark</label>
@@ -547,29 +595,47 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                             <div className="flex gap-2 col-span-2 justify-center mt-4">
                                 {isTehsildar &&
                                     <div>
-                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Jamabandi_Approved")}>
+                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_APPROVED")}>
                                             Approve
                                         </Button>
-                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Jamabandi_Rejected")}>
+                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_REJECTED")}>
                                             Reject
                                         </Button>
                                     </div>
                                 }
                                 {isNaibTehsildar &&
                                     <div>
-                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Jamabandi_Verified")}>
+                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_VERIFIED")}>
                                             Verify
                                         </Button>
-                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("Jamabandi_Clarification_Required")}>
+                                        <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_CLARIFICATION_REQUIRED")}>
                                             Seek Clarification
                                         </Button>
                                     </div>
                                 }
-                                {(jamabandiStatus === "" || jamabandiStatus == null) && isPatwari && (
-                                    <Button type="button" onClick={isEditable ? () => handleSave("Jamabandi_Edited") : handleEditClick}>
-                                        {isEditable ? "Save" : "Edit"}
-                                    </Button>
+
+                                {isPatwari && (
+                                    <>
+                                        {(jamabandiStatus === "JAMABANDI_SUBMITTED") && (
+                                            <Button
+                                                type="button"
+                                                onClick={isEditable ? () => handleSave("JAMABANDI_EDITED") : handleEditClick}
+                                            >
+                                                {isEditable ? "Save" : "Edit"}
+                                            </Button>
+                                        )}
+
+                                        {jamabandiStatus === "JAMABANDI_CLARIFICATION_REQUIRED" && (
+                                            <Button
+                                                type="button"
+                                                onClick={isEditable ? () => handleSave("JAMABANDI_RESUBMITTED") : handleEditClick}
+                                            >
+                                                {isEditable ? "Resubmit" : "Edit"}
+                                            </Button>
+                                        )}
+                                    </>
                                 )}
+
                             </div>
                         </form>
 

@@ -408,6 +408,38 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   },
 
+   {
+    header: " ", // Top-level group
+    columns: [
+      {
+        header: "Status", // Second-level group
+        columns: [
+          {
+            accessorKey: "status",
+            header: "",
+             cell: ({ row, table }) => {
+              if(row.original.status=="JAMABANDI_APPROVED"){
+                return "Approved";
+              }else if(row.original.status=="JAMABANDI_EDITED"){
+                return "Edited";
+              }else if(row.original.status=="JAMABANDI_SUBMITTED"){
+                return "Pending";
+              }else if(row.original.status=="JAMABANDI_VERIFIED"){
+                return "Verified";
+              }else if(row.original.status=="JAMABANDI_RESUBMITTED"){
+                return "Re-submitted";
+              }else if(row.original.status=="JAMABANDI_REJECTED"){
+                return "Rejected";
+              }else if(row.original.status=="JAMABANDI_CLARIFICATION_REQUIRED"){
+                return "Sent For Clarification";
+              }
+             }
+          },
+        ],
+      },
+    ],
+  },
+
   {
     header: " ",
     columns: [

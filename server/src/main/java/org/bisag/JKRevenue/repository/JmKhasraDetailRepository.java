@@ -79,10 +79,14 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         @Query(value = """
                         SELECT
                         COUNT(*) AS total_count,
-                        COUNT(CASE WHEN status = 'Updated' THEN 1 END) AS Updated_count,
-                        COUNT(CASE WHEN status = 'Approved' THEN 1 END) AS Approved_count,
-                        COUNT(CASE WHEN status = 'Rejected' THEN 1 END) AS Rejected_count,
-                        COUNT(CASE WHEN status = 'Edited' THEN 1 END) AS Edited_count
+                        COUNT(CASE WHEN status = 'JAMABANDI_VERIFIED' THEN 1 END) AS Verified_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_APPROVED' THEN 1 END) AS Approved_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_REJECTED' THEN 1 END) AS Rejected_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_EDITED' THEN 1 END) AS Edited_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_SUBMITTED' THEN 1 END) AS Submitted_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_RESUBMITTED' THEN 1 END) AS Resubmitted_count,
+                        COUNT(CASE WHEN status = 'JAMABANDI_CLARIFICATION_REQUIRED' THEN 1 END) AS Clarificationrequired_count
+
                         FROM jm_khasra_detail where (:villages is null or village_id in (:villages))
 
                                                               """, nativeQuery = true)
