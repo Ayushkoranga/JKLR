@@ -89,7 +89,7 @@ public class JmKhasraDetailService {
     @Autowired
     JmMutationDetailRepository jmMutationDetailRepository;
 
-    public Map<String, Object> getJamabandi(JsonNode json,User user) {
+    public Map<String, Object> getJamabandi(JsonNode json, User user) {
         Map<String, Object> response = new HashMap<>();
         try {
             int page = json.has("page") ? json.get("page").asInt() : 0;
@@ -100,10 +100,10 @@ public class JmKhasraDetailService {
             Long villId = json.get("selectedData").get("village").asLong();
             // Long villId= 5686L;
 
-           Set<Role> roles = user.getRoles();
+            Set<Role> roles = user.getRoles();
             ERole userRole = null;
-        
-           for (Role r : roles) {
+
+            for (Role r : roles) {
                 userRole = r.getName();
                 if (userRole.equals(ERole.ROLE_PATWARI)) {
                     villId = user.getVillageId();
@@ -113,20 +113,23 @@ public class JmKhasraDetailService {
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
             PageRequest pageable = PageRequest.of(page, size,
-                    Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+            Sort.by(Sort.Direction.fromString(sortDirection), sortField));
             // boolean checkEmpty = status.isBlank();
-
+            
             Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
-
-            Map<String, Object> forTransliteration = Map.of(
-                    "data", objectMapper.convertValue(result.getContent(), List.class));
-
-            Map<String, Object> output = transliterationUtil.transliteration(forTransliteration);
-            // System.out.println("OUTPUT: " + output.get("afterData"));
+            
+            boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
+            Map<String, Object> output = null;
+            if (isMasterAdmin) {
+                Map<String, Object> forTransliteration = Map.of(
+                        "data", objectMapper.convertValue(result.getContent(), List.class));
+                output = transliterationUtil.transliteration(forTransliteration);
+                // System.out.println("OUTPUT: " + output.get("afterData"));
+            }
 
             response.put("draw", draw);
             // response.put("data", result.getContent());
-            response.put("data", output.get("afterData"));
+            response.put("data", isMasterAdmin ? output.get("afterData") : result.getContent());
             response.put("recordsTotal", result.getTotalElements());
             response.put("recordsFiltered", result.getTotalElements());
             response.put("statusCode", "1");
@@ -139,7 +142,6 @@ public class JmKhasraDetailService {
         return response;
     }
 
-
     public Map<String, Object> getJamabandiCount(User user) {
         try {
             Set<Role> roles = user.getRoles();
@@ -150,8 +152,8 @@ public class JmKhasraDetailService {
                 userRole = r.getName();
                 if (userRole.equals(ERole.ROLE_TEHSILDAR)) {
                     villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
-                }else   if (userRole.equals(ERole.ROLE_PATWARI)) {
-                    villages =  Collections.singletonList(user.getVillageId());
+                } else if (userRole.equals(ERole.ROLE_PATWARI)) {
+                    villages = Collections.singletonList(user.getVillageId());
                 }
             }
             Map<String, Object> jamabandiCount = jmKhasraDetailRepository.findJamabandiCount(villages);
@@ -178,7 +180,7 @@ public class JmKhasraDetailService {
     public Map<String, String> updateJamabandi(JsonNode json, User user) {
         Map<String, String> jamabandiData = new HashMap<>();
 
-    //    System.out.println("jason " + json);
+        // System.out.println("jason " + json);
         try {
             JsonNode jamabandi = json.path("jamabandi");
 
@@ -260,7 +262,7 @@ public class JmKhasraDetailService {
                     BigDecimal marlaToSqFt = new BigDecimal("272.25");
                     BigDecimal totalSqFt = totalMarla.multiply(marlaToSqFt);
 
-                  //  System.out.println("Total Kanal + Marla in Sq Ft: " + kanal);
+                    // System.out.println("Total Kanal + Marla in Sq Ft: " + kanal);
 
                     jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                     jmSoilDet.get().setAreaKanal(kanal);
@@ -277,22 +279,20 @@ public class JmKhasraDetailService {
             }
 
             // ✅ Save History (before update if status = "Updated")
-           List<JamabandiHistory> jmHis= jamabandiHistoryRepository.findByKhasraId(khasraId);
+            List<JamabandiHistory> jmHis = jamabandiHistoryRepository.findByKhasraId(khasraId);
             // if ("Updated".equals(status)) {
-            if(jmHis.isEmpty()){
-            jamabandiHistoryRepository.save(
-            createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
+            if (jmHis.isEmpty()) {
+                jamabandiHistoryRepository.save(
+                        createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
             }
 
-           
-
             // ✅ Save all entities
-           jmKhewatDetailRepository.save(jmKhewat);
-           jmKhewatKhataRepository.save(jmKhata);
-         //   jmSoilDetailRepository.save(jmSoilDet);
-           mutationDetailRepository.saveAll(updatedMutations);
-           mutationDetailRepository.saveAll(khasraMutations);
-           jmSoilDetailRepository.saveAll(updatedSoilDet);
+            jmKhewatDetailRepository.save(jmKhewat);
+            jmKhewatKhataRepository.save(jmKhata);
+            // jmSoilDetailRepository.save(jmSoilDet);
+            mutationDetailRepository.saveAll(updatedMutations);
+            mutationDetailRepository.saveAll(khasraMutations);
+            jmSoilDetailRepository.saveAll(updatedSoilDet);
 
             List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
             BigDecimal totalKanal = jmSoDet.stream()
@@ -309,9 +309,7 @@ public class JmKhasraDetailService {
             jmKhasra.setAreaMarla(totalMarla);
             jmKhasraDetailRepository.save(jmKhasra);
 
-          
-
-             Optional<JkMutation> jkMutDtl = jkMutationRepository.findById(mutId);
+            Optional<JkMutation> jkMutDtl = jkMutationRepository.findById(mutId);
             ObjectNode hisJson = new ObjectMapper().createObjectNode()
                     .put("id", khasraId)
                     .put("khewat_no", jamabandi.path("khewatNo").asText())
@@ -322,12 +320,12 @@ public class JmKhasraDetailService {
                     .put("khasra_no", jamabandi.path("khasraNo").asText())
                     .put("old_khasra_no", jmKhasra.getKhasraNo())
                     .put("area_kanal", totalKanal)
-                    .put("area_marla",totalMarla)
+                    .put("area_marla", totalMarla)
                     .put("qism_zameen", String.join(",", soilTypes))
                     // .put("soil_typ_id_list", soilId)
                     .put("mutdtl_id", mutId)
                     .put("mutation_no_list", String.join(",", mutNumbers))
-                    .put("mutation_type_list", !jkMutDtl.isEmpty() ? jkMutDtl.get().getMutTypeU():"")
+                    .put("mutation_type_list", !jkMutDtl.isEmpty() ? jkMutDtl.get().getMutTypeU() : "")
                     .put("khewatId", khewatId)
                     .put("khataId", khataId)
                     .put("action", status)
@@ -335,9 +333,9 @@ public class JmKhasraDetailService {
                     .put("updatedBy", user.getId());
 
             jamabandiHistoryRepository.save(createHistoryFromJson(hisJson,
-            user.getId()));
+                    user.getId()));
 
-           //  System.out.println("kanalSum " + totalKanal + " marlaSum " + totalMarla);
+            // System.out.println("kanalSum " + totalKanal + " marlaSum " + totalMarla);
 
             jamabandiData.put("statusCode", "1");
             jamabandiData.put("message", "Jamabandi updated successfully");
@@ -392,12 +390,13 @@ public class JmKhasraDetailService {
         try {
 
             String khasraId = json.get("param").get("khasraId").asText();
-          //  String soilTypeId = json.get("param").get("soilTypeId").asText();
+            // String soilTypeId = json.get("param").get("soilTypeId").asText();
 
             Map<String, Object> jamabandi = new HashMap<>();
             Map<String, Object> khasra = jmKhasraDetailRepository.getDataByKhasraId(khasraId);
             Map<String, Object> khewat = jmKhewatDetailRepository.getDataByKhewatId(khasra.get("khewat_id").toString());
-            Map<String, Object> khata = jmKhewatKhataRepository.getDataByKhKhataId(khasra.get("kh_khata_id").toString());
+            Map<String, Object> khata = jmKhewatKhataRepository
+                    .getDataByKhKhataId(khasra.get("kh_khata_id").toString());
             List<Map<String, Object>> mutDetail = mutationDetailRepository.getDataByKhasraId(khasraId);
 
             // List<JkMutation> mtList=new ArrayList<>();
@@ -474,7 +473,7 @@ public class JmKhasraDetailService {
                     .villageId(new BigDecimal(khasraNode.path("village_id").asText("0")))
                     .status("JAMABANDI_SUBMITTED")
                     .build();
-                    
+
             jmKhasraDetailRepository.save(jmKhasraDetail);
 
             khasraMap.put("message", "Khasra Created Successfully!");

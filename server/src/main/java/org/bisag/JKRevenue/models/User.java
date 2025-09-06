@@ -121,7 +121,7 @@ public class User {
 	private Date updatedon;
 
 	@Column(nullable = false)
-	private Boolean emailverified = false;
+	private Boolean emailVerified = false;
 
 	@Column(nullable = false)
 	private Boolean mobileVerified = false;
