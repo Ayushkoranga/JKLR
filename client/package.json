@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build:zip": "vite build  && tsx zip.ts",
-    "build:staging:zip": "vite build --mode staging && tsx zip.ts staging"
+    "build": "vite build  && tsx zip.ts",
+    "build:staging": "vite build --mode staging && tsx zip.ts staging"
   },
   "dependencies": {
     "@faker-js/faker": "^9.9.0",
