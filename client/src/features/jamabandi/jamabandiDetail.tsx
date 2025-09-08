@@ -41,7 +41,7 @@ type Clarifications = {
 // ---- Optimized Component
 const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
-    console.log(record)
+    //  console.log(record)
 
     const [open, setOpen] = useState(false);
     const [historyId, setHistoryId] = useState<string | null>(null);
@@ -71,7 +71,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
-    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string,soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number }[]>([]);
+    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number }[]>([]);
     const [selectedMutationType, setSelectedMutationType] = useState("");
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
     const [isKastStrExist, setIsKastStrExist] = useState<boolean>(false);
@@ -99,7 +99,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
 
-               // console.log(result)
+                // console.log(result)
 
                 setKhewatNo(result.khewat.khewat_no || "");
                 setKhewatId(result.khewat.khewat_id)
@@ -195,7 +195,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 action,
             };
 
-            //    console.log(payload)
+            console.log("payload  ", payload)
             try {
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
                 if (res?.status === 200) {
@@ -218,9 +218,9 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         });
     };
 
-    // Allow only alphanumeric, numbers, spaces (no special characters)
     const validateText = (value: string) => {
-        return /^[a-zA-Z0-9\s]*$/.test(value);
+        // English, Urdu (Arabic range), numbers, spaces, common punctuation + slash
+        return /^[\u0600-\u06FFa-zA-Z0-9\s.,،!?()'"\-\/]*$/.test(value);
     };
 
     // Allow only numbers
@@ -320,7 +320,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         {(
-                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED","JAMABANDI_SUBMITTED" ].includes(record.status)) ||
+                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED"].includes(record.status)) ||
                             (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED"].includes(record.status)) ||
                             (isTehsildar && ["JAMABANDI_VERIFIED"].includes(record.status))
                         ) && (
