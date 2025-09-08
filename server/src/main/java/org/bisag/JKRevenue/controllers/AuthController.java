@@ -197,6 +197,28 @@ public class AuthController {
 		// already in use!"));
 		// }
 
+		// Check for specific role-based conflicts
+		if (signUpRequest.getRole().contains("PATWARI")) {
+			// Ensure no user exists with the same district_id, tehsil_id, and village_id
+			// for 'PATWARI'
+			if (userRepository.existsByDistrictIdAndTehsilIdAndVillageId(
+					signUpRequest.getDistrict(), signUpRequest.getTehsil(), signUpRequest.getVillage())) {
+				return ResponseEntity.status(HttpStatus.CONFLICT)
+						.body(new MessageResponse(
+								"Error: A PATWARI user already exists for this district, tehsil, and village!"));
+			}
+		}
+
+		if (signUpRequest.getRole().contains("TEHSILDAR")) {
+			// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
+			if (userRepository.existsByDistrictIdAndTehsilId(
+					signUpRequest.getDistrict(), signUpRequest.getTehsil())) {
+				return ResponseEntity.status(HttpStatus.CONFLICT)
+						.body(new MessageResponse(
+								"Error: A TEHSILDAR user already exists for this district and tehsil!"));
+			}
+		}
+
 		ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
 
 		// Create new user's account

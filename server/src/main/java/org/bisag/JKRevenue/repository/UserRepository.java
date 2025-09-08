@@ -47,4 +47,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("checkEmpty") boolean checkEmpty,
             Pageable pageable);
 
+    boolean existsByDistrictIdAndTehsilIdAndVillageId(Long districtId, Long tehsilId, Long villageId);
+
+    boolean existsByDistrictIdAndTehsilId(Long districtId, Long tehsilId);
+
 }
