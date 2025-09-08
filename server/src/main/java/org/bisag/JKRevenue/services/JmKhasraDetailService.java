@@ -86,7 +86,7 @@ public class JmKhasraDetailService {
 
     public Map<String, Object> getJamabandi(JsonNode json,User user) {
         Map<String, Object> response = new HashMap<>();
-        System.out.println("json  "+json);
+      //  System.out.println("json  "+json);
         try {
             int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;

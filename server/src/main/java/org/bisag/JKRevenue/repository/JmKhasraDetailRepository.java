@@ -38,7 +38,9 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         string_agg(DISTINCT muttype.mut_type_e, ', ') AS mutation_type_list,
                         khasra.khewat_id as khewatId,
                         khata.kh_khata_id as khataId,
-                        khasra.status
+                        khasra.status,
+                        jmHis.owner_str AS history_owner_str,
+                        jmHis.kast_str AS history_kast_str 
 
                         FROM jm_khasra_detail khasra
                         LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
@@ -49,6 +51,13 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
                         LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
                         LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
+                        LEFT JOIN jamabandi_history jmHis 
+                        ON jmHis.khasra_id = khasra.khasra_id
+                        AND jmHis.id = (
+                        SELECT MIN(h.id) 
+                        FROM jamabandi_history h 
+                        WHERE h.khasra_id = khasra.khasra_id
+                           )
                          WHERE  khasra.village_id=:villId
 
                                                     AND (
@@ -72,7 +81,9 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                           sdetail.area_marla,
                           khasra.khasra_id,
                           khata.kh_khata_id,
-                          soiltyp.soil_name_e
+                          soiltyp.soil_name_e,
+                          jmHis.owner_str,
+                          jmHis.kast_str
 
                           ORDER BY khewat.khewat_no :: numeric ASC,khata.khata_no :: numeric, khasra.khasra_no
 

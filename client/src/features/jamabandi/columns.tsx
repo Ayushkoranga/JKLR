@@ -3,6 +3,7 @@ import { type ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "./data-table-column-header";
 
 import JamabandiActions from "./jamabandiDetail";
+import HighlightedWords from "./hightlited-word";
 
 export type Jamabandi = {
   id: string;
@@ -25,6 +26,8 @@ export type Jamabandi = {
   mutation_type_list: string;
   status: string;
   isSummary: boolean;
+  history_owner_str:string;
+  history_kast_str:string;
 };
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
@@ -189,6 +192,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               const allRows = table.getRowModel().rows;
               const currentIndex = row.index;
               const currentValue = row.original.kast_str;
+              const oldValue = row.original.history_kast_str; // 👈 from jmHis in SQL
 
               // count how many consecutive rows share the same owner_str
               let rowSpan = 1;
@@ -215,13 +219,11 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   className="px-2 py-1 text-left align-middle"
                   style={{ gridRow: `span ${rowSpan}` }}
                 >
-                  <div
-                    className={
-                      row.original.isSummary ? "font-bold text-blue-600" : ""
-                    }
-                  >
-                    {currentValue}
-                  </div>
+                   {oldValue ? (
+          <HighlightedWords oldText={oldValue} newText={currentValue} />
+        ) : (
+          <span >{currentValue}</span>
+        )}
                 </div>
               );
             },
@@ -231,60 +233,58 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   },
 
-  {
-    header: "٤", // Top-level group header
+   {
+  header: "٤", // Top-level group header
     columns: [
       {
-        header: "Owners Name", // Second-level header
+        header: "Owner Name", // Second-level group
         columns: [
-          {
-            id: "owner_str_display",
-            header: "", // Third-level (actual column header)
-            cell: ({ row, table }) => {
-              const allRows = table.getRowModel().rows;
-              const currentIndex = row.index;
-              const currentValue = row.original.owner_str;
+ {
+  id: "owner_str_display",
+  header: "",
+  cell: ({ row, table }) => {
+    const allRows = table.getRowModel().rows;
+    const currentIndex = row.index;
+    const currentValue = row.original.owner_str;
+    const oldValue = row.original.history_owner_str; // 👈 from jmHis in SQL
 
-              // count how many consecutive rows share the same owner_str
-              let rowSpan = 1;
-              for (let i = currentIndex + 1; i < allRows.length; i++) {
-                if (allRows[i].original.owner_str === currentValue) {
-                  rowSpan++;
-                } else {
-                  break;
-                }
-              }
+    // count how many consecutive rows share the same owner_str
+    let rowSpan = 1;
+    for (let i = currentIndex + 1; i < allRows.length; i++) {
+      if (allRows[i].original.owner_str === currentValue) {
+        rowSpan++;
+      } else {
+        break;
+      }
+    }
 
-              // skip rendering if previous row already has same owner_str
-              if (
-                currentIndex > 0 &&
-                allRows[currentIndex - 1].original.owner_str === currentValue
-              ) {
-                return null; // don't render <td>
-              }
+    // skip rendering if previous row already has same owner_str
+    if (
+      currentIndex > 0 &&
+      allRows[currentIndex - 1].original.owner_str === currentValue
+    ) {
+      return null;
+    }
 
-              // render once with rowspan
-
-              return (
-                <div
-                  className="px-2 py-1 text-left align-middle"
-                  style={{ gridRow: `span ${rowSpan}` }}
-                >
-                  <div
-                    className={
-                      row.original.isSummary ? "font-bold text-blue-600" : ""
-                    }
-                  >
-                    {currentValue || "Total Area"}
-                  </div>
-                </div>
-              );
-            },
-          },
-        ],
-      },
-    ],
+    return (
+      <div
+        className="px-2 py-1 text-left align-middle"
+        style={{ gridRow: `span ${rowSpan}` }}
+      >
+        {oldValue ? (
+          <HighlightedWords oldText={oldValue} newText={currentValue} />
+        ) : (
+          <span >{currentValue || "Total Area"}</span>
+        )}
+      </div>
+    );
   },
+}
+        ]
+      }
+    ]
+  }
+,
 
   {
     header: "٣", // Top-level group
