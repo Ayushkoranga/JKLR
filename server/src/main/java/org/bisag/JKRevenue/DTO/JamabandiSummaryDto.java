@@ -27,6 +27,13 @@ public interface JamabandiSummaryDto {
     String getStatus();
     String getHistory_owner_str();
     String getHistory_kast_str();
+    String getHistory_khasra_no();
+    String getHistory_khata_no();
+    String getHistory_khewat_no();
+    String getHistory_area_kanal();
+    String getHistory_area_marla();
+    String getHistory_mutation_type_list();
+    String getHistory_mutation_no_list();
 
    // private String soil_typ_id;
 

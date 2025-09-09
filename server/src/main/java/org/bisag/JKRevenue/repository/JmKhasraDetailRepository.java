@@ -31,7 +31,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         sdetail.area_marla,
                         soiltyp.soil_name_e AS qism_zameen,
                         string_agg(DISTINCT sdetail.soil_typ_id::text, ', ') AS soil_typ_id_list,
-                        string_agg(DISTINCT irrtype.irr_name_u, ', ') AS irrigation_source,
+                        string_agg(DISTINCT irrtype.irr_name_e, ', ') AS irrigation_source,
                         string_agg(DISTINCT irrig.irr_typ_id::text, ', ') AS irr_typ_id_list,
                         string_agg(DISTINCT mutdtl.mut_no::text, ', ') AS mutation_no_list,
                         string_agg(DISTINCT muttype.mut_type_e, ', ') AS mutation_type_list,
@@ -39,7 +39,14 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         khata.kh_khata_id as khataId,
                         khasra.status,
                         jmHis.owner_str AS history_owner_str,
-                        jmHis.kast_str AS history_kast_str 
+                        jmHis.kast_str AS history_kast_str,
+                        jmHis.khasra_no AS history_khasra_no,
+			jmHis.khata_no AS history_khata_no,
+			jmHis.khewat_no AS history_khewat_no,
+                        jmHis.area_marla AS history_area_marla,
+                        jmHis.area_kanal AS history_area_kanal,
+                        jmHis.mutation_type_list AS history_mutation_type_list,
+		        jmHis.mutation_no_list AS history_mutation_no_list
 
                         FROM jm_khasra_detail khasra
                         LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
@@ -82,7 +89,14 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                           khata.kh_khata_id,
                           soiltyp.soil_name_e,
                           jmHis.owner_str,
-                          jmHis.kast_str
+                          jmHis.kast_str,
+                          jmHis.khasra_no,
+			  jmHis.khata_no, 
+			  jmHis.khewat_no,
+                          jmHis.area_marla,
+                          jmHis.area_kanal,
+                          jmHis.mutation_type_list,
+			  jmHis.mutation_no_list
 
                           ORDER BY khewat.khewat_no :: numeric ASC,khata.khata_no :: numeric, khasra.khasra_no
 
@@ -124,12 +138,12 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         khasra.khet_name,
                         khasra.area_kanal,
                         khasra.area_marla,
-                        string_agg(DISTINCT soiltyp.soil_name_u, ', ') AS qism_zameen,
+                        soiltyp.soil_name_e AS qism_zameen,
                         string_agg(DISTINCT sdetail.soil_typ_id::text, ', ') AS soil_typ_id_list,
-                        string_agg(DISTINCT irrtype.irr_name_u, ', ') AS irrigation_source,
+                        string_agg(DISTINCT irrtype.irr_name_e, ', ') AS irrigation_source,
                         string_agg(DISTINCT irrig.irr_typ_id::text, ', ') AS irr_typ_id_list,
                         string_agg(DISTINCT mutdtl.mut_no::text, ', ') AS mutation_no_list,
-                        string_agg(DISTINCT muttype.mut_type_u, ', ') AS mutation_type_list,
+                        string_agg(DISTINCT muttype.mut_type_e, ', ') AS mutation_type_list,
                         khasra.khewat_id as khewatId,
                         khata.kh_khata_id as khataId,
                         khasra.status
@@ -159,7 +173,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         khasra.area_kanal,
                         khasra.area_marla,
                         khasra.khasra_id,
-                        khata.kh_khata_id
+                        khata.kh_khata_id,
+                        soiltyp.soil_name_e
                         ORDER BY khewat.khewat_no ASC, khasra.khasra_no
 
                                                    """, nativeQuery = true)

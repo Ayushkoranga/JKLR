@@ -26,8 +26,8 @@ export type Jamabandi = {
   mutation_type_list: string;
   status: string;
   isSummary: boolean;
-  history_owner_str:string;
-  history_kast_str:string;
+  history_owner_str: string;
+  history_kast_str: string;
 };
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
@@ -73,7 +73,26 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
       {
         header: "Reference Mutation Type",
         columns: [
-          { accessorKey: "mutation_type_list", header: "Type" },
+          { accessorKey: "mutation_type_list", 
+            header: "Type",
+            // cell: ({ row, table }) => {
+
+            //   const currentValue = row.original.mutation_type_list;
+            //   const oldValue = row.original.history_mutation_type_list; // 👈 from jmHis in SQL
+
+            //   return (
+            //     <div
+            //       className="px-2 py-1 text-left align-middle"
+            //     >
+            //       {oldValue ? (
+            //         <HighlightedWords oldText={oldValue} newText={currentValue} />
+            //       ) : (
+            //         <span >{currentValue}</span>
+            //       )}
+            //     </div>
+            //   );
+            // },
+          },
           { accessorKey: "mutation_no_list", header: "Number" },
         ],
       },
@@ -119,9 +138,11 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
           { accessorKey: "qism_zameen", header: "Qism Zameen" },
           // { accessorKey: "area_marla", header: "Marla" },
           {
-            accessorKey: "area_marla",
+            id: "area marla",
             header: "Marla",
             cell: ({ row }) => {
+              //  const currentValue = row.original.area_marla;
+              // const oldValue = row.original.history_area_marla;
               if (row.original.isSummary) {
                 return (
                   <div className="font-bold text-blue-600">
@@ -129,6 +150,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   </div>
                 );
               }
+              
               return row.original.area_marla;
             },
           },
@@ -157,7 +179,26 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
       {
         header: "Khasra No. & Field Name",
         columns: [
-          { accessorKey: "khasra_no", header: "New" },
+          {
+            accessorKey: "khasra_no", header: "New",
+            // cell: ({ row, table }) => {
+
+            //   const currentValue = row.original.khasra_no;
+            //   const oldValue = row.original.history_khasra_no; // 👈 from jmHis in SQL
+
+            //   return (
+            //     <div
+            //       className="px-2 py-1 text-left align-middle"
+            //     >
+            //       {oldValue ? (
+            //         <HighlightedWords oldText={oldValue} newText={currentValue} />
+            //       ) : (
+            //         <span >{currentValue}</span>
+            //       )}
+            //     </div>
+            //   );
+            // },
+          },
           { accessorKey: "old_khasra_no", header: "Old" },
         ],
       },
@@ -188,7 +229,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
           {
             id: "Cultivator",
             header: "",
-               cell: ({ row, table }) => {
+            cell: ({ row, table }) => {
               const allRows = table.getRowModel().rows;
               const currentIndex = row.index;
               const currentValue = row.original.kast_str;
@@ -219,11 +260,11 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   className="px-2 py-1 text-left align-middle"
                   style={{ gridRow: `span ${rowSpan}` }}
                 >
-                   {oldValue ? (
-          <HighlightedWords oldText={oldValue} newText={currentValue} />
-        ) : (
-          <span >{currentValue}</span>
-        )}
+                  {oldValue ? (
+                    <HighlightedWords oldText={oldValue} newText={currentValue} />
+                  ) : (
+                    <span >{currentValue}</span>
+                  )}
                 </div>
               );
             },
@@ -233,58 +274,58 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   },
 
-   {
-  header: "٤", // Top-level group header
+  {
+    header: "٤", // Top-level group header
     columns: [
       {
         header: "Owner Name", // Second-level group
         columns: [
- {
-  id: "owner_str_display",
-  header: "",
-  cell: ({ row, table }) => {
-    const allRows = table.getRowModel().rows;
-    const currentIndex = row.index;
-    const currentValue = row.original.owner_str;
-    const oldValue = row.original.history_owner_str; // 👈 from jmHis in SQL
+          {
+            id: "owner_str_display",
+            header: "",
+            cell: ({ row, table }) => {
+              const allRows = table.getRowModel().rows;
+              const currentIndex = row.index;
+              const currentValue = row.original.owner_str;
+              const oldValue = row.original.history_owner_str; // 👈 from jmHis in SQL
 
-    // count how many consecutive rows share the same owner_str
-    let rowSpan = 1;
-    for (let i = currentIndex + 1; i < allRows.length; i++) {
-      if (allRows[i].original.owner_str === currentValue) {
-        rowSpan++;
-      } else {
-        break;
-      }
-    }
+              // count how many consecutive rows share the same owner_str
+              let rowSpan = 1;
+              for (let i = currentIndex + 1; i < allRows.length; i++) {
+                if (allRows[i].original.owner_str === currentValue) {
+                  rowSpan++;
+                } else {
+                  break;
+                }
+              }
 
-    // skip rendering if previous row already has same owner_str
-    if (
-      currentIndex > 0 &&
-      allRows[currentIndex - 1].original.owner_str === currentValue
-    ) {
-      return null;
-    }
+              // skip rendering if previous row already has same owner_str
+              if (
+                currentIndex > 0 &&
+                allRows[currentIndex - 1].original.owner_str === currentValue
+              ) {
+                return null;
+              }
 
-    return (
-      <div
-        className="px-2 py-1 text-left align-middle"
-        style={{ gridRow: `span ${rowSpan}` }}
-      >
-        {oldValue ? (
-          <HighlightedWords oldText={oldValue} newText={currentValue} />
-        ) : (
-          <span >{currentValue || "Total Area"}</span>
-        )}
-      </div>
-    );
-  },
-}
+              return (
+                <div
+                  className="px-2 py-1 text-left align-middle"
+                  style={{ gridRow: `span ${rowSpan}` }}
+                >
+                  {oldValue ? (
+                    <HighlightedWords oldText={oldValue} newText={currentValue} />
+                  ) : (
+                    <span >{currentValue || "Total Area"}</span>
+                  )}
+                </div>
+              );
+            },
+          }
         ]
       }
     ]
   }
-,
+  ,
 
   {
     header: "٣", // Top-level group
@@ -308,14 +349,15 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
         header: "Khata No", // Second-level group
         columns: [
           {
-            id: "Khata No",
+            accessorKey: "khata_no",
             header: "",
-                  cell: ({ row, table }) => {
+            cell: ({ row, table }) => {
               const allRows = table.getRowModel().rows;
               const currentIndex = row.index;
               const currentValue = row.original.khata_no;
+            //  const oldValue = row.original.history_khata_no; 
 
-              // count how many consecutive rows share the same owner_str
+              // count how many consecutive rows share the same khata_no
               let rowSpan = 1;
               for (let i = currentIndex + 1; i < allRows.length; i++) {
                 if (allRows[i].original.khata_no === currentValue) {
@@ -325,7 +367,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                 }
               }
 
-              // skip rendering if previous row already has same owner_str
+              // skip rendering if previous row already has same khata_no
               if (
                 currentIndex > 0 &&
                 allRows[currentIndex - 1].original.khata_no === currentValue
@@ -334,7 +376,6 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               }
 
               // render once with rowspan
-
               return (
                 <div
                   className="px-2 py-1 text-left align-middle"
@@ -345,11 +386,17 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                       row.original.isSummary ? "font-bold text-blue-600" : ""
                     }
                   >
-                    {currentValue}
+                    {/* {oldValue ? (
+                      <HighlightedWords oldText={oldValue} newText={currentValue} />
+                    ) : (
+                      <span>{currentValue}</span>
+                    )} */}
+                     <span>{currentValue}</span>
                   </div>
                 </div>
               );
             },
+
           },
         ],
       },
@@ -408,7 +455,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   },
 
-   {
+  {
     header: " ", // Top-level group
     columns: [
       {
@@ -417,23 +464,23 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
           {
             accessorKey: "status",
             header: "",
-             cell: ({ row, table }) => {
-              if(row.original.status=="JAMABANDI_APPROVED"){
+            cell: ({ row, table }) => {
+              if (row.original.status == "JAMABANDI_APPROVED") {
                 return "Approved";
-              }else if(row.original.status=="JAMABANDI_EDITED"){
+              } else if (row.original.status == "JAMABANDI_EDITED") {
                 return "Edited";
-              }else if(row.original.status=="JAMABANDI_SUBMITTED"){
+              } else if (row.original.status == "JAMABANDI_SUBMITTED") {
                 return "Pending";
-              }else if(row.original.status=="JAMABANDI_VERIFIED"){
+              } else if (row.original.status == "JAMABANDI_VERIFIED") {
                 return "Verified";
-              }else if(row.original.status=="JAMABANDI_RESUBMITTED"){
+              } else if (row.original.status == "JAMABANDI_RESUBMITTED") {
                 return "Re-submitted";
-              }else if(row.original.status=="JAMABANDI_REJECTED"){
+              } else if (row.original.status == "JAMABANDI_REJECTED") {
                 return "Rejected";
-              }else if(row.original.status=="JAMABANDI_CLARIFICATION_REQUIRED"){
+              } else if (row.original.status == "JAMABANDI_CLARIFICATION_REQUIRED") {
                 return "Sent For Clarification";
               }
-             }
+            }
           },
         ],
       },
@@ -549,7 +596,7 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
       <DataTableColumnHeader column={column} title="Khasra No" />
     ),
   },
-    {
+  {
     accessorKey: "newKhasraNo",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="New Khasra No" />
