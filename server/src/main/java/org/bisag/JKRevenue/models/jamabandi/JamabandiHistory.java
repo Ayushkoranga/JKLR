@@ -96,10 +96,7 @@ public class JamabandiHistory {
         this.updatedBy = userId;
        
         String statusValue = getString(data, "action");
-        if (statusValue != null && 
-        (statusValue.equalsIgnoreCase("Updated") ||
-         statusValue.equalsIgnoreCase("Approved") ||
-         statusValue.equalsIgnoreCase("Rejected"))) {
+        if (statusValue != null && !statusValue.equalsIgnoreCase("JAMABANDI_SUBMITTED")) {
         this.updatedDate = Calendar.getInstance().getTime();
     }
     }

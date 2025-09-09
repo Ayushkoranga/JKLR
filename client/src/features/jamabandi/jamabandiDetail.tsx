@@ -453,7 +453,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                     updated[index] = {
                                                         ...prev[index],
                                                         soil_id: option.value,
-                                                        soil_name_u: option.label,
+                                                        soil_name_e: option.label,
                                                     };
                                                     return updated;
                                                 });

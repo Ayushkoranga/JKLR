@@ -273,7 +273,7 @@ public class JmKhasraDetailService {
                     updatedSoilDet.add(jmSoilDet.get());
 
                     Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository.findById(slDt.get("soil_id").asText());
-                    soilTypes.add(jkSoilTyp.get().getSoilNameU());
+                    soilTypes.add(jkSoilTyp.get().getSoilNameE());
 
                 }
 
@@ -326,7 +326,7 @@ public class JmKhasraDetailService {
                     // .put("soil_typ_id_list", soilId)
                     .put("mutdtl_id", mutId)
                     .put("mutation_no_list", String.join(",", mutNumbers))
-                    .put("mutation_type_list", !jkMutDtl.isEmpty() ? jkMutDtl.get().getMutTypeU() : "")
+                    .put("mutation_type_list", !jkMutDtl.isEmpty() ? jkMutDtl.get().getMutTypeE() : "")
                     .put("khewatId", khewatId)
                     .put("khataId", khataId)
                     .put("action", status)
