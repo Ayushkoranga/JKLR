@@ -339,7 +339,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                           setSelectedRole(val);
                         }}
                         placeholder="Select a role"
-                        className="col-span-4"
+                        className="col-span-4 w-auto"
                         items={userTypes.map(({ label, value }) => ({ label, value }))}
                       />
                     </FormControl>
@@ -356,7 +356,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                   render={({ field }) => (
                     <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
                       <FormLabel className="col-span-2 text-right">District</FormLabel>
-                      <FormControl>
+                      <FormControl >
                         <Select
                           onValueChange={(value) => {
                             field.onChange(value);
@@ -367,7 +367,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                           defaultValue={field.value}
                         >
                           <FormControl>
-                            <SelectTrigger>
+                            <SelectTrigger className="col-span-4 w-auto">
                               <SelectValue placeholder="Select District" />
                             </SelectTrigger>
                           </FormControl>
@@ -403,7 +403,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                           defaultValue={field.value}
                         >
                           <FormControl>
-                            <SelectTrigger>
+                            <SelectTrigger className="col-span-4 w-auto">
                               <SelectValue placeholder="Select Tehsil" />
                             </SelectTrigger>
                           </FormControl>
@@ -432,7 +432,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                       <FormControl>
                         <Select onValueChange={(value) => field.onChange(value)} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger>
+                            <SelectTrigger className="col-span-4 w-auto">
                               <SelectValue placeholder="Select Village" />
                             </SelectTrigger>
                           </FormControl>
