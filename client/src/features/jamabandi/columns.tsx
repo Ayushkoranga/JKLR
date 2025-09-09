@@ -73,7 +73,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
       {
         header: "Reference Mutation Type",
         columns: [
-          { accessorKey: "mutation_type_list", 
+          {
+            accessorKey: "mutation_type_list",
             header: "Type",
             // cell: ({ row, table }) => {
 
@@ -150,7 +151,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   </div>
                 );
               }
-              
+
               return row.original.area_marla;
             },
           },
@@ -315,10 +316,15 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   {oldValue ? (
                     <HighlightedWords oldText={oldValue} newText={currentValue} />
                   ) : (
-                    <span >{currentValue || "Total Area"}</span>
+                    <span
+                      className={row.original.isSummary ? "font-bold text-blue-600" : ""}
+                    >
+                      {currentValue || "Total Area"}
+                    </span>
                   )}
                 </div>
               );
+ 
             },
           }
         ]
@@ -355,7 +361,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               const allRows = table.getRowModel().rows;
               const currentIndex = row.index;
               const currentValue = row.original.khata_no;
-            //  const oldValue = row.original.history_khata_no; 
+              //  const oldValue = row.original.history_khata_no; 
 
               // count how many consecutive rows share the same khata_no
               let rowSpan = 1;
@@ -391,7 +397,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                     ) : (
                       <span>{currentValue}</span>
                     )} */}
-                     <span>{currentValue}</span>
+                    <span>{currentValue}</span>
                   </div>
                 </div>
               );
