@@ -77,7 +77,7 @@ public class ApiController {
 			Map<String, Object> res = userService.getRegisteredUsers(json);
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting users"));
 		}
 	}
 

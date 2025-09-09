@@ -22,6 +22,10 @@ public class UserDto {
     private String username;
     private String email;
     private String mobile;
+    private String district;
+    private String tehsil;
+    private String village;
+    private String role;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
     private Date createdon;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")

@@ -198,14 +198,13 @@ public class AuthController {
 		// }
 
 		// Check for specific role-based conflicts
-		if (signUpRequest.getRole().contains("PATWARI")) {
-			// Ensure no user exists with the same district_id, tehsil_id, and village_id
-			// for 'PATWARI'
-			if (userRepository.existsByDistrictIdAndTehsilIdAndVillageId(
-					signUpRequest.getDistrict(), signUpRequest.getTehsil(), signUpRequest.getVillage())) {
+		if (signUpRequest.getRole().contains("DISTRICT_ADMIN")) {
+			// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
+			if (userRepository.existsByDistrictId(
+					signUpRequest.getDistrict())) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
-								"Error: A PATWARI user already exists for this district, tehsil, and village!"));
+								"Error: A DISTRICT ADMIN already exists for this district!"));
 			}
 		}
 
@@ -215,7 +214,28 @@ public class AuthController {
 					signUpRequest.getDistrict(), signUpRequest.getTehsil())) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
-								"Error: A TEHSILDAR user already exists for this district and tehsil!"));
+								"Error: A TEHSILDAR already exists for this tehsil!"));
+			}
+		}
+
+		if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
+			// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
+			if (userRepository.existsByDistrictIdAndTehsilId(
+					signUpRequest.getDistrict(), signUpRequest.getTehsil())) {
+				return ResponseEntity.status(HttpStatus.CONFLICT)
+						.body(new MessageResponse(
+								"Error: A NAIB TEHSILDAR already exists for this tehsil!"));
+			}
+		}
+
+		if (signUpRequest.getRole().contains("PATWARI")) {
+			// Ensure no user exists with the same district_id, tehsil_id, and village_id
+			// for 'PATWARI'
+			if (userRepository.existsByDistrictIdAndTehsilIdAndVillageId(
+					signUpRequest.getDistrict(), signUpRequest.getTehsil(), signUpRequest.getVillage())) {
+				return ResponseEntity.status(HttpStatus.CONFLICT)
+						.body(new MessageResponse(
+								"Error: A PATWARI user exists for this village!"));
 			}
 		}
 
@@ -233,6 +253,9 @@ public class AuthController {
 		user.setLastname(signUpRequest.getLastname());
 		user.setMobile(signUpRequest.getMobile());
 		user.setPassword(encoder.encode(signUpRequest.getPassword()));
+
+		// Newly added Fields - 09/09/2025
+		user.setCreatorId(user.getId());
 
 		String defaultImageDir = mediaPath + File.separator + signUpRequest.getMobile() + File.separator
 				+ "ProfileImages";

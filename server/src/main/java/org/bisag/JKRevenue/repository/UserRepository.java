@@ -28,19 +28,33 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByMobile(String mobile);
 
     @Query(value = """
-            SELECT name, username, email, mobile, createdon, updatedon FROM users
+            SELECT ur.name, ur.username, ur.email, ur.mobile, ur.district, ur.tehsil, ur.village, ur.role, ur.createdon, ur.updatedon
+            FROM registrations ur
             WHERE (
                 :searchText IS NULL OR :searchText = '' OR
-                LOWER(CAST(name AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-                 LOWER(CAST(mobile AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
-                 )
+                LOWER(CAST(ur.name AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.username AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.email AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.district AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.tehsil AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.village AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.role AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.mobile AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
+            )
             """, countQuery = """
-            SELECT COUNT(*) FROM users
+            SELECT COUNT(*)
+            FROM registrations ur
             WHERE (
                 :searchText IS NULL OR :searchText = '' OR
-                LOWER(CAST(name AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-                 LOWER(CAST(mobile AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
-                 )
+                LOWER(CAST(ur.name AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.username AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.email AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.district AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.tehsil AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.village AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.role AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                LOWER(CAST(ur.mobile AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
+            )
             """, nativeQuery = true)
     Page<UserDto> findAllUsers(
             @Param("searchText") String searchText,
@@ -50,5 +64,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByDistrictIdAndTehsilIdAndVillageId(Long districtId, Long tehsilId, Long villageId);
 
     boolean existsByDistrictIdAndTehsilId(Long districtId, Long tehsilId);
+
+    boolean existsByDistrictId(Long district);
 
 }

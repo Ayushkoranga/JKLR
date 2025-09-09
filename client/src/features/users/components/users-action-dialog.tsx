@@ -39,8 +39,8 @@ import { toast } from "sonner";
 
 const formSchema = z
   .object({
-    district: z.string().min(1, "District is required."),
-    tehsil: z.string().min(1, "Tehsil is required."),
+    district: z.string(),
+    tehsil: z.string(),
     village: z.string(),
     username: z.string().min(1, "Username is required."),
     firstname: z.string().min(1, "First Name is required."),
@@ -57,7 +57,7 @@ const formSchema = z
     isEdit: z.boolean(),
   })
   .superRefine((data, ctx) => {
-    const { isEdit, password, confirmpassword, role, village } = data;
+    const { isEdit, password, confirmpassword, role, district, tehsil, village } = data;
 
     // Password required if not editing
     if (!isEdit && password.trim().length === 0) {
@@ -103,14 +103,60 @@ const formSchema = z
       }
     }
 
-    // ✅ Village required for Patwari
-    if (role === "patwari" && village.trim().length === 0) {
-      ctx.addIssue({
-        path: ["village"],
-        code: z.ZodIssueCode.custom,
-        message: "Village is required for Patwari.",
-      });
+    // Role-based validation for district, tehsil, and village
+    if (role === "PATWARI") {
+      // For Patwari, district, tehsil, and village are mandatory
+      if (district.trim().length === 0) {
+        ctx.addIssue({
+          path: ["district"],
+          code: z.ZodIssueCode.custom,
+          message: "District is required for Patwari.",
+        });
+      }
+
+      if (tehsil.trim().length === 0) {
+        ctx.addIssue({
+          path: ["tehsil"],
+          code: z.ZodIssueCode.custom,
+          message: "Tehsil is required for Patwari.",
+        });
+      }
+
+      if (village.trim().length === 0) {
+        ctx.addIssue({
+          path: ["village"],
+          code: z.ZodIssueCode.custom,
+          message: "Village is required for Patwari.",
+        });
+      }
+    } else if (role === "TEHSILDAR" || role === "NAIB_TEHSILDAR") {
+      // For Tehsildar and Naib Tehsildar, only district and tehsil are mandatory
+      if (district.trim().length === 0) {
+        ctx.addIssue({
+          path: ["district"],
+          code: z.ZodIssueCode.custom,
+          message: "District is required for Tehsildar/Naib Tehsildar.",
+        });
+      }
+
+      if (tehsil.trim().length === 0) {
+        ctx.addIssue({
+          path: ["tehsil"],
+          code: z.ZodIssueCode.custom,
+          message: "Tehsil is required for Tehsildar/Naib Tehsildar.",
+        });
+      }
+    } else if (role === "DISTRICT_ADMIN") {
+      // For District Admin, only district is mandatory
+      if (district.trim().length === 0) {
+        ctx.addIssue({
+          path: ["district"],
+          code: z.ZodIssueCode.custom,
+          message: "District is required for District Admin.",
+        });
+      }
     }
+
   });
 
 
@@ -226,40 +272,32 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
   };
 
   const saveUser = async (data: UserForm) => {
-
-    //alert("sdsdsadasd")
-    const formData = {
-      ...data,
-      role: [data.role],  // ✅ overwrite role with an array
-    };
-
     try {
-
-      // console.log(formData)
-      const response = await axios.post("/api/auth/signup",
+      const formData = {
+        ...data,
+        role: [data.role],
+      };
+      const response = await axios.post(
+        "/api/auth/signup",
         await e(JSON.stringify(formData)),
         {
           headers: { "Content-Type": "text/plain" },
           withCredentials: true,
         }
       );
-
-      // reset(); // Reset form fields after successful registration
-      toast.success(JSON.parse(await d(response?.data.message)));
-      form.reset();
-      onOpenChange(false);
-
-    } catch (err: any) {
-      if (!err?.response) {
-        toast.error("No Server Response");
-      } else if (err?.response?.status === 409) {
-        toast.error("Username is already in use!");
+      if (response.data && response.data.message) {
+        toast.success(JSON.parse(await d(response.data.message)));
+        form.reset();
+        onOpenChange(false);
       } else {
-        toast.error("Registration Failed");
+        toast.error("Something went wrong. Please try again.");
       }
-      // errRef.current?.focus();
+    } catch (err: any) {
+      const errorMessage = JSON.parse((await d(err?.response?.data?.message)).replace('Error:', '')) || "An error occurred. Please try again.";
+      toast.error(errorMessage);
     }
   };
+
 
 
 
@@ -275,318 +313,211 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
         <DialogHeader className="text-left">
           <DialogTitle>{isEdit ? "Edit User" : "Add New User"}</DialogTitle>
           <DialogDescription>
-            {isEdit ? "Update the user here. " : "Add new user here. "}
+            {isEdit ? "Update the user here." : "Add new user here."}
           </DialogDescription>
         </DialogHeader>
-        <div className="-mr-4 h-[26.25rem] w-full overflow-y-auto py-1 pr-4">
+
+        <div className="h-[26.25rem] w-full overflow-y-auto py-1 pr-4">
           <Form {...form}>
             <form
               id="user-form"
               onSubmit={form.handleSubmit(saveUser)}
-              className="space-y-4 p-0.5"
+              className="space-y-4 p-2 sm:p-4"  // Adjust padding for mobile screens
             >
-
-              {/* Role dropdown */}
-
+              {/* Role Dropdown */}
               <FormField
                 control={form.control}
                 name="role"
                 render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
+                  <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
                     <FormLabel className="col-span-2 text-right">Role</FormLabel>
-                    <SelectDropdown
-                      defaultValue={field.value}
-                      onValueChange={(val) => {
-                        field.onChange(val);   // ✅ call it
-                        setSelectedRole(val);  // optional local state
-                      }}
-                      placeholder="Select a role"
-                      className="col-span-4"
-                      items={userTypes.map(({ label, value }) => ({
-                        label,
-                        value,
-                      }))}
-                    />
+                    <FormControl>
+                      <SelectDropdown
+                        defaultValue={field.value}
+                        onValueChange={(val) => {
+                          field.onChange(val);
+                          setSelectedRole(val);
+                        }}
+                        placeholder="Select a role"
+                        className="col-span-4"
+                        items={userTypes.map(({ label, value }) => ({ label, value }))}
+                      />
+                    </FormControl>
                     <FormMessage className="col-span-4 col-start-3" />
                   </FormItem>
                 )}
               />
 
-              {/* District dropdown */}
-              <FormField
-                control={form.control}
-                name="district"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      District
-                    </FormLabel>
-                    <Select onValueChange={(value) => {
-                      field.onChange(value);      // ✅ Update form value
-                      fetchTehsil(value);
-                      setTehsils([]);
-                      setVillage([]);
-                    }} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select District" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {districts?.map((district, index) => (
-                          <SelectItem key={index} value={district.distId.toString()}>{district.distNameE} / {district.distNameU}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
-
-              {/* tehsil dropdown */}
-              <FormField
-                control={form.control}
-                name="tehsil"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      Tehsil
-                    </FormLabel>
-
-                    <Select onValueChange={(value) => {
-                      field.onChange(value);      // ✅ Update form value
-                      fetchVillage(value);
-                      setVillage([]);
-
-                    }} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select Tehsil" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {tehsils?.map((tehsil, index) => (
-                          <SelectItem key={index} value={tehsil.tehId.toString()}>{tehsil.tehNameE} / {tehsil.tehNameU}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
-
-              {/* Village dropdown when role is Patwari */}
-
-              {selectedRole === "PATWARI" && (
+              {/* Conditional Dropdowns (District, Tehsil, Village) */}
+              {(selectedRole === "DISTRICT_ADMIN" || selectedRole === "TEHSILDAR" || selectedRole === "NAIB_TEHSILDAR" || selectedRole === "PATWARI") && (
                 <FormField
                   control={form.control}
-                  name="village"
+                  name="district"
                   render={({ field }) => (
-                    <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                      <FormLabel className="col-span-2 text-right">Village</FormLabel>
-                      <Select onValueChange={(value) => {
-                        field.onChange(value);      // ✅ Update form value
-                      }} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select Village" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {villages?.map((vill, index) => (
-                            <SelectItem key={index} value={vill.villId.toString()}>
-                              {vill.villNameE} / {vill.villNameU}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
+                      <FormLabel className="col-span-2 text-right">District</FormLabel>
+                      <FormControl>
+                        <Select
+                          onValueChange={(value) => {
+                            field.onChange(value);
+                            fetchTehsil(value);
+                            setTehsils([]);
+                            setVillage([]);
+                          }}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select District" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {districts?.map((district, index) => (
+                              <SelectItem key={index} value={district.distId.toString()}>
+                                {district.distNameE} / {district.distNameU}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
                       <FormMessage className="col-span-4 col-start-3" />
                     </FormItem>
                   )}
                 />
               )}
 
+              {(selectedRole === "TEHSILDAR" || selectedRole === "NAIB_TEHSILDAR" || selectedRole === "PATWARI") && (
+                <FormField
+                  control={form.control}
+                  name="tehsil"
+                  render={({ field }) => (
+                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
+                      <FormLabel className="col-span-2 text-right">Tehsil</FormLabel>
+                      <FormControl>
+                        <Select
+                          onValueChange={(value) => {
+                            field.onChange(value);
+                            fetchVillage(value);
+                            setVillage([]);
+                          }}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select Tehsil" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {tehsils?.map((tehsil, index) => (
+                              <SelectItem key={index} value={tehsil.tehId.toString()}>
+                                {tehsil.tehNameE} / {tehsil.tehNameU}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage className="col-span-4 col-start-3" />
+                    </FormItem>
+                  )}
+                />
+              )}
 
+              {(selectedRole === "PATWARI") && (
+                <FormField
+                  control={form.control}
+                  name="village"
+                  render={({ field }) => (
+                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
+                      <FormLabel className="col-span-2 text-right">Village</FormLabel>
+                      <FormControl>
+                        <Select onValueChange={(value) => field.onChange(value)} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select Village" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {villages?.map((vill, index) => (
+                              <SelectItem key={index} value={vill.villId.toString()}>
+                                {vill.villNameE} / {vill.villNameU}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage className="col-span-4 col-start-3" />
+                    </FormItem>
+                  )}
+                />
+              )}
 
+              {/* Other Fields */}
+              {[
+                { name: "username", placeholder: "teh_tehsil" },
+                { name: "firstname", placeholder: "John" },
+                { name: "middlename", placeholder: "teh_tehsil" },
+                { name: "lastname", placeholder: "Doe" },
+                { name: "email", placeholder: "john.doe@gmail.com" },
+                { name: "mobile", placeholder: "9874563215", maxLength: 10 },
+              ].map(({ name, placeholder, maxLength }, idx) => (
+                <FormField
+                  key={idx}
+                  control={form.control}
+                  name={name}
+                  render={({ field }) => (
+                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
+                      <FormLabel className="col-span-2 text-right">{name.charAt(0).toUpperCase() + name.slice(1)}</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={placeholder}
+                          className="col-span-4"
+                          autoComplete="off"
+                          maxLength={maxLength}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage className="col-span-4 col-start-3" />
+                    </FormItem>
+                  )}
+                />
+              ))}
 
-              <FormField
-                control={form.control}
-                name="username"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      User Name
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="teh_tehsil"
-                        className="col-span-4"
-                        autoComplete="off"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
+              {/* Password Fields */}
+              {[
+                { name: "password", placeholder: "e.g., S3cur3P@ssw0rd" },
+                { name: "confirmpassword", placeholder: "e.g., S3cur3P@ssw0rd", disabled: !isPasswordTouched },
+              ].map(({ name, placeholder, disabled }, idx) => (
+                <FormField
+                  key={idx}
+                  control={form.control}
+                  name={name}
+                  render={({ field }) => (
+                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
+                      <FormLabel className="col-span-2 text-right">{name.charAt(0).toUpperCase() + name.slice(1)}</FormLabel>
+                      <FormControl>
+                        <PasswordInput
+                          placeholder={placeholder}
+                          disabled={disabled}
+                          className="col-span-4"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage className="col-span-4 col-start-3" />
+                    </FormItem>
+                  )}
+                />
+              ))}
 
-
-
-              <FormField
-                control={form.control}
-                name="firstname"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      First Name
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="John"
-                        className="col-span-4"
-                        autoComplete="off"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
-
-
-              <FormField
-                control={form.control}
-                name="middlename"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      Middle Name
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="teh_tehsil"
-                        className="col-span-4"
-                        autoComplete="off"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="lastname"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      Last Name
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Doe"
-                        className="col-span-4"
-                        autoComplete="off"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      Email
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="john.doe@gmail.com"
-                        className="col-span-4"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="mobile"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      Mobile Number
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="9874563215"
-                        className="col-span-4"
-                        maxLength={10}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
-
-
-
-
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      Password
-                    </FormLabel>
-                    <FormControl>
-                      <PasswordInput
-                        placeholder="e.g., S3cur3P@ssw0rd"
-                        className="col-span-4"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="confirmpassword"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1">
-                    <FormLabel className="col-span-2 text-right">
-                      Confirm Password
-                    </FormLabel>
-                    <FormControl>
-                      <PasswordInput
-                        disabled={!isPasswordTouched}
-                        placeholder="e.g., S3cur3P@ssw0rd"
-                        className="col-span-4"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
+              <DialogFooter>
+                <Button type="submit" form="user-form" className="w-full sm:w-auto">
+                  {isEdit ? "Update User" : "Add User"}
+                </Button>
+              </DialogFooter>
             </form>
           </Form>
         </div>
-        <DialogFooter>
-          <Button type="submit" form="user-form">
-            Add User
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
+
   );
 }

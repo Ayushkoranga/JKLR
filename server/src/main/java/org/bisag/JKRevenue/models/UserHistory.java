@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.UUID;
 
 import org.bisag.JKRevenue.models.enums.ActionType;
-import org.bisag.JKRevenue.models.enums.Locale;
 import org.hibernate.annotations.CreationTimestamp;
 
 import jakarta.persistence.*;

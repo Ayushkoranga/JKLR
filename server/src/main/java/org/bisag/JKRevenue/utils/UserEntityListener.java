@@ -26,7 +26,8 @@ public class UserEntityListener {
     // Capture the state before the update happens
     @PreUpdate
     public void beforeUpdate(User user) {
-        // Only store state if the user ID is not null (indicating a pre-existing record)
+        // Only store state if the user ID is not null (indicating a pre-existing
+        // record)
         if (user.getId() != null) {
             // Make sure to capture the state only before the update
             oldState.set(user); // Store a reference to the current state
@@ -87,7 +88,7 @@ public class UserEntityListener {
                 .username(user.getUsername())
                 .uuid(user.getUuid())
                 .action(action)
-                .performedByUserId(performedByUserId != null ? performedByUserId : 0L)
+                .performedByUserId(user.getId() != null ? user.getId() : 0L)
                 .build();
 
         userHistoryRepository.save(history);

@@ -119,18 +119,18 @@ public class JmKhasraDetailService {
             
             Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
             
-            boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
-            Map<String, Object> output = null;
-            if (isMasterAdmin) {
-                Map<String, Object> forTransliteration = Map.of(
-                        "data", objectMapper.convertValue(result.getContent(), List.class));
-                output = transliterationUtil.transliteration(forTransliteration);
-                // System.out.println("OUTPUT: " + output.get("afterData"));
-            }
+            // boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
+            // Map<String, Object> output = null;
+            // if (isMasterAdmin) {
+            //     Map<String, Object> forTransliteration = Map.of(
+            //             "data", objectMapper.convertValue(result.getContent(), List.class));
+            //     output = transliterationUtil.transliteration(forTransliteration);
+            //     // System.out.println("OUTPUT: " + output.get("afterData"));
+            // }
 
             response.put("draw", draw);
-            // response.put("data", result.getContent());
-            response.put("data", isMasterAdmin ? output.get("afterData") : result.getContent());
+            response.put("data", result.getContent());
+            // response.put("data", isMasterAdmin ? output.get("afterData") : result.getContent());
             response.put("recordsTotal", result.getTotalElements());
             response.put("recordsFiltered", result.getTotalElements());
             response.put("statusCode", "1");

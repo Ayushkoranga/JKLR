@@ -104,7 +104,7 @@ public class User {
 
 	@NotNull
 	@Column(nullable = false)
-	private Long creatorId = 0L;
+	private Long creatorId;
 
 	@Column(nullable = true)
 	private Long updaterId;
@@ -153,5 +153,6 @@ public class User {
 
 		this.maskedEmail = this.maskedEmail != null ? this.maskedEmail : this.email.trim().toLowerCase();
 
+		this.creatorId = this.creatorId != null ? this.creatorId : 0L;
 	}
 }
