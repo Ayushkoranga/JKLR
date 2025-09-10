@@ -647,7 +647,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             <Dialog open={!!historyId} onOpenChange={() => setHistoryId(null)}>
                 <DialogContent className="sm:max-w-[90vw] max-h-[90vh] flex flex-col">
                     <DialogHeader><DialogTitle>Record History</DialogTitle></DialogHeader>
-                    {historyId && <JamabandiHistory khasraId={historyId} jamabandiColumns={jamabandiHistoryColumns} />}
+                    {historyId && <JamabandiHistory khasraId={historyId.toUpperCase()} jamabandiColumns={jamabandiHistoryColumns} />}
                 </DialogContent>
             </Dialog>
         </>

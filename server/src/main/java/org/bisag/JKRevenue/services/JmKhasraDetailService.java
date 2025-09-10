@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.bisag.JKRevenue.DTO.JamabandiHistoryDto;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.Role;
@@ -38,6 +40,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -90,58 +94,141 @@ public class JmKhasraDetailService {
     JmMutationDetailRepository jmMutationDetailRepository;
 
     public Map<String, Object> getJamabandi(JsonNode json, User user) {
-        Map<String, Object> response = new HashMap<>();
-        // System.out.println("json  "+json);
-        try {
-            int page = json.has("page") ? json.get("page").asInt() : 0;
-            int size = json.has("size") ? json.get("size").asInt() : 10;
-            int draw = json.has("draw") ? json.get("draw").asInt() : 1;
-            String search = json.has("search") ? json.get("search").asText() : "";
-            // String status = json.has("status") ? json.get("status").asText() : "";
-            Long villId = json.get("selectedData").get("village").asLong();
-            // Long villId= 5686L;
+    Map<String, Object> response = new HashMap<>();
+    // System.out.println("json "+json);
+    try {
+    int page = json.has("page") ? json.get("page").asInt() : 0;
+    int size = json.has("size") ? json.get("size").asInt() : 10;
+    int draw = json.has("draw") ? json.get("draw").asInt() : 1;
+    String search = json.has("search") ? json.get("search").asText() : "";
+    // String status = json.has("status") ? json.get("status").asText() : "";
+    Long villId = json.get("selectedData").get("village").asLong();
+    // Long villId= 5686L;
 
-            Set<Role> roles = user.getRoles();
-            ERole userRole = null;
+    Set<Role> roles = user.getRoles();
+    ERole userRole = null;
 
-            for (Role r : roles) {
-                userRole = r.getName();
-                if (userRole.equals(ERole.ROLE_PATWARI)) {
-                    villId = user.getVillageId();
-                }
-            }
-
-            String sortDirection = json.get("sortDirection").asText();
-            String sortField = json.get("sortField").asText();
-            PageRequest pageable = PageRequest.of(page, size,
-            Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-            // boolean checkEmpty = status.isBlank();
-            
-            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
-            
-            // boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
-            // Map<String, Object> output = null;
-            // if (isMasterAdmin) {
-            //     Map<String, Object> forTransliteration = Map.of(
-            //             "data", objectMapper.convertValue(result.getContent(), List.class));
-            //     output = transliterationUtil.transliteration(forTransliteration);
-            //     // System.out.println("OUTPUT: " + output.get("afterData"));
-            // }
-
-            response.put("draw", draw);
-            response.put("data", result.getContent());
-            // response.put("data", isMasterAdmin ? output.get("afterData") : result.getContent());
-            response.put("recordsTotal", result.getTotalElements());
-            response.put("recordsFiltered", result.getTotalElements());
-            response.put("statusCode", "1");
-
-        } catch (Exception e) {
-            response.put("statusCode", "0");
-            response.put("result", response);
-            e.printStackTrace();
-        }
-        return response;
+    for (Role r : roles) {
+    userRole = r.getName();
+    if (userRole.equals(ERole.ROLE_PATWARI)) {
+    villId = user.getVillageId();
     }
+    }
+
+    String sortDirection = json.get("sortDirection").asText();
+    String sortField = json.get("sortField").asText();
+    PageRequest pageable = PageRequest.of(page, size,
+    Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+    // boolean checkEmpty = status.isBlank();
+
+    Page<JamabandiSummaryDto> result =
+    jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
+
+    boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
+    Map<String, Object> output = null;
+    if (isMasterAdmin) {
+    Map<String, Object> forTransliteration = Map.of(
+    "data", objectMapper.convertValue(result.getContent(), List.class));
+    output = transliterationUtil.transliterationJson(forTransliteration);
+    // System.out.println("OUTPUT: " + output.get("afterData"));
+    }
+
+    response.put("draw", draw);
+    // response.put("data", result.getContent());
+    response.put("data", isMasterAdmin ? output.get("afterData") :
+    result.getContent());
+    response.put("recordsTotal", result.getTotalElements());
+    response.put("recordsFiltered", result.getTotalElements());
+    response.put("statusCode", "1");
+
+    } catch (Exception e) {
+    response.put("statusCode", "0");
+    response.put("result", response);
+    e.printStackTrace();
+    }
+    return response;
+    }
+
+    // public Map<String, Object> getJamabandi(JsonNode json, User user) {
+    //     Map<String, Object> response = new HashMap<>();
+    //     try {
+    //         int page = json.has("page") ? json.get("page").asInt() : 0;
+    //         int size = json.has("size") ? json.get("size").asInt() : 10;
+    //         int draw = json.has("draw") ? json.get("draw").asInt() : 1;
+    //         String search = json.has("search") ? json.get("search").asText() : "";
+    //         Long villId = json.get("selectedData").get("village").asLong();
+    //         String convertTo=json.has("lang") ? json.get("lang").asText() : "ur_in";
+    //         boolean transrev=json.has("transRev") ? json.get("transRev").asBoolean() : true;
+
+    //         Set<Role> roles = user.getRoles();
+    //         ERole userRole = null;
+
+    //         for (Role r : roles) {
+    //             userRole = r.getName();
+    //             if (userRole.equals(ERole.ROLE_PATWARI)) {
+    //                 villId = user.getVillageId();
+    //             }
+    //         }
+
+    //         String sortDirection = json.get("sortDirection").asText();
+    //         String sortField = json.get("sortField").asText();
+    //         PageRequest pageable = PageRequest.of(page, size,
+    //                 Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+
+    //         Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
+
+    //         boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
+
+    //         // List<JamabandiSummaryDto> data = result.getContent();
+
+    //         List<Map<String, Object>> modified = result.getContent().stream()
+    //                 .map(row -> {
+    //                     Map<String, Object> map = objectMapper.convertValue(row,
+    //                             new TypeReference<Map<String, Object>>() {
+    //                             });
+    //                     String owner = map.get("owner_str") == null ? "" : map.get("owner_str").toString();
+    //                     String cultivator = map.get("kast_str") == null ? "" : map.get("kast_str").toString();
+
+    //                  //   if (!owner.isBlank()) {
+    //                         Map<String, Object> OwnerStr = transliterationUtil.transliterationText(owner, convertTo,transrev);
+    //                         String afterRaw = OwnerStr.get("afterData").toString();
+    //                         Map<String, Object> cultivatorStr = transliterationUtil.transliterationText(cultivator, convertTo,transrev);
+    //                         String afterCultivatorStr = cultivatorStr.get("afterData").toString();
+
+
+    //                         // remove extra quotes safely
+    //                         String convertedOwner;
+    //                         String convertedCultivator;
+    //                         try {
+    //                             convertedOwner = objectMapper.readValue(afterRaw, String.class);
+    //                             map.put("owner_str", convertedOwner == null ? owner : convertedOwner);
+                               
+    //                             convertedCultivator = objectMapper.readValue(afterCultivatorStr, String.class);
+    //                             map.put("kast_str", convertedCultivator == null ? owner : convertedCultivator);
+
+    //                         } catch (JsonProcessingException e) {
+    //                             e.printStackTrace();
+    //                         }
+
+    //                     //}
+
+    //                     return map;
+    //                 })
+    //                 .collect(Collectors.toList());
+
+    //         response.put("draw", draw);
+    //         response.put("data", isMasterAdmin ? modified : result.getContent());
+    //         response.put("recordsTotal", result.getTotalElements());
+    //         response.put("recordsFiltered", result.getTotalElements());
+    //         response.put("statusCode", "1");
+
+    //     } catch (Exception e) {
+    //         response.put("statusCode", "0");
+    //         response.put("result", response);
+    //         e.printStackTrace();
+    //     }
+    //     return response;
+    // }
 
     public Map<String, Object> getJamabandiCount(User user) {
         try {
@@ -396,8 +483,9 @@ public class JmKhasraDetailService {
             Map<String, Object> jamabandi = new HashMap<>();
             Map<String, Object> khasra = jmKhasraDetailRepository.getDataByKhasraId(khasraId);
             Map<String, Object> khewat = jmKhewatDetailRepository.getDataByKhewatId(khasra.get("khewat_id").toString());
-            Map<String, Object> khata = jmKhewatKhataRepository.getDataByKhKhataId(khasra.get("kh_khata_id").toString());
-            List<JamabandiHistoryDto> clarification=jamabandiHistoryRepository.getClarificationByKhasraId(khasraId);
+            Map<String, Object> khata = jmKhewatKhataRepository
+                    .getDataByKhKhataId(khasra.get("kh_khata_id").toString());
+            List<JamabandiHistoryDto> clarification = jamabandiHistoryRepository.getClarificationByKhasraId(khasraId);
             List<Map<String, Object>> mutDetail = mutationDetailRepository.getDataByKhasraId(khasraId);
 
             // List<JkMutation> mtList=new ArrayList<>();
@@ -433,7 +521,7 @@ public class JmKhasraDetailService {
             jamabandi.put("mutation", mutation);
             // jamabandi.put("soilDetail", soilDetail);
             jamabandi.put("soilType", soilType);
-            jamabandi.put("clarification",clarification);
+            jamabandi.put("clarification", clarification);
             // System.out.println("jamabandiByKhasra "+jamabandiNode);
             return jamabandi;
         } catch (Exception ex) {

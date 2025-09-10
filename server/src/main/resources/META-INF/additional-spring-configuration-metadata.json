@@ -45,9 +45,14 @@
     "description": "A description for 'mediaPath'"
   },
   {
-    "name": "app.jklr.transliteration.url",
+    "name": "app.jklr.transliterationJson.url",
     "type": "java.lang.String",
-    "description": "A description for 'app.jklr.transliteration.url'"
+    "description": "A description for 'app.jklr.transliterationJson.url'"
+  },
+  {
+    "name": "app.jklr.transliterationText.url",
+    "type": "java.lang.String",
+    "description": "A description for 'app.jklr.transliterationText.url'"
   },
   {
     "name": "app.jklr.transliteration.method",

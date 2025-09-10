@@ -1,6 +1,7 @@
 package org.bisag.JKRevenue.controllers;
 
 import java.security.Principal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,6 +23,7 @@ import org.bisag.JKRevenue.services.UserService;
 import org.bisag.JKRevenue.services.VillageMasterService;
 import org.bisag.JKRevenue.utils.Console;
 import org.bisag.JKRevenue.utils.Json;
+import org.bisag.JKRevenue.utils.TransliterationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -69,6 +71,9 @@ public class ApiController {
 
 	@Autowired
 	JmSoilDetailService jmSoilDetailService;
+
+	@Autowired
+	TransliterationUtil transliterationUtil;
 
 	@PostMapping("/get-all-users")
 	public ResponseEntity<String> getAllUsers(@RequestBody String req) throws Exception {
@@ -148,8 +153,8 @@ public class ApiController {
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			ex.printStackTrace();
-			// System.out.println(ex);
+			//ex.printStackTrace();
+			 System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
@@ -361,6 +366,30 @@ public class ApiController {
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+
+	@PostMapping("/trasliterate-text")
+	public ResponseEntity<String> trasliterateText(@RequestBody String req, Principal p) throws Exception {
+		try {
+			// System.out.println("user ");
+
+				User user = userService.getCurrentUser(p.getName());
+			// System.out.println("user "+user.getRoles());
+
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user);
+			// transliteration(res);
+			//Map<String, Object> res =transliterationUtil.transliterationText("غلام حسن 0 کنال 8 مرلہ 169 مربع فٹ , غلام رسول 0 کنال 8 مرلہ 169 مربع فٹ پسران نبہ , محمد امین 0 کنال 2 مرلہ 238 مربع فٹ , گلزار حسین 0 کنال 2 مرلہ 238 مربع فٹ پسران حبیب قوم کھانڈ ے ساکناندھہ", "ur_in", true);
+			// transliteration(res);
+			// System.out.println("dsfddfdfd " +res);
+			// json.get("filter").get("village").asLong());
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			// System.out.println(ex);
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
 

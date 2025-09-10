@@ -17,8 +17,11 @@ public class TransliterationUtil {
     @Autowired
     ObjectMapper objectMapper;
 
-    @Value("${app.jklr.transliteration.url}")
-    String transliterationUrl;
+    @Value("${app.jklr.transliterationJson.url}")
+    String transliterationJsonUrl;
+
+    @Value("${app.jklr.transliterationText.url}")
+    String transliterationTextUrl;
 
     // Configure timeouts
     private final OkHttpClient httpClient = new OkHttpClient.Builder()
@@ -27,7 +30,7 @@ public class TransliterationUtil {
             .writeTimeout(60, TimeUnit.SECONDS)
             .build();
 
-    public Map<String, Object> transliteration(Map<String, Object> data) {
+    public Map<String, Object> transliterationJson(Map<String, Object> data) {
         // System.out.println("inside api call...");
         try {
             Object iText = data.get("data");
@@ -42,7 +45,7 @@ public class TransliterationUtil {
             Map<String, Object> requestBodyMap = new HashMap<>();
             requestBodyMap.put("IText", iText);
             requestBodyMap.put("Locale", "ur_in");
-            requestBodyMap.put("Transliteration", "NAME");
+            requestBodyMap.put("Transliteration", "ADDRESS");
             requestBodyMap.put("TransRev", true);
 
             String jsonRequestBody = objectMapper.writeValueAsString(requestBodyMap);
@@ -54,7 +57,7 @@ public class TransliterationUtil {
                     MediaType.parse("application/json; charset=utf-8"));
 
             Request request = new Request.Builder()
-                    .url(transliterationUrl)
+                    .url(transliterationJsonUrl)
                     .post(requestBody)
                     .addHeader("Content-Type", "application/json; charset=utf-8")
                     .build();
@@ -89,4 +92,53 @@ public class TransliterationUtil {
             return Map.of("error", e.getMessage());
         }
     }
+
+
+    public Map<String, Object> transliterationText(String iText, String locale, boolean transRev) {
+    try {
+
+        System.out.println("transliterationTextUrl  "+transliterationTextUrl);
+        // Encode params safely
+        String url = HttpUrl.parse(transliterationTextUrl).newBuilder()
+                .addQueryParameter("IText", iText)
+                .addQueryParameter("Locale", locale)
+                .addQueryParameter("Transliteration", "ADDRESS")
+                .addQueryParameter("TransRev", String.valueOf(transRev))
+                .build()
+                .toString();
+
+        Request request = new Request.Builder()
+                .url(url)
+                .get() // Use GET (or .post(RequestBody.create(new byte[0], null)) if API requires POST without body)
+                .addHeader("Content-Type", "application/json; charset=utf-8")
+                .build();
+
+        try (Response response = httpClient.newCall(request).execute()) {
+            if (!response.isSuccessful()) {
+                System.out.println("HTTP Status: " + response.code());
+                System.out.println("Response Body: " + response.body().string());
+                return Map.of("error", "Request failed with status " + response.code());
+            }
+
+            String responseBody = response.body().string();
+//System.out.println("Response body: " + responseBody);
+
+            // Step 1: responseBody is a JSON string wrapping an array
+            // String innerJsonArray = responseBody;
+
+            // // Step 2: deserialize inner JSON array
+            // List<Map<String, Object>> afterData = objectMapper.readValue(
+            //         innerJsonArray,
+            //         new TypeReference<List<Map<String, Object>>>() {}
+            // );
+
+            return Map.of("afterData", responseBody);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        return Map.of("error", e.getMessage());
+    }
+}
+
 }

@@ -207,6 +207,20 @@ const Dashboard = () => {
     );
   };
 
+
+  const transliterateText = async () => {
+    try {
+      const response = await axiosPrivate.post("/api/v1/trasliterate-text");
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+           console.log(result)
+      
+      }
+    } catch (error) {
+      console.error("Failed to fetch districts:", error);
+    }
+  };
+
   const fetchDistricts = async () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-districts");
@@ -320,6 +334,7 @@ const Dashboard = () => {
 
   // For server-side
   useEffect(() => {
+  //  transliterateText();
     jamabandiCount();
     fetchLoggedInUser();
     fetchDistricts();
