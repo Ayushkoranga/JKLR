@@ -135,8 +135,7 @@ public class JmKhasraDetailService {
 
     response.put("draw", draw);
     // response.put("data", result.getContent());
-    response.put("data", isMasterAdmin ? output.get("afterData") :
-    result.getContent());
+    response.put("data", isMasterAdmin ? output.get("afterData") : result.getContent());
     response.put("recordsTotal", result.getTotalElements());
     response.put("recordsFiltered", result.getTotalElements());
     response.put("statusCode", "1");
@@ -183,16 +182,17 @@ public class JmKhasraDetailService {
 
     //         List<Map<String, Object>> modified = result.getContent().stream()
     //                 .map(row -> {
-    //                     Map<String, Object> map = objectMapper.convertValue(row,
-    //                             new TypeReference<Map<String, Object>>() {
-    //                             });
+    //                     Map<String, Object> map = objectMapper.convertValue(row,new TypeReference<Map<String, Object>>() {});
     //                     String owner = map.get("owner_str") == null ? "" : map.get("owner_str").toString();
     //                     String cultivator = map.get("kast_str") == null ? "" : map.get("kast_str").toString();
 
     //                  //   if (!owner.isBlank()) {
     //                         Map<String, Object> OwnerStr = transliterationUtil.transliterationText(owner, convertTo,transrev);
     //                         String afterRaw = OwnerStr.get("afterData").toString();
+                           
     //                         Map<String, Object> cultivatorStr = transliterationUtil.transliterationText(cultivator, convertTo,transrev);
+    //                         System.out.println("khasra id  "+map.get("id")+"cultivatorStr  "+cultivator);
+    //                          System.out.println("cultivatorStr  "+cultivatorStr.get("afterData"));
     //                         String afterCultivatorStr = cultivatorStr.get("afterData").toString();
 
 

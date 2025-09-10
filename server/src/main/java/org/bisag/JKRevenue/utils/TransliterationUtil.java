@@ -97,7 +97,7 @@ public class TransliterationUtil {
     public Map<String, Object> transliterationText(String iText, String locale, boolean transRev) {
     try {
 
-        System.out.println("transliterationTextUrl  "+transliterationTextUrl);
+        
         // Encode params safely
         String url = HttpUrl.parse(transliterationTextUrl).newBuilder()
                 .addQueryParameter("IText", iText)
@@ -107,9 +107,11 @@ public class TransliterationUtil {
                 .build()
                 .toString();
 
+                System.out.println("iText  "+url);
+
         Request request = new Request.Builder()
                 .url(url)
-                .get() // Use GET (or .post(RequestBody.create(new byte[0], null)) if API requires POST without body)
+                .get() 
                 .addHeader("Content-Type", "application/json; charset=utf-8")
                 .build();
 
