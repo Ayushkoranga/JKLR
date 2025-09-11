@@ -1,9 +1,9 @@
 package org.bisag.JKRevenue.controllers;
 
 import java.security.Principal;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.TehsilMaster;
@@ -18,6 +18,7 @@ import org.bisag.JKRevenue.services.JmKhewatDetailService;
 import org.bisag.JKRevenue.services.JmKhewatKhataService;
 import org.bisag.JKRevenue.services.JmMutationDetailService;
 import org.bisag.JKRevenue.services.JmSoilDetailService;
+import org.bisag.JKRevenue.services.NotificationService;
 import org.bisag.JKRevenue.services.TehsilMasterService;
 import org.bisag.JKRevenue.services.UserService;
 import org.bisag.JKRevenue.services.VillageMasterService;
@@ -29,7 +30,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.fasterxml.jackson.databind.JsonNode;
 
 @RestController
@@ -74,6 +78,9 @@ public class ApiController {
 
 	@Autowired
 	TransliterationUtil transliterationUtil;
+
+	@Autowired
+	private NotificationService notificationService;
 
 	@PostMapping("/get-all-users")
 	public ResponseEntity<String> getAllUsers(@RequestBody String req) throws Exception {
@@ -390,6 +397,26 @@ public class ApiController {
 			ex.printStackTrace();
 			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
+	@PostMapping(value = "/createNotification", consumes = { "multipart/form-data" })
+	public ResponseEntity<String> createNotification(
+			@RequestPart("req") String req,
+			@RequestPart(value = "file", required = false) MultipartFile file,
+			Principal p) throws Exception {
+		try {
+			// Get creatorId from Principal
+			Long creatorId = Optional.ofNullable(userService.getCurrentUser(p.getName()))
+					.map(User::getId)
+					.orElse(0L);
+
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			String result = notificationService.createNotifications(json, file, creatorId);
+			return ResponseEntity.ok(Json.serialize(result));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}
 

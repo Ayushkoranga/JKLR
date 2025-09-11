@@ -42,13 +42,13 @@ export function NotificationDropdown() {
     // {
     //   id: "3",
     //   message: "Check your messages.",
-    //   date: new Date(Date.now() - 86400000).toISOString(),
+    //   date: "2025-09-10 06:54:12",
     //   read: false,
     // },
     // {
     //   id: "4",
     //   message: "Meeting at 3 PM tomorrow.",
-    //   date: new Date(Date.now() - 4 * 86400000).toISOString(),
+    //   date: "2025-09-12 06:54:12",
     //   read: false,
     // },
   ]);
@@ -200,11 +200,13 @@ export function NotificationDropdown() {
             )}
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-80 max-h-[500px] overflow-auto">
-          <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+
+        <DropdownMenuContent className="w-full max-w-xs sm:max-w-[600px] max-h-[70vh] overflow-auto rounded-md shadow-lg">
+          <DropdownMenuLabel className="text-sm font-semibold">Notifications</DropdownMenuLabel>
           <DropdownMenuSeparator />
+
           {notifications.length === 0 ? (
-            <DropdownMenuItem className="text-gray-500">
+            <DropdownMenuItem className="text-gray-500 text-sm">
               No notifications
             </DropdownMenuItem>
           ) : (
@@ -216,11 +218,13 @@ export function NotificationDropdown() {
               {renderGroup("Older", grouped.older)}
             </>
           )}
+
           <DropdownMenuSeparator />
-          <div className="px-2 py-1">
+
+          <div className="px-2 py-2">
             <button
               onClick={() => setIsDialogOpen(true)}
-              className="w-full text-center font-semibold text-blue-600 hover:bg-blue-100 rounded px-2 py-1"
+              className="w-full text-center text-sm font-medium text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 rounded px-3 py-2 transition"
             >
               See all
             </button>
@@ -228,8 +232,9 @@ export function NotificationDropdown() {
         </DropdownMenuContent>
       </DropdownMenu>
 
+
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
             <DialogTitle>All Notifications</DialogTitle>
             <DialogDescription>

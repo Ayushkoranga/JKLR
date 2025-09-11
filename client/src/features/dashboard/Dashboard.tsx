@@ -22,6 +22,7 @@ import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
 import { jamabandiColumns, type Jamabandi } from "@/features/jamabandi/columns";
 import { DataTable } from "@/features/jamabandi/data-table";
 import { InnerHeader } from "@/components/layout/structure/InnerHeader";
+import CreateAnnouncementDialog from "@/components/notifications/CreateAnnouncementDialog";
 
 interface ServerData<T> {
   data: T[];
@@ -155,6 +156,8 @@ const Dashboard = () => {
 
   const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
+  const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
+  const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
   const isTehsildar = roles.includes("ROLE_TEHSILDAR");
   const isPatwari = roles.includes("ROLE_PATWARI");
   const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
@@ -376,14 +379,17 @@ const Dashboard = () => {
       <InnerHeader />
 
       <Main>
-        <div className="mb-2 flex items-center justify-between space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight mb-4">
+        <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-2 sm:space-y-0">
+          <h1 className="text-2xl font-bold tracking-tight sm:mb-0">
             {getGreetingWithName(auth?.name)}
           </h1>
-          {/* <div className="flex items-center space-x-2">
-            <CreateAnnouncementDialog />
-          </div> */}
+          {isMasterAdmin && (
+            <div className="flex justify-center sm:justify-end">
+              <CreateAnnouncementDialog />
+            </div>
+          )}
         </div>
+
         <Tabs
           orientation="vertical"
           defaultValue="overview"

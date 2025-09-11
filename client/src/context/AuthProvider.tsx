@@ -7,6 +7,7 @@ export type AuthType = {
   accessToken?: string;
   roles?: string[];
   email?: string;
+  maskedEmail?: string;
   name?: string;
   mobile?: string;
   profileImage?: string;

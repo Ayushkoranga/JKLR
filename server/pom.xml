@@ -116,6 +116,11 @@
 			<artifactId>json</artifactId>
 			<version>20250517</version>
 		</dependency>
+		<dependency>
+			<groupId>org.apache.tika</groupId>
+			<artifactId>tika-core</artifactId>
+			<version>3.2.2</version>
+		</dependency>
 
 		<!-- Lombok -->
 		<dependency>
@@ -132,11 +137,11 @@
 			<optional>true</optional>
 		</dependency>
 
-<dependency>
-    <groupId>org.apache.httpcomponents</groupId>
-    <artifactId>httpclient</artifactId>
-    <version>4.5.14</version> <!-- or latest 4.5.x -->
-</dependency>
+		<dependency>
+			<groupId>org.apache.httpcomponents</groupId>
+			<artifactId>httpclient</artifactId>
+			<version>4.5.14</version>			<!-- or latest 4.5.x -->
+		</dependency>
 
 
 	</dependencies>

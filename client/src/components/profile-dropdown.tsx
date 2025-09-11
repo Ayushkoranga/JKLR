@@ -30,7 +30,7 @@ export function ProfileDropdown() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={`${import.meta.env.VITE_APP_API_BASE_URL}/files/load-file-by-path?path=${auth?.profileImage}`} alt={auth?.email} />
+            <AvatarImage src={`${import.meta.env.VITE_APP_API_BASE_URL}/files/load-file-by-path?path=${auth?.profileImage}`} alt={auth?.maskedEmail} />
             <AvatarFallback>
               <img src={import.meta.env.VITE_BASE + `/male_profile.jpg`} />
             </AvatarFallback>
@@ -42,7 +42,7 @@ export function ProfileDropdown() {
           <div className="flex flex-col space-y-1">
             <p className="text-sm leading-none font-medium">{auth?.name}</p>
             <p className="text-muted-foreground text-xs leading-none">
-              {auth?.email}
+              {auth?.maskedEmail}
             </p>
           </div>
         </DropdownMenuLabel>

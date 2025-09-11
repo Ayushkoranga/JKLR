@@ -470,21 +470,27 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
           {
             accessorKey: "status",
             header: "",
-            cell: ({ row, table }) => {
-              if (row.original.status == "JAMABANDI_APPROVED") {
-                return "Approved";
-              } else if (row.original.status == "JAMABANDI_EDITED") {
-                return "Edited";
-              } else if (row.original.status == "JAMABANDI_SUBMITTED") {
-                return "Pending";
-              } else if (row.original.status == "JAMABANDI_VERIFIED") {
-                return "Verified";
-              } else if (row.original.status == "JAMABANDI_RESUBMITTED") {
-                return "Re-submitted";
-              } else if (row.original.status == "JAMABANDI_REJECTED") {
-                return "Rejected";
-              } else if (row.original.status == "JAMABANDI_CLARIFICATION_REQUIRED") {
-                return "Sent For Clarification";
+            cell: ({ row }) => {
+              const status = row.original.status;
+              if (!status) return "";
+              const rowStatus = status.toUpperCase();
+              switch (rowStatus) {
+                case "JAMABANDI_APPROVED":
+                  return "Approved";
+                case "JAMABANDI_EDITED":
+                  return "Edited";
+                case "JAMABANDI_SUBMITTED":
+                  return "Pending";
+                case "JAMABANDI_VERIFIED":
+                  return "Verified";
+                case "JAMABANDI_RESUBMITTED":
+                  return "Re-submitted";
+                case "JAMABANDI_REJECTED":
+                  return "Rejected";
+                case "JAMABANDI_CLARIFICATION_REQUIRED":
+                  return "Sent For Clarification";
+                default:
+                  return "";
               }
             }
           },

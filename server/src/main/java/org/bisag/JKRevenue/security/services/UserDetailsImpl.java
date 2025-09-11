@@ -22,6 +22,8 @@ public class UserDetailsImpl implements UserDetails {
 
   private String email;
 
+  private String maskedEmail;
+
   private UUID uuid;
 
   @JsonIgnore
@@ -29,11 +31,12 @@ public class UserDetailsImpl implements UserDetails {
 
   private Collection<? extends GrantedAuthority> authorities;
 
-  public UserDetailsImpl(Long id, String username, String email, UUID uuid, String password,
+  public UserDetailsImpl(Long id, String username, String email, String maskedEmail, UUID uuid, String password,
       Collection<? extends GrantedAuthority> authorities) {
     this.id = id;
     this.username = username;
     this.email = email;
+    this.maskedEmail = maskedEmail;
     this.uuid = uuid;
     this.password = password;
     this.authorities = authorities;
@@ -48,6 +51,7 @@ public class UserDetailsImpl implements UserDetails {
         user.getId(),
         user.getUsername(),
         user.getEmail(),
+        user.getMaskedEmail(),
         user.getUuid(),
         user.getPassword(),
         authorities);
@@ -64,6 +68,10 @@ public class UserDetailsImpl implements UserDetails {
 
   public String getEmail() {
     return email;
+  }
+
+  public String getMaskedEmail() {
+    return maskedEmail;
   }
 
   public UUID getUuid() {

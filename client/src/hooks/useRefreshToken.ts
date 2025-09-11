@@ -22,6 +22,7 @@ const useRefreshToken = () => {
 
         user: response?.username,
         email: response?.email,
+        maskedEmail: response?.maskedEmail,
         name: response?.name,
         mobile: response?.mobile,
         profileImage: response?.profileImage,
