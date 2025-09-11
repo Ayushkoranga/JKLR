@@ -234,7 +234,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               const allRows = table.getRowModel().rows;
               const currentIndex = row.index;
               const currentValue = row.original.kast_str;
-              const oldValue = row.original.history_kast_str; // 👈 from jmHis in SQL
+              const oldValue = row.original.history_kast_str;
+              const status=row.original.status;
 
               // count how many consecutive rows share the same owner_str
               let rowSpan = 1;
@@ -262,7 +263,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   style={{ gridRow: `span ${rowSpan}` }}
                 >
                   {oldValue ? (
-                    <HighlightedWords oldText={oldValue} newText={currentValue} />
+                    <HighlightedWords oldText={oldValue} newText={currentValue}  status={status}/>
                   ) : (
                     <span >{currentValue}</span>
                   )}
@@ -288,7 +289,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               const allRows = table.getRowModel().rows;
               const currentIndex = row.index;
               const currentValue = row.original.owner_str;
-              const oldValue = row.original.history_owner_str; // 👈 from jmHis in SQL
+              const oldValue = row.original.history_owner_str;
+              const status=row.original.status;
 
               // count how many consecutive rows share the same owner_str
               let rowSpan = 1;
@@ -314,7 +316,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   style={{ gridRow: `span ${rowSpan}` }}
                 >
                   {oldValue ? (
-                    <HighlightedWords oldText={oldValue} newText={currentValue} />
+                    <HighlightedWords oldText={oldValue} newText={currentValue} status={status} />
                   ) : (
                     <span
                       className={row.original.isSummary ? "font-bold text-blue-600" : ""}
@@ -485,6 +487,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                 return "Rejected";
               } else if (row.original.status == "JAMABANDI_CLARIFICATION_REQUIRED") {
                 return "Sent For Clarification";
+              } else if (row.original.status == "JAMABANDI_UNDER_VERIFICATION") {
+                return "Verification Pending";
               }
             }
           },

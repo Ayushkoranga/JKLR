@@ -327,11 +327,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     <DropdownMenuContent align="end">
                         {(
                             (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED"].includes(record.status)) ||
-                            (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED"].includes(record.status)) ||
+                            (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED","JAMABANDI_UNDER_VERIFICATION"].includes(record.status)) ||
                             (isTehsildar && ["JAMABANDI_VERIFIED"].includes(record.status))
                         ) && (
                                 <DropdownMenuItem onClick={() => handleOpen("Details")}>
-                                    View Detail
+                                    View Detail/Edit
                                 </DropdownMenuItem>
                             )}
 
@@ -617,21 +617,34 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 {isPatwari && (
                                     <>
                                         {(jamabandiStatus === "JAMABANDI_SUBMITTED") && (
+                                           
+                                            <div>
+                                                 {!isEditable &&
+                                                 <Button
+                                                type="button"
+                                                onClick={() => handleSave("JAMABANDI_UNDER_VERIFICATION")}
+                                            >
+                                            Submit
+                                            </Button>
+                                            }
                                             <Button
                                                 type="button"
                                                 onClick={isEditable ? () => handleSave("JAMABANDI_EDITED") : handleEditClick}
                                             >
                                                 {isEditable ? "Save" : "Edit"}
                                             </Button>
+                                            </div>
                                         )}
 
                                         {jamabandiStatus === "JAMABANDI_CLARIFICATION_REQUIRED" && (
+                                            <div>
                                             <Button
                                                 type="button"
                                                 onClick={isEditable ? () => handleSave("JAMABANDI_RESUBMITTED") : handleEditClick}
                                             >
                                                 {isEditable ? "Resubmit" : "Edit"}
                                             </Button>
+                                            </div>
                                         )}
                                     </>
                                 )}
