@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class NotificationService {
@@ -31,13 +33,26 @@ public class NotificationService {
     private FileUtil fileUtil;
 
     @SuppressWarnings("null")
-    public String createNotifications(JsonNode req, MultipartFile file, Long creatorId) throws Exception {
+    public Map<String, Object> createNotifications(JsonNode req, MultipartFile file, Long creatorId) throws Exception {
+        Map<String, Object> response = new HashMap<>();
+
         int successCount = 0;
         String savedPath = null;
 
+        Map<String, Object> uploadResult = new HashMap<>();
+
         // Upload the file once, before looping
         if (file != null && !file.isEmpty()) {
-            savedPath = fileUtil.uploadSecureFile(file, creatorId);
+            uploadResult = fileUtil.uploadSecureFile(file, creatorId);
+
+            if (!(Boolean) uploadResult.get("success")) {
+                // Merge upload result and return immediately
+                response.putAll(uploadResult);
+                response.put("notificationStatus", "Notification creation skipped due to file upload failure.");
+                return response;
+            }
+
+            savedPath = (String) uploadResult.get("filePath");
         }
 
         for (JsonNode node : req) {
@@ -47,13 +62,15 @@ public class NotificationService {
                 Notification notification = new Notification();
                 notification.setTitle(request.getTitle());
                 notification.setMessage(request.getMessage());
-                notification.setType(request.getType());
+                notification.setRecipientId(request.getRecipientId());
+                notification.setAudience(request.getAudienceType());
+                notification.setNotificationType(request.getNotificationType());
                 notification.setCategory(request.getCategory());
                 notification.setChannel(request.getChannel());
-                notification.setCreatorId(creatorId);
-                notification.setRecipientId(request.getRecipientId());
                 notification.setExpiryAt(request.getExpiryAt());
                 notification.setScheduledAt(request.getScheduledAt());
+
+                notification.setCreatorId(creatorId);
                 notification.setCreatedAt(LocalDateTime.now());
 
                 Notification savedNotification = notificationRepository.save(notification);
@@ -80,7 +97,13 @@ public class NotificationService {
             }
         }
 
-        return successCount + " notification(s) created successfully.";
+        // Add notification result to response
+        uploadResult.remove("filePath");
+        response.putAll(uploadResult); // in case it’s empty, still works
+        response.put("notificationStatus", successCount + " notification(s) created successfully.");
+
+        return response;
+
     }
 
 }

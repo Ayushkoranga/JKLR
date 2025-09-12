@@ -33,9 +33,13 @@ public class Notification {
     private Long creatorId;
     private Long recipientId;
 
+    @NotNull(message = "Audience is required")
+    @Enumerated(EnumType.STRING)
+    private AudienceType audience;
+
     @NotNull(message = "Type is required")
     @Enumerated(EnumType.STRING)
-    private NotificationType type;
+    private NotificationType notificationType;
 
     @NotNull(message = "Category is required")
     @Enumerated(EnumType.STRING)

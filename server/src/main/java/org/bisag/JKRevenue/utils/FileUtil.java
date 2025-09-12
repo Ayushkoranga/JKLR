@@ -6,8 +6,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.security.MessageDigest;
 import java.sql.Timestamp;
 import java.time.YearMonth;
 import java.util.*;
@@ -21,93 +21,50 @@ public class FileUtil {
     @Value("${mediaPath}")
     private String mediaPath;
 
-    // private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
-    private static final long MAX_FILE_SIZE = 2L * 1024 * 1024 * 1024; // 2 GB
-    private static final long MAX_ZIP_TOTAL_SIZE = 500 * 1024 * 1024; // 500 MB
-    private static final int MAX_ZIP_ENTRY_COUNT = 1000;
+    @Value("${file.upload.max-size}")
+    private long MAX_FILE_SIZE;
 
-    private static final Set<String> EXTENSION_WHITELIST = Set.of("pdf", "docx", "doc", "jpg", "jpeg", "png", "zip");
+    @Value("${file.upload.max-zip-size}")
+    private long MAX_ZIP_TOTAL_SIZE;
+
+    @Value("${file.upload.max-zip-entry-count}")
+    private int MAX_ZIP_ENTRY_COUNT;
+
+    private static final Set<String> EXTENSION_WHITELIST = Set.of("pdf", "docx", "doc", "jpg", "jpeg", "png", "xlsx",
+            "csv");
     private static final Set<String> EXTENSION_BLACKLIST = Set.of("exe", "sh", "bat", "js", "php");
-
-    private static final Set<String> SAFE_HASHES = Set.of(
-            "9e107d9d372bb6826bd81d3542a419d6" // Example
-    );
 
     private static final Tika tika = new Tika();
 
-    /**
-     * Main entry to securely upload and store a file after multi-level validations.
-     */
-    public String uploadSecureFile(MultipartFile file, Long creatorId) throws Exception {
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("File is empty.");
+    private static final Map<String, byte[]> MAGIC_NUMBERS = Map.ofEntries(
+            Map.entry("pdf", new byte[] { 0x25, 0x50, 0x44, 0x46 }), // %PDF
+            Map.entry("jpg", new byte[] { (byte) 0xFF, (byte) 0xD8, (byte) 0xFF }), // JPEG
+            Map.entry("jpeg", new byte[] { (byte) 0xFF, (byte) 0xD8, (byte) 0xFF }),
+            Map.entry("png", new byte[] { (byte) 0x89, 0x50, 0x4E, 0x47 }), // PNG
+            Map.entry("docx", new byte[] { 0x50, 0x4B, 0x03, 0x04 }), // ZIP-based format
+            Map.entry("doc", new byte[] { (byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0 }), // Legacy DOC
+            Map.entry("zip", new byte[] { 0x50, 0x4B, 0x03, 0x04 }) // ZIP
+    );
+
+    private boolean validateMagicNumber(MultipartFile file, String extension) throws IOException {
+        byte[] fileBytes = file.getBytes();
+        byte[] expectedMagic = MAGIC_NUMBERS.get(extension.toLowerCase());
+
+        if (expectedMagic == null || fileBytes.length < expectedMagic.length) {
+            return false;
         }
 
-        if (file.getSize() > MAX_FILE_SIZE) {
-            throw new IllegalArgumentException("File exceeds maximum size (10 MB).");
+        for (int i = 0; i < expectedMagic.length; i++) {
+            if (fileBytes[i] != expectedMagic[i]) {
+                return false;
+            }
         }
 
-        String originalFileName = sanitizeFilename(file.getOriginalFilename());
-        String extension = getExtension(originalFileName);
-
-        if (EXTENSION_BLACKLIST.contains(extension.toLowerCase())) {
-            quarantineFile(file, creatorId);
-            alertAdmin(originalFileName, creatorId, "Blacklisted extension");
-            throw new SecurityException("Prohibited file type.");
-        }
-
-        if (!EXTENSION_WHITELIST.contains(extension.toLowerCase())) {
-            quarantineFile(file, creatorId);
-            alertAdmin(originalFileName, creatorId, "Extension not in whitelist");
-            throw new SecurityException("Unsupported file extension.");
-        }
-
-        if (!validateMimeType(file, extension)) {
-            quarantineFile(file, creatorId);
-            alertAdmin(originalFileName, creatorId, "MIME mismatch");
-            throw new SecurityException("MIME type doesn't match the extension.");
-        }
-
-        if (containsMaliciousPatterns(file)) {
-            quarantineFile(file, creatorId);
-            alertAdmin(originalFileName, creatorId, "Malicious content pattern");
-            throw new SecurityException("Malicious content detected.");
-        }
-
-        if (extension.equalsIgnoreCase("zip") && isZipBomb(file)) {
-            quarantineFile(file, creatorId);
-            alertAdmin(originalFileName, creatorId, "ZIP bomb detected");
-            throw new SecurityException("Compressed file structure unsafe.");
-        }
-
-        // if (!isFileSafeByHash(file)) {
-        //     alertAdmin(originalFileName, creatorId, "File hash not whitelisted");
-        // }
-
-        return saveFile(file, creatorId, extension, originalFileName);
-    }
-
-    private String saveFile(MultipartFile file, Long creatorId, String extension, String originalName)
-            throws IOException {
-        String yearMonthDir = YearMonth.now().toString();
-        String suffix = isDocument(extension) ? "documents" : "images";
-
-        Path dir = Paths.get(mediaPath, "uploads", yearMonthDir, String.valueOf(creatorId), suffix);
-        Files.createDirectories(dir);
-
-        String timestamp = new Timestamp(System.currentTimeMillis()).toString().replaceAll("[-:.\\s]", "_");
-        String uniqueName = timestamp + "_" + UUID.randomUUID() + "." + extension;
-
-        Path fullPath = dir.resolve(uniqueName);
-
-        try (BufferedOutputStream stream = new BufferedOutputStream(new FileOutputStream(fullPath.toFile()))) {
-            stream.write(file.getBytes());
-        }
-
-        return fullPath.toString();
+        return true;
     }
 
     private boolean validateMimeType(MultipartFile file, String expectedExt) throws IOException {
+
         String detectedMime = tika.detect(file.getBytes());
 
         Map<String, String> mimeMap = Map.of(
@@ -123,19 +80,42 @@ public class FileUtil {
         return expectedMime != null && detectedMime.equals(expectedMime);
     }
 
-    @SuppressWarnings("unused")
-    private boolean isFileSafeByHash(MultipartFile file) throws Exception {
-        MessageDigest md = MessageDigest.getInstance("MD5");
-        byte[] digest = md.digest(file.getBytes());
-        String md5 = HexFormat.of().formatHex(digest);
-        return SAFE_HASHES.contains(md5);
-    }
-
     private boolean containsMaliciousPatterns(MultipartFile file) throws IOException {
-        String content = new String(file.getBytes());
 
-        // Very basic malicious content check
-        return Pattern.compile("<script>|eval\\(|base64,", Pattern.CASE_INSENSITIVE).matcher(content).find();
+        String content = new String(file.getBytes(), StandardCharsets.ISO_8859_1);
+
+        List<Pattern> suspiciousPatterns = List.of(
+                Pattern.compile("<\\s*script.*?>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL),
+                Pattern.compile("<\\s*/\\s*script\\s*>", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("eval\\s*\\(", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("base64\\s*,?", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("data:[^;]+;base64,", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("<\\?php", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("shell_exec\\s*\\(", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("exec\\s*\\(", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("passthru\\s*\\(", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("system\\s*\\(", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("cmd\\.exe", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("powershell\\s+", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("onerror\\s*=", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("onload\\s*=", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("document\\.cookie", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("document\\.write", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("innerHTML\\s*=", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("new\\s+Function\\s*\\(", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("wget\\s+", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("curl\\s+", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("netcat\\s+", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("ncat\\s+", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("nc\\s+", Pattern.CASE_INSENSITIVE));
+
+        for (Pattern pattern : suspiciousPatterns) {
+            if (pattern.matcher(content).find()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private boolean isZipBomb(MultipartFile file) throws IOException {
@@ -176,18 +156,105 @@ public class FileUtil {
         return (i >= 0) ? filename.substring(i + 1).toLowerCase() : "";
     }
 
-    public String quarantineFile(MultipartFile file, Long creatorId) throws Exception {
-        Path quarantineDir = Paths.get(mediaPath, "quarantine", String.valueOf(creatorId));
-        Files.createDirectories(quarantineDir);
+    /**
+     * Main entry to securely upload and store a file after multi-level validations.
+     */
 
-        String fileName = "quarantine_" + UUID.randomUUID() + "_" + sanitizeFilename(file.getOriginalFilename());
-        Path path = quarantineDir.resolve(fileName);
+    public Map<String, Object> uploadSecureFile(MultipartFile file, Long creatorId) throws Exception {
 
-        try (BufferedOutputStream stream = new BufferedOutputStream(new FileOutputStream(path.toFile()))) {
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+
+            if (file == null || file.isEmpty()) {
+                response.put("success", false);
+                response.put("error", "File is empty.");
+                return response;
+            }
+
+            if (file.getSize() > MAX_FILE_SIZE) {
+                response.put("success", false);
+                response.put("error", "File exceeds maximum allowed size.");
+                return response;
+            }
+
+            String originalFileName = sanitizeFilename(file.getOriginalFilename());
+            String extension = getExtension(originalFileName);
+
+            if (EXTENSION_BLACKLIST.contains(extension.toLowerCase())) {
+                alertAdmin(originalFileName, creatorId, "Blacklisted extension");
+                response.put("success", false);
+                response.put("error", "Prohibited file type.");
+                return response;
+            }
+
+            if (!EXTENSION_WHITELIST.contains(extension.toLowerCase())) {
+                alertAdmin(originalFileName, creatorId, "Extension not in whitelist");
+                response.put("success", false);
+                response.put("error", "Unsupported file extension.");
+                return response;
+            }
+
+            if (!validateMimeType(file, extension)) {
+                alertAdmin(originalFileName, creatorId, "MIME mismatch");
+                response.put("success", false);
+                response.put("error", "MIME type doesn't match the file extension.");
+                return response;
+            }
+
+            if (!validateMagicNumber(file, extension)) {
+                alertAdmin(originalFileName, creatorId, "Magic number mismatch");
+                response.put("success", false);
+                response.put("error", "File content doesn't match expected signature.");
+                return response;
+            }
+
+            if (containsMaliciousPatterns(file)) {
+                alertAdmin(originalFileName, creatorId, "Malicious content pattern");
+                response.put("success", false);
+                response.put("error", "Malicious content detected.");
+                return response;
+            }
+
+            if (extension.equalsIgnoreCase("zip") && isZipBomb(file)) {
+                alertAdmin(originalFileName, creatorId, "ZIP bomb detected");
+                response.put("success", false);
+                response.put("error", "Compressed file structure unsafe.");
+                return response;
+            }
+
+            String savedPath = saveFile(file, creatorId, extension, originalFileName);
+            response.put("success", true);
+            response.put("filePath", savedPath);
+
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("error", "Unexpected error: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        return response;
+
+    }
+
+    private String saveFile(MultipartFile file, Long creatorId, String extension, String originalName)
+            throws IOException {
+        String yearMonthDir = YearMonth.now().toString();
+        String suffix = isDocument(extension) ? "documents" : "images";
+
+        Path dir = Paths.get(mediaPath, "uploads", yearMonthDir, String.valueOf(creatorId), suffix);
+        Files.createDirectories(dir);
+
+        String timestamp = new Timestamp(System.currentTimeMillis()).toString().replaceAll("[-:.\\s]", "_");
+        String uniqueName = timestamp + "_" + UUID.randomUUID() + "." + extension;
+
+        Path fullPath = dir.resolve(uniqueName);
+
+        try (BufferedOutputStream stream = new BufferedOutputStream(new FileOutputStream(fullPath.toFile()))) {
             stream.write(file.getBytes());
         }
 
-        return path.toString();
+        return fullPath.toString();
     }
 
     public void alertAdmin(String fileName, Long userId, String reason) {
@@ -195,4 +262,5 @@ public class FileUtil {
                 "[ALERT] Suspicious file from user: " + userId + " | File: " + fileName + " | Reason: " + reason);
         // Extend this to send email/log to DB/SMS/Slack/etc.
     }
+
 }

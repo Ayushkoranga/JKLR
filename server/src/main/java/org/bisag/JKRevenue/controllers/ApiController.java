@@ -412,7 +412,11 @@ public class ApiController {
 					.orElse(0L);
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			String result = notificationService.createNotifications(json, file, creatorId);
+
+			// System.out.println("JSON " + json);
+			// System.out.println("FILE " + file);
+
+			Map<String, Object> result = notificationService.createNotifications(json, file, creatorId);
 			return ResponseEntity.ok(Json.serialize(result));
 		} catch (Exception ex) {
 			ex.printStackTrace();

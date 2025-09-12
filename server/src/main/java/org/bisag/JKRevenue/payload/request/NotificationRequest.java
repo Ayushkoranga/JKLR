@@ -18,7 +18,10 @@ public class NotificationRequest {
     private Long recipientId;
 
     @NotNull
-    private NotificationType type;
+    private AudienceType audienceType;
+
+    @NotNull
+    private NotificationType notificationType;
 
     @NotNull
     private NotificationCategory category;
