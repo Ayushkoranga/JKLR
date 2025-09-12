@@ -135,7 +135,8 @@ public class JmKhasraDetailService {
 
     // response.put("draw", draw);
     // // response.put("data", result.getContent());
-    // response.put("data", isMasterAdmin ? output.get("afterData") : result.getContent());
+    // response.put("data", isMasterAdmin ? output.get("afterData") :
+    // result.getContent());
     // response.put("recordsTotal", result.getTotalElements());
     // response.put("recordsFiltered", result.getTotalElements());
     // response.put("statusCode", "1");
@@ -148,97 +149,102 @@ public class JmKhasraDetailService {
     // return response;
     // }
 
-  public Map<String, Object> getJamabandi(JsonNode json, User user) {
-    Map<String, Object> response = new HashMap<>();
-    try {
-        int page = json.has("page") ? json.get("page").asInt() : 0;
-        int size = json.has("size") ? json.get("size").asInt() : 10;
-        int draw = json.has("draw") ? json.get("draw").asInt() : 1;
-        String search = json.has("search") ? json.get("search").asText() : "";
-        Long villId = json.get("selectedData").get("village").asLong();
-        String convertTo = json.has("lang") ? json.get("lang").asText() : "ur_in";
-        boolean transrev = json.has("transRev") ? json.get("transRev").asBoolean() : true;
+    public Map<String, Object> getJamabandi(JsonNode json, User user) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            int page = json.has("page") ? json.get("page").asInt() : 0;
+            int size = json.has("size") ? json.get("size").asInt() : 10;
+            int draw = json.has("draw") ? json.get("draw").asInt() : 1;
+            String search = json.has("search") ? json.get("search").asText() : "";
+            Long villId = json.get("selectedData").get("village").asLong();
+            String convertTo = json.has("lang") ? json.get("lang").asText() : "ur_in";
+            boolean transrev = json.has("transRev") ? json.get("transRev").asBoolean() : true;
 
-        Set<Role> roles = user.getRoles();
-        ERole userRole = null;
+            Set<Role> roles = user.getRoles();
+            ERole userRole = null;
 
-        for (Role r : roles) {
-            userRole = r.getName();
-            if (userRole.equals(ERole.ROLE_PATWARI)) {
-                villId = user.getVillageId();
+            for (Role r : roles) {
+                userRole = r.getName();
+                if (userRole.equals(ERole.ROLE_PATWARI)) {
+                    villId = user.getVillageId();
+                }
             }
+
+            PageRequest pageable = PageRequest.of(page, size, Sort.unsorted());
+
+            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
+
+            boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
+
+            List<Map<String, Object>> modified = new ArrayList<>();
+            // if (isMasterAdmin) {
+            List<Map<String, Object>> map = objectMapper.convertValue(result.getContent(),
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
+            modified = processTransliteration(map, convertTo, transrev);
+            // }
+
+            response.put("draw", draw);
+            // response.put("data", isMasterAdmin ? modified : result.getContent());
+            response.put("data", modified);
+            response.put("recordsTotal", result.getTotalElements());
+            response.put("recordsFiltered", result.getTotalElements());
+            response.put("statusCode", "1");
+
+        } catch (Exception e) {
+            response.put("statusCode", "0");
+            response.put("result", response);
+            e.printStackTrace();
         }
+        return response;
+    }
 
-        String sortDirection = json.get("sortDirection").asText();
-        String sortField = json.get("sortField").asText();
-        PageRequest pageable = PageRequest.of(page, size, Sort.unsorted());
+    private List<Map<String, Object>> processTransliteration(List<Map<String, Object>> rows, String convertTo,
+            boolean transrev) {
 
-        Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
+        return rows.stream()
+                .map(row -> {
+                    Map<String, Object> map = objectMapper.convertValue(row, new TypeReference<Map<String, Object>>() {
+                    });
 
-        boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
+                    String owner = map.get("owner_str") == null ? "" : map.get("owner_str").toString();
+                    String cultivator = map.get("kast_str") == null ? "" : map.get("kast_str").toString();
+                    String hisOwner = map.get("history_owner_str") == null ? ""
+                            : map.get("history_owner_str").toString();
+                    String hisCultivator = map.get("history_kast_str") == null ? ""
+                            : map.get("history_kast_str").toString();
 
-        List<Map<String, Object>> modified = new ArrayList<>();
-        if (isMasterAdmin) {
-            modified = result.getContent().stream()
-                    .map(row -> {
-                        Map<String, Object> map = objectMapper.convertValue(row, new TypeReference<Map<String, Object>>() {});
-                        String owner = map.get("owner_str") == null ? "" : map.get("owner_str").toString();
-                        String cultivator = map.get("kast_str") == null ? "" : map.get("kast_str").toString();
-                        String hisOwner = map.get("history_owner_str") == null ? "" : map.get("history_owner_str").toString();
-                        String hisCultivator = map.get("history_kast_str") == null ? "" : map.get("history_kast_str").toString();
+                    // Transliterate each field safely
+                    map.put("owner_str", getSafeTransliteration(owner, convertTo, transrev));
+                    map.put("kast_str", getSafeTransliteration(cultivator, convertTo, transrev));
+                    map.put("history_owner_str", getSafeTransliteration(hisOwner, convertTo, transrev));
+                    map.put("history_kast_str", getSafeTransliteration(hisCultivator, convertTo, transrev));
 
-                        // Transliterate each field safely
-                        String afterOwnerStr = getSafeTransliteration(owner, convertTo, transrev);
-                        String afterCultivatorStr = getSafeTransliteration(cultivator, convertTo, transrev);
-                        String afterHisOwnerStr = getSafeTransliteration(hisOwner, convertTo, transrev);
-                        String afterHisCultivatorStr = getSafeTransliteration(hisCultivator, convertTo, transrev);
+                    return map;
+                })
+                .collect(Collectors.toList());
+    }
 
-                        // Put results back into map
-                        map.put("owner_str", afterOwnerStr);
-                        map.put("kast_str", afterCultivatorStr);
-                        map.put("history_owner_str", afterHisOwnerStr);
-                        map.put("history_kast_str", afterHisCultivatorStr);
-
-                        return map;
-                    })
-                    .collect(Collectors.toList());
+    private String getSafeTransliteration(String text, String lang, boolean transrev) {
+        if (text == null || text.isBlank()) {
+            return text;
         }
+        try {
+            Map<String, Object> result = transliterationUtil.transliterationText(text, lang, transrev);
+            String afterData = result.get("afterData") == null ? text : result.get("afterData").toString();
 
-        response.put("draw", draw);
-        response.put("data", isMasterAdmin ? modified : result.getContent());
-        response.put("recordsTotal", result.getTotalElements());
-        response.put("recordsFiltered", result.getTotalElements());
-        response.put("statusCode", "1");
+            // If API response is quoted JSON string, unquote it safely
+            if (afterData.startsWith("\"") && afterData.endsWith("\"")) {
+                return new ObjectMapper().readValue(afterData, String.class);
+            }
 
-    } catch (Exception e) {
-        response.put("statusCode", "0");
-        response.put("result", response);
-        e.printStackTrace();
-    }
-    return response;
-}
-private String getSafeTransliteration(String text, String lang, boolean transrev) {
-    if (text == null || text.isBlank()) {
-        return text;
-    }
-    try {
-        Map<String, Object> result = transliterationUtil.transliterationText(text, lang, transrev);
-        String afterData = result.get("afterData") == null ? text : result.get("afterData").toString();
+            return afterData;
 
-        // If API response is quoted JSON string, unquote it safely
-        if (afterData.startsWith("\"") && afterData.endsWith("\"")) {
-            return new ObjectMapper().readValue(afterData, String.class);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return text; // fallback to original if anything fails
         }
-
-        return afterData;
-
-    } catch (Exception e) {
-        e.printStackTrace();
-        return text; // fallback to original if anything fails
     }
-}
-
-
 
     public Map<String, Object> getJamabandiCount(User user) {
         try {
@@ -378,7 +384,6 @@ private String getSafeTransliteration(String text, String lang, boolean transrev
 
             // ✅ Save History (before update if status = "Updated")
             List<JamabandiHistory> jmHis = jamabandiHistoryRepository.findByKhasraId(khasraId);
-            // if ("Updated".equals(status)) {
             if (jmHis.isEmpty()) {
                 jamabandiHistoryRepository.save(
                         createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
@@ -492,41 +497,27 @@ private String getSafeTransliteration(String text, String lang, boolean transrev
 
             Map<String, Object> jamabandi = new HashMap<>();
             Map<String, Object> khasra = jmKhasraDetailRepository.getDataByKhasraId(khasraId);
-            Map<String, Object> khewat = jmKhewatDetailRepository.getDataByKhewatId(khasra.get("khewat_id").toString());
-            Map<String, Object> khata = jmKhewatKhataRepository
+            List<Map<String, Object>> khewat = jmKhewatDetailRepository
+                    .getDataByKhewatId(khasra.get("khewat_id").toString());
+            List<Map<String, Object>> khata = jmKhewatKhataRepository
                     .getDataByKhKhataId(khasra.get("kh_khata_id").toString());
             List<JamabandiHistoryDto> clarification = jamabandiHistoryRepository.getClarificationByKhasraId(khasraId);
             List<Map<String, Object>> mutDetail = mutationDetailRepository.getDataByKhasraId(khasraId);
-
-            // List<JkMutation> mtList=new ArrayList<>();
-            // for(JmMutationDetail mt:mutDetail){
-
-            // JkMutation mutation=jkMutationRepository.findByMutId(mt.getMutType());
-            // mtList.add(mutation);
-
-            // }
 
             // System.out.println("khasraId " + khasraId);
             Map<String, Object> mutation = new HashMap<>();
             if (!mutDetail.isEmpty()) {
                 mutation = jkMutationRepository.getDataByMutId(mutDetail.get(0).get("mut_type").toString());
             }
-            // JmSoilDetail soilDetail = jmSoilDetailRepository.findByKhasraId(khasraId);
-            // Map<String, Object> soilType =
-            // jkSoilTypRepository.getDataBySoilId(soilDetail.getSoilTypId());
 
-            // List<JmSoilDetail> soilDetail =
-            // jmSoilDetailRepository.findByKhasraId(khasraId);
-            // List<Map<String, Object>> soilType=new ArrayList<>();
-            // for(JmSoilDetail sd:soilDetail){
-            // soilType.add(jkSoilTypRepository.getDataBySoilId(sd.getSoilTypId()));
-            // }
+            khata = processTransliteration(khata, "ur_in", true);
+            khewat = processTransliteration(khewat, "ur_in", true);
 
             List<Map<String, Object>> soilType = jkSoilTypRepository.getSoilType(khasraId);
 
             jamabandi.put("khasra", khasra);
-            jamabandi.put("khewat", khewat);
-            jamabandi.put("khata", khata);
+            jamabandi.put("khewat", khewat.get(0));
+            jamabandi.put("khata", khata.get(0));
             jamabandi.put("mutationDetail", mutDetail);
             jamabandi.put("mutation", mutation);
             // jamabandi.put("soilDetail", soilDetail);

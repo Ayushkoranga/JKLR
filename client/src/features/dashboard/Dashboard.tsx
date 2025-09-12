@@ -208,18 +208,6 @@ const Dashboard = () => {
   };
 
 
-  const transliterateText = async () => {
-    try {
-      const response = await axiosPrivate.post("/api/v1/trasliterate-text");
-      if (response?.status === 200) {
-        const result = JSON.parse(await d(response.data));
-           console.log(result)
-      
-      }
-    } catch (error) {
-      console.error("Failed to fetch districts:", error);
-    }
-  };
 
   const fetchDistricts = async () => {
     try {
@@ -278,6 +266,8 @@ const Dashboard = () => {
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
         // console.log(result)
+        jamabandiCount();
+        fetchDistricts();
         if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
           result.roles[0].name.includes(role))) {
           const districtId = result.districtId?.toString() || "";
@@ -285,7 +275,6 @@ const Dashboard = () => {
 
           setSelectedDistrict(districtId);
           setSelectedTehsils(tehsilId);
-          fetchDistricts();
           fetchTehsil(districtId);
           fetchVillages(tehsilId);
         } else if (result.roles[0].name == "ROLE_PATWARI") {
@@ -297,7 +286,6 @@ const Dashboard = () => {
           setSelectedDistrict(districtId);
           setSelectedTehsils(tehsilId);
           setSelectedVillages(villId);
-          fetchDistricts();
           fetchTehsil(districtId);
           fetchVillages(tehsilId);
 
@@ -334,10 +322,7 @@ const Dashboard = () => {
 
   // For server-side
   useEffect(() => {
-  //  transliterateText();
-    jamabandiCount();
     fetchLoggedInUser();
-    fetchDistricts();
     if (selectedVillage) {
       getJamabandi({
         pageIndex,
@@ -406,7 +391,7 @@ const Dashboard = () => {
 
           <TabsContent value="overview" className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card onClick={() => filteredData("Total")}>
+              <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total</CardTitle>
                   <svg
@@ -428,7 +413,7 @@ const Dashboard = () => {
                   </div>
                 </CardContent>
               </Card>
-              <Card onClick={() => filteredData("JAMABANDI_APPROVED")}>
+              <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
                     Approved

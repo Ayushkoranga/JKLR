@@ -115,7 +115,7 @@ public class TransliterationUtil {
                 if (!response.isSuccessful()) {
                     System.out.println("HTTP Status: " + response.code());
                     System.out.println("Response Body: " + response.body().string());
-                    System.out.println("iText  " + url);
+                  //  System.out.println("iText  " + url);
                     return Map.of("error", "Request failed with status " + response.code());
                 }
 

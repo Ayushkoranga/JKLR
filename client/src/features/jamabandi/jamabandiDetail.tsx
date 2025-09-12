@@ -134,8 +134,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         }
     }, [record.id]);
 
-    useEffect(() => {
-        const fetchOptions = async () => {
+      const fetchOptions = async () => {
             try {
                 const soilRes = await axiosPrivate.post("/api/v1/get-soil-type");
                 const mutRes = await axiosPrivate.post("/api/v1/get-mutation-type");
@@ -146,13 +145,17 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 console.error("Options fetch failed", err);
             }
         };
-        fetchOptions();
-    }, []);
+
+    // useEffect(() => {
+      
+       
+    // }, []);
 
     // ---- Handlers
     const handleOpen = useCallback(
         (value: string) => {
             if (value === "Details") {
+                 fetchOptions();
                 fetchDetail();
                 setOpen(true);
                 setIsEditable(false);
