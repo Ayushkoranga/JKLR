@@ -99,11 +99,11 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         jmHis.mutation_no_list
 
         ORDER BY
-        NULLIF(regexp_replace(khewat.khewat_no, '[^0-9]', '', 'g'), '')::bigint,
+        NULLIF(regexp_replace(khewat.khewat_no, '[^0-9]', '', 'g'), '')::numeric,
         khewat.khewat_no,
-        NULLIF(regexp_replace(khata.khata_no, '[^0-9]', '', 'g'), '')::bigint,
+        NULLIF(regexp_replace(khata.khata_no, '[^0-9]', '', 'g'), '')::numeric,
         khata.khata_no,
-        NULLIF(regexp_replace(khasra.khasra_no, '[^0-9]', '', 'g'), '')::bigint,
+        NULLIF(regexp_replace(khasra.khasra_no, '[^0-9]', '', 'g'), '')::numeric,
         khasra.khasra_no
 ) q
    """,
@@ -119,7 +119,7 @@ nativeQuery = true)
                         COUNT(CASE WHEN status = 'JAMABANDI_VERIFIED' THEN 1 END) AS Verified_count,
                         COUNT(CASE WHEN status = 'JAMABANDI_APPROVED' THEN 1 END) AS Approved_count,
                         COUNT(CASE WHEN status = 'JAMABANDI_REJECTED' THEN 1 END) AS Rejected_count,
-                        COUNT(CASE WHEN status = 'JAMABANDI_EDITED' THEN 1 END) AS Edited_count,
+                        COUNT(CASE WHEN status IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') THEN 1 END) AS Edited_count,
                         COUNT(CASE WHEN status = 'JAMABANDI_SUBMITTED' THEN 1 END) AS Submitted_count,
                         COUNT(CASE WHEN status = 'JAMABANDI_RESUBMITTED' THEN 1 END) AS Resubmitted_count,
                         COUNT(CASE WHEN status = 'JAMABANDI_CLARIFICATION_REQUIRED' THEN 1 END) AS Clarificationrequired_count

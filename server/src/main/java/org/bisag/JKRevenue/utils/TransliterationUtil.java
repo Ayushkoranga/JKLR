@@ -93,54 +93,42 @@ public class TransliterationUtil {
         }
     }
 
-
     public Map<String, Object> transliterationText(String iText, String locale, boolean transRev) {
-    try {
+        try {
 
-        
-        // Encode params safely
-        String url = HttpUrl.parse(transliterationTextUrl).newBuilder()
-                .addQueryParameter("IText", iText)
-                .addQueryParameter("Locale", locale)
-                .addQueryParameter("Transliteration", "ADDRESS")
-                .addQueryParameter("TransRev", String.valueOf(transRev))
-                .build()
-                .toString();
+            // Encode params safely
+            String url = HttpUrl.parse(transliterationTextUrl).newBuilder()
+                    .addQueryParameter("IText", iText)
+                    .addQueryParameter("Locale", locale)
+                    .addQueryParameter("Transliteration", "ADDRESS")
+                    .addQueryParameter("TransRev", String.valueOf(transRev))
+                    .build()
+                    .toString();
 
-                System.out.println("iText  "+url);
+            Request request = new Request.Builder()
+                    .url(url)
+                    .get()
+                    .addHeader("Content-Type", "application/json; charset=utf-8")
+                    .build();
 
-        Request request = new Request.Builder()
-                .url(url)
-                .get() 
-                .addHeader("Content-Type", "application/json; charset=utf-8")
-                .build();
+            try (Response response = httpClient.newCall(request).execute()) {
+                if (!response.isSuccessful()) {
+                    System.out.println("HTTP Status: " + response.code());
+                    System.out.println("Response Body: " + response.body().string());
+                  //  System.out.println("iText  " + url);
+                    return Map.of("error", "Request failed with status " + response.code());
+                }
 
-        try (Response response = httpClient.newCall(request).execute()) {
-            if (!response.isSuccessful()) {
-                System.out.println("HTTP Status: " + response.code());
-                System.out.println("Response Body: " + response.body().string());
-                return Map.of("error", "Request failed with status " + response.code());
+                String responseBody = response.body().string();
+                // System.out.println("Response body: " + responseBody);
+
+                return Map.of("afterData", responseBody);
             }
 
-            String responseBody = response.body().string();
-//System.out.println("Response body: " + responseBody);
-
-            // Step 1: responseBody is a JSON string wrapping an array
-            // String innerJsonArray = responseBody;
-
-            // // Step 2: deserialize inner JSON array
-            // List<Map<String, Object>> afterData = objectMapper.readValue(
-            //         innerJsonArray,
-            //         new TypeReference<List<Map<String, Object>>>() {}
-            // );
-
-            return Map.of("afterData", responseBody);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Map.of("error", e.getMessage());
         }
-
-    } catch (Exception e) {
-        e.printStackTrace();
-        return Map.of("error", e.getMessage());
     }
-}
 
 }
