@@ -157,8 +157,11 @@ public class JmKhasraDetailService {
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
             Long villId = json.get("selectedData").get("village").asLong();
-            String convertTo = json.has("lang") ? json.get("lang").asText() : "ur_in";
-            boolean transrev = json.has("transRev") ? json.get("transRev").asBoolean() : true;
+            String lang = json.get("selectedData").has("lang") ? json.get("selectedData").get("lang").asText()
+                    : "ur_in";
+            String convertTo = "ur_in";
+            boolean transrev = "en_in".equals(lang) ? true : false;
+            // boolean transrev = json.has("transRev") ? json.get("transRev").asBoolean() : true;
 
             Set<Role> roles = user.getRoles();
             ERole userRole = null;

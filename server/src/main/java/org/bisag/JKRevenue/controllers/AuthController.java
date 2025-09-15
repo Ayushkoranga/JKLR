@@ -208,7 +208,7 @@ public class AuthController {
 
 		// Check for specific role-based conflicts
 		if (signUpRequest.getRole().contains("DISTRICT_ADMIN")) {
-			// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
+			// Ensure no user exists with the same district_id for 'DISTRICT ADMIN'
 			if (userRepository.existsByDistrictId(
 					signUpRequest.getDistrict())) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -228,9 +228,9 @@ public class AuthController {
 		}
 
 		if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
-			// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
-			if (userRepository.existsByDistrictIdAndTehsilId(
-					signUpRequest.getDistrict(), signUpRequest.getTehsil())) {
+			// Ensure no user exists with the same district_id and tehsil_id and role for 'NAIB TEHSILDAR'
+			if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
+					signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_NAIB_TEHSILDAR)) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
 								"Error: A NAIB TEHSILDAR already exists for this tehsil!"));
@@ -238,8 +238,7 @@ public class AuthController {
 		}
 
 		if (signUpRequest.getRole().contains("PATWARI")) {
-			// Ensure no user exists with the same district_id, tehsil_id, and village_id
-			// for 'PATWARI'
+			// Ensure no user exists with the same district_id, tehsil_id, and village_id for 'PATWARI'
 			if (userRepository.existsByDistrictIdAndTehsilIdAndVillageId(
 					signUpRequest.getDistrict(), signUpRequest.getTehsil(), signUpRequest.getVillage())) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -427,12 +426,22 @@ public class AuthController {
 					continue;
 				}
 
-				if ((signUpRequest.getRole().contains("TEHSILDAR")
-						|| signUpRequest.getRole().contains("NAIB_TEHSILDAR")) &&
-						userRepository.existsByDistrictIdAndTehsilId(signUpRequest.getDistrict(),
-								signUpRequest.getTehsil())) {
-					errors.add("TEHSILDAR or NAIB_TEHSILDAR already exists for tehsil: " + signUpRequest.getTehsil());
-					continue;
+				if (signUpRequest.getRole().contains("TEHSILDAR")) {
+					// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
+					if (userRepository.existsByDistrictIdAndTehsilId(
+							signUpRequest.getDistrict(), signUpRequest.getTehsil())) {
+						errors.add("A TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
+						continue;
+					}
+				}
+
+				if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
+					// Ensure no user exists with the same district_id and tehsil_id and role for 'NAIB TEHSILDAR'
+					if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
+							signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_NAIB_TEHSILDAR)) {
+						errors.add("A NAIB TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
+						continue;
+					}
 				}
 
 				if (signUpRequest.getRole().contains("PATWARI") &&

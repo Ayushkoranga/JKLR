@@ -2,6 +2,7 @@
 import { Main } from "@/components/layout/main";
 import { Sun, CloudSun, Moon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LanguageDropdownButton } from "@/components/LanguageDropdownButton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
@@ -43,7 +44,7 @@ async function getJamabandi({
   pageSize: number;
   sorting: SortingState;
   filters: ColumnFiltersState;
-  filterStatus:string
+  filterStatus: string
   selectedData: {
     district: string;
     tehsil: string;
@@ -57,9 +58,9 @@ async function getJamabandi({
     sortField: sorting[0]?.id || "id",
     sortDirection: sorting[0]?.desc ? "DESC" : "ASC",
     search: globalFilter || "",
-   // status: filters.find((f) => f.id === "status")?.value || "",
+    // status: filters.find((f) => f.id === "status")?.value || "",
     //   filters:filters,
-    status:filterStatus,
+    status: filterStatus,
     selectedData,
     draw: 1,
   };
@@ -68,7 +69,7 @@ async function getJamabandi({
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data));
-   console.log('DATA', parsed);
+  console.log('DATA', parsed);
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -148,16 +149,20 @@ const Dashboard = () => {
   const [villages, setVillages] = useState<village[]>([]);
   const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village
 
+    const [selectedLanguage, setSelectedLanguage] = useState("ur_in"); // chosen language
+
   const [selectedData, setSelectedData] = useState({
     district: "",
     tehsil: "",
     village: "",
+    lang: selectedLanguage,
   });
+
+
 
   const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
   const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
-  const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
   const isTehsildar = roles.includes("ROLE_TEHSILDAR");
   const isPatwari = roles.includes("ROLE_PATWARI");
   const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
@@ -320,7 +325,7 @@ const Dashboard = () => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
-  const [filterStatus,setFilterStatus]=useState("");
+  const [filterStatus, setFilterStatus] = useState("");
 
 
   // For server-side
@@ -340,7 +345,7 @@ const Dashboard = () => {
         setTotal(res.total);
       });
     }
-  }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage]);
+  }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage, selectedLanguage]);
 
   // const filteredData = async (countValue: string) => {
   //   setFilterStatus(countValue);
@@ -396,6 +401,8 @@ const Dashboard = () => {
           </div> */}
 
           <TabsContent value="overview" className="space-y-4">
+
+            {/* Counts Div */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -586,24 +593,35 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </div>
+
+            {/* Main heading & Datatable rendering */}
             <div className="grid grid-cols-1 gap-4">
               <Card className="col-span-1 lg:col-span-4">
                 <CardContent className="pl-2">
                   <Main>
-                    {/* Top Header */}
-                    <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                      {/* Heading */}
-                      <div>
-                        <h2 className="text-2xl font-bold tracking-tight">
-                          Jamabandi
-                        </h2>
-                        <p className="text-muted-foreground">
-                          Manage jamabandi here.
-                        </p>
+                    {/* Top Header NEW */}
+                    <div className="mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+                      {/* Heading + Language Dropdown on mobile */}
+                      <div className="flex justify-between items-center w-full md:w-auto">
+                        <div>
+                          <h2 className="text-2xl font-bold tracking-tight">Jamabandi</h2>
+                          <p className="text-muted-foreground">Manage jamabandi here.</p>
+                        </div>
+
+                        {/* Language dropdown visible only on small screens */}
+                        <div className="md:hidden">
+                          <LanguageDropdownButton
+                            selectedLanguage={selectedLanguage}
+                            setSelectedLanguage={setSelectedLanguage}
+                            setSelectedData={setSelectedData}
+                          />
+                        </div>
                       </div>
 
-                      {/* District / Tehsil / Village Selects */}
-                      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+                      {/* District / Tehsil / Village Selects + Language dropdown on md+ */}
+                      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-center">
+
                         {/* District */}
                         <Select
                           value={selectedDistrict}
@@ -695,8 +713,18 @@ const Dashboard = () => {
                             ))}
                           </SelectContent>
                         </Select>
+
+                        {/* Language dropdown visible only on md and up */}
+                        <div className="hidden md:block self-start">
+                          <LanguageDropdownButton
+                            selectedLanguage={selectedLanguage}
+                            setSelectedLanguage={setSelectedLanguage}
+                            setSelectedData={setSelectedData}
+                          />
+                        </div>
                       </div>
                     </div>
+
 
                     <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                       {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}

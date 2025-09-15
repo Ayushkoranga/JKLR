@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.bisag.JKRevenue.DTO.UserDto;
 import org.bisag.JKRevenue.models.User;
+import org.bisag.JKRevenue.models.enums.ERole;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -64,6 +65,19 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByDistrictIdAndTehsilIdAndVillageId(Long districtId, Long tehsilId, Long villageId);
 
     boolean existsByDistrictIdAndTehsilId(Long districtId, Long tehsilId);
+
+    @Query("""
+                SELECT CASE WHEN COUNT(u) > 0 THEN true ELSE false END
+                FROM User u
+                JOIN u.roles r
+                WHERE u.districtId = :districtId
+                  AND u.tehsilId = :tehsilId
+                  AND r.name = :roleName
+            """)
+    boolean existsByDistrictIdAndTehsilIdAndRole(
+            @Param("districtId") Long districtId,
+            @Param("tehsilId") Long tehsilId,
+            @Param("roleName") ERole roleName);
 
     boolean existsByDistrictId(Long district);
 
