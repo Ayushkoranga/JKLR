@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.bisag.JKRevenue.models.Attachment;
 import org.bisag.JKRevenue.models.Notification;
+import org.bisag.JKRevenue.models.enums.Attachment.AttachmentReferenceType;
 import org.bisag.JKRevenue.payload.request.NotificationRequest;
 import org.bisag.JKRevenue.repository.AttachmentRepository;
 import org.bisag.JKRevenue.repository.NotificationRepository;
@@ -16,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class NotificationService {
@@ -33,7 +35,8 @@ public class NotificationService {
     private FileUtil fileUtil;
 
     @SuppressWarnings("null")
-    public Map<String, Object> createNotifications(JsonNode req, MultipartFile file, Long creatorId) throws Exception {
+    public Map<String, Object> createNotifications(JsonNode req, MultipartFile file, Long creatorId, UUID uuid)
+            throws Exception {
         Map<String, Object> response = new HashMap<>();
 
         int successCount = 0;
@@ -43,7 +46,7 @@ public class NotificationService {
 
         // Upload the file once, before looping
         if (file != null && !file.isEmpty()) {
-            uploadResult = fileUtil.uploadSecureFile(file, creatorId);
+            uploadResult = fileUtil.uploadSecureFile(file, uuid);
 
             if (!(Boolean) uploadResult.get("success")) {
                 // Merge upload result and return immediately
@@ -82,10 +85,9 @@ public class NotificationService {
                     attachment.setFileName(file.getOriginalFilename());
                     attachment.setFileType(file.getContentType());
                     attachment.setFileSize(file.getSize());
-                    attachment.setUploadedAt(LocalDateTime.now());
                     attachment.setCreatorId(creatorId);
                     attachment.setReferenceId(savedNotification.getId());
-                    attachment.setReferenceType("NOTIFICATION");
+                    attachment.setReferenceType(AttachmentReferenceType.NOTIFICATION);
                     attachment.setFileUrl(savedPath);
 
                     attachmentRepository.save(attachment);

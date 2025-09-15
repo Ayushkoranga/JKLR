@@ -1,9 +1,12 @@
 package org.bisag.JKRevenue.models;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.LocalDateTime;
+
+import org.bisag.JKRevenue.models.enums.Attachment.AttachmentReferenceType;
 
 @Entity
 @Table(name = "attachments")
@@ -30,7 +33,9 @@ public class Attachment {
     // Polymorphic fields
     private Long referenceId; // ID of the associated entity (e.g., notification id)
 
-    private String referenceType; // e.g., "NOTIFICATION", "USER_UPLOAD", "REPORT"
+    @NotNull(message = "Attachement Reference Type is required")
+    @Enumerated(EnumType.STRING)
+    private AttachmentReferenceType referenceType; // e.g., "NOTIFICATION", "USER_UPLOAD", "REPORT"
 
     private Long creatorId;
 

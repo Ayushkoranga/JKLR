@@ -160,7 +160,7 @@ public class FileUtil {
      * Main entry to securely upload and store a file after multi-level validations.
      */
 
-    public Map<String, Object> uploadSecureFile(MultipartFile file, Long creatorId) throws Exception {
+    public Map<String, Object> uploadSecureFile(MultipartFile file, UUID uuid) throws Exception {
 
         Map<String, Object> response = new HashMap<>();
 
@@ -182,48 +182,48 @@ public class FileUtil {
             String extension = getExtension(originalFileName);
 
             if (EXTENSION_BLACKLIST.contains(extension.toLowerCase())) {
-                alertAdmin(originalFileName, creatorId, "Blacklisted extension");
+                alertAdmin(originalFileName, uuid, "Blacklisted extension");
                 response.put("success", false);
                 response.put("error", "Prohibited file type.");
                 return response;
             }
 
             if (!EXTENSION_WHITELIST.contains(extension.toLowerCase())) {
-                alertAdmin(originalFileName, creatorId, "Extension not in whitelist");
+                alertAdmin(originalFileName, uuid, "Extension not in whitelist");
                 response.put("success", false);
                 response.put("error", "Unsupported file extension.");
                 return response;
             }
 
             if (!validateMimeType(file, extension)) {
-                alertAdmin(originalFileName, creatorId, "MIME mismatch");
+                alertAdmin(originalFileName, uuid, "MIME mismatch");
                 response.put("success", false);
                 response.put("error", "MIME type doesn't match the file extension.");
                 return response;
             }
 
             if (!validateMagicNumber(file, extension)) {
-                alertAdmin(originalFileName, creatorId, "Magic number mismatch");
+                alertAdmin(originalFileName, uuid, "Magic number mismatch");
                 response.put("success", false);
                 response.put("error", "File content doesn't match expected signature.");
                 return response;
             }
 
             if (containsMaliciousPatterns(file)) {
-                alertAdmin(originalFileName, creatorId, "Malicious content pattern");
+                alertAdmin(originalFileName, uuid, "Malicious content pattern");
                 response.put("success", false);
                 response.put("error", "Malicious content detected.");
                 return response;
             }
 
             if (extension.equalsIgnoreCase("zip") && isZipBomb(file)) {
-                alertAdmin(originalFileName, creatorId, "ZIP bomb detected");
+                alertAdmin(originalFileName, uuid, "ZIP bomb detected");
                 response.put("success", false);
                 response.put("error", "Compressed file structure unsafe.");
                 return response;
             }
 
-            String savedPath = saveFile(file, creatorId, extension, originalFileName);
+            String savedPath = saveFile(file, uuid, extension, originalFileName);
             response.put("success", true);
             response.put("filePath", savedPath);
 
@@ -237,16 +237,16 @@ public class FileUtil {
 
     }
 
-    private String saveFile(MultipartFile file, Long creatorId, String extension, String originalName)
+    private String saveFile(MultipartFile file, UUID uuid, String extension, String originalName)
             throws IOException {
         String yearMonthDir = YearMonth.now().toString();
         String suffix = isDocument(extension) ? "documents" : "images";
 
-        Path dir = Paths.get(mediaPath, "uploads", yearMonthDir, String.valueOf(creatorId), suffix);
+        Path dir = Paths.get(mediaPath, yearMonthDir, String.valueOf(uuid), suffix);
         Files.createDirectories(dir);
 
         String timestamp = new Timestamp(System.currentTimeMillis()).toString().replaceAll("[-:.\\s]", "_");
-        String uniqueName = timestamp + "_" + UUID.randomUUID() + "." + extension;
+        String uniqueName = timestamp + "." + extension;
 
         Path fullPath = dir.resolve(uniqueName);
 
@@ -257,9 +257,9 @@ public class FileUtil {
         return fullPath.toString();
     }
 
-    public void alertAdmin(String fileName, Long userId, String reason) {
+    public void alertAdmin(String fileName, UUID uuid, String reason) {
         System.err.println(
-                "[ALERT] Suspicious file from user: " + userId + " | File: " + fileName + " | Reason: " + reason);
+                "[ALERT] Suspicious file from user: " + uuid + " | File: " + fileName + " | Reason: " + reason);
         // Extend this to send email/log to DB/SMS/Slack/etc.
     }
 

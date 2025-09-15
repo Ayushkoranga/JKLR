@@ -3,12 +3,8 @@ package org.bisag.JKRevenue.controllers;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URLEncoder;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -24,17 +20,21 @@ import java.util.stream.Collectors;
 
 import javax.imageio.ImageIO;
 
+import org.bisag.JKRevenue.common.InputStreamMultipartFile;
 import org.bisag.JKRevenue.crypto.Crypto;
+import org.bisag.JKRevenue.models.Attachment;
 import org.bisag.JKRevenue.models.RefreshToken;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.Visitors;
 import org.bisag.JKRevenue.models.enums.ERole;
+import org.bisag.JKRevenue.models.enums.Attachment.AttachmentReferenceType;
 import org.bisag.JKRevenue.payload.request.LoginRequest;
 import org.bisag.JKRevenue.payload.request.ProfileUpdateRequest;
 import org.bisag.JKRevenue.payload.request.SignupRequest;
 import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.payload.response.UserInfoResponse;
+import org.bisag.JKRevenue.repository.AttachmentRepository;
 import org.bisag.JKRevenue.repository.RoleRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.repository.VisitorRepository;
@@ -44,6 +44,7 @@ import org.bisag.JKRevenue.services.RedisService;
 import org.bisag.JKRevenue.services.RefreshTokenService;
 import org.bisag.JKRevenue.services.UserService;
 import org.bisag.JKRevenue.utils.CaptchaUtil;
+import org.bisag.JKRevenue.utils.FileUtil;
 import org.bisag.JKRevenue.utils.Json;
 import org.bisag.JKRevenue.utils.NullPropertyUtils;
 import org.springframework.beans.BeanUtils;
@@ -70,6 +71,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -85,6 +87,12 @@ public class AuthController {
 
 	@Value("${spring.profiles.active}")
 	String activeProfile;
+
+	@Autowired
+	private AttachmentRepository attachmentRepository;
+
+	@Autowired
+	private FileUtil fileUtil;
 
 	@Autowired
 	Crypto crypto;
@@ -240,8 +248,6 @@ public class AuthController {
 			}
 		}
 
-		ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
-
 		// Create new user's account
 		User user = new User();
 		user.setUsername(signUpRequest.getUsername());
@@ -257,21 +263,6 @@ public class AuthController {
 
 		// Newly added Fields - 09/09/2025
 		user.setCreatorId(user.getId());
-
-		String defaultImageDir = mediaPath + File.separator + signUpRequest.getMobile() + File.separator
-				+ "ProfileImages";
-
-		File targetDir = new File(defaultImageDir);
-		if (!targetDir.exists()) {
-			targetDir.mkdirs();
-		}
-
-		File targetFile = new File(defaultImageDir, "profile.jpg");
-
-		try (InputStream in = defaultImage.getInputStream()) {
-			Files.copy(in, targetFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-		}
-		user.setProfileimage(targetFile.getAbsolutePath());
 
 		Set<String> strRoles = signUpRequest.getRole();
 		Set<Role> roles = new HashSet<>();
@@ -383,6 +374,35 @@ public class AuthController {
 		user.setRoles(roles);
 		userRepository.save(user);
 
+		UUID uuid = user.getUuid();
+
+		ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
+
+		MultipartFile defaultMultipart = new InputStreamMultipartFile(
+				defaultImage.getInputStream(),
+				"file",
+				"profile.jpg",
+				"image/jpeg");
+
+		Map<String, Object> uploadResult = fileUtil.uploadSecureFile(defaultMultipart, uuid);
+
+		if (Boolean.TRUE.equals(uploadResult.get("success"))) {
+			user.setProfileimage((String) uploadResult.get("filePath"));
+			userRepository.save(user);
+			// Attach the uploaded file to each notification
+			if (user.getProfileimage() != null) {
+				Attachment attachment = new Attachment();
+				attachment.setFileName(defaultMultipart.getOriginalFilename());
+				attachment.setFileType(defaultMultipart.getContentType());
+				attachment.setFileSize(defaultMultipart.getSize());
+				attachment.setCreatorId(user.getId());
+				attachment.setReferenceType(AttachmentReferenceType.PROFILE_IMAGE);
+				attachment.setFileUrl(user.getProfileimage());
+
+				attachmentRepository.save(attachment);
+			}
+		}
+
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 	}
 
@@ -395,35 +415,36 @@ public class AuthController {
 
 		for (SignupRequest signUpRequest : signUpRequests) {
 			try {
-
-				// Email / Mobile duplicate checks
+				// === Duplicate checks ===
 				if (userRepository.existsByUsername(signUpRequest.getUsername())) {
-					errors.add("Username is already in use: " + signUpRequest.getUsername());
+					errors.add("Username already in use: " + signUpRequest.getUsername());
 					continue;
 				}
-				// if (userRepository.existsByEmail(signUpRequest.getEmail())) {
-				// errors.add("Email already in use: " + signUpRequest.getEmail());
-				// continue;
-				// }
-				// if (userRepository.existsByMobile(signUpRequest.getMobile())) {
-				// errors.add("Mobile already in use: " + signUpRequest.getMobile());
-				// continue;
-				// }
 
-				// Default profile image
-				ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
-				String defaultImageDir = mediaPath + File.separator + signUpRequest.getMobile() + File.separator
-						+ "ProfileImages";
-				File targetDir = new File(defaultImageDir);
-				if (!targetDir.exists()) {
-					targetDir.mkdirs();
-				}
-				File targetFile = new File(defaultImageDir, "profile.jpg");
-				try (InputStream in = defaultImage.getInputStream()) {
-					Files.copy(in, targetFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+				if (signUpRequest.getRole().contains("DISTRICT_ADMIN") &&
+						userRepository.existsByDistrictId(signUpRequest.getDistrict())) {
+					errors.add("DISTRICT ADMIN already exists for district: " + signUpRequest.getDistrict());
+					continue;
 				}
 
-				// Create new user
+				if ((signUpRequest.getRole().contains("TEHSILDAR")
+						|| signUpRequest.getRole().contains("NAIB_TEHSILDAR")) &&
+						userRepository.existsByDistrictIdAndTehsilId(signUpRequest.getDistrict(),
+								signUpRequest.getTehsil())) {
+					errors.add("TEHSILDAR or NAIB_TEHSILDAR already exists for tehsil: " + signUpRequest.getTehsil());
+					continue;
+				}
+
+				if (signUpRequest.getRole().contains("PATWARI") &&
+						userRepository.existsByDistrictIdAndTehsilIdAndVillageId(
+								signUpRequest.getDistrict(),
+								signUpRequest.getTehsil(),
+								signUpRequest.getVillage())) {
+					errors.add("PATWARI already exists for village: " + signUpRequest.getVillage());
+					continue;
+				}
+
+				// === Create user ===
 				User user = new User();
 				user.setUsername(signUpRequest.getUsername());
 				user.setEmail(signUpRequest.getEmail());
@@ -432,9 +453,8 @@ public class AuthController {
 				user.setLastname(signUpRequest.getLastname());
 				user.setMobile(signUpRequest.getMobile());
 				user.setPassword(encoder.encode(signUpRequest.getPassword()));
-				user.setProfileimage(targetFile.getAbsolutePath());
 
-				// Assign roles dynamically from request
+				// === Assign roles ===
 				Set<String> strRoles = signUpRequest.getRole();
 				Set<Role> roles = new HashSet<>();
 
@@ -525,16 +545,42 @@ public class AuthController {
 				}
 
 				user.setRoles(roles);
+
+				// === Save user to generate UUID ===
+				user = userRepository.save(user); // Now UUID and ID are populated
+
+				// === Upload default profile image ===
+				ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
+				MultipartFile defaultMultipart = new InputStreamMultipartFile(
+						defaultImage.getInputStream(),
+						"file",
+						"profile.jpg",
+						"image/jpeg");
+
+				Map<String, Object> uploadResult = fileUtil.uploadSecureFile(defaultMultipart, user.getUuid());
+
+				if (Boolean.TRUE.equals(uploadResult.get("success"))) {
+					user.setProfileimage((String) uploadResult.get("filePath"));
+					userRepository.save(user);
+					// Attach the uploaded file to each notification
+					if (user.getProfileimage() != null) {
+						Attachment attachment = new Attachment();
+						attachment.setFileName(defaultMultipart.getOriginalFilename());
+						attachment.setFileType(defaultMultipart.getContentType());
+						attachment.setFileSize(defaultMultipart.getSize());
+						attachment.setCreatorId(user.getId());
+						attachment.setReferenceType(AttachmentReferenceType.PROFILE_IMAGE);
+						attachment.setFileUrl(user.getProfileimage());
+
+						attachmentRepository.save(attachment);
+					}
+				}
+
 				createdUsers.add(user);
 
 			} catch (Exception e) {
-				errors.add("Error processing user: " + signUpRequest.getEmail() + " - " + e.getMessage());
+				errors.add("Error processing user: " + signUpRequest.getUsername() + " - " + e.getMessage());
 			}
-		}
-
-		// Save all valid users
-		if (!createdUsers.isEmpty()) {
-			userRepository.saveAll(createdUsers);
 		}
 
 		Map<String, Object> response = new HashMap<>();
