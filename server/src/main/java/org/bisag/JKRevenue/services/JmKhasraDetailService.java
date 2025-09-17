@@ -157,8 +157,8 @@ public class JmKhasraDetailService {
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
             Long villId = json.get("selectedData").get("village").asLong();
-            String lang = json.get("selectedData").has("lang") ? json.get("selectedData").get("lang").asText()
-                    : "ur_in";
+            String lang = json.get("selectedData").has("lang") ? json.get("selectedData").get("lang").asText(): "ur_in";
+          
             String convertTo = "ur_in";
             boolean transrev = "en_in".equals(lang) ? true : false;
             // boolean transrev = json.has("transRev") ? json.get("transRev").asBoolean() : true;
@@ -314,11 +314,6 @@ public class JmKhasraDetailService {
                 jmKhasra.setOldKhasraNo(jmKhasra.getKhasraNo());
 
             jmKhasra.setKhasraNo(jamabandi.path("khasraNo").asText());
-            // jmKhasra.setAreaKanal(new
-            // BigDecimal(jamabandi.path("areaKanal").asText("0")));
-            // jmKhasra.setAreaMarla(new
-            // BigDecimal(jamabandi.path("areaMarla").asText("0")));
-
             jmKhasra.setStatus(status);
 
             // ✅ Update Khewat
