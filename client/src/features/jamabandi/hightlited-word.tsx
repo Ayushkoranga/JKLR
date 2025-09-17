@@ -37,16 +37,16 @@ const HighlightedWords = ({ oldText, newText, status }: HighlightedWordsProps) =
             {part.value}
 
             {/* i (information) button - when howevered shows the details of the person who edited that field  */}
-            {/* {part.added && (
-              <span className="absolute -top-1.5 -right-1.5 group">
+            {part.added && (
+              <span className="absolute -top-1.5 -right-2.5 group">
                 <span className="w-4 h-4 flex items-center justify-center text-[10px] font-semibold text-white bg-blue-500 rounded-full shadow-md hover:bg-blue-600 transition-colors duration-200 cursor-pointer">
                   i
                 </span>
                 <span className="absolute hidden group-hover:block bg-gray-800 text-white text-xs rounded py-1 px-2 whitespace-nowrap bottom-full right-0 mb-1 z-50">
-                  Edited By
+                  Edited
                 </span>
               </span>
-            )} */}
+            )}
           </span>
         ))}
     </span>
