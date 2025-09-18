@@ -149,7 +149,7 @@ const Dashboard = () => {
   const [villages, setVillages] = useState<village[]>([]);
   const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village
 
-    const [selectedLanguage, setSelectedLanguage] = useState("ur_in"); // chosen language
+    const [selectedLanguage, setSelectedLanguage] = useState(""); // chosen language
 
   const [selectedData, setSelectedData] = useState({
     district: "",

@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.net.InetSocketAddress;
+import java.net.Proxy;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -22,6 +24,9 @@ public class TransliterationUtil {
 
     @Value("${app.jklr.transliterationText.url}")
     String transliterationTextUrl;
+
+    @Value("${spring.profiles.active}")
+    String activeProfile;
 
     // Configure timeouts
     private final OkHttpClient httpClient = new OkHttpClient.Builder()
@@ -96,6 +101,17 @@ public class TransliterationUtil {
     public Map<String, Object> transliterationText(String iText, String locale, boolean transRev) {
         try {
 
+            boolean isStage = false;
+            if ("staging".equals(activeProfile)) {
+                isStage = true;
+            }
+
+            OkHttpClient httpClient = (isStage
+                    ? new OkHttpClient.Builder()
+                    .proxy(new Proxy(Proxy.Type.HTTP, new InetSocketAddress("10.194.81.44", 8080)))
+                    : new OkHttpClient.Builder()).connectTimeout(120, TimeUnit.SECONDS)
+                    .writeTimeout(120, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).build();
+
             // Encode params safely
             String url = HttpUrl.parse(transliterationTextUrl).newBuilder()
                     .addQueryParameter("IText", iText)
@@ -115,13 +131,10 @@ public class TransliterationUtil {
                 if (!response.isSuccessful()) {
                     System.out.println("HTTP Status: " + response.code());
                     System.out.println("Response Body: " + response.body().string());
-                  //  System.out.println("iText  " + url);
                     return Map.of("error", "Request failed with status " + response.code());
                 }
 
                 String responseBody = response.body().string();
-                // System.out.println("Response body: " + responseBody);
-
                 return Map.of("afterData", responseBody);
             }
 

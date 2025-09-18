@@ -151,6 +151,7 @@ nativeQuery = true)
                         string_agg(DISTINCT irrig.irr_typ_id::text, ', ') AS irr_typ_id_list,
                         string_agg(DISTINCT mutdtl.mut_no::text, ', ') AS mutation_no_list,
                         string_agg(DISTINCT muttype.mut_type_e, ', ') AS mutation_type_list,
+                        string_agg(DISTINCT muttype.mut_id, ', ') AS mutdtl_id,
                         khasra.khewat_id as khewatId,
                         khata.kh_khata_id as khataId,
                         khasra.status

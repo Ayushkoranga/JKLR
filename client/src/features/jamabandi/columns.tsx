@@ -491,6 +491,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   return "Rejected";
                 case "JAMABANDI_CLARIFICATION_REQUIRED":
                   return "Sent For Clarification";
+                    case "JAMABANDI_UNDER_VERIFICATION":
+                  return "Verification Pending";
                 default:
                   return "";
               }
