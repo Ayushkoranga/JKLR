@@ -2,7 +2,7 @@
 import OuterFooter from "@/components/layout/structure/OuterFooter";
 import OuterHeader from "@/components/layout/structure/OuterHeader";
 import { Outlet, useLocation } from "react-router-dom";
-import NotificationsTenders from "./NotificationsTenders";
+// import NotificationsTenders from "./NotificationsTenders";
 // import NewsUpdates from "./NewsUpdates";
 import DepartmentOfRevenue from "./DepartmentOfRevenue";
 
@@ -18,7 +18,7 @@ const OuterLayout = () => {
                 <Outlet />
                  {isValidPath && (
                 <>
-                    <NotificationsTenders />
+                    {/* <NotificationsTenders /> */}
                     {/* <NewsUpdates /> */}
                     <DepartmentOfRevenue />
                 </>

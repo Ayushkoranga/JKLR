@@ -163,9 +163,9 @@ export default function OuterHeader() {
             {/* Right Section - Seal Logo */}
             <div className="flex items-center justify-center sm:justify-end">
               <img
-                src={`${import.meta.env.VITE_BASE.replace(/\/$/, '')}/swach-bharat_icon.jpg`}
+                src={`${import.meta.env.VITE_BASE.replace(/\/$/, '')}/swach-bharat_icon.png`}
                 alt="Swachh Bharat Icon"
-                className="h-12 sm:h-16 md:h-20 object-contain rounded-md"
+                className="md:h-20 object-contain rounded-md dark:invert"
               />
             </div>
 
