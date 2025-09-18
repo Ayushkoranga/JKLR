@@ -158,8 +158,8 @@ public class JmKhasraDetailService {
             String search = json.has("search") ? json.get("search").asText() : "";
             Long villId = json.get("selectedData").get("village").asLong();
             JsonNode langNode = json.path("selectedData").path("lang");
-            String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ? "en_in": langNode.asText();
-          //  System.out.println("lang  : " + lang);
+            String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ? "en_in" : langNode.asText();
+            // System.out.println("lang : " + lang);
             String convertTo = "ur_in";
             boolean transrev = "en_in".equals(lang) ? true : false;
             // boolean transrev = json.has("transRev") ? json.get("transRev").asBoolean() :
@@ -303,8 +303,8 @@ public class JmKhasraDetailService {
             String status = jamabandi.path("action").asText();
             String remark = jamabandi.path("remark").asText();
 
-            // if(status.equals("JAMABANDI_REJECTED")){
-
+            // if (status.equals("JAMABANDI_REJECTED")) {
+            //     setOriginalState(khasraId, khewatId, khataId, status);
             // }
 
             // Fetch entities once
@@ -384,11 +384,16 @@ public class JmKhasraDetailService {
 
             }
 
+            String soilJson = new ObjectMapper().writeValueAsString(jamabandi.path("selectedSoilType"));
+
+         //   System.out.println("soilJson  "+soilJson);
+          
+
             // ✅ Save History (before update if there is no record in history)
             List<JamabandiHistory> jmHis = jamabandiHistoryRepository.findByKhasraId(khasraId);
             if (jmHis.isEmpty()) {
                 jamabandiHistoryRepository.save(
-                        createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
+                        createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L,soilJson));
             }
 
             // ✅ Save all entities
@@ -421,6 +426,7 @@ public class JmKhasraDetailService {
                     .put("old_khewat_no", jmKhewat.getKhewatNo())
                     .put("owner_str", jamabandi.path("ownerStr").asText())
                     .put("khata_no", jamabandi.path("khataNo").asText())
+                    .put("old_khata_no", jmKhata.getKhataNo())
                     .put("kast_str", jamabandi.path("kastStr").asText())
                     .put("khasra_no", jamabandi.path("khasraNo").asText())
                     .put("old_khasra_no", jmKhasra.getKhasraNo())
@@ -437,8 +443,7 @@ public class JmKhasraDetailService {
                     .put("remark", remark)
                     .put("updatedBy", user.getId());
 
-            jamabandiHistoryRepository.save(createHistoryFromJson(hisJson,
-                    user.getId()));
+            jamabandiHistoryRepository.save(createHistoryFromJson(hisJson,user.getId(),soilJson));
 
             // System.out.println("kanalSum " + totalKanal + " marlaSum " + totalMarla);
 
@@ -453,17 +458,54 @@ public class JmKhasraDetailService {
         return jamabandiData;
     }
 
-    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId) {
+    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId,String soilJson) {
         JamabandiHistory history = new JamabandiHistory();
-        history.fromJson(json, userId);
+        history.fromJson(json, userId,soilJson);
         return history;
     }
 
-    
-    private Map<String,Object> setOriginalState(String khasraId) {
-       Map<String,Object> originalJamabandi=new HashMap<>();
+    private Map<String, Object> setOriginalState(String khasraId, String khewatId, String khataId, String status) {
+        Map<String, Object> jamabandiData = new HashMap<>();
+        List<JamabandiHistory> firstHistory = jamabandiHistoryRepository.findFirstEntryByKhasrId(khasraId);
 
-        return originalJamabandi;
+        JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
+        JmKhewatDetail jmKhewat = jmKhewatDetailService.findByKhewatId(khewatId);
+        JmKhewatKhata jmKhata = jmKhewatKhataService.findByKhKhataId(khataId);
+        List<JmMutationDetail> khasraMutations = jmMutationDetailRepository.findByKhasraId(khasraId);
+        // fetch the last history record for this khasra
+
+        // rollback khasra
+        jmKhasra.setKhasraNo(firstHistory.get(0).getKhasra_no());
+        jmKhasra.setOldKhasraNo(firstHistory.get(0).getOld_khasra_no());
+        // jmKhasra.setAreaKanal(firstHistory.get(0).getArea_kanal());
+        // jmKhasra.setAreaMarla(firstHistory.getAreaMarla());
+        jmKhasra.setStatus(status);
+
+        // rollback khewat
+        jmKhewat.setKhewatNo(firstHistory.get(0).getKhewat_no());
+        jmKhewat.setOldKhewatNo(firstHistory.get(0).getOld_khewat_no());
+        jmKhewat.setOwnerStr(firstHistory.get(0).getOwner_str());
+
+        // rollback khata
+        jmKhata.setKhataNo(firstHistory.get(0).getKhata_no());
+        jmKhata.setOldKhataNo(firstHistory.get(0).getOld_khata_no());
+        jmKhata.setKastStr(firstHistory.get(0).getKast_str());
+
+        // rollback mutations (if you stored them in history)
+        // → optionally restore from history.mutationNoList etc.
+
+        // rollback soils (if you stored them in history)
+        // → optionally restore from history.qismZameen etc.
+
+        // save rolled back state
+        jmKhasraDetailRepository.save(jmKhasra);
+        jmKhewatDetailRepository.save(jmKhewat);
+        jmKhewatKhataRepository.save(jmKhata);
+
+        jamabandiData.put("statusCode", "1");
+        jamabandiData.put("message", "Jamabandi rolled back to original state after rejection");
+
+        return jamabandiData;
     }
 
     public Map<String, Object> getHistoryByKhasra(JsonNode json) {
