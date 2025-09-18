@@ -30,9 +30,9 @@ export function ProfileDropdown() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={`${import.meta.env.VITE_APP_API_BASE_URL}/files/load-file-by-path?path=${auth?.profileImage}`} alt={auth?.maskedEmail} />
+            <AvatarImage src={`${import.meta.env.VITE_APP_API_BASE_URL.replace(/\/$/, '')}/files/load-file-by-path?path=${auth?.profileImage}`} alt={auth?.maskedEmail} />
             <AvatarFallback>
-              <img src={import.meta.env.VITE_BASE + `/male_profile.jpg`} />
+              <img src={import.meta.env.VITE_BASE.replace(/\/$/, '') + `/male_profile.jpg`} />
             </AvatarFallback>
           </Avatar>
         </Button>

@@ -53,12 +53,16 @@ const rootFiles: File[] = [
         path: '/documents',
         content: [
             {
-                name: 'resume.pdf', type: 'file', path: '/documents/resume.pdf',
-                dateModified: ''
+                name: 'resume.pdf', type: 'file', path: '/documents/resume.pdf', dateModified: '2025-05-01'
             },
             {
-                name: 'work_report.docx', type: 'file', path: '/documents/work_report.docx',
-                dateModified: ''
+                name: 'work_report.docx', type: 'file', path: '/documents/work_report.docx', dateModified: '2025-06-15'
+            },
+            {
+                name: 'presentation.pptx', type: 'file', path: '/documents/presentation.pptx', dateModified: '2025-07-20'
+            },
+            {
+                name: 'invoice.xlsx', type: 'file', path: '/documents/invoice.xlsx', dateModified: '2025-08-10'
             },
         ],
         dateModified: '2025'
@@ -73,19 +77,145 @@ const rootFiles: File[] = [
                 type: 'file',
                 path: '/images/vacation.jpg',
                 previewUrl: '/images/vacation.jpg',
-                dateModified: ''
+                dateModified: '2025-03-21'
             },
             {
                 name: 'profile.png',
                 type: 'file',
                 path: '/images/profile.png',
                 previewUrl: '/images/profile.png',
-                dateModified: ''
+                dateModified: '2025-02-10'
+            },
+            {
+                name: 'logo.svg',
+                type: 'file',
+                path: '/images/logo.svg',
+                previewUrl: '/images/logo.svg',
+                dateModified: '2025-04-12'
+            },
+            {
+                name: 'family_photo.png',
+                type: 'file',
+                path: '/images/family_photo.png',
+                previewUrl: '/images/family_photo.png',
+                dateModified: '2025-01-28'
             },
         ],
         dateModified: '2025'
     },
-]
+    {
+        name: 'Videos',
+        type: 'folder',
+        path: '/videos',
+        content: [
+            {
+                name: 'birthday.mp4',
+                type: 'file',
+                path: '/videos/birthday.mp4',
+                previewUrl: '/videos/birthday.mp4',
+                dateModified: '2025-02-22'
+            },
+            {
+                name: 'workshop.mov',
+                type: 'file',
+                path: '/videos/workshop.mov',
+                previewUrl: '/videos/workshop.mov',
+                dateModified: '2025-05-10'
+            },
+            {
+                name: 'conference.mp4',
+                type: 'file',
+                path: '/videos/conference.mp4',
+                previewUrl: '/videos/conference.mp4',
+                dateModified: '2025-06-05'
+            },
+        ],
+        dateModified: '2025'
+    },
+    {
+        name: 'Music',
+        type: 'folder',
+        path: '/music',
+        content: [
+            {
+                name: 'song1.mp3',
+                type: 'file',
+                path: '/music/song1.mp3',
+                previewUrl: '/music/song1.mp3',
+                dateModified: '2025-01-15'
+            },
+            {
+                name: 'song2.mp3',
+                type: 'file',
+                path: '/music/song2.mp3',
+                previewUrl: '/music/song2.mp3',
+                dateModified: '2025-03-01'
+            },
+            {
+                name: 'album.zip',
+                type: 'file',
+                path: '/music/album.zip',
+                dateModified: '2025-04-05'
+            },
+        ],
+        dateModified: '2025'
+    },
+    {
+        name: 'Projects',
+        type: 'folder',
+        path: '/projects',
+        content: [
+            {
+                name: 'web_app',
+                type: 'folder',
+                path: '/projects/web_app',
+                content: [
+                    {
+                        name: 'index.html',
+                        type: 'file',
+                        path: '/projects/web_app/index.html',
+                        dateModified: '2025-06-01'
+                    },
+                    {
+                        name: 'style.css',
+                        type: 'file',
+                        path: '/projects/web_app/style.css',
+                        dateModified: '2025-06-02'
+                    },
+                    {
+                        name: 'app.js',
+                        type: 'file',
+                        path: '/projects/web_app/app.js',
+                        dateModified: '2025-06-03'
+                    },
+                ],
+                dateModified: '2025'
+            },
+            {
+                name: 'mobile_app',
+                type: 'folder',
+                path: '/projects/mobile_app',
+                content: [
+                    {
+                        name: 'main_activity.xml',
+                        type: 'file',
+                        path: '/projects/mobile_app/main_activity.xml',
+                        dateModified: '2025-07-10'
+                    },
+                    {
+                        name: 'app_code.java',
+                        type: 'file',
+                        path: '/projects/mobile_app/app_code.java',
+                        dateModified: '2025-07-12'
+                    },
+                ],
+                dateModified: '2025'
+            },
+        ],
+        dateModified: '2025'
+    }
+];
+
 
 const getFileIcon = (file: File) => {
     if (file.type === 'folder') {
@@ -312,7 +442,7 @@ const FileManager: React.FC = () => {
 
                     {/* Search + Filters + View toggle */}
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 flex-wrap">
-                        
+
                         <div className="flex items-center gap-2 flex-1 min-w-0">
                             <Input
                                 className="w-full"
@@ -414,14 +544,14 @@ const FileManager: React.FC = () => {
                                     />
                                 </PopoverContent>
                             </Popover>
-                        
+
                         </div>
 
                     </div>
 
                     {/* File view */}
                     <div className="space-y-2 max-h-[60vh] overflow-auto border rounded-md p-3 bg-muted/10">
-                        
+
                         {/* List view */}
                         {viewMode === "list" && (
                             <ul className="divide-y divide-muted">
@@ -565,11 +695,11 @@ const FileManager: React.FC = () => {
                         )}
                     </div>
 
-                    {/* Floating toggle group */}
-                    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
+                    {/* Dock-style toggle group */}
+                    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 sm:bottom-6 sm:left-1/2 sm:transform sm:-translate-x-1/2 z-50">
                         <ToggleGroup
                             type="single"
-                            className="flex flex-col space-y-2 bg-muted rounded-lg p-2 shadow-lg"
+                            className="flex items-center space-x-4 bg-muted rounded-lg p-2 shadow-lg"
                         >
                             <Tooltip>
                                 <ToggleGroupItem

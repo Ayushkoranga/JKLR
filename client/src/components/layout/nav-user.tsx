@@ -67,7 +67,7 @@ export function NavUser({
                   loading="lazy"
                 />
                 <AvatarFallback className="rounded-lg">
-                  <img src={import.meta.env.VITE_BASE + `/male_profile.jpg`} />
+                  <img src={import.meta.env.VITE_BASE.replace(/\/$/, '') + `/male_profile.jpg`} />
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
@@ -93,7 +93,7 @@ export function NavUser({
                     alt={auth?.name}
                   />
                   <AvatarFallback className="rounded-lg">
-                    <img src={import.meta.env.VITE_BASE + `/male_profile.jpg`} />
+                    <img src={import.meta.env.VITE_BASE.replace(/\/$/, '') + `/male_profile.jpg`} />
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
