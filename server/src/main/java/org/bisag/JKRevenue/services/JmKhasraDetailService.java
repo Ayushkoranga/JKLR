@@ -157,11 +157,13 @@ public class JmKhasraDetailService {
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
             Long villId = json.get("selectedData").get("village").asLong();
-            String lang = json.get("selectedData").has("lang") ? json.get("selectedData").get("lang").asText(): "ur_in";
-          
+            JsonNode langNode = json.path("selectedData").path("lang");
+            String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ? "en_in": langNode.asText();
+          //  System.out.println("lang  : " + lang);
             String convertTo = "ur_in";
             boolean transrev = "en_in".equals(lang) ? true : false;
-            // boolean transrev = json.has("transRev") ? json.get("transRev").asBoolean() : true;
+            // boolean transrev = json.has("transRev") ? json.get("transRev").asBoolean() :
+            // true;
 
             Set<Role> roles = user.getRoles();
             ERole userRole = null;
@@ -301,6 +303,10 @@ public class JmKhasraDetailService {
             String status = jamabandi.path("action").asText();
             String remark = jamabandi.path("remark").asText();
 
+            // if(status.equals("JAMABANDI_REJECTED")){
+
+            // }
+
             // Fetch entities once
             JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
             JmKhewatDetail jmKhewat = jmKhewatDetailService.findByKhewatId(khewatId);
@@ -309,7 +315,6 @@ public class JmKhasraDetailService {
             // JmSoilDetail jmSoilDet = jmSoilDetailRepository.findByKhasraId(khasraId);
 
             // ✅ Update Khasra
-
             if (!jmKhasra.getKhasraNo().trim().equals(jamabandi.path("khasraNo").asText().trim()))
                 jmKhasra.setOldKhasraNo(jmKhasra.getKhasraNo());
 
@@ -345,7 +350,6 @@ public class JmKhasraDetailService {
             }
 
             // ✅ Update Soil
-
             List<String> soilTypes = new ArrayList<>();
             List<JmSoilDetail> updatedSoilDet = new ArrayList<>();
             for (JsonNode slDt : jamabandi.path("selectedSoilType")) {
@@ -380,7 +384,7 @@ public class JmKhasraDetailService {
 
             }
 
-            // ✅ Save History (before update if status = "Updated")
+            // ✅ Save History (before update if there is no record in history)
             List<JamabandiHistory> jmHis = jamabandiHistoryRepository.findByKhasraId(khasraId);
             if (jmHis.isEmpty()) {
                 jamabandiHistoryRepository.save(
@@ -453,6 +457,13 @@ public class JmKhasraDetailService {
         JamabandiHistory history = new JamabandiHistory();
         history.fromJson(json, userId);
         return history;
+    }
+
+    
+    private Map<String,Object> setOriginalState(String khasraId) {
+       Map<String,Object> originalJamabandi=new HashMap<>();
+
+        return originalJamabandi;
     }
 
     public Map<String, Object> getHistoryByKhasra(JsonNode json) {
