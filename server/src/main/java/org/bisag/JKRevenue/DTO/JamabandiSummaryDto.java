@@ -34,6 +34,8 @@ public interface JamabandiSummaryDto {
     String getHistory_area_marla();
     String getHistory_mutation_type_list();
     String getHistory_mutation_no_list();
+    String getSoilJson();
+    String getMutJson();
 
    // private String soil_typ_id;
 

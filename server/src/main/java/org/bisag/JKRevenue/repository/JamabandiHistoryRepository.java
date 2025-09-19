@@ -25,7 +25,7 @@ public interface JamabandiHistoryRepository extends JpaRepository<JamabandiHisto
     List<JamabandiHistoryDto> getClarificationByKhasraId(String khasraId);
 
     @Query(value="""
-        select * from jamabandi_history where khasra-id=:khasraId order by id
+        select * from jamabandi_history where khasra_id=:khasraId order by id
         """,
         nativeQuery = true)
     List<JamabandiHistory> findFirstEntryByKhasrId(String khasraId);

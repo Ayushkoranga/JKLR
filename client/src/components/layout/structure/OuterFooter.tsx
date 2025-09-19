@@ -13,8 +13,9 @@ export default function OuterFooter() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // ✅ Corrected scroll to top
   const scrollToTop = () => {
-    document.getElementById("hero")?.scrollIntoView({ behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // Simulate visitor count (frontend only)
@@ -31,76 +32,79 @@ export default function OuterFooter() {
   return (
     <footer
       id="footer"
-      className="bg-gradient-to-b from-indigo-100 to-purple-100 dark:from-gray-800 dark:to-gray-900 text-foreground mt-auto relative"
+      className="relative bg-[#101828]
+                 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 text-foreground mt-auto overflow-hidden"
     >
-      {/* MAIN FOOTER CONTENT */}
-      <div className="max-w-7xl mx-auto py-6 px-6 grid md:grid-cols-4 gap-12">
-        <div className="md:col-span-4 flex flex-col items-center text-center">
-          <h3 className="text-2xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent mb-4">
-            JK Land Records
-          </h3>
-          <p className="text-muted-foreground mb-4 max-w-md">
-            Ensuring secure, transparent land record digitization.
-          </p>
-
-        </div>
-      </div>
-
-
-      {/* MODERN SYSTEM INFO BOX */}
-      <AnimatePresence>
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          className="max-w-4xl mx-auto mb-16 px-6"
-        >
-          <div className="backdrop-blur-md bg-white/30 dark:bg-white/10 border border-border rounded-xl shadow-md p-6 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
-            <div>
-              <Clock3 className="mx-auto mb-1 text-indigo-500" size={20} />
-              <p className="text-sm text-muted-foreground">Last Updated</p>
-              <p className="text-base font-medium text-foreground">{lastUpdated}</p>
-            </div>
-            <div>
-              <Code2 className="mx-auto mb-1 text-indigo-500" size={20} />
-              <p className="text-sm text-muted-foreground">Build Version</p>
-              <p className="text-base font-medium text-foreground">{buildVersion}</p>
-            </div>
-            <div>
-              <Users className="mx-auto mb-1 text-indigo-500" size={20} />
-              <p className="text-sm text-muted-foreground">Visitors</p>
-              <p className="text-base font-medium text-foreground">{visitorCount.toLocaleString()}</p>
-            </div>
+      {/* CONTENT WRAPPER */}
+      <div className="relative z-10">
+        {/* MAIN FOOTER CONTENT */}
+        <div className="max-w-7xl mx-auto py-6 px-6 grid md:grid-cols-4 gap-12">
+          <div className="md:col-span-4 flex flex-col items-center text-center">
+            <h3 className="text-2xl font-bold text-white mb-4">
+              JK Land Records
+            </h3>
+            <p className="text-muted-foreground mb-4 max-w-md text-white">
+              Ensuring secure, transparent land record digitization.
+            </p>
           </div>
-        </motion.div>
-      </AnimatePresence>
+        </div>
 
-      {/* COPYRIGHT */}
-      <div className="flex flex-col md:flex-row justify-between items-center px-4 text-center gap-2">
-        <p className="text-muted-foreground text-sm">
-          © {new Date().getFullYear()}, Website Developed by BISAG-N.
-        </p>
-        <p className="text-muted-foreground text-sm">
-          © {new Date().getFullYear()} Content Owned by Government of J&K. All rights reserved.
-        </p>
-      </div>
-
-
-
-      {/* SCROLL TO TOP BUTTON */}
-      <AnimatePresence>
-        {showScrollTop && (
-          <motion.button
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={scrollToTop}
-            className="fixed bottom-6 right-6 bg-indigo-500 text-white p-3 rounded-full shadow-lg hover:bg-indigo-600 transition"
+        {/* MODERN SYSTEM INFO BOX */}
+        <AnimatePresence>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="max-w-4xl mx-auto mb-16 px-6"
           >
-            <ArrowUp className="w-5 h-5" />
-          </motion.button>
-        )}
-      </AnimatePresence>
+            <div className="backdrop-blur-md bg-white/10  
+                            rounded-xl shadow-md p-6 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+              <div>
+                <Clock3 className="mx-auto mb-1 text-indigo-500" size={20} />
+                <p className="text-sm text-white">Last Updated</p>
+                <p className="text-base font-medium text-white">{lastUpdated}</p>
+              </div>
+              <div>
+                <Code2 className="mx-auto mb-1 text-indigo-500" size={20} />
+                <p className="text-sm text-white">Build Version</p>
+                <p className="text-base font-medium text-white">{buildVersion}</p>
+              </div>
+              <div>
+                <Users className="mx-auto mb-1 text-indigo-500" size={20} />
+                <p className="text-sm text-white">Visitors</p>
+                <p className="text-base font-medium text-white">
+                  {visitorCount.toLocaleString()}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* COPYRIGHT */}
+        <div className="flex flex-col md:flex-row justify-between items-center px-4 text-center gap-2 text-white ">
+          <p className="text-muted-foreground text-sm text-white">
+            © {new Date().getFullYear()}, Website Developed by BISAG-N.
+          </p>
+          <p className="text-muted-foreground text-sm text-white">
+            © {new Date().getFullYear()} Content Owned by Government of J&K. All rights reserved.
+          </p>
+        </div>
+
+        {/* SCROLL TO TOP BUTTON */}
+        <AnimatePresence>
+          {showScrollTop && (
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={scrollToTop}
+              className="fixed bottom-6 right-6 bg-[#e5ab57] text-white p-3 rounded-full shadow-lg hover:bg-[#9e6b22] transition cursor-pointer"
+            >
+              <ArrowUp className="w-5 h-5" />
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
     </footer>
   );
 }

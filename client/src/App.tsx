@@ -8,7 +8,6 @@ import RequireAuth from "./components/auth/RequireAuth";
 import Home from "@/components/Home";
 import Sidebar from "./components/Sidebar";
 import Chats from "./features/chats/Chats";
-import Jamabandi from "./features/jamabandi/Jamabandi";
 import SettingsAccount from "./features/settings/account/SettingsAccount";
 import SettingsNotifications from "./features/settings/notifications/SettingsNotifications";
 import SettingsProfile from "./features/settings/profile/SettingsProfile";
@@ -18,6 +17,7 @@ import OuterLayout from "./components/layout/structure/OuterLayout";
 import Dashboard from "./features/dashboard/Dashboard";
 import Settings from "./features/settings/Settings";
 import Mutation from "@/features/mutation/page/Mutation";
+import FileManager from "./components/FileManager/FileManager";
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -38,6 +38,7 @@ const roleRoutes = [
       { path: "mutation", element: <Mutation /> },
       { path: "tasks", element: <AdminTasks /> },
       { path: "chats", element: <Chats /> },
+      { path: "fileManager", element: <FileManager /> },
     ],
   },
   {
