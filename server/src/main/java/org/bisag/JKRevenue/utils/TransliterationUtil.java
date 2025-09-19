@@ -109,8 +109,8 @@ public class TransliterationUtil {
             OkHttpClient httpClient = (isStage
                     ? new OkHttpClient.Builder()
                     .proxy(new Proxy(Proxy.Type.HTTP, new InetSocketAddress("10.194.81.44", 8080)))
-                    : new OkHttpClient.Builder()).connectTimeout(120, TimeUnit.SECONDS)
-                    .writeTimeout(120, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).build();
+                    : new OkHttpClient.Builder()).connectTimeout(30, TimeUnit.SECONDS)
+                    .writeTimeout(30, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build();
 
             // Encode params safely
             String url = HttpUrl.parse(transliterationTextUrl).newBuilder()
