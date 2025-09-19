@@ -139,12 +139,34 @@ nativeQuery = true)
                         khewat.taraf_patti_nm,
                         khewat.owner_str,
                         khata.khata_no,
+                        khata.old_khata_no,
                         khata.kast_str,
                         khasra.khasra_no,
                         khasra.old_khasra_no,
                         khasra.khet_name,
                         khasra.area_kanal,
                         khasra.area_marla,
+                            COALESCE(
+                        json_agg(
+                        DISTINCT jsonb_build_object(
+                        'soil_id', sdetail.soil_typ_id,
+                        'soildetid', sdetail.soil_id,
+                        'area_kanal', sdetail.area_kanal,
+                        'area_marla', sdetail.area_marla
+            )
+        ) FILTER (WHERE sdetail.soil_id IS NOT NULL),
+        '[]'
+    ) AS soilJson,
+     COALESCE(
+    json_agg(
+        DISTINCT jsonb_build_object(
+            'mut_id', muttype.mut_id,
+            'mut_no', mutdtl.mut_no,
+            'mutdtl_id',mutdtl.mutdtl_id
+        )
+    ) FILTER (WHERE mutdtl.mut_no IS NOT NULL),
+    '[]'
+) AS mutJson,
                         string_agg(DISTINCT soiltyp.soil_name_e::text, ', ') AS qism_zameen,
                         string_agg(DISTINCT sdetail.soil_typ_id::text, ', ') AS soil_typ_id_list,
                         string_agg(DISTINCT irrtype.irr_name_e, ', ') AS irrigation_source,
@@ -172,6 +194,7 @@ nativeQuery = true)
                         khewat.khewat_no,
                         khewat.old_khewat_no,
                         khata.khata_no,
+                        khata.old_khata_no,
                         khewat.taraf_patti_nm,
                         khewat.owner_str,
                         khata.kast_str,

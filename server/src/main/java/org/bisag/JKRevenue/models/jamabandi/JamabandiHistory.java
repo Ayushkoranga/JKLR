@@ -66,10 +66,17 @@ public class JamabandiHistory {
     private Long updatedBy;
    
     private Date updatedDate;
-    
 
+    private String old_khata_no;
+
+    @Column(length = 3000)
+    private String soilJson;
+    
+    @Column(length = 3000)
+    private String mutJson;
 
      public void fromJson(JsonNode data,Long userId) {
+      
         this.khasraId = getString(data, "id");
         this.khewat_no = getString(data, "khewat_no");
         this.old_khewat_no = getString(data, "old_khewat_no");
@@ -93,6 +100,9 @@ public class JamabandiHistory {
         this.status = getString(data, "action");
         this.remark = getString(data, "remark");
         this.mutdtl_id = getString(data, "mutdtl_id");
+        this.old_khata_no = getString(data, "old_khata_no");
+        this.soilJson=getString(data, "soilJson");
+        this.mutJson=getString(data, "mutJson");
         this.updatedBy = userId;
        
         String statusValue = getString(data, "action");

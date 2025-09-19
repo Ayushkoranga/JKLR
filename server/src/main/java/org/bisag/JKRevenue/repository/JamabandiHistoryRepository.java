@@ -31,4 +31,12 @@ public interface JamabandiHistoryRepository extends JpaRepository<JamabandiHisto
       "ORDER BY jh.id DESC LIMIT 1")
   Object[] findLatestWithNameByKhasraId(String khasraId);
 
+    @Query(value="""
+        select * from jamabandi_history where khasra_id=:khasraId order by id
+        """,
+        nativeQuery = true)
+    List<JamabandiHistory> findFirstEntryByKhasrId(String khasraId);
+
+ 
+
 }
