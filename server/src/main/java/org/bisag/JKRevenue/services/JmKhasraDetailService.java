@@ -320,7 +320,7 @@ public class JmKhasraDetailService {
             jmKhasra.setStatus(status);
 
             // ✅ Update Khewat
-            if (!jmKhewat.getOldKhewatNo().trim().equals(jamabandi.path("khewatNo").asText().trim()))
+            if (!jmKhewat.getKhewatNo().trim().equals(jamabandi.path("khewatNo").asText().trim()))
                 jmKhewat.setOldKhewatNo(jmKhewat.getKhewatNo());
             jmKhewat.setKhewatNo(jamabandi.path("khewatNo").asText());
             jmKhewat.setOwnerStr(jamabandi.path("ownerStr").asText());
