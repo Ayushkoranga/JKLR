@@ -279,7 +279,7 @@ public class JmKhasraDetailService {
             JamabandiSummaryDto jamabandiByKhasra = jmKhasraDetailRepository.findJamabandiByKhasraId(khasraId);
             ObjectMapper mapper = new ObjectMapper();
             JsonNode jamabandiNode = mapper.valueToTree(jamabandiByKhasra);
-            System.out.println("jamabandiByKhasra " + jamabandiNode);
+           // System.out.println("jamabandiByKhasra " + jamabandiNode);
             return jamabandiNode;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -315,12 +315,11 @@ public class JmKhasraDetailService {
             // ✅ Update Khasra
             if (!jmKhasra.getKhasraNo().trim().equals(jamabandi.path("khasraNo").asText().trim()))
                 jmKhasra.setOldKhasraNo(jmKhasra.getKhasraNo());
-
             jmKhasra.setKhasraNo(jamabandi.path("khasraNo").asText());
             jmKhasra.setStatus(status);
 
             // ✅ Update Khewat
-            if (!jmKhewat.getOldKhewatNo().trim().equals(jamabandi.path("khewatNo").asText().trim()))
+            if (!jmKhewat.getKhewatNo().trim().equals(jamabandi.path("khewatNo").asText().trim()))
                 jmKhewat.setOldKhewatNo(jmKhewat.getKhewatNo());
             jmKhewat.setKhewatNo(jamabandi.path("khewatNo").asText());
             jmKhewat.setOwnerStr(jamabandi.path("ownerStr").asText());
@@ -347,7 +346,7 @@ public class JmKhasraDetailService {
                 }
             }
 
-          //  System.out.println("mutt   "+jamabandi.path("mutationDetails"));
+            System.out.println("mutt   "+jamabandi.path("mutationDetails"));
 
             String mutJson = new ObjectMapper().writeValueAsString(jamabandi.path("mutationDetails"));
 
@@ -391,8 +390,7 @@ public class JmKhasraDetailService {
             // System.out.println("soilJson "+soilJson);
 
             // ✅ Save History (before update if there is no record in history)
-            List<JamabandiHistory> jmHis =
-            jamabandiHistoryRepository.findByKhasraId(khasraId);
+            List<JamabandiHistory> jmHis =jamabandiHistoryRepository.findByKhasraId(khasraId);
             if (jmHis.isEmpty()) {
             jamabandiHistoryRepository.save(
             createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));

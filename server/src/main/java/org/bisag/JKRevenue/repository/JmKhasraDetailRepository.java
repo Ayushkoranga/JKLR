@@ -160,7 +160,7 @@ nativeQuery = true)
      COALESCE(
     json_agg(
         DISTINCT jsonb_build_object(
-            'mut_id', muttype.mut_id,
+            'mut_type', muttype.mut_id,
             'mut_no', mutdtl.mut_no,
             'mutdtl_id',mutdtl.mutdtl_id
         )
