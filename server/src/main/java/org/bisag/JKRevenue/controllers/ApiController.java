@@ -10,8 +10,8 @@ import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
-import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
+import org.bisag.JKRevenue.ratelimit.RateLimited;
 import org.bisag.JKRevenue.services.ActionHistoryService;
 import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.JkMutationService;
@@ -408,6 +408,7 @@ public class ApiController {
 		}
 	}
 
+	@RateLimited(key = "forms", perUser = true, perIp = true)
 	@PostMapping(value = "/createNotification", consumes = { "multipart/form-data" })
 	public ResponseEntity<String> createNotification(
 			@RequestPart("req") String req,

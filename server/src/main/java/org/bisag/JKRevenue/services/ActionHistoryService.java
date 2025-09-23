@@ -1,7 +1,5 @@
 package org.bisag.JKRevenue.services;
 
-import java.util.List;
-import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
 import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

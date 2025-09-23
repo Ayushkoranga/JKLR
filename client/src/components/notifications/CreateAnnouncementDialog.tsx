@@ -100,7 +100,7 @@ export default function CreateAnnouncementDialog() {
       });
 
       const parsed = JSON.parse(await d(res.data));
-      console.log("NOTIFICATION", parsed);
+      // console.log("NOTIFICATION", parsed);
 
       if (parsed.success) {
         toast.success(parsed.notificationStatus || "Notification created successfully!");
@@ -113,9 +113,14 @@ export default function CreateAnnouncementDialog() {
       }
     } catch (error) {
       console.error("Upload failed", error);
-      toast.error("Upload failed", {
-        description: "Something went wrong while uploading the file.",
-      });
+      // Check if error is due to status code 429
+      if (error.response && error.response.status === 429) {
+        toast.error(error?.response.data);
+      } else {
+        toast.error("Upload failed", {
+          description: "Something went wrong while uploading the file.",
+        });
+      }
     } finally {
       setLoading(false);
     }
