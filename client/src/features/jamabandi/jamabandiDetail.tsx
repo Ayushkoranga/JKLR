@@ -201,20 +201,20 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             };
 
             console.log("payload  ", payload)
-            // try {
-            //     const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
-            //     if (res?.status === 200) {
-            //         const result = JSON.parse(await d(res.data));
-            //         if (result?.message === "Jamabandi updated successfully") {
-            //             toast.success(result?.message);
-            //             window.location.reload();
-            //         } else {
-            //             toast.error(result?.message);
-            //         }
-            //     }
-            // } catch (err) {
-            //     console.error("Save failed", err);
-            // }
+            try {
+                const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
+                if (res?.status === 200) {
+                    const result = JSON.parse(await d(res.data));
+                    if (result?.statusCode === "1") {
+                        toast.success(result?.message);
+                        window.location.reload();
+                    } else {
+                        toast.error(result?.message);
+                    }
+                }
+            } catch (err) {
+                console.error("Save failed", err);
+            }
         },
         [khewatId, khasraId, khataId, khewatNo, khasraNo, khataNo, ownerStr, kastStr, remark, selectedSoilType, selectedMutationType, mutationDetails]
     );

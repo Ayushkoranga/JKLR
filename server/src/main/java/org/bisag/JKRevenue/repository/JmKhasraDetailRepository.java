@@ -66,7 +66,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         FROM jamabandi_history h
         WHERE h.khasra_id = khasra.khasra_id
         )
-        WHERE  khasra.village_id=:villId
+        WHERE  khasra.khasra_id='DI0000000180002'
 
         AND (
         :searchText IS NULL OR :searchText = '' OR

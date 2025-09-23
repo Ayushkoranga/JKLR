@@ -201,7 +201,7 @@ public class ApiController {
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
 			// System.out.println("user "+json);
-			Map<String, String> res = jmKhasraDetailService.updateJamabandi(json, user);
+			Map<String, String> res = jmKhasraDetailService.updateOrRollbackJamabandi(json, user);
 			// Map<String, Object> res = null;
 
 			return ResponseEntity.ok(Json.serialize(res));
