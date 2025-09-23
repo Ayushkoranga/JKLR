@@ -237,6 +237,13 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               const oldValue = row.original.history_kast_str;
               const status = row.original.status;
 
+              const highlightJsonObject = [{
+                oldValue: oldValue,
+                currentValue: currentValue,
+                status: status,
+                khasraID: row.original.id
+              }]
+
               // count how many consecutive rows share the same owner_str
               let rowSpan = 1;
               for (let i = currentIndex + 1; i < allRows.length; i++) {
@@ -263,7 +270,9 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   style={{ gridRow: `span ${rowSpan}` }}
                 >
                   {oldValue ? (
-                    <HighlightedWords oldText={oldValue} newText={currentValue} status={status} />
+                    // <HighlightedWords oldText={oldValue} newText={currentValue} status={status} />
+                    <HighlightedWords jsonObj={highlightJsonObject} />
+
                   ) : (
                     <span >{currentValue}</span>
                   )}
@@ -292,6 +301,13 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               const oldValue = row.original.history_owner_str;
               const status = row.original.status;
 
+              const highlightJsonObject = [{
+                oldValue: oldValue,
+                currentValue: currentValue,
+                status: status,
+                khasraID: row.original.id
+              }]
+
               // count how many consecutive rows share the same owner_str
               let rowSpan = 1;
               for (let i = currentIndex + 1; i < allRows.length; i++) {
@@ -316,7 +332,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   style={{ gridRow: `span ${rowSpan}` }}
                 >
                   {oldValue ? (
-                    <HighlightedWords oldText={oldValue} newText={currentValue} status={status} />
+                    // <HighlightedWords oldText={oldValue} newText={currentValue} status={status} />
+                    <HighlightedWords jsonObj={highlightJsonObject} />
                   ) : (
                     <span
                       className={row.original.isSummary ? "font-bold text-blue-600" : ""}
@@ -491,7 +508,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   return "Rejected";
                 case "JAMABANDI_CLARIFICATION_REQUIRED":
                   return "Sent For Clarification";
-                    case "JAMABANDI_UNDER_VERIFICATION":
+                case "JAMABANDI_UNDER_VERIFICATION":
                   return "Verification Pending";
                 default:
                   return "";

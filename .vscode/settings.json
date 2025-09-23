@@ -1,5 +1,5 @@
 {
     "postman.settings.dotenv-detection-notification-visibility": false,
     "java.dependency.packagePresentation": "hierarchical",
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "automatic"
 }

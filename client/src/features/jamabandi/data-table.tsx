@@ -11,21 +11,6 @@ import {
 } from "@tanstack/react-table";
 
 
-
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
-
-
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -39,6 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DataTablePagination } from "./data-table-pagination";
 import { MixerHorizontalIcon } from "@radix-ui/react-icons";
+import { Loader2 } from "lucide-react";
 
 
 
@@ -58,6 +44,8 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   pageCount: number;
   totalRows: number;
+
+  isLoading: boolean,
 
   state: {
     sorting: SortingState;
@@ -83,6 +71,7 @@ export function DataTable<TData, TValue>({
   data,
   pageCount,
   totalRows,
+  isLoading,
   state,
   onSortingChange,
   onColumnFiltersChange,
@@ -137,68 +126,6 @@ export function DataTable<TData, TValue>({
     },
   });
 
-  // ⬇️ Export Excel
-  const handleExportExcel = () => {
-    const ws = XLSX.utils.json_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Data");
-    XLSX.writeFile(wb, "data.xlsx");
-  };
-
-  // ⬇️ Export PDF
-  const handleExportPDF = () => {
-    const doc = new jsPDF();
-
-    const tableColumn = columns.map((col) =>
-      typeof col.header === "string" ? col.header : col.id
-    );
-
-    const tableRows = data.map((row, index) => {
-      const values = columns.map((col) => {
-        const accessor =
-          typeof col.accessorKey === "string"
-            ? row[col.accessorKey as keyof typeof row]
-            : "";
-        return accessor ?? "";
-      });
-      return [index + 1, ...values];
-    });
-
-    autoTable(doc, {
-      head: [tableColumn],
-      body: tableRows,
-    });
-
-    doc.save("data.pdf");
-  };
-
-  // ⬇️ Print Table
-  const handlePrint = () => {
-    const printWindow = window.open("", "", "width=800,height=600");
-    printWindow?.document.write("<html><head><title>Print</title></head><body>");
-    printWindow?.document.write("<table border='1'><thead><tr>");
-    columns.forEach((col) => {
-      printWindow?.document.write(
-        `<th>${typeof col.header === "string" ? col.header : col.id}</th>`
-      );
-    });
-    printWindow?.document.write("</tr></thead><tbody>");
-    data.forEach((row) => {
-      printWindow?.document.write("<tr>");
-      columns.forEach((col) => {
-        const accessor =
-          typeof col.accessorKey === "string"
-            ? row[col.accessorKey as keyof typeof row]
-            : "";
-        printWindow?.document.write(`<td>${accessor ?? ""}</td>`);
-      });
-      printWindow?.document.write("</tr>");
-    });
-    printWindow?.document.write("</tbody></table>");
-    printWindow?.document.write("</body></html>");
-    printWindow?.document.close();
-    printWindow?.print();
-  };
 
   return (
     <div>
@@ -279,7 +206,23 @@ export function DataTable<TData, TValue>({
             ))}
           </thead>
           <tbody>
-            {table.getRowModel().rows?.length ? (
+            {isLoading ? (
+              <tr>
+                <td
+                  colSpan={columns.length}
+                  className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-center text-gray-900 dark:text-gray-100"
+                >
+                  <div className="flex items-center justify-center space-x-2">
+                    <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
+                    <span className="text-gray-700 dark:text-gray-300 text-sm font-medium">
+                      Processing data transliteration. This may take a moment.
+                    </span>
+                  </div>
+                </td>
+
+
+              </tr>
+            ) : table.getRowModel().rows.length > 0 ? (
               table.getRowModel().rows.map((row, idx) => (
                 <tr
                   key={row.id}
@@ -310,10 +253,9 @@ export function DataTable<TData, TValue>({
               </tr>
             )}
           </tbody>
+
         </table>
       </div>
-
-
 
       {/* Pagination */}
       <div className="space-x-2 py-4">

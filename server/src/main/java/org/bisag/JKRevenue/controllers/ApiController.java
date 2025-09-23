@@ -10,7 +10,9 @@ import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
+import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
+import org.bisag.JKRevenue.services.ActionHistoryService;
 import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JkSoilTypService;
@@ -82,6 +84,9 @@ public class ApiController {
 
 	@Autowired
 	private NotificationService notificationService;
+
+	@Autowired
+	ActionHistoryService actionHistoryService;
 
 	@PostMapping("/get-all-users")
 	public ResponseEntity<String> getAllUsers(@RequestBody String req) throws Exception {
@@ -425,6 +430,20 @@ public class ApiController {
 
 			Map<String, Object> result = notificationService.createNotifications(json, file, creatorId, uuid);
 			return ResponseEntity.ok(Json.serialize(result));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/get-action-history-by-khasra")
+	public ResponseEntity<String> actionHistoryByKhasra(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("JSON: " + jsonData);
+			Object[] khata = actionHistoryService
+					.fetchActionHistoryByKhasra(jsonData.get("khasraId").asText());
+			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));

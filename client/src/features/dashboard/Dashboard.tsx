@@ -326,12 +326,15 @@ const Dashboard = () => {
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [isLoading, setIsLoading] = useState(false); // Track loading state for the table
+
 
 
   // For server-side
   useEffect(() => {
     fetchLoggedInUser();
     if (selectedVillage) {
+      setIsLoading(true); // Show loader when the data fetch starts
       getJamabandi({
         pageIndex,
         pageSize,
@@ -343,7 +346,12 @@ const Dashboard = () => {
       }).then((res) => {
         setJamabandis(addSummaryRows(res.data));
         setTotal(res.total);
-      });
+      }).catch((error) => {
+        console.error("Error fetching jamabandi data:", error);
+      })
+        .finally(() => {
+          setIsLoading(false); // Hide loader once data is fetched
+        });
     }
   }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage, selectedLanguage]);
 
@@ -740,6 +748,7 @@ const Dashboard = () => {
                             columnFilters: filters,
                             globalFilter,
                           }}
+                          isLoading={isLoading} // Set the loading state here
                           onSortingChange={setSorting}
                           onColumnFiltersChange={setFilters}
                           onGlobalFilterChange={setGlobalFilter}
