@@ -318,11 +318,13 @@ public Map<String, String> updateOrRollbackJamabandi(JsonNode json, User user) {
         // ✅ Save history before any update (if not exists)
         List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraId(khasraId);
         if (existingHistory.isEmpty()) {
-            jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L));
+            jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L,"",""));
         }
 
         // Decide if rollback or normal update
         if ("JAMABANDI_REJECTED".equals(status)) {
+
+            jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(),status,remark));
             // Rollback from first history
             List<JamabandiHistory> firstHistory = jamabandiHistoryRepository.findFirstEntryByKhasrId(khasraId);
             JsonNode mutationJson = mapper.readTree(firstHistory.get(0).getMutJson());
@@ -442,38 +444,42 @@ public Map<String, String> updateOrRollbackJamabandi(JsonNode json, User user) {
         jmKhasra.setAreaMarla(totalMarla);
         jmKhasraDetailRepository.save(jmKhasra);
 
+        if(!"JAMABANDI_REJECTED".equals(status)){
+         jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(),status,remark));
+        }
         // ✅ Save history after update/rollback
-        ObjectNode historyJson = new ObjectMapper().createObjectNode()
-                .put("id", khasraId)
-                .put("khewat_no", jmKhewat.getKhewatNo())
-                .put("old_khewat_no", jmKhewat.getOldKhewatNo())
-                .put("owner_str", jmKhewat.getOwnerStr())
-                .put("khata_no", jmKhata.getKhataNo())
-                .put("old_khata_no", jmKhata.getOldKhataNo())
-                .put("kast_str", jmKhata.getKastStr())
-                .put("khasra_no", jmKhasra.getKhasraNo())
-                .put("old_khasra_no", jmKhasra.getOldKhasraNo())
-                .put("area_kanal", totalKanal)
-                .put("area_marla", totalMarla)
-                .put("khewatId", khewatId)
-                .put("khataId", khataId)
-                .put("action", status)
-                .put("remark", remark)
-                .put("qism_zameen", String.join(",", soilTypes))
-                //.put("soil_typ_id_list", soilId)
-                //.put("mutdtl_id", mutId)
-                .put("mutation_no_list", String.join(",", mutNumbers))
-                .put("mutation_type_list", String.join(",", mutTypeList))
-                .put("updatedBy", user.getId());
+        // if(!"JAMABANDI_REJECTED".equals(status)){
+        // ObjectNode historyJson = new ObjectMapper().createObjectNode()
+        //         .put("id", khasraId)
+        //         .put("khewat_no", jmKhewat.getKhewatNo())
+        //         .put("old_khewat_no", jmKhewat.getOldKhewatNo())
+        //         .put("owner_str", jmKhewat.getOwnerStr())
+        //         .put("khata_no", jmKhata.getKhataNo())
+        //         .put("old_khata_no", jmKhata.getOldKhataNo())
+        //         .put("kast_str", jmKhata.getKastStr())
+        //         .put("khasra_no", jmKhasra.getKhasraNo())
+        //         .put("old_khasra_no", jmKhasra.getOldKhasraNo())
+        //         .put("area_kanal", totalKanal)
+        //         .put("area_marla", totalMarla)
+        //         .put("khewatId", khewatId)
+        //         .put("khataId", khataId)
+        //         .put("action", status)
+        //         .put("remark", remark)
+        //         .put("qism_zameen", String.join(",", soilTypes))
+        //         //.put("soil_typ_id_list", soilId)
+        //         //.put("mutdtl_id", mutId)
+        //         .put("mutation_no_list", String.join(",", mutNumbers))
+        //         .put("mutation_type_list", String.join(",", mutTypeList));
+        //        // .put("updatedBy", user.getId());
  
-        // Save mutations & soil JSON in history
-        String mutJson = mapper.writeValueAsString(jamabandi.path("selectedMutationType"));
-        String soilJson = mapper.writeValueAsString(jamabandi.path("selectedSoilType"));
-        historyJson.put("mutJson", mutJson);
-        historyJson.put("soilJson", soilJson);
+        // // Save mutations & soil JSON in history
+        // String mutJson = mapper.writeValueAsString(jamabandi.path("selectedMutationType"));
+        // String soilJson = mapper.writeValueAsString(jamabandi.path("selectedSoilType"));
+        // historyJson.put("mutJson", mutJson);
+        // historyJson.put("soilJson", soilJson);
 
-        jamabandiHistoryRepository.save(createHistoryFromJson(historyJson, user.getId()));
-
+        // jamabandiHistoryRepository.save(createHistoryFromJson(historyJson, user.getId()));
+        // }
         jamabandiData.put("statusCode", "1");
         jamabandiData.put("message", "Jamabandi updated successfully");
 
@@ -485,9 +491,9 @@ public Map<String, String> updateOrRollbackJamabandi(JsonNode json, User user) {
     return jamabandiData;
 }
 
-    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId) {
+    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId,String status,String remark) {
         JamabandiHistory history = new JamabandiHistory();
-        history.fromJson(json, userId);
+        history.fromJson(json, userId,status,remark);
         return history;
     }
 

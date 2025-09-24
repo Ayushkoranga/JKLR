@@ -153,20 +153,20 @@ nativeQuery = true)
                         'soildetid', sdetail.soil_id,
                         'area_kanal', sdetail.area_kanal,
                         'area_marla', sdetail.area_marla
-            )
-        ) FILTER (WHERE sdetail.soil_id IS NOT NULL),
-        '[]'
-    ) AS soilJson,
-     COALESCE(
-    json_agg(
-        DISTINCT jsonb_build_object(
-            'mut_type', muttype.mut_id,
-            'mut_no', mutdtl.mut_no,
-            'mutdtl_id',mutdtl.mutdtl_id
-        )
-    ) FILTER (WHERE mutdtl.mut_no IS NOT NULL),
-    '[]'
-) AS mutJson,
+                          )
+                           ) FILTER (WHERE sdetail.soil_id IS NOT NULL),
+                               '[]'
+                           ) AS soilJson,
+                        COALESCE(
+                        json_agg(
+                        DISTINCT jsonb_build_object(
+                       'mut_type', muttype.mut_id,
+                       'mut_no', mutdtl.mut_no,
+                       'mutdtl_id',mutdtl.mutdtl_id
+                        )
+                        ) FILTER (WHERE mutdtl.mut_no IS NOT NULL),
+                       '[]'
+                        ) AS mutJson,
                         string_agg(DISTINCT soiltyp.soil_name_e::text, ', ') AS qism_zameen,
                         string_agg(DISTINCT sdetail.soil_typ_id::text, ', ') AS soil_typ_id_list,
                         string_agg(DISTINCT irrtype.irr_name_e, ', ') AS irrigation_source,
@@ -188,9 +188,8 @@ nativeQuery = true)
                         LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
                         WHERE  khasra.khasra_id=:khasraId
 
-
-                                         GROUP BY
-                                          khasra.khewat_id,
+                        GROUP BY
+                        khasra.khewat_id,
                         khewat.khewat_no,
                         khewat.old_khewat_no,
                         khata.khata_no,
