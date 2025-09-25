@@ -75,7 +75,7 @@ public class JamabandiHistory {
     @Column(length = 3000)
     private String mutJson;
 
-     public void fromJson(JsonNode data,Long userId) {
+     public void fromJson(JsonNode data,Long userId,String status,String remark) {
       
         this.khasraId = getString(data, "id");
         this.khewat_no = getString(data, "khewat_no");
@@ -97,15 +97,15 @@ public class JamabandiHistory {
         this.mutation_type_list = getString(data, "mutation_type_list");
         this.khewatId = getString(data, "khewatId");
         this.khataId = getString(data, "khataId");
-        this.status = getString(data, "action");
-        this.remark = getString(data, "remark");
+        this.status = status;
+        this.remark = remark;
         this.mutdtl_id = getString(data, "mutdtl_id");
         this.old_khata_no = getString(data, "old_khata_no");
         this.soilJson=getString(data, "soilJson");
         this.mutJson=getString(data, "mutJson");
         this.updatedBy = userId;
        
-        String statusValue = getString(data, "action");
+        String statusValue = status;
         if (statusValue != null && !statusValue.equalsIgnoreCase("JAMABANDI_SUBMITTED")) {
         this.updatedDate = Calendar.getInstance().getTime();
     }
