@@ -1,4 +1,4 @@
-package org.bisag.JKRevenue.ratelimit;
+package org.bisag.JKRevenue.security.ratelimit;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;

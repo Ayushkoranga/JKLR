@@ -202,8 +202,16 @@ export default function BacklogMutationForm({
                     const result = JSON.parse(await d(res.data));
                     toast.success(result?.message);
                 }
-            } catch (err) {
-                console.error("Save failed", err);
+            } catch (error) {
+                console.error("Upload failed", error);
+                // Check if error is due to status code 429
+                if (error.response && error.response.status === 429) {
+                    toast.error(error?.response.data);
+                } else {
+                    toast.error("Upload failed", {
+                        description: "Something went wrong while uploading the file.",
+                    });
+                }
             }
 
             onSuccess?.(); // ✅ auto-close dialog

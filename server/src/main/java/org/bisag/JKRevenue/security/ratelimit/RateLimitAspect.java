@@ -1,4 +1,4 @@
-package org.bisag.JKRevenue.ratelimit;
+package org.bisag.JKRevenue.security.ratelimit;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -6,6 +6,8 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.bisag.JKRevenue.security.jwt.JwtUtils;
+import org.bisag.JKRevenue.utils.Console;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -18,6 +20,9 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class RateLimitAspect {
 
+    @Autowired
+    Console console;
+
     private final RedisRateLimiter limiter;
     private final JwtUtils jwtUtils;
 
@@ -26,7 +31,7 @@ public class RateLimitAspect {
         this.jwtUtils = jwtUtils;
     }
 
-    @Around("@annotation(org.bisag.JKRevenue.ratelimit.RateLimited)")
+    @Around("@annotation(org.bisag.JKRevenue.security.ratelimit.RateLimited)")
     public Object around(ProceedingJoinPoint pjp) throws Throwable {
         Method method = ((MethodSignature) pjp.getSignature()).getMethod();
         RateLimited annotation = method.getAnnotation(RateLimited.class);
@@ -39,7 +44,7 @@ public class RateLimitAspect {
 
         switch (baseKey) {
             case "forms" -> {
-                capacity = 2;
+                capacity = 1;
                 duration = 30;
                 unitStr = "SECONDS";
             }
@@ -59,6 +64,10 @@ public class RateLimitAspect {
 
         long windowMillis = unit.toMillis(duration);
         int expireSeconds = (int) (windowMillis / 1000) + 1;
+
+        console.log(
+                "basekey: %s, capacity: %s, duration: %s, unitStr: %s, unit: %s, windowMillis: %s, expireSeconds: %s",
+                baseKey, capacity, duration, unitStr, unit, windowMillis, expireSeconds);
 
         // get request
         ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();

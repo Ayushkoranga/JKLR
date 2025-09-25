@@ -11,7 +11,7 @@ import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
-import org.bisag.JKRevenue.ratelimit.RateLimited;
+import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.services.ActionHistoryService;
 import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.JkMutationService;
@@ -269,6 +269,7 @@ public class ApiController {
 	}
 
 	@PostMapping("/backlog-mutation-entry")
+	@RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<String> backlogMutationEntry(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
@@ -408,8 +409,8 @@ public class ApiController {
 		}
 	}
 
-	@RateLimited(key = "forms", perUser = true, perIp = true)
 	@PostMapping(value = "/createNotification", consumes = { "multipart/form-data" })
+	@RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<String> createNotification(
 			@RequestPart("req") String req,
 			@RequestPart(value = "file", required = false) MultipartFile file,
