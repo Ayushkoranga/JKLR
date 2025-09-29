@@ -66,7 +66,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         FROM jamabandi_history h
         WHERE h.khasra_id = khasra.khasra_id
         )
-        WHERE  khasra.village_id=:villId
+        WHERE  khasra.khewat_id=:khewatId AND (''=:khataId OR khasra.kh_khata_id=:khataId)
 
         AND (
         :searchText IS NULL OR :searchText = '' OR
@@ -108,10 +108,11 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
 ) q
    """,
 nativeQuery = true)
-        Page<JamabandiSummaryDto> findAllJamabandi(
+        List<JamabandiSummaryDto> findAllJamabandi(
                         @Param("searchText") String searchText,
                         Long villId,
-                        Pageable pageable);
+                        String khewatId,
+                        String khataId);
 
         @Query(value = """
                         SELECT

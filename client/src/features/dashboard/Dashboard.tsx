@@ -24,6 +24,8 @@ import { jamabandiColumns, type Jamabandi } from "@/features/jamabandi/columns";
 import { DataTable } from "@/features/jamabandi/data-table";
 import { InnerHeader } from "@/components/layout/structure/InnerHeader";
 import CreateAnnouncementDialog from "@/components/notifications/CreateAnnouncementDialog";
+import { Label } from "@/components/ui/label";
+import ReactSelect from "react-select";
 
 interface ServerData<T> {
   data: T[];
@@ -49,6 +51,7 @@ async function getJamabandi({
     district: string;
     tehsil: string;
     village: string;
+    khewat: string
   };
   globalFilter: string;
 }): Promise<ServerData<Jamabandi>> {
@@ -65,7 +68,7 @@ async function getJamabandi({
     draw: 1,
   };
 
-  // console.log(params)
+  console.log(params)
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data));
@@ -140,6 +143,20 @@ const Dashboard = () => {
     villNameU: string;
   };
 
+  type Khewats = {
+    khewatno: string;
+    khewatid: string;
+  };
+
+  type Khatas = {
+    khatano: string;
+    khataid: string;
+  };
+  type Khasras = {
+    khasrano: string;
+    khasraid: string;
+  };
+
   const [districts, setDistricts] = useState<District[]>([]); // list from API
   const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
 
@@ -149,12 +166,33 @@ const Dashboard = () => {
   const [villages, setVillages] = useState<village[]>([]);
   const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village
 
-    const [selectedLanguage, setSelectedLanguage] = useState(""); // chosen language
+  const [khewat, setKhewat] = useState<Khewats[]>([]);
+  const [selectedKhewat, setSelectedKhewat] = useState<{
+    id: string | number;
+    no: string;
+  }>({ id: "", no: "" });
+
+  const [khata, setKhata] = useState<Khatas[]>([]);
+  const [selectedKhata, setSelectedKhata] = useState<{
+    id: string | number;
+    no: string;
+  }>({ id: "", no: "" });
+
+  const [khasra, setKhasra] = useState<Khasras[]>([]);
+  const [selectedKhasra, setSelectedKhasra] = useState<{
+    id: string | number;
+    no: string;
+  }>({ id: "", no: "" });
+
+  const [selectedLanguage, setSelectedLanguage] = useState(""); // chosen language
 
   const [selectedData, setSelectedData] = useState({
     district: "",
     tehsil: "",
     village: "",
+    khewat: "",
+    khata: "",
+    khasra: "",
     lang: selectedLanguage,
   });
 
@@ -268,34 +306,101 @@ const Dashboard = () => {
     }
   };
 
+  // Khewat API
+  const fetchKhewatByVillage = async (villageId: string) => {
+    try {
+      const param = {
+        villageId: villageId,
+      };
+      
+      const response = await axiosPrivate.post(
+        "/api/v1/get-khewat-by-village",
+        await e(param)
+      );
+
+      console.log(" dsfdfdsdfdsfsdf  ",response?.status)
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        // console.log(result);
+        setKhewat(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
+  // Khata API
+  const fetchKhataByKhewat = async (khewatId: string) => {
+    try {
+      const param = {
+        villageId: selectedVillage,
+        khewatId: khewatId,
+      };
+      const response = await axiosPrivate.post(
+        "/api/v1/get-khata-by-khewat",
+        await e(param)
+      );
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        // console.log(result);
+        setKhata(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
+  // Khasra API
+  const fetchKhasraByKhata = async (khataId: string) => {
+    try {
+      const param = {
+        villageId: selectedVillage,
+        khataId: khataId,
+      };
+      const response = await axiosPrivate.post(
+        "/api/v1/get-khasra-by-khata",
+        await e(param)
+      );
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        // console.log(result);
+        setKhasra(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
   const fetchLoggedInUser = async () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-        // console.log(result)
+
+        const districtId = result.districtId?.toString() || "";
+        const tehsilId = result.tehsilId?.toString() || "";
+        const villId = result.villageId?.toString() || "";
+         console.log(result)
         jamabandiCount();
         fetchDistricts();
         if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
           result.roles[0].name.includes(role))) {
-          const districtId = result.districtId?.toString() || "";
-          const tehsilId = result.tehsilId?.toString() || "";
 
           setSelectedDistrict(districtId);
           setSelectedTehsils(tehsilId);
           fetchTehsil(districtId);
           fetchVillages(tehsilId);
+        //  fetchKhewatByVillage(villId)
         } else if (result.roles[0].name == "ROLE_PATWARI") {
 
-          const districtId = result.districtId?.toString() || "";
-          const tehsilId = result.tehsilId?.toString() || "";
-          const villId = result.villageId?.toString() || "";
 
           setSelectedDistrict(districtId);
           setSelectedTehsils(tehsilId);
           setSelectedVillages(villId);
+
           fetchTehsil(districtId);
           fetchVillages(tehsilId);
+          fetchKhewatByVillage(villId)
 
         }
       }
@@ -332,8 +437,9 @@ const Dashboard = () => {
 
   // For server-side
   useEffect(() => {
+    console.log("selectedData  ", selectedData)
     fetchLoggedInUser();
-    if (selectedVillage) {
+    if (selectedKhewat.id) {
       setIsLoading(true); // Show loader when the data fetch starts
       getJamabandi({
         pageIndex,
@@ -353,7 +459,7 @@ const Dashboard = () => {
           setIsLoading(false); // Hide loader once data is fetched
         });
     }
-  }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage, selectedLanguage]);
+  }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage, selectedLanguage, selectedKhewat, selectedKhata, selectedKhasra]);
 
   // const filteredData = async (countValue: string) => {
   //   setFilterStatus(countValue);
@@ -636,6 +742,19 @@ const Dashboard = () => {
                           onValueChange={(value) => {
                             setSelectedVillages("");
                             setSelectedTehsils("");
+                               // Reset dependent selections
+                            setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
+                            setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
+                            setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
+
+                                setSelectedData((prev) => ({
+                              ...prev,
+                              village:"",
+                              khewat: "",
+                              khata: "",
+                              khasra: "",
+                            }));
+
                             setSelectedDistrict(value);
                             fetchTehsil(value);
                           }}
@@ -662,7 +781,21 @@ const Dashboard = () => {
                           onValueChange={(value) => {
                             setSelectedTehsils(value);
                             setSelectedVillages("");
+                               // Reset dependent selections
+                            setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
+                            setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
+                            setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
+
+                               setSelectedData((prev) => ({
+                              ...prev,
+                              village:"",
+                              khewat: "",
+                              khata: "",
+                              khasra: "",
+                            }));
+
                             fetchVillages(value);
+                            
                           }}
                           disabled={isTehsildar || isPatwari || isNaibTehsildar}
                         >
@@ -686,23 +819,26 @@ const Dashboard = () => {
                           value={selectedVillage}
                           onValueChange={(value) => {
                             setSelectedVillages(value);
+
+                            // Reset dependent selections
+                            setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
+                            setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
+                            setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
+
                             setSelectedData((prev) => ({
                               ...prev,
                               village: value,
+                              khewat: "",
+                              khata: "",
+                              khasra: "",
                             }));
 
+                            fetchKhewatByVillage(value);
 
                             setFilters((oldFilters) => {
-                              const currentFilters = Array.isArray(oldFilters)
-                                ? oldFilters
-                                : [];
-                              const withoutVillage = currentFilters.filter(
-                                (f) => f.id !== "village"
-                              );
-                              return [
-                                ...withoutVillage,
-                                { id: "village", value },
-                              ];
+                              const currentFilters = Array.isArray(oldFilters) ? oldFilters : [];
+                              const withoutVillage = currentFilters.filter((f) => f.id !== "village");
+                              return [...withoutVillage, { id: "village", value }];
                             });
                           }}
                           disabled={isPatwari}
@@ -712,15 +848,115 @@ const Dashboard = () => {
                           </SelectTrigger>
                           <SelectContent>
                             {villages.map((vill) => (
-                              <SelectItem
-                                key={vill.villId}
-                                value={vill.villId.toString()}
-                              >
+                              <SelectItem key={vill.villId} value={vill.villId.toString()}>
                                 {vill.villNameE} / {vill.villNameU}
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
+
+                        {/* Khewat */}
+                        <div>
+                          <Label>Khewat Number</Label>
+                          <ReactSelect
+                            options={khewat.map((kh) => ({
+                              value: kh.khewatid, // ID
+                              label: kh.khewatno, // Khewat No
+                            }))}
+                            value={
+                              selectedKhewat.id
+                                ? {
+                                  value: selectedKhewat.id,
+                                  label: selectedKhewat.no,
+                                }
+                                : null
+                            }
+                            onChange={(option) => {
+                              if (!option) return;
+                              // Store both ID and No (label) in the state
+                              setSelectedKhewat({ id: option.value, no: option.label });
+                              setSelectedData((prev) => ({
+                                ...prev,
+                                khewat: option.value.toString(),
+                                khata: "",
+                                khasra: ""
+                              }));
+                              fetchKhataByKhewat(option.value.toString()); // Fetch Khata data based on Khewat ID
+                              setSelectedKhata({ id: "", no: "" }); // Reset Khata selection
+                              setSelectedKhasra({ id: "", no: "" }); // Reset Khasra selection
+                            }}
+                            placeholder="Select Khewat Number"
+                            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                            classNamePrefix="react-select"
+                            menuPlacement="auto"
+                          />
+                        </div>
+                        {/* Khata */}
+                        <div>
+                          <Label>Khata Number</Label>
+                          <ReactSelect
+                            options={khata.map((ka) => ({
+                              value: ka.khataid, // ID
+                              label: ka.khatano, // Khata No
+                            }))}
+                            value={
+                              selectedKhata.id
+                                ? {
+                                  value: selectedKhata.id,
+                                  label: selectedKhata.no,
+                                }
+                                : null
+                            }
+                            onChange={(option) => {
+                              if (!option) return;
+                              // Store both ID and No (label) in the state
+                              setSelectedKhata({ id: option.value, no: option.label });
+                              setSelectedData((prev) => ({
+                                ...prev,
+                                khata: option.value.toString(),
+                                khasra: ""
+                              }));
+                              fetchKhasraByKhata(option.value.toString()); // Fetch Khasra data based on Khata ID
+                              setSelectedKhasra({ id: "", no: "" }); // Reset Khasra selection
+                            }}
+                            placeholder="Select Khata Number"
+                            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                            classNamePrefix="react-select"
+                            menuPlacement="auto"
+                          />
+                        </div>
+
+                        {/* Khasra */}
+                        <div>
+                          <Label>Khasra Number</Label>
+                          <ReactSelect
+                            options={khasra.map((ks) => ({
+                              value: ks.khasraid, // ID
+                              label: ks.khasrano, // Khasra No
+                            }))}
+                            value={
+                              selectedKhasra.id
+                                ? {
+                                  value: selectedKhasra.id,
+                                  label: selectedKhasra.no,
+                                }
+                                : null
+                            }
+                            onChange={(option) => {
+                              if (!option) return;
+                              // Store both ID and No (label) in the state
+                              setSelectedKhasra({ id: option.value, no: option.label });
+                              setSelectedData((prev) => ({
+                                ...prev,
+                                khasra: option.value.toString(),
+                              }));
+                            }}
+                            placeholder="Select Khasra Number"
+                            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                            classNamePrefix="react-select"
+                            menuPlacement="auto"
+                          />
+                        </div>
 
                         {/* Language dropdown visible only on md and up */}
                         <div className="hidden md:block self-start">
@@ -737,7 +973,7 @@ const Dashboard = () => {
                     <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                       {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
 
-                      {selectedVillage && (
+                      {selectedKhewat.id && (
                         <DataTable
                           columns={jamabandiColumns}
                           data={jamabandis}

@@ -153,11 +153,17 @@ public class JmKhasraDetailService {
     public Map<String, Object> getJamabandi(JsonNode json, User user) {
         Map<String, Object> response = new HashMap<>();
         try {
+
+            System.out.println("json  "+json);
             int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
+           
             Long villId = json.get("selectedData").get("village").asLong();
+            String khewatId = json.get("selectedData").get("khewat").asText();
+            String khataId = json.get("selectedData").get("khata").asText();
+            String khasraId = json.get("selectedData").get("khasra").asText();
             JsonNode langNode = json.path("selectedData").path("lang");
             String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ? "en_in" : langNode.asText();
             // System.out.println("lang : " + lang);
@@ -178,13 +184,13 @@ public class JmKhasraDetailService {
 
             PageRequest pageable = PageRequest.of(page, size, Sort.unsorted());
 
-            Page<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
+            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId,khewatId,khataId);
 
             boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
 
             List<Map<String, Object>> modified = new ArrayList<>();
             // if (isMasterAdmin) {
-            List<Map<String, Object>> map = objectMapper.convertValue(result.getContent(),
+            List<Map<String, Object>> map = objectMapper.convertValue(result,
                     new TypeReference<List<Map<String, Object>>>() {
                     });
             modified = processTransliteration(map, convertTo, transrev);
@@ -193,8 +199,8 @@ public class JmKhasraDetailService {
             response.put("draw", draw);
             // response.put("data", isMasterAdmin ? modified : result.getContent());
             response.put("data", modified);
-            response.put("recordsTotal", result.getTotalElements());
-            response.put("recordsFiltered", result.getTotalElements());
+            response.put("recordsTotal", result.size());
+            response.put("recordsFiltered", result.size());
             response.put("statusCode", "1");
 
         } catch (Exception e) {

@@ -72,7 +72,7 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
         List<Map<String, Object>> getDataByKhewatId(String khewatId);
 
         @Query(value = """
-                        SELECT khewat_no AS khewatNo, khewat_id AS khewatID FROM jm_khewat_detail where village_id=:villId ORDER BY khewatID ASC
+                        SELECT khewat_no AS khewatNo, khewat_id AS khewatID FROM jm_khewat_detail where village_id=:villId ORDER BY  NULLIF(regexp_replace(khewat_no, '[^0-9]', '', 'g'), '')::numeric
                         """, nativeQuery = true)
         List<Map<String, Object>> getKhewatByVillage(Long villId);
 

@@ -7,9 +7,6 @@ import type { ColumnFiltersState, SortingState } from "@tanstack/react-table"
 import { axiosPrivate } from "@/axios/axios"
 import { d, e } from "@/components/utils/crypto"
 
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { Search } from '@/components/search'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { InnerHeader } from "@/components/layout/structure/InnerHeader"
 
 interface ServerData<T> {

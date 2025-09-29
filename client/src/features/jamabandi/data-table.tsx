@@ -258,9 +258,9 @@ export function DataTable<TData, TValue>({
       </div>
 
       {/* Pagination */}
-      <div className="space-x-2 py-4">
+      {/* <div className="space-x-2 py-4">
         <DataTablePagination table={table} totalRows={totalRows} />
-      </div>
+      </div> */}
     </div>
   );
 }
