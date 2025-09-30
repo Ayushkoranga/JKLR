@@ -80,49 +80,113 @@ async function getJamabandi({
   };
 }
 
-function addSummaryRows(data: any[]) {
-  const result: any[] = [];
-  let currentGroup: any[] = [];
+function groupByKhasraAndKhata(data: any[]) {
+  const grouped: Record<string, any> = {}; // grouped by khasra
 
-  data.forEach((row, index) => {
-    currentGroup.push(row);
+  const khataTotals: Record<string, { totalKanal: number; totalMarla: number }> = {};
+  const khewatTotals: Record<string, { totalKanal: number; totalMarla: number }> = {};
 
-    const isLastRow =
-      index === data.length - 1 || data[index + 1].khewat_no !== row.khewat_no;
-
-    if (isLastRow) {
-      // push group rows
-      result.push(...currentGroup);
-
-      // calculate sum for this khewat_no
-      const sumKanal = currentGroup.reduce(
-        (acc, r) => acc + (parseFloat(r.area_kanal) || 0),
-        0
-      );
-
-      const sumMarla = currentGroup.reduce(
-        (acc, r) => acc + (parseFloat(r.area_marla) || 0),
-        0
-      );
-
-      // const total_kanal_combined = sumKanal + Math.floor(sumMarla / 20);
-      // const total_marla_combined = sumMarla % 20;
-
-      // insert summary row
-      result.push({
-        isSummary: true,
-        khewat_no: row.khewat_no,
-        area_kanal: sumKanal,
-        area_marla: sumMarla,
-      });
-
-      currentGroup = [];
+  data.forEach((row) => {
+    // --- Khasra level ---
+    if (!grouped[row.id]) {
+      grouped[row.id] = { ...row, soil_details: [], totalKanal: 0, totalMarla: 0 };
     }
-  });
-  // console.log(result)
 
-  return result;
+    // parse numbers
+    let kanal = parseFloat(row.area_kanal) || 0;
+    let marla = parseFloat(row.area_marla) || 0;
+
+    // Convert Marla to Kanal if >= 20
+    if (marla >= 20) {
+      const additionalKanal = marla / 20;
+      kanal += additionalKanal;
+      marla = marla % 20;
+    }
+
+    // push soil detail
+    grouped[row.id].soil_details.push({
+      qism_zameen: row.qism_zameen,
+      area_kanal: kanal,
+      area_marla: marla,
+    });
+
+    // add to totals per khasra
+    grouped[row.id].totalKanal += kanal;
+    grouped[row.id].totalMarla += marla;
+
+    // --- Khata level ---
+    if (!khataTotals[row.khataId]) {
+      khataTotals[row.khataId] = { totalKanal: 0, totalMarla: 0 };
+    }
+
+    khataTotals[row.khataId].totalKanal += kanal;
+    khataTotals[row.khataId].totalMarla += marla;
+
+
+     // --- Khewat level ---
+      if (!khewatTotals[row.khewatId]) {
+      khewatTotals[row.khewatId] = { totalKanal: 0, totalMarla: 0 };
+    }
+
+    khewatTotals[row.khewatId].totalKanal += kanal;
+    khewatTotals[row.khewatId].totalMarla += marla;
+  });
+
+  // Optionally, attach khata totals to each khasra if needed
+  Object.values(grouped).forEach((khasra) => {
+    khasra.khataTotals = khataTotals[khasra.khataId] || { totalKanal: 0, totalMarla: 0 };
+    khasra.khewatTotals = khewatTotals[khasra.khewatId] || { totalKanal: 0, totalMarla: 0 };
+  });
+
+  console.log(grouped, khataTotals,khewatTotals);
+  return Object.values(grouped);
 }
+
+
+
+// function addSummaryRows(data: any[]) {
+//   const result: any[] = [];
+//   let currentGroup: any[] = [];
+
+//   data.forEach((row, index) => {
+//     currentGroup.push(row);
+
+//     const isLastRow =
+//      // index === data.length - 1 || data[index + 1].khewat_no !== row.khewat_no;
+//      index === data.length - 1 || data[index + 1].id !== row.id;
+//     if (isLastRow) {
+//       // push group rows
+//       result.push(...currentGroup);
+
+//       // calculate sum for this khewat_no
+//       const sumKanal = currentGroup.reduce(
+//         (acc, r) => acc + (parseFloat(r.area_kanal) || 0),
+//         0
+//       );
+
+//       const sumMarla = currentGroup.reduce(
+//         (acc, r) => acc + (parseFloat(r.area_marla) || 0),
+//         0
+//       );
+
+//       // const total_kanal_combined = sumKanal + Math.floor(sumMarla / 20);
+//       // const total_marla_combined = sumMarla % 20;
+
+//       // insert summary row
+//       result.push({
+//         isSummary: true,
+//         khewat_no: row.khewat_no,
+//         area_kanal: sumKanal,
+//         area_marla: sumMarla,
+//       });
+
+//       currentGroup = [];
+//     }
+//   });
+//   // console.log(result)
+
+//   return result;
+// }
 
 const Dashboard = () => {
   type District = {
@@ -450,7 +514,7 @@ const Dashboard = () => {
         filterStatus,
         selectedData,
       }).then((res) => {
-        setJamabandis(addSummaryRows(res.data));
+        setJamabandis(groupByKhasraAndKhata(res.data));
         setTotal(res.total);
       }).catch((error) => {
         console.error("Error fetching jamabandi data:", error);

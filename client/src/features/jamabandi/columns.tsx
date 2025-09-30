@@ -130,44 +130,106 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   },
 
+
   {
     header: "٨",
     columns: [
       {
         header: "Area With Type",
         columns: [
-          { accessorKey: "qism_zameen", header: "Qism Zameen" },
-          // { accessorKey: "area_marla", header: "Marla" },
+          // Qism Zameen
           {
-            id: "area marla",
+            accessorKey: "qism_zameen",
+            header: "Qism Zameen",
+            cell: ({ row }) => {
+              const soils = row.original.soil_details || [];
+              return (
+                <div>
+                  {soils.map((soil, index) => (
+                    <div
+                      key={index}
+                      className={`py-1 ${index < soils.length - 1 ? "border-b border-gray-300" : ""}`}
+                      style={{ whiteSpace: "nowrap" }}
+                    >
+                      {soil.qism_zameen}
+                    </div>
+                  ))}
+
+
+                  {/* sum of all kanals */}
+                  <div className="font-bold pt-2" style={{ whiteSpace: "nowrap" }}>
+                    Total Area
+                  </div>
+                </div>
+              );
+            },
+            size: 200,
+            minSize: 100,
+            maxSize: 1000,
+          },
+
+          // Marla
+          {
+            id: "marla",
             header: "Marla",
             cell: ({ row }) => {
-              //  const currentValue = row.original.area_marla;
-              // const oldValue = row.original.history_area_marla;
-              if (row.original.isSummary) {
-                return (
-                  <div className="font-bold text-blue-600">
-                    {row.original.area_marla}
-                  </div>
-                );
-              }
+              const soils = row.original.soil_details || [];
+              const totals = row.original.totalMarla || 0;
+              return (
+                <div>
+                  {soils.map((soil, index) => (
+                    <div
+                      key={index}
+                      className={`py-1 ${index < soils.length - 1 ? "border-b border-gray-300" : ""}`}
+                      style={{ whiteSpace: "nowrap" }}
+                    >
+                      {soil.area_marla}
+                    </div>
+                  ))}
 
-              return row.original.area_marla;
+                  <div className="border-b border-gray-300"></div>
+
+                  {/* Sum of all marlas for this khasra */}
+                  <div className="pt-2 font-bold" style={{ whiteSpace: "nowrap" }}>
+                    {totals}
+                  </div>
+                </div>
+              );
             },
+            size: 100,
+            minSize: 80,
+            maxSize: 400,
           },
+
+          // Kanal
           {
-            accessorKey: "area_kanal",
+            id: "kanal",
             header: "Kanal",
             cell: ({ row }) => {
-              if (row.original.isSummary) {
-                return (
-                  <div className="font-bold text-blue-600">
-                    {row.original.area_kanal}
+              const soils = row.original.soil_details || [];
+              const totals = row.original.totalKanal || 0;
+              return (
+                <div>
+                  {soils.map((soil, index) => (
+                    <div
+                      key={index}
+                      className={`py-1 ${index < soils.length - 1 ? "border-b border-gray-300" : ""}`}
+                      style={{ whiteSpace: "nowrap" }}
+                    >
+                      {soil.area_kanal}
+                    </div>
+                  ))}
+                  <div className={"border-b border-gray-300"}></div>
+                  {/* Totals for this khasra */}
+                  <div className="pt-2 font-bold" style={{ whiteSpace: "nowrap" }}>
+                    {totals}
                   </div>
-                );
-              }
-              return row.original.area_kanal;
+                </div>
+              );
             },
+            size: 100,
+            minSize: 80,
+            maxSize: 400,
           },
         ],
       },
@@ -338,7 +400,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                     <span
                       className={row.original.isSummary ? "font-bold text-blue-600" : ""}
                     >
-                      {currentValue || "Total Area"}
+                      {currentValue}
                     </span>
                   )}
                 </div>
