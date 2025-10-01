@@ -24,6 +24,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         COALESCE(khewat.old_khewat_no, '') AS old_khewat_no,
         COALESCE(khewat.taraf_patti_nm, '') AS taraf_patti_nm,
         COALESCE(khewat.owner_str, '') AS owner_str,
+        COALESCE(khewat.khewat_remark, '') AS khewat_remark,
         COALESCE(khata.khata_no, '') AS khata_no,
         COALESCE(khata.kast_str, '') AS kast_str,
         COALESCE(khasra.khasra_no, '') AS khasra_no,
@@ -66,7 +67,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         FROM jamabandi_history h
         WHERE h.khasra_id = khasra.khasra_id
         )
-        WHERE  khasra.khewat_id=:khewatId AND (''=:khataId OR khasra.kh_khata_id=:khataId)
+        WHERE  khasra.khewat_id=:khewatId AND (''=:khataId OR khasra.kh_khata_id=:khataId) AND (''=:khasraId OR khasra.khasra_id=:khasraId)
 
         AND (
         :searchText IS NULL OR :searchText = '' OR
@@ -79,6 +80,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         khata.khata_no,
         khewat.taraf_patti_nm,
         khewat.owner_str,
+        khewat.khewat_remark,
         khata.kast_str,
         khasra.khasra_no,
         khasra.old_khasra_no,
@@ -112,7 +114,8 @@ nativeQuery = true)
                         @Param("searchText") String searchText,
                         Long villId,
                         String khewatId,
-                        String khataId);
+                        String khataId,
+                        String khasraId);
 
         @Query(value = """
                         SELECT
@@ -211,28 +214,7 @@ nativeQuery = true)
                                                    """, nativeQuery = true)
         JamabandiSummaryDto findJamabandiByKhasraId(String khasraId);
 
-        @Query(value = """
-                        select jh.khasra_id as khasraId,
-                        jh.khewat_no as khewat_no,
-                        jh.owner_str as owner_str,
-                        jh.khata_no as khata_no,
-                        jh.kast_str as kast_str,
-                        jh.khasra_no as khasra_no,
-                        jh.area_kanal as area_kanal,
-                        jh.area_marla as area_marla,
-                        jh.qism_zameen as qism_zameen,
-                        jh.mutation_no_list as mutation_no_list,
-                        jh.mutation_type_list as mutation_type_list,
-                        jh.status as status,
-                        jh.updated_date as updatedDate,
-                        jh.remark as remark,
-                        u.name as name
-                        from jamabandi_history jh
-                        left join users u on u.id=jh.updated_by
-                        where khasra_id=:khasraId
-
-                                                                           """, nativeQuery = true)
-        Page<JamabandiHistoryDto> findHistoryByKhasraId(String search, String khasraId, PageRequest pageable);
+      
 
         List<JmKhasraDetail> findAllByKhKhataId(String khKhataId);
 

@@ -28,6 +28,13 @@ export type Jamabandi = {
   isSummary: boolean;
   history_owner_str: string;
   history_kast_str: string;
+  showOwner:string;
+  khewat_remark:string;
+  soil_details:[];
+  isKhataTotalRow:string;
+  isKhewatTotalRow:string;
+  totalMarla:string;
+  totalKanal:string
 };
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
@@ -58,10 +65,23 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
       {
         header: "Remarks", // Second-level group
         columns: [
-          {
-            id: "remarks", // Actual data field
-            cell: () => "",
-          },
+        
+          { accessorKey: "khewat_remark", header: "",
+              cell:({row})=>{
+               if (!row.original.showOwner) return null; // show only once per khewat
+               return (
+              <div className="px-2 py-1 text-left align-middle">
+               
+                  <span>
+                    {row.original.khewat_remark}
+                  </span>
+                
+              </div>
+
+               );
+            }
+           },
+       
         ],
       },
     ],
@@ -143,6 +163,9 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
             header: "Qism Zameen",
             cell: ({ row }) => {
               const soils = row.original.soil_details || [];
+              const isKhataTotalRow = row.original.isKhataTotalRow;
+              const isKhewatTotalRow = row.original.isKhewatTotalRow;
+            //  console.log('isKhataTotalRow  ',isKhataTotalRow)
               return (
                 <div>
                   {soils.map((soil, index) => (
@@ -156,9 +179,9 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                   ))}
 
 
-                  {/* sum of all kanals */}
-                  <div className="font-bold pt-2" style={{ whiteSpace: "nowrap" }}>
-                    Total Area
+                  {/* total area */}
+                  <div className={isKhataTotalRow ? "font-bold pt-2 text-blue-600": (isKhewatTotalRow ? "font-bold text-green-600":"font-bold pt-2") } style={{ whiteSpace: "nowrap" }}>
+                   <span>{isKhataTotalRow ? "Total Area For Khata": (isKhewatTotalRow ? "Total Area For Khewat":"Total Area For Khasra")}</span> 
                   </div>
                 </div>
               );
@@ -175,6 +198,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
             cell: ({ row }) => {
               const soils = row.original.soil_details || [];
               const totals = row.original.totalMarla || 0;
+              const isKhataTotalRow = row.original.isKhataTotalRow;
+              const isKhewatTotalRow = row.original.isKhewatTotalRow;
               return (
                 <div>
                   {soils.map((soil, index) => (
@@ -187,11 +212,11 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                     </div>
                   ))}
 
-                  <div className="border-b border-gray-300"></div>
+                  {/* <div className="border-b border-gray-300"></div> */}
 
                   {/* Sum of all marlas for this khasra */}
                   <div className="pt-2 font-bold" style={{ whiteSpace: "nowrap" }}>
-                    {totals}
+                    <span className={isKhataTotalRow ? "font-bold pt-2 text-blue-600": (isKhewatTotalRow ? "font-bold text-green-600":"font-bold pt-2") }>{totals}</span>
                   </div>
                 </div>
               );
@@ -208,6 +233,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
             cell: ({ row }) => {
               const soils = row.original.soil_details || [];
               const totals = row.original.totalKanal || 0;
+              const isKhataTotalRow = row.original.isKhataTotalRow;
+              const isKhewatTotalRow = row.original.isKhewatTotalRow;
               return (
                 <div>
                   {soils.map((soil, index) => (
@@ -219,10 +246,10 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                       {soil.area_kanal}
                     </div>
                   ))}
-                  <div className={"border-b border-gray-300"}></div>
+                  {/* <div className={"border-b border-gray-300"}></div> */}
                   {/* Totals for this khasra */}
                   <div className="pt-2 font-bold" style={{ whiteSpace: "nowrap" }}>
-                    {totals}
+                    <span className={isKhataTotalRow ? "font-bold pt-2 text-blue-600": (isKhewatTotalRow ? "font-bold text-green-600":"font-bold pt-2") }>{totals}</span>
                   </div>
                 </div>
               );
@@ -347,71 +374,48 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   },
 
-  {
-    header: "٤", // Top-level group header
-    columns: [
-      {
-        header: "Owner Name", // Second-level group
-        columns: [
-          {
-            id: "owner_str_display",
-            header: "",
-            cell: ({ row, table }) => {
-              const allRows = table.getRowModel().rows;
-              const currentIndex = row.index;
-              const currentValue = row.original.owner_str;
-              const oldValue = row.original.history_owner_str;
-              const status = row.original.status;
+ {
+  header: "٤", // Top-level group header
+  columns: [
+    {
+      header: "Owner Name", // Second-level group
+      columns: [
+        {
+          id: "owner_str_display",
+          header: "",
+          cell: ({ row }) => {
+            if (!row.original.showOwner) return null; // show only once per khewat
 
-              const highlightJsonObject = [{
-                oldValue: oldValue,
-                currentValue: currentValue,
-                status: status,
-                khasraID: row.original.id
-              }]
+            const currentValue = row.original.owner_str;
+            const oldValue = row.original.history_owner_str;
+            const status = row.original.status;
 
-              // count how many consecutive rows share the same owner_str
-              let rowSpan = 1;
-              for (let i = currentIndex + 1; i < allRows.length; i++) {
-                if (allRows[i].original.owner_str === currentValue) {
-                  rowSpan++;
-                } else {
-                  break;
-                }
-              }
+            const highlightJsonObject = [{
+              oldValue: oldValue,
+              currentValue: currentValue,
+              status: status,
+              khasraID: row.original.id
+            }];
 
-              // skip rendering if previous row already has same owner_str
-              if (
-                currentIndex > 0 &&
-                allRows[currentIndex - 1].original.owner_str === currentValue
-              ) {
-                return null;
-              }
+            return (
+              <div className="px-2 py-1 text-left align-middle">
+                {oldValue ? (
+                  <HighlightedWords jsonObj={highlightJsonObject} />
+                ) : (
+                  <span className={row.original.isSummary ? "font-bold text-blue-600" : ""}>
+                    {currentValue}
+                  </span>
+                )}
+              </div>
+            );
+          },
+        },
+      ],
+    },
+  ],
+}
 
-              return (
-                <div
-                  className="px-2 py-1 text-left align-middle"
-                  style={{ gridRow: `span ${rowSpan}` }}
-                >
-                  {oldValue ? (
-                    // <HighlightedWords oldText={oldValue} newText={currentValue} status={status} />
-                    <HighlightedWords jsonObj={highlightJsonObject} />
-                  ) : (
-                    <span
-                      className={row.original.isSummary ? "font-bold text-blue-600" : ""}
-                    >
-                      {currentValue}
-                    </span>
-                  )}
-                </div>
-              );
 
-            },
-          }
-        ]
-      }
-    ]
-  }
   ,
 
   {
@@ -421,8 +425,21 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
         header: "Name Of Patti With Name Numberdar", // Second-level group
         columns: [
           {
-            accessorKey: "taraf_patti_nm",
+            id: "taraf_patti_nm",
             header: "",
+            cell:({row})=>{
+               if (!row.original.showOwner) return null; // show only once per khewat
+               return (
+              <div className="px-2 py-1 text-left align-middle">
+               
+                  <span>
+                    {row.original.taraf_patti_nm}
+                  </span>
+                
+              </div>
+
+               );
+            }
           },
         ],
       },

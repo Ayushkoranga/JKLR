@@ -67,7 +67,7 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
         List<JmKhewatDetail> findAllByVillageId(Long villId);
 
         @Query(value = """
-                        select khewat_no,owner_str,khewat_id from jm_khewat_detail where khewat_id=:khewatId
+                        select khewat_no,owner_str,khewat_id,taraf_patti_nm from jm_khewat_detail where khewat_id=:khewatId
                         """, nativeQuery = true)
         List<Map<String, Object>> getDataByKhewatId(String khewatId);
 

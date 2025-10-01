@@ -67,13 +67,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [areaKanal, setAreaKanal] = useState("");
     const [areaMarla, setAreaMarla] = useState("");
     const [ownerStr, setOwnerStr] = useState("");
+    const [patti, setPatti] = useState("");
     const [kastStr, setKastStr] = useState("");
     const [remark, setRemark] = useState("");
     const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
     const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number }[]>([]);
-    const [selectedMutationType, setSelectedMutationType] = useState<{mut_no: string; mut_type: string; mutdtl_id: string; mut_type_e: string }[]>([]);
+    const [selectedMutationType, setSelectedMutationType] = useState<{ mut_no: string; mut_type: string; mutdtl_id: string; mut_type_e: string }[]>([]);
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
     const [isKastStrExist, setIsKastStrExist] = useState<boolean>(false);
     const [clarification, setClarification] = useState<Clarifications[]>([]);
@@ -111,15 +112,17 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 //   setAreaKanal(result.soilType[0].area_kanal?.toString() || "");
                 //  setAreaMarla(result.soilType[0].area_marla?.toString() || "");
                 setOwnerStr(result.khewat.owner_str || "");
+                setPatti(result.khewat.taraf_patti_nm || "");
                 setKastStr(result.khata.kast_str || "");
                 setRemark(result.remark || "");
                 // setSelectedSoilType(result.soilType.soil_id?.to || "");
                 setSelectedSoilType(result.soilType || []);
-               // setSelectedMutationType(result.mutation.mut_id?.toString() || "");
-               setSelectedMutationType(result.mutationDetail || []) 
-               setMutationDetails(result.mutationDetail)
+                // setSelectedMutationType(result.mutation.mut_id?.toString() || "");
+                setSelectedMutationType(result.mutationDetail || [])
+                setMutationDetails(result.mutationDetail)
                 setJamabandiStatus(result.khasra.status)
                 setClarification(result.clarification);
+
 
                 if (result.khata.kast_str && result.khata.kast_str.trim() !== "") {
                     setIsKastStrExist(true)
@@ -198,6 +201,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 selectedMutationType,
                 mutationDetails,
                 action,
+                patti
             };
 
             console.log("payload  ", payload)
@@ -207,7 +211,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     const result = JSON.parse(await d(res.data));
                     if (result?.statusCode === "1") {
                         toast.success(result?.message);
-                        window.location.reload();
+                        setOpen(false)
+                        // window.location.reload();
                     } else {
                         toast.error(result?.message);
                     }
@@ -380,6 +385,16 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 />
                                 {isEmpty(khataNo) && <p className="text-red-500 text-xs">Khata No is required</p>}
                             </div>
+                            {/* taraf patti */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Name Of Patti</label>
+                                <Input
+                                    value={patti}
+                                    onChange={(e) => validateText(e.target.value) && setPatti(e.target.value)}
+                                    disabled={!isEditable}
+                                    placeholder="Enter Patti"
+                                />
+                            </div>
 
                             {/* Khasra No */}
                             <div>
@@ -393,29 +408,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 {isEmpty(khasraNo) && <p className="text-red-500 text-xs">Khasra No is required</p>}
                             </div>
 
-                            {/* Area Kanal */}
-                            {/* <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Area (Kanal)</label>
-                                <Input
-                                    value={areaKanal}
-                                    onChange={(e) => validateNumber(e.target.value) && setAreaKanal(e.target.value)}
-                                    disabled={!isEditable}
-                                    placeholder="Enter Area in Kanal"
-                                />
-                                {isEmpty(areaKanal) && <p className="text-red-500 text-xs">Area Kanal is required</p>}
-                            </div> */}
-
-                            {/* Area Marla */}
-                            {/* <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Area (Marla)</label>
-                                <Input
-                                    value={areaMarla}
-                                    onChange={(e) => validateNumber(e.target.value) && setAreaMarla(e.target.value)}
-                                    disabled={!isEditable}
-                                    placeholder="Enter Area in Marla"
-                                />
-                                {isEmpty(areaMarla) && <p className="text-red-500 text-xs">Area Marla is required</p>}
-                            </div> */}
 
                             {/* Owner */}
                             <div>
@@ -516,7 +508,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
                             {/* Mutation Type */}
                             <div className="flex flex-col gap-4 col-span-2">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Mutation Type</label>
+                                {selectedMutationType.length > 0 && <label className="block text-sm font-medium text-gray-700 mb-1">Mutation Type</label>}
                                 {selectedMutationType.map((mutation, index) => (
                                     <div key={index} className="flex gap-4 items-center">
                                         <ReactSelect
@@ -566,8 +558,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                             </div>
 
 
-
-
                             {/* {clarification.map((cl, index) => {
                                 const isRight = index % 2 === 1; // even index -> left, odd index -> right
                                 return (
@@ -592,9 +582,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     </div>
                                 );
                             })} */}
-
-
-
 
 
                             {/* Remark */}
@@ -696,6 +683,7 @@ const jamabandiHistoryColumns: ColumnDef<Jamabandi>[] = [
     { accessorKey: "khasra_no", header: "Khasra No" },
     { accessorKey: "kast_str", header: "Cultivator" },
     { accessorKey: "owner_str", header: "Owner" },
+    { accessorKey: "patti", header: "Patti Name" },
     { accessorKey: "khata_no", header: "Khata No." },
     { accessorKey: "khewat_no", header: "Khewat No." },
     { accessorKey: "name", header: "Updated By" },

@@ -38,4 +38,6 @@ public interface JamabandiHistoryDto {
     Date getUpdatedDate();
 
     String getName();
+
+    String getPatti();
 }

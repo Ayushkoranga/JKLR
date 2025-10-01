@@ -68,79 +68,126 @@ async function getJamabandi({
     draw: 1,
   };
 
-  console.log(params)
+  //console.log(params)
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data));
-  console.log('DATA', parsed);
+  //console.log('DATA', parsed);
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
     filteredTotal: parsed.recordsFiltered,
   };
 }
-
 function groupByKhasraAndKhata(data: any[]) {
-  const grouped: Record<string, any> = {}; // grouped by khasra
+  const result: any[] = [];
+  let currentGroup: any[] = [];
+  const seenKhewatOwners = new Set<string>(); // track first row per khewat
 
-  const khataTotals: Record<string, { totalKanal: number; totalMarla: number }> = {};
-  const khewatTotals: Record<string, { totalKanal: number; totalMarla: number }> = {};
+  let khewatTotalKanal = 0;
+  let khewatTotalMarla = 0;
+  let currentKhewatNo: string | null = null;
 
-  data.forEach((row) => {
-    // --- Khasra level ---
-    if (!grouped[row.id]) {
-      grouped[row.id] = { ...row, soil_details: [], totalKanal: 0, totalMarla: 0 };
-    }
-
-    // parse numbers
+  data.forEach((row, index) => {
+    const existingKhasra = currentGroup.find(r => r.id === row.id);
     let kanal = parseFloat(row.area_kanal) || 0;
     let marla = parseFloat(row.area_marla) || 0;
-
-    // Convert Marla to Kanal if >= 20
     if (marla >= 20) {
-      const additionalKanal = marla / 20;
-      kanal += additionalKanal;
+      kanal += Math.floor(marla / 20);
       marla = marla % 20;
     }
 
-    // push soil detail
-    grouped[row.id].soil_details.push({
-      qism_zameen: row.qism_zameen,
-      area_kanal: kanal,
-      area_marla: marla,
-    });
+    if (existingKhasra) {
+      existingKhasra.soil_details.push({
+        qism_zameen: row.qism_zameen,
+        area_kanal: kanal,
+        area_marla: marla,
+      });
+      existingKhasra.totalKanal += kanal;
+      existingKhasra.totalMarla += marla;
+    } else {
+      const khewatKey = row.khewat_no + "_" + row.owner_str;
+      const showOwner = !seenKhewatOwners.has(khewatKey);
+      if (showOwner) seenKhewatOwners.add(khewatKey);
 
-    // add to totals per khasra
-    grouped[row.id].totalKanal += kanal;
-    grouped[row.id].totalMarla += marla;
-
-    // --- Khata level ---
-    if (!khataTotals[row.khataId]) {
-      khataTotals[row.khataId] = { totalKanal: 0, totalMarla: 0 };
+      currentGroup.push({
+        ...row,
+        showOwner,
+        soil_details: [
+          { qism_zameen: row.qism_zameen, area_kanal: kanal, area_marla: marla },
+        ],
+        totalKanal: kanal,
+        totalMarla: marla,
+      });
     }
 
-    khataTotals[row.khataId].totalKanal += kanal;
-    khataTotals[row.khataId].totalMarla += marla;
+    // update khewat totals
+    if (currentKhewatNo === null) currentKhewatNo = row.khewat_no;
+    if (row.khewat_no === currentKhewatNo) {
+      khewatTotalKanal += kanal;
+      khewatTotalMarla += marla;
+    } else {
+      // khewat changed, push previous khewat total row
+      result.push({
+        isKhewatTotalRow: true,
+        khewatNo: currentKhewatNo,
+        totalKanal: khewatTotalKanal,
+        totalMarla: khewatTotalMarla,
+        fullRow: true,
+      });
 
-
-     // --- Khewat level ---
-      if (!khewatTotals[row.khewatId]) {
-      khewatTotals[row.khewatId] = { totalKanal: 0, totalMarla: 0 };
+      // reset totals for new khewat
+      khewatTotalKanal = kanal;
+      khewatTotalMarla = marla;
+      currentKhewatNo = row.khewat_no;
     }
 
-    khewatTotals[row.khewatId].totalKanal += kanal;
-    khewatTotals[row.khewatId].totalMarla += marla;
+    const nextRow = data[index + 1];
+    const isKhataChange = !nextRow || nextRow.khataId !== row.khataId;
+    const isKhewatChange = !nextRow || nextRow.khewat_no !== row.khewat_no;
+    const isLastRow = index === data.length - 1;
+
+    if (isKhataChange || isLastRow) {
+      // push all khasras for this khata
+      result.push(...currentGroup);
+
+      // calculate total for this khata
+      const sumKanal = currentGroup.reduce((acc, r) => acc + r.totalKanal, 0);
+      const sumMarla = currentGroup.reduce((acc, r) => acc + r.totalMarla, 0);
+
+      // push khata summary row
+      result.push({
+        isKhataTotalRow: true,
+        khataId: row.khataId,
+        totalKanal: sumKanal,
+        totalMarla: sumMarla,
+        fullRow: true, // mark to span all columns
+      });
+
+      currentGroup = [];
+    }
+
+    if (isKhewatChange || isLastRow) {
+      // push khewat total row
+      result.push({
+        isKhewatTotalRow: true,
+        khewatNo: currentKhewatNo,
+        totalKanal: khewatTotalKanal,
+        totalMarla: khewatTotalMarla,
+        fullRow: true,
+      });
+
+      // reset for next khewat
+      khewatTotalKanal = 0;
+      khewatTotalMarla = 0;
+      currentKhewatNo = null;
+    }
   });
 
-  // Optionally, attach khata totals to each khasra if needed
-  Object.values(grouped).forEach((khasra) => {
-    khasra.khataTotals = khataTotals[khasra.khataId] || { totalKanal: 0, totalMarla: 0 };
-    khasra.khewatTotals = khewatTotals[khasra.khewatId] || { totalKanal: 0, totalMarla: 0 };
-  });
-
-  console.log(grouped, khataTotals,khewatTotals);
-  return Object.values(grouped);
+  return result;
 }
+
+
 
 
 
@@ -382,7 +429,7 @@ const Dashboard = () => {
         await e(param)
       );
 
-      console.log(" dsfdfdsdfdsfsdf  ",response?.status)
+     // console.log(" dsfdfdsdfdsfsdf  ",response?.status)
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
         // console.log(result);
@@ -444,7 +491,7 @@ const Dashboard = () => {
         const districtId = result.districtId?.toString() || "";
         const tehsilId = result.tehsilId?.toString() || "";
         const villId = result.villageId?.toString() || "";
-         console.log(result)
+        // console.log(result)
         jamabandiCount();
         fetchDistricts();
         if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
@@ -501,7 +548,6 @@ const Dashboard = () => {
 
   // For server-side
   useEffect(() => {
-    console.log("selectedData  ", selectedData)
     fetchLoggedInUser();
     if (selectedKhewat.id) {
       setIsLoading(true); // Show loader when the data fetch starts
