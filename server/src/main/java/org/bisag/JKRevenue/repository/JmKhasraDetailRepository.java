@@ -1,5 +1,6 @@
 package org.bisag.JKRevenue.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -227,5 +228,10 @@ nativeQuery = true)
                         SELECT khasra_no AS khasrano, khasra_id AS khasraid FROM jm_khasra_detail where village_id=:villId AND kh_khata_id=:khasraId ORDER BY khasraid ASC
                         """, nativeQuery = true)
         List<Map<String, Object>> getKhasraByVillage(Long villId, String khasraId);
+
+        @Query(value="""
+                SELECT EXISTS (SELECT 1 FROM jm_khasra_detail  WHERE village_id =:villageId and trim(khasra_no)=:khasraNo)
+                """,nativeQuery = true)
+        boolean checkKhasraInVillage(BigDecimal villageId, String khasraNo);
 
 }

@@ -1,5 +1,6 @@
 package org.bisag.JKRevenue.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -22,5 +23,11 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
             SELECT khata_no AS khatano, kh_khata_id AS khataid FROM jm_khewat_khata where village_id=:villId AND khewat_id=:khewatId ORDER BY NULLIF(regexp_replace(khata_no, '[^0-9]', '', 'g'), '')::numeric
             """, nativeQuery = true)
     List<Map<String, Object>> getKhewatByVillage(Long villId, String khewatId);
+
+    @Query(value = """
+                    SELECT EXISTS (SELECT 1 FROM jm_khewat_khata  WHERE village_id =:villageId and trim(khata_no)=:KhataNo)
+                    """,
+                    nativeQuery = true)
+    boolean checkKhataInVillage(BigDecimal villageId, String KhataNo);
 
 }

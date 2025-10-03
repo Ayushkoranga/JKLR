@@ -131,12 +131,12 @@ export function DataTable<TData, TValue>({
     <div>
       <div className="flex items-center py-4">
         {/* ✅ Debounced Global Search */}
-        <Input
+        {/* <Input
           placeholder="Search..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="max-w-sm"
-        />
+        /> */}
 
         {/* Export Buttons */}
         {/* <div className="flex space-x-2">

@@ -204,7 +204,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 patti
             };
 
-            console.log("payload  ", payload)
+           // console.log("payload  ", payload)
             try {
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
                 if (res?.status === 200) {
@@ -212,6 +212,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     if (result?.statusCode === "1") {
                         toast.success(result?.message);
                         setOpen(false)
+                        
                         // window.location.reload();
                     } else {
                         toast.error(result?.message);

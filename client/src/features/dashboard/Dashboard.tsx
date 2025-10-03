@@ -72,45 +72,87 @@ async function getJamabandi({
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data));
-  //console.log('DATA', parsed);
+  console.log('DATA', parsed);
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
     filteredTotal: parsed.recordsFiltered,
   };
 }
+
+
+// helper to normalize kanal/marla
+function normalizeArea(kanal: number, marla: number) {
+  if(marla>=20){
+  kanal = kanal + marla / 20;
+  marla = 0;
+  }
+  return { kanal, marla };
+}
+
 function groupByKhasraAndKhata(data: any[]) {
   const result: any[] = [];
-  let currentGroup: any[] = [];
-  const seenKhewatOwners = new Set<string>(); // track first row per khewat
+  const seenOwners = new Set<string>();
+  let khataRows: any[] = [];
+  let khewatTotals = { kanal: 0, marla: 0 };
 
-  let khewatTotalKanal = 0;
-  let khewatTotalMarla = 0;
-  let currentKhewatNo: string | null = null;
+  const pushKhataTotals = () => {
+    if (khataRows.length === 0) return;
+
+    let sumKanal = khataRows.reduce((a, r) => a + r.totalKanal, 0);
+    let sumMarla = khataRows.reduce((a, r) => a + r.totalMarla, 0);
+    const normalized = normalizeArea(sumKanal, sumMarla);
+
+    result.push(...khataRows);
+    result.push({
+      isKhataTotalRow: true,
+      totalKanal: normalized.kanal,
+      totalMarla: normalized.marla,
+      fullRow: true,
+    });
+
+    khataRows = [];
+  };
+
+  const pushKhewatTotals = () => {
+    const normalized = normalizeArea(khewatTotals.kanal, khewatTotals.marla);
+    result.push({
+      isKhewatTotalRow: true,
+      totalKanal: normalized.kanal,
+      totalMarla: normalized.marla,
+      fullRow: true,
+    });
+    khewatTotals = { kanal: 0, marla: 0 };
+  };
 
   data.forEach((row, index) => {
-    const existingKhasra = currentGroup.find(r => r.id === row.id);
+    // parse & normalize row area
     let kanal = parseFloat(row.area_kanal) || 0;
     let marla = parseFloat(row.area_marla) || 0;
-    if (marla >= 20) {
-      kanal += Math.floor(marla / 20);
-      marla = marla % 20;
-    }
+    ({ kanal, marla } = normalizeArea(kanal, marla));
 
-    if (existingKhasra) {
-      existingKhasra.soil_details.push({
+    // check if khasra already exists
+    const existing = khataRows.find(r => r.khasra_no === row.khasra_no);
+    if (existing) {
+      existing.soil_details.push({
         qism_zameen: row.qism_zameen,
         area_kanal: kanal,
         area_marla: marla,
       });
-      existingKhasra.totalKanal += kanal;
-      existingKhasra.totalMarla += marla;
-    } else {
-      const khewatKey = row.khewat_no + "_" + row.owner_str;
-      const showOwner = !seenKhewatOwners.has(khewatKey);
-      if (showOwner) seenKhewatOwners.add(khewatKey);
 
-      currentGroup.push({
+      existing.totalKanal += kanal;
+      existing.totalMarla += marla;
+
+      // normalize totals for this khasra
+      const normalized = normalizeArea(existing.totalKanal, existing.totalMarla);
+      existing.totalKanal = normalized.kanal;
+      existing.totalMarla = normalized.marla;
+    } else {
+      const ownerKey = row.khewat_no + "_" + row.owner_str;
+      const showOwner = !seenOwners.has(ownerKey);
+      if (showOwner) seenOwners.add(ownerKey);
+
+      khataRows.push({
         ...row,
         showOwner,
         soil_details: [
@@ -121,72 +163,22 @@ function groupByKhasraAndKhata(data: any[]) {
       });
     }
 
-    // update khewat totals
-    if (currentKhewatNo === null) currentKhewatNo = row.khewat_no;
-    if (row.khewat_no === currentKhewatNo) {
-      khewatTotalKanal += kanal;
-      khewatTotalMarla += marla;
-    } else {
-      // khewat changed, push previous khewat total row
-      result.push({
-        isKhewatTotalRow: true,
-        khewatNo: currentKhewatNo,
-        totalKanal: khewatTotalKanal,
-        totalMarla: khewatTotalMarla,
-        fullRow: true,
-      });
+    // accumulate khewat totals
+    khewatTotals.kanal += kanal;
+    khewatTotals.marla += marla;
 
-      // reset totals for new khewat
-      khewatTotalKanal = kanal;
-      khewatTotalMarla = marla;
-      currentKhewatNo = row.khewat_no;
-    }
+    // detect boundaries
+    const next = data[index + 1];
+    const khataChange = !next || next.khataId !== row.khataId;
+    const khewatChange = !next || next.khewat_no !== row.khewat_no;
+    const lastRow = index === data.length - 1;
 
-    const nextRow = data[index + 1];
-    const isKhataChange = !nextRow || nextRow.khataId !== row.khataId;
-    const isKhewatChange = !nextRow || nextRow.khewat_no !== row.khewat_no;
-    const isLastRow = index === data.length - 1;
-
-    if (isKhataChange || isLastRow) {
-      // push all khasras for this khata
-      result.push(...currentGroup);
-
-      // calculate total for this khata
-      const sumKanal = currentGroup.reduce((acc, r) => acc + r.totalKanal, 0);
-      const sumMarla = currentGroup.reduce((acc, r) => acc + r.totalMarla, 0);
-
-      // push khata summary row
-      result.push({
-        isKhataTotalRow: true,
-        khataId: row.khataId,
-        totalKanal: sumKanal,
-        totalMarla: sumMarla,
-        fullRow: true, // mark to span all columns
-      });
-
-      currentGroup = [];
-    }
-
-    if (isKhewatChange || isLastRow) {
-      // push khewat total row
-      result.push({
-        isKhewatTotalRow: true,
-        khewatNo: currentKhewatNo,
-        totalKanal: khewatTotalKanal,
-        totalMarla: khewatTotalMarla,
-        fullRow: true,
-      });
-
-      // reset for next khewat
-      khewatTotalKanal = 0;
-      khewatTotalMarla = 0;
-      currentKhewatNo = null;
-    }
+    if (khataChange || lastRow) pushKhataTotals();
+    if (khewatChange || lastRow) pushKhewatTotals();
   });
 
   return result;
 }
-
 
 
 

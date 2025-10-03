@@ -154,7 +154,7 @@ public class JmKhasraDetailService {
         Map<String, Object> response = new HashMap<>();
         try {
 
-          //  System.out.println("json  " + json);
+            // System.out.println("json " + json);
             int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
@@ -184,7 +184,8 @@ public class JmKhasraDetailService {
 
             PageRequest pageable = PageRequest.of(page, size, Sort.unsorted());
 
-            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, khewatId,khataId,khasraId);
+            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, khewatId,
+                    khataId, khasraId);
 
             boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
 
@@ -392,25 +393,48 @@ public class JmKhasraDetailService {
                 }
 
             } else {
-                // Normal update from JSON
-                jmKhasra.setOldKhasraNo(
-                        !jmKhasra.getKhasraNo().trim().equals(jamabandi.path("khasraNo").asText().trim())
-                                ? jmKhasra.getKhasraNo()
-                                : jmKhasra.getOldKhasraNo());
+
+                if (!jmKhasra.getKhasraNo().trim().equals(jamabandi.path("khasraNo").asText().trim())) {
+                    boolean isKhasraExist = jmKhasraDetailRepository.checkKhasraInVillage(jmKhasra.getVillageId(),jamabandi.path("khasraNo").asText().trim());
+                    if (isKhasraExist) {
+                        jamabandiData.put("statusCode", "2");
+                        jamabandiData.put("message", "Khasra no already Exist in this village");
+                        return jamabandiData;
+                    }
+                    jmKhasra.setOldKhasraNo(jmKhasra.getKhasraNo());
+                }
+
                 jmKhasra.setKhasraNo(jamabandi.path("khasraNo").asText());
                 jmKhasra.setStatus(status);
 
-                jmKhewat.setOldKhewatNo(
-                        !jmKhewat.getKhewatNo().trim().equals(jamabandi.path("khewatNo").asText().trim())
-                                ? jmKhewat.getKhewatNo()
-                                : jmKhewat.getOldKhewatNo());
+                if (!jmKhewat.getKhewatNo().trim().equals(jamabandi.path("khewatNo").asText().trim())) {
+
+                    boolean isKhewatExist = jmKhewatDetailRepository.checkExistingKhewatInVillage(
+                            jmKhewat.getVillageId(), jamabandi.path("khewatNo").asText().trim());
+                    if (isKhewatExist) {
+                        jamabandiData.put("statusCode", "2");
+                        jamabandiData.put("message", "Khewat no. already Exist in this village");
+                        return jamabandiData;
+                    }
+
+                    jmKhewat.setOldKhewatNo(jmKhewat.getKhewatNo());
+                }
+               
                 jmKhewat.setKhewatNo(jamabandi.path("khewatNo").asText());
                 jmKhewat.setOwnerStr(jamabandi.path("ownerStr").asText());
                 jmKhewat.setTarafPattiNm(jamabandi.path("patti").asText());
                 jmKhewat.setKhewatRemark(remark);
-                jmKhata.setOldKhataNo(!jmKhata.getKhataNo().trim().equals(jamabandi.path("khataNo").asText().trim())
-                        ? jmKhata.getKhataNo()
-                        : jmKhata.getOldKhataNo());
+
+                if (!jmKhata.getKhataNo().trim().equals(jamabandi.path("khataNo").asText().trim())) {
+                   boolean isKhataExist= jmKhewatKhataRepository.checkKhataInVillage(jmKhata.getVillageId(),jamabandi.path("khataNo").asText().trim());
+                      if (isKhataExist) {
+                        jamabandiData.put("statusCode", "2");
+                        jamabandiData.put("message", "Khata no. already Exist in this village");
+                        return jamabandiData;
+                    }
+                    jmKhata.setOldKhataNo(jmKhata.getKhataNo());
+                }
+               
                 jmKhata.setKhataNo(jamabandi.path("khataNo").asText());
                 jmKhata.setKastStr(jamabandi.path("kastStr").asText());
 
@@ -564,7 +588,8 @@ public class JmKhasraDetailService {
 
             Map<String, Object> jamabandi = new HashMap<>();
             Map<String, Object> khasra = jmKhasraDetailRepository.getDataByKhasraId(khasraId);
-            List<Map<String, Object>> khewat = jmKhewatDetailRepository.getDataByKhewatId(khasra.get("khewat_id").toString());
+            List<Map<String, Object>> khewat = jmKhewatDetailRepository
+                    .getDataByKhewatId(khasra.get("khewat_id").toString());
             List<Map<String, Object>> khata = jmKhewatKhataRepository
                     .getDataByKhKhataId(khasra.get("kh_khata_id").toString());
             List<JamabandiHistoryDto> clarification = jamabandiHistoryRepository.getClarificationByKhasraId(khasraId);
