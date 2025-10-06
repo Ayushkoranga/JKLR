@@ -353,12 +353,15 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
             {/* Details Dialog */}
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="sm:max-w-[90vw]">
-                    <DialogHeader>
+                 <DialogContent
+    className="sm:max-w-[90vw] max-h-[80vh] overflow-y-auto"  // ✅ added height + scroll
+  >
+                   <DialogHeader>
                         <DialogTitle>Record Details</DialogTitle>
                         <DialogDescription>Khasra ID: {record.id}</DialogDescription>
                     </DialogHeader>
 
+ <div className="mt-2 space-y-4">
                     {/* Only render form when open */}
                     {open && (
                         <form className="grid grid-cols-2 gap-4">
@@ -658,6 +661,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                         </form>
 
                     )}
+                    </div>
                 </DialogContent>
             </Dialog>
 

@@ -26,6 +26,7 @@ import { InnerHeader } from "@/components/layout/structure/InnerHeader";
 import CreateAnnouncementDialog from "@/components/notifications/CreateAnnouncementDialog";
 import { Label } from "@/components/ui/label";
 import ReactSelect from "react-select";
+import { motion } from "framer-motion";
 
 interface ServerData<T> {
   data: T[];
@@ -83,18 +84,24 @@ async function getJamabandi({
 
 // helper to normalize kanal/marla
 function normalizeArea(kanal: number, marla: number) {
-  if(marla>=20){
-  kanal = kanal + marla / 20;
-  marla = 0;
+  if (marla >= 20) {
+    kanal = kanal + Math.floor(marla / 20);
+    marla = Math.round((marla % 20) * 1e6) / 1e6;
+
   }
   return { kanal, marla };
 }
 
-function groupByKhasraAndKhata(data: any[]) {
+
+function groupByKhasraAndKhata(
+  data: any[],
+  setKhewatBubble?: (val: { no: string; kanal: number; marla: number } | null) => void
+) {
   const result: any[] = [];
   const seenOwners = new Set<string>();
   let khataRows: any[] = [];
   let khewatTotals = { kanal: 0, marla: 0 };
+  let currentKhewatNo: any = null; // track current khewat for totals
 
   const pushKhataTotals = () => {
     if (khataRows.length === 0) return;
@@ -114,18 +121,35 @@ function groupByKhasraAndKhata(data: any[]) {
     khataRows = [];
   };
 
-  const pushKhewatTotals = () => {
+  const pushKhewatTotals = (khewatNo: any) => {
     const normalized = normalizeArea(khewatTotals.kanal, khewatTotals.marla);
-    result.push({
-      isKhewatTotalRow: true,
-      totalKanal: normalized.kanal,
-      totalMarla: normalized.marla,
-      fullRow: true,
-    });
+    // result.push({
+    //   isKhewatTotalRow: true,
+    //   khewat_no: khewatNo,
+    //   totalKanal: normalized.kanal,
+    //   totalMarla: normalized.marla,
+    //   fullRow: true,
+    // });
+
+    // update bubble in the dashboard if setter provided
+    if (setKhewatBubble) {
+      // slight delay helps avoid render race
+      setTimeout(() => {
+        setKhewatBubble({
+          no: khewatNo,
+          kanal: normalized.kanal,
+          marla: normalized.marla,
+        });
+      }, 100);
+    }
+
     khewatTotals = { kanal: 0, marla: 0 };
   };
 
   data.forEach((row, index) => {
+    // remember current khewat
+    currentKhewatNo = row.khewat_no;
+
     // parse & normalize row area
     let kanal = parseFloat(row.area_kanal) || 0;
     let marla = parseFloat(row.area_marla) || 0;
@@ -174,58 +198,11 @@ function groupByKhasraAndKhata(data: any[]) {
     const lastRow = index === data.length - 1;
 
     if (khataChange || lastRow) pushKhataTotals();
-    if (khewatChange || lastRow) pushKhewatTotals();
+    if (khewatChange || lastRow) pushKhewatTotals(currentKhewatNo);
   });
 
   return result;
 }
-
-
-
-
-// function addSummaryRows(data: any[]) {
-//   const result: any[] = [];
-//   let currentGroup: any[] = [];
-
-//   data.forEach((row, index) => {
-//     currentGroup.push(row);
-
-//     const isLastRow =
-//      // index === data.length - 1 || data[index + 1].khewat_no !== row.khewat_no;
-//      index === data.length - 1 || data[index + 1].id !== row.id;
-//     if (isLastRow) {
-//       // push group rows
-//       result.push(...currentGroup);
-
-//       // calculate sum for this khewat_no
-//       const sumKanal = currentGroup.reduce(
-//         (acc, r) => acc + (parseFloat(r.area_kanal) || 0),
-//         0
-//       );
-
-//       const sumMarla = currentGroup.reduce(
-//         (acc, r) => acc + (parseFloat(r.area_marla) || 0),
-//         0
-//       );
-
-//       // const total_kanal_combined = sumKanal + Math.floor(sumMarla / 20);
-//       // const total_marla_combined = sumMarla % 20;
-
-//       // insert summary row
-//       result.push({
-//         isSummary: true,
-//         khewat_no: row.khewat_no,
-//         area_kanal: sumKanal,
-//         area_marla: sumMarla,
-//       });
-
-//       currentGroup = [];
-//     }
-//   });
-//   // console.log(result)
-
-//   return result;
-// }
 
 const Dashboard = () => {
   type District = {
@@ -259,6 +236,8 @@ const Dashboard = () => {
     khasrano: string;
     khasraid: string;
   };
+
+  const [khewatBubble, setKhewatBubble] = useState<{ no: string; kanal: number, marla: number } | null>(null);
 
   const [districts, setDistricts] = useState<District[]>([]); // list from API
   const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
@@ -415,13 +394,13 @@ const Dashboard = () => {
       const param = {
         villageId: villageId,
       };
-      
+
       const response = await axiosPrivate.post(
         "/api/v1/get-khewat-by-village",
         await e(param)
       );
 
-     // console.log(" dsfdfdsdfdsfsdf  ",response?.status)
+      // console.log(" dsfdfdsdfdsfsdf  ",response?.status)
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
         // console.log(result);
@@ -493,7 +472,7 @@ const Dashboard = () => {
           setSelectedTehsils(tehsilId);
           fetchTehsil(districtId);
           fetchVillages(tehsilId);
-        //  fetchKhewatByVillage(villId)
+          //  fetchKhewatByVillage(villId)
         } else if (result.roles[0].name == "ROLE_PATWARI") {
 
 
@@ -542,7 +521,9 @@ const Dashboard = () => {
   useEffect(() => {
     fetchLoggedInUser();
     if (selectedKhewat.id) {
-      setIsLoading(true); // Show loader when the data fetch starts
+      setIsLoading(true);
+      setKhewatBubble(null); // reset bubble before fetch (optional)
+
       getJamabandi({
         pageIndex,
         pageSize,
@@ -552,14 +533,14 @@ const Dashboard = () => {
         filterStatus,
         selectedData,
       }).then((res) => {
-        setJamabandis(groupByKhasraAndKhata(res.data));
+        const processed = groupByKhasraAndKhata(res.data, setKhewatBubble);
+        setJamabandis(processed);
         setTotal(res.total);
       }).catch((error) => {
         console.error("Error fetching jamabandi data:", error);
-      })
-        .finally(() => {
-          setIsLoading(false); // Hide loader once data is fetched
-        });
+      }).finally(() => {
+        setIsLoading(false);
+      });
     }
   }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage, selectedLanguage, selectedKhewat, selectedKhata, selectedKhasra]);
 
@@ -844,14 +825,14 @@ const Dashboard = () => {
                           onValueChange={(value) => {
                             setSelectedVillages("");
                             setSelectedTehsils("");
-                               // Reset dependent selections
+                            // Reset dependent selections
                             setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
                             setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
                             setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
 
-                                setSelectedData((prev) => ({
+                            setSelectedData((prev) => ({
                               ...prev,
-                              village:"",
+                              village: "",
                               khewat: "",
                               khata: "",
                               khasra: "",
@@ -883,21 +864,21 @@ const Dashboard = () => {
                           onValueChange={(value) => {
                             setSelectedTehsils(value);
                             setSelectedVillages("");
-                               // Reset dependent selections
+                            // Reset dependent selections
                             setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
                             setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
                             setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
 
-                               setSelectedData((prev) => ({
+                            setSelectedData((prev) => ({
                               ...prev,
-                              village:"",
+                              village: "",
                               khewat: "",
                               khata: "",
                               khasra: "",
                             }));
 
                             fetchVillages(value);
-                            
+
                           }}
                           disabled={isTehsildar || isPatwari || isNaibTehsildar}
                         >
@@ -1102,6 +1083,42 @@ const Dashboard = () => {
                         />
                       )}
                     </div>
+
+                    {khewatBubble && (
+                      <motion.div
+                        drag
+                        dragMomentum={false}
+                        whileHover={{ scale: 1.08 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="fixed bottom-6 right-6
+               backdrop-blur-md bg-gradient-to-r from-indigo-500/90 to-blue-500/90
+               text-white px-6 py-4 rounded-2xl shadow-xl z-50
+               flex flex-col sm:flex-row items-center gap-2 sm:gap-3
+               cursor-move select-none border border-white/20"
+                        style={{
+                          boxShadow: "0 8px 20px rgba(59, 130, 246, 0.4)",
+                        }}
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-sm font-medium">
+                          {khewatBubble.no && (
+                            <span className="text-white/90 font-semibold tracking-wide">
+                              🏡 Khewat&nbsp;
+                              <span className="font-bold text-white">{khewatBubble.no}</span>
+                            </span>
+                          )}
+                          <span className="hidden sm:inline text-white/70">•</span>
+                          <div className="flex items-center gap-2">
+                            <span className="bg-white/20 rounded-full px-3 py-1 text-xs font-semibold">
+                              Marla: <span className="text-white">{khewatBubble.marla.toFixed(2)}</span>
+                            </span>
+                            <span className="bg-white/20 rounded-full px-3 py-1 text-xs font-semibold">
+                              Kanal: <span className="text-white">{khewatBubble.kanal.toFixed(2)}</span>
+                            </span>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+
                   </Main>
                 </CardContent>
               </Card>
