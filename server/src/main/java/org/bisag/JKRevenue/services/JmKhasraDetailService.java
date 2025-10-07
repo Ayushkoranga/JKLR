@@ -32,6 +32,7 @@ import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
 import org.bisag.JKRevenue.repository.JmMutationDetailRepository;
 import org.bisag.JKRevenue.repository.JmSoilDetailRepository;
+import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.utils.TransliterationUtil;
 import org.json.JSONArray;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -93,6 +94,9 @@ public class JmKhasraDetailService {
 
     @Autowired
     JmMutationDetailRepository jmMutationDetailRepository;
+    
+    @Autowired
+    UserRepository userRepository;
 
     // public Map<String, Object> getJamabandi(JsonNode json, User user) {
     // Map<String, Object> response = new HashMap<>();
@@ -317,6 +321,8 @@ public class JmKhasraDetailService {
             // List<JmMutationDetail> khasraMutations =
             // jmMutationDetailRepository.findByKhasraId(khasraId);
 
+            User userData=userRepository.findById(user.getId()).get();
+
             List<JmMutationDetail> updatedMutations = new ArrayList<>();
             List<String> mutNumbers = new ArrayList<>();
             List<String> mutTypeList = new ArrayList<>();
@@ -327,14 +333,13 @@ public class JmKhasraDetailService {
             // ✅ Save history before any update (if not exists)
             List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraId(khasraId);
             if (existingHistory.isEmpty()) {
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L, "", ""));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L, "", "",""));
             }
 
             // Decide if rollback or normal update
             if ("JAMABANDI_REJECTED".equals(status)) {
 
-                jamabandiHistoryRepository
-                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(), status, remark));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(), status, remark,user.getName()));
                 // Rollback from first history
                 List<JamabandiHistory> firstHistory = jamabandiHistoryRepository.findFirstEntryByKhasrId(khasraId);
                 JsonNode mutationJson = mapper.readTree(firstHistory.get(0).getMutJson());
@@ -493,7 +498,7 @@ public class JmKhasraDetailService {
 
             if (!"JAMABANDI_REJECTED".equals(status)) {
                 jamabandiHistoryRepository
-                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(), status, remark));
+                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(), status, remark,user.getName()));
             }
             // ✅ Save history after update/rollback
             // if(!"JAMABANDI_REJECTED".equals(status)){
@@ -542,9 +547,9 @@ public class JmKhasraDetailService {
         return jamabandiData;
     }
 
-    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId, String status, String remark) {
+    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId, String status, String remark,String updatedByName) {
         JamabandiHistory history = new JamabandiHistory();
-        history.fromJson(json, userId, status, remark);
+        history.fromJson(json, userId, status, remark,updatedByName);
         return history;
     }
 

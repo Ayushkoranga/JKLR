@@ -55,11 +55,10 @@ public interface JamabandiHistoryRepository extends JpaRepository<JamabandiHisto
                         jh.status as status,
                         jh.updated_date as updatedDate,
                         jh.remark as remark,
-                        u.name as name
+                        COALESCE(jh.updated_by_name,'') as name
                         from jamabandi_history jh
                         left join users u on u.id=jh.updated_by
                         where khasra_id=:khasraId
-
                                                                            """, nativeQuery = true)
         Page<JamabandiHistoryDto> findHistoryByKhasraId(String search, String khasraId, PageRequest pageable);
 

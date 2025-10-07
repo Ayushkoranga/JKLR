@@ -372,7 +372,7 @@ public class ApiController {
 	public ResponseEntity<String> getKhasra(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			System.out.println("JSON: " + jsonData);
+		//	System.out.println("JSON: " + jsonData);
 			List<Map<String, Object>> khata = jmKhasraDetailService
 					.getKhasraByKhataByVillage(jsonData.get("villageId").asLong(), jsonData.get("khataId").asText());
 			return ResponseEntity.ok(Json.serialize(khata));

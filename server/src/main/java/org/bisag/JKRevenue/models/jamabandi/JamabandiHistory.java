@@ -75,7 +75,10 @@ public class JamabandiHistory {
     @Column(length = 3000)
     private String mutJson;
 
-     public void fromJson(JsonNode data,Long userId,String status,String remark) {
+    @Column(length = 500)
+    private String updatedByName;
+
+     public void fromJson(JsonNode data,Long userId,String status,String remark,String updatedByName) {
       
         this.khasraId = getString(data, "id");
         this.khewat_no = getString(data, "khewat_no");
@@ -104,6 +107,7 @@ public class JamabandiHistory {
         this.soilJson=getString(data, "soilJson");
         this.mutJson=getString(data, "mutJson");
         this.updatedBy = userId;
+        this.updatedByName=updatedByName;
        
         String statusValue = status;
         if (statusValue != null && !statusValue.equalsIgnoreCase("JAMABANDI_SUBMITTED")) {

@@ -28,16 +28,34 @@ public class TransliterationUtil {
     @Value("${spring.profiles.active}")
     String activeProfile;
 
-    // Configure timeouts
-    private final OkHttpClient httpClient = new OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .writeTimeout(60, TimeUnit.SECONDS)
-            .build();
+    private final OkHttpClient httpClient;
+    private final OkHttpClient proxyHttpClient;
+
+    public TransliterationUtil() {
+        this.httpClient = new OkHttpClient.Builder()
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
+                .writeTimeout(60, TimeUnit.SECONDS)
+                .build();
+
+        this.proxyHttpClient = new OkHttpClient.Builder()
+                .proxy(new Proxy(Proxy.Type.HTTP, new InetSocketAddress("10.194.81.44", 8080)))
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
+                .writeTimeout(60, TimeUnit.SECONDS)
+                .build();
+    }
+
+    private OkHttpClient getClient() {
+        return "staging".equalsIgnoreCase(activeProfile) ? proxyHttpClient : httpClient;
+    }
+
 
     public Map<String, Object> transliterationJson(Map<String, Object> data) {
         // System.out.println("inside api call...");
         try {
+
+             OkHttpClient client = getClient();
             Object iText = data.get("data");
 
             // System.out.println("iTEXT: " + iText);
@@ -67,7 +85,7 @@ public class TransliterationUtil {
                     .addHeader("Content-Type", "application/json; charset=utf-8")
                     .build();
 
-            try (Response response = httpClient.newCall(request).execute()) {
+            try (Response response = client.newCall(request).execute()) {
                 if (!response.isSuccessful()) {
                     System.out.println("HTTP Status: " + response.code());
                     System.out.println("Response Body: " + response.body().string());
@@ -98,24 +116,11 @@ public class TransliterationUtil {
         }
     }
 
+
     public Map<String, Object> transliterationText(String iText, String locale, boolean transRev) {
         try {
+            OkHttpClient client = getClient();
 
-            boolean isStage = false;
-            if ("staging".equals(activeProfile)) {
-                isStage = true;
-            }
-
-            OkHttpClient httpClient = (isStage
-                    ? new OkHttpClient.Builder()
-                    .proxy(new Proxy(Proxy.Type.HTTP, new InetSocketAddress("10.194.81.44", 8080)))
-                    : new OkHttpClient.Builder())
-                    .connectTimeout(30, TimeUnit.SECONDS)
-                    .writeTimeout(60, TimeUnit.SECONDS)
-                    .readTimeout(30, TimeUnit.SECONDS)
-                    .build();
-
-            // Encode params safely
             String url = HttpUrl.parse(transliterationTextUrl).newBuilder()
                     .addQueryParameter("IText", iText)
                     .addQueryParameter("Locale", locale)
@@ -130,15 +135,12 @@ public class TransliterationUtil {
                     .addHeader("Content-Type", "application/json; charset=utf-8")
                     .build();
 
-            try (Response response = httpClient.newCall(request).execute()) {
+            try (Response response = client.newCall(request).execute()) {
                 if (!response.isSuccessful()) {
-                    System.out.println("HTTP Status: " + response.code());
-                    System.out.println("Response Body: " + response.body().string());
                     return Map.of("error", "Request failed with status " + response.code());
                 }
 
-                String responseBody = response.body().string();
-                return Map.of("afterData", responseBody);
+                return Map.of("afterData", response.body().string());
             }
 
         } catch (Exception e) {
@@ -146,5 +148,4 @@ public class TransliterationUtil {
             return Map.of("error", e.getMessage());
         }
     }
-
 }
