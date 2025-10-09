@@ -207,6 +207,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
            // console.log("payload  ", payload)
             try {
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
+                
                 if (res?.status === 200) {
                     const result = JSON.parse(await d(res.data));
                     if (result?.statusCode === "1") {
@@ -218,9 +219,17 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                         toast.error(result?.message);
                     }
                 }
-            } catch (err) {
-                console.error("Save failed", err);
-            }
+            } catch (error:any) {
+                            console.error("Upload failed", error);
+                            // Check if error is due to status code 429
+                            if (error?.response && error?.response?.status === 429) {
+                                toast.error(error?.response?.data);
+                            } else {
+                                toast.error("Upload failed", {
+                                    description: "Something went wrong.",
+                                });
+                            }
+                        }
         },
         [khewatId, khasraId, khataId, khewatNo, khasraNo, khataNo, ownerStr, kastStr, remark, selectedSoilType, selectedMutationType, mutationDetails]
     );

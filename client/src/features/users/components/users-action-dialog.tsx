@@ -292,9 +292,12 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       } else {
         toast.error("Something went wrong. Please try again.");
       }
-    } catch (err: any) {
-      const errorMessage = JSON.parse((await d(err?.response?.data?.message)).replace('Error:', '')) || "An error occurred. Please try again.";
-      toast.error(errorMessage);
+    } catch (error: any) {
+      if (error?.response && error?.response?.status === 429) {
+        toast.error(error?.response?.data);
+      } else {
+        toast.error("Something went wrong. Please try again.");
+      }
     }
   };
 
