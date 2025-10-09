@@ -36,9 +36,11 @@ import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.payload.response.UserInfoResponse;
 import org.bisag.JKRevenue.repository.AttachmentRepository;
 import org.bisag.JKRevenue.repository.RoleRepository;
+import org.bisag.JKRevenue.repository.TokenBlacklistRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.repository.VisitorRepository;
 import org.bisag.JKRevenue.security.jwt.JwtUtils;
+import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.security.services.UserDetailsImpl;
 import org.bisag.JKRevenue.services.RedisService;
 import org.bisag.JKRevenue.services.RefreshTokenService;
@@ -69,6 +71,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -126,6 +129,9 @@ public class AuthController {
 
 	@Autowired
 	JdbcTemplate template;
+
+	@Autowired
+	private TokenBlacklistRepository tokenBlacklistRepository;
 
 	@PostMapping("/signin")
 	public ResponseEntity<?> authenticateUser(@Valid @RequestBody String encryptedRequest) throws Exception {
@@ -187,6 +193,7 @@ public class AuthController {
 	}
 
 	@PostMapping("/signup")
+	@RateLimited(key = "auth", perUser = true, perIp = true)
 	public ResponseEntity<?> registerUser(@RequestBody String request) throws Exception {
 
 		SignupRequest signUpRequest = Json.deserialize(SignupRequest.class, request);
@@ -228,7 +235,8 @@ public class AuthController {
 		}
 
 		if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
-			// Ensure no user exists with the same district_id and tehsil_id and role for 'NAIB TEHSILDAR'
+			// Ensure no user exists with the same district_id and tehsil_id and role for
+			// 'NAIB TEHSILDAR'
 			if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
 					signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_NAIB_TEHSILDAR)) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -238,7 +246,8 @@ public class AuthController {
 		}
 
 		if (signUpRequest.getRole().contains("PATWARI")) {
-			// Ensure no user exists with the same district_id, tehsil_id, and village_id for 'PATWARI'
+			// Ensure no user exists with the same district_id, tehsil_id, and village_id
+			// for 'PATWARI'
 			if (userRepository.existsByDistrictIdAndTehsilIdAndVillageId(
 					signUpRequest.getDistrict(), signUpRequest.getTehsil(), signUpRequest.getVillage())) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -436,7 +445,8 @@ public class AuthController {
 				}
 
 				if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
-					// Ensure no user exists with the same district_id and tehsil_id and role for 'NAIB TEHSILDAR'
+					// Ensure no user exists with the same district_id and tehsil_id and role for
+					// 'NAIB TEHSILDAR'
 					if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
 							signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_NAIB_TEHSILDAR)) {
 						errors.add("A NAIB TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
@@ -602,8 +612,11 @@ public class AuthController {
 	}
 
 	@GetMapping("/signout")
-	public ResponseEntity<?> logoutUser() throws Exception {
+	public ResponseEntity<?> logoutUser(@RequestHeader("Authorization") String authorizationHeader) throws Exception {
 		ResponseCookie cookie = jwtUtils.getCleanJwtCookie();
+		 String token = authorizationHeader.substring(7); // Remove "Bearer " prefix
+		// System.out.println("token  "+authorizationHeader);
+        tokenBlacklistRepository.addTokenToBlacklist(token);
 		return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString())
 				.body(new MessageResponse("You've been signed out!"));
 	}
