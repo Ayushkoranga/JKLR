@@ -5,12 +5,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.repository.AuditLogRepository;
-import org.bisag.JKRevenue.repository.TokenBlacklistRepository; // Make sure this exists
-import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.security.filter.AuditFilter;
 import org.bisag.JKRevenue.security.jwt.AuthEntryPointJwt;
 import org.bisag.JKRevenue.security.jwt.AuthTokenFilter;
-import org.bisag.JKRevenue.security.jwt.JwtUtils;
 import org.bisag.JKRevenue.security.services.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -51,29 +48,21 @@ public class WebSecurityConfig {
   @Autowired
   private AuthEntryPointJwt unauthorizedHandler;
 
-  @Autowired
-  private AuditLogRepository auditRepository;
-
-  @Autowired
-  private TokenBlacklistRepository tokenBlacklistRepository;
-
-  @Autowired
-  private JwtUtils jwtUtils;
-
-  @Autowired
-  private UserRepository userRepository;
-
-  // ✅ Inject TokenBlacklistRepository into the filter
   @Bean
   AuthTokenFilter authenticationJwtTokenFilter() {
-    return new AuthTokenFilter(jwtUtils,userRepository, userDetailsService,tokenBlacklistRepository);
+    return new AuthTokenFilter();
   }
+
+  @Autowired
+  private AuditLogRepository auditRepository;
 
   @Bean
   DaoAuthenticationProvider authenticationProvider() {
     DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
+
     authProvider.setUserDetailsService(userDetailsService);
     authProvider.setPasswordEncoder(passwordEncoder());
+
     return authProvider;
   }
 
@@ -90,13 +79,18 @@ public class WebSecurityConfig {
   @Bean
   UrlBasedCorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration corsConfig = new CorsConfiguration();
+
     List<String> allowedOrigins = Arrays.stream(frontEndUrl.split(","))
         .map(String::trim)
         .collect(Collectors.toList());
+
     corsConfig.setAllowedOrigins(allowedOrigins);
     corsConfig.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE"));
-    corsConfig.setAllowedHeaders(Arrays.asList("*"));
+
+    // corsConfig.setAllowedHeaders(Arrays.asList("*"));
+    corsConfig.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With"));
     corsConfig.setAllowCredentials(true);
+
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", corsConfig);
     return source;
@@ -124,12 +118,32 @@ public class WebSecurityConfig {
 
     http.authenticationProvider(authenticationProvider());
     http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
-    http.addFilterBefore(new AuditFilter(auditRepository), UsernamePasswordAuthenticationFilter.class);
+    // http.addFilterBefore(new AuditFilter(auditRepository), UsernamePasswordAuthenticationFilter.class);
+    http.addFilterAfter(new AuditFilter(auditRepository), AuthTokenFilter.class);
 
-    http.headers(headers -> headers
-        .addHeaderWriter((request, response) -> response.addHeader("Cross-Origin-Embedder-Policy", "require-corp"))
-        .addHeaderWriter((request, response) -> response.addHeader("Cross-Origin-Resource-Policy", "same-origin"))
-        .addHeaderWriter((request, response) -> response.addHeader("cross-origin-opener-policy", "same-origin")));
+  http.headers(headers -> headers
+    // ✅ Content-Security-Policy (new syntax)
+    .contentSecurityPolicy(csp -> csp
+        .policyDirectives("default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
+    )
+
+    // ✅ Prevent framing/clickjacking
+    .frameOptions(frame -> frame.deny())
+
+    // ✅ Enforce HTTPS
+    .httpStrictTransportSecurity(hsts -> hsts
+        .includeSubDomains(true)
+        .maxAgeInSeconds(31536000)
+    )
+
+    // ✅ Add custom modern headers
+    .addHeaderWriter((request, response) -> {
+        response.addHeader("Cross-Origin-Embedder-Policy", "require-corp");
+        response.addHeader("Cross-Origin-Resource-Policy", "same-origin");
+        response.addHeader("Cross-Origin-Opener-Policy", "same-origin");
+        response.addHeader("Permissions-Policy","geolocation=(), microphone=(), camera=(), fullscreen=()");
+    })
+    );
 
     return http.build();
   }
