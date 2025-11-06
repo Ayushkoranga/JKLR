@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 import ReactSelect from "react-select";
+import { Select } from "@radix-ui/react-select";
 
 interface BacklogMutationFormProps {
     districtId: string;
@@ -81,6 +82,7 @@ export default function BacklogInheritanceMutationForm({
             const param = {
                 villageId: villageId,
             };
+            console.log(param)
             const response = await axiosPrivate.post(
                 "/api/v1/get-khewat-by-village",
                 await e(param)
@@ -201,8 +203,10 @@ export default function BacklogInheritanceMutationForm({
         }
     };
 
-      const [selectedOptions, setSelectedOptions] = useState();
-
+      const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
+      const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string }[]>([]);
+      
+      
 
     const handleKhewatChange = async () => {
    
@@ -226,7 +230,11 @@ export default function BacklogInheritanceMutationForm({
     .filter((item) => item !== "") // remove empty values
     .map((item) => ({ label: item, value: item }));
 
-    setSelectedOptions(parsedOptions)
+      // ✅ Set fetched owners as options
+      setOwnerOptions(parsedOptions);
+
+      // ✅ Reset selected owners (so dropdown shows placeholder)
+      setSelectedOwners([]);
     console.log(parsedOptions)
             }
         } catch (error) {
@@ -335,16 +343,19 @@ export default function BacklogInheritanceMutationForm({
                 {/* Owner */}
                 <div>
                     <Label>Owner Name (Cultivator)</Label>
-                    {/* <Input name="owner_name" className="mt-1 w-full" />
-                     */}
+                    {/* <Input name="owner_name" className="mt-1 w-full" />*/}
+                       {/* Multi-select dropdown */}
+                       <ReactSelect
+  isMulti
+  options={ownerOptions}        // available owners
+  value={selectedOwners}        // only user-chosen owners
+  onChange={setSelectedOwners}  // update selection
+  placeholder="Select owners..."
+  className="mt-2"
+  classNamePrefix="react-select"
+/>
 
- <Select
-        isMulti
-        options={allOptions}
-        value={selectedOptions}
-        onChange={(selected) => setSelectedOptions(selected)}
-        placeholder="Select fruits..."
-      />
+
                 </div>
 
                 {/* Area */}
