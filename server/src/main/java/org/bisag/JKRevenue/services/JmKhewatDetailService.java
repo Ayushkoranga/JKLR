@@ -42,6 +42,18 @@ public class JmKhewatDetailService {
         }
     }
 
+   
+    public List<Map<String, Object>> getKhewatdataByKhewatId(Long villageId,String khewatId) {
+        try {
+            List<Map<String, Object>> khataDtls = jmKhewatDetailRepository.getKhewatDataByKhewatId(villageId, khewatId);
+            return khataDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khata");
+        }
+    }
+
+
     // public List<KhewatDto> getPaginatedJamabandi(JsonNode json) {
 
     // int page = json.has("page") ? json.get("page").asInt() : 0;

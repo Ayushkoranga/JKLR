@@ -87,4 +87,9 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
                        nativeQuery=true)
     boolean checkExistingKhewatInVillage(BigDecimal villageId, String khewatNo);
 
+       @Query(value = """
+            SELECT owner_str AS ownerStr FROM jm_khewat_detail where village_id=:villageId AND khewat_id=:khewatId
+            """, nativeQuery = true)
+    List<Map<String, Object>> getKhewatDataByKhewatId(Long villageId, String khewatId);
+
 }

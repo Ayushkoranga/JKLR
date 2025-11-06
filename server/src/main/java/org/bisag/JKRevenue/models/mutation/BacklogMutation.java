@@ -21,7 +21,10 @@ public class BacklogMutation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long Id;
+
+    @Column(name = "mutation_id", nullable = false, length = 15, unique = true)
+    private Long mutationId;
 
     @Column(name = "old_khewat_no", nullable = false)
     private String oldKhewatNo;
@@ -128,4 +131,36 @@ public class BacklogMutation {
 
     @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;
+
+   
+    @Column(name = "seller_name",length = 100)
+    private String sellerName;
+   
+    @Column(name = "purchaser_name",length = 100)
+    private String purchaserName;
+
+    @Column(name = "total_area",precision = 10, scale = 2)
+    private BigDecimal totalArea;
+
+    @Column(name = "area_transferred",precision = 10, scale = 2)
+    private BigDecimal areaTransferred;
+
+    @Column(name = "village_name",length = 100)
+    private String VillageName;
+
+    @Column(name = "tehsil_name",length = 100)
+    private String tehsilName;
+
+    @Column(name = "district_name",length = 100)
+    private String districtName;
+
+    @CreationTimestamp
+    @Column(name = "date_of_mutation", nullable = false, updatable = false)
+    private LocalDateTime dateOfMutation;
+
+    @Column(name = "owner_str", nullable = false)
+    private String ownerStr;
+
+     @Column(name = "kast_str", nullable = false)
+    private String kastStr;
 }

@@ -453,4 +453,18 @@ public class ApiController {
 		}
 	}
 
+
+	@PostMapping("/get-khewat-data-by-khewat-id")
+	public ResponseEntity<String> getKhewatdata(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			 System.out.println("JSON: " + jsonData.get("khewatId").get("id").asText());
+			List<Map<String, Object>> khata = jmKhewatDetailService.getKhewatdataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").get("id").asText());
+			return ResponseEntity.ok(Json.serialize(khata));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
 }

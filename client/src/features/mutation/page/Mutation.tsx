@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 
 import { Button } from "@/components/ui/button";
 import ReactSelect from "react-select";
+import BacklogInheritanceMutationForm from "../component/InheritanceMutation";
 
 
 interface ServerData<T> {
@@ -98,6 +99,8 @@ const Mutation = () => {
     const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village
 
     const [openDialog, setOpenDialog] = useState(false); // for backlog mutation entry form
+const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
+// const [openAddDialog, setOpenAddDialog] = useState(false);
 
     const [selectedData, setSelectedData] = useState({
         district: "",
@@ -523,6 +526,30 @@ const Mutation = () => {
                                                                 onSuccess={() => {
                                                                     setTimeout(() => {
                                                                         setOpenDialog(false);
+                                                                        fetchMutationData();
+                                                                    }, 500); // .5 seconds delay (500ms)
+                                                                }}
+                                                            />
+                                                        </DialogContent>
+                                                    </Dialog>
+                                                )}
+
+                                                 {isPatwari && selectedVillage && (
+                                                    <Dialog open={openInheritanceDialog} onOpenChange={setOpenInheritanceDialog}>
+                                                        <DialogTrigger asChild>
+                                                            <Button variant="default">Inheritance Mutation</Button>
+                                                        </DialogTrigger>
+                                                        <DialogContent className="sm:max-w-[90vw] max-h-[90vh] overflow-y-auto">
+                                                            <DialogHeader>
+                                                                <DialogTitle>Inheritance Mutation</DialogTitle>
+                                                            </DialogHeader>
+                                                            <BacklogInheritanceMutationForm
+                                                                districtId={selectedDistrict}
+                                                                tehsilId={selectedTehsils}
+                                                                villageId={selectedVillage}
+                                                                onSuccess={() => {
+                                                                    setTimeout(() => {
+                                                                        setOpenInheritanceDialog(false);
                                                                         fetchMutationData();
                                                                     }, 500); // .5 seconds delay (500ms)
                                                                 }}
