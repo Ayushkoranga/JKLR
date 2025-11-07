@@ -11,6 +11,7 @@ import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 import ReactSelect from "react-select";
 import { Select } from "@radix-ui/react-select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 interface BacklogMutationFormProps {
     districtId: string;
@@ -30,19 +31,7 @@ export default function BacklogInheritanceMutationForm({
         khewatno: string;
         khewatid: string;
     };
-    type Khatas = {
-        khatano: string;
-        khataid: string;
-    };
-    type Khasras = {
-        khasrano: string;
-        khasraid: string;
-    };
-    type SoilTypes = {
-        soilId: string;
-        soilNameE: string;
-        soilNameU: string;
-    };
+
     type MutationTypes = {
         mut_id: number;
         mut_type_e: string;
@@ -55,21 +44,7 @@ export default function BacklogInheritanceMutationForm({
         id: string | number;
         no: string;
     }>({ id: "", no: "" });
-    const [khata, setKhata] = useState<Khatas[]>([]);
-    const [selectedKhata, setSelectedKhata] = useState<{
-        id: string | number;
-        no: string;
-    }>({ id: "", no: "" });
-    const [khasra, setKhasra] = useState<Khasras[]>([]);
-    const [selectedKhasra, setSelectedKhasra] = useState<{
-        id: string | number;
-        no: string;
-    }>({ id: "", no: "" });
-    const [soilType, setSoilType] = useState<SoilTypes[]>([]);
-    const [selectedSoilType, setSelectedSoilType] = useState<{
-        id: string | number;
-        no: string;
-    }>({ id: "", no: "" });
+
     const [mutType, setMutType] = useState<MutationTypes[]>([]);
     const [selectedMutType, setSelectedMutType] = useState<{
         id: string | number;
@@ -118,19 +93,20 @@ export default function BacklogInheritanceMutationForm({
         }
     };
 
-  
+
 
     // Mutation & Soil Type API
     const fetchOptions = async () => {
         try {
-            const soilRes = await axiosPrivate.post("/api/v1/get-soil-type");
+
             const mutRes = await axiosPrivate.post("/api/v1/get-mutation-type");
 
-            if (soilRes?.status === 200)
-                setSoilType(JSON.parse(await d(soilRes.data)));
-            // console.log(JSON.parse(await d(soilRes.data)));
-            if (mutRes?.status === 200) setMutType(JSON.parse(await d(mutRes.data)));
-            // console.log(JSON.parse(await d(mutRes.data)));
+            if (mutRes?.status === 200) {
+                const data = JSON.parse(await d(mutRes.data));
+                const filtered = data.filter((item) => item.mut_id === "M000000119");
+                setMutType(filtered);
+            }
+            console.log(JSON.parse(await d(mutRes.data)));
         } catch (err) {
             console.error("Options fetch failed", err);
         }
@@ -159,32 +135,36 @@ export default function BacklogInheritanceMutationForm({
         ee.preventDefault();
         try {
             const formData = new FormData(ee.currentTarget);
+            formData.append("owner_str", selectedOwners.map(o => o.value).join(","));
+            formData.append("kast_str", selectedCultivators.map(o => o.value).join(","));
+            formData.append("new_owners", owners.toString());
+
+            const ownerString = getOwnerString();
+            formData.append("ownerString", ownerString);
+
             const data = Object.fromEntries(formData.entries());
 
+
+            console.log("data", data)
+
             // Manually add ReactSelect values
-            data["old_khewat_no"] = selectedKhewat.no;
-            data["old_khewat_id"] = selectedKhewat.id.toString();
-            data["old_khata_no"] = selectedKhata.no;
-            data["old_khata_id"] = selectedKhata.id.toString();
-            data["old_khasra_no"] = selectedKhasra.no;
-            data["old_khasra_id"] = selectedKhasra.id.toString();
+            data["khewat_id"] = selectedKhewat.id.toString();
             data["mutation_type"] = selectedMutType.no;
             data["mut_type_id"] = selectedMutType.id.toString();
-            data["soil_type"] = selectedSoilType.no;
-            data["soil_type_id"] = selectedSoilType.id.toString();
+            //  data["owner_str"] = selectedOwners;
 
             // Simulate API call (replace with real fetch/axios call)
             // console.log("Submitted Data:", data);
 
             try {
-                const res = await axiosPrivate.post(
-                    "/api/v1/backlog-mutation-entry",
-                    await e({ mutation: data })
-                );
-                if (res?.status === 200) {
-                    const result = JSON.parse(await d(res.data));
-                    toast.success(result?.message);
-                }
+                // const res = await axiosPrivate.post(
+                //     "/api/v1/backlog-mutation-entry",
+                //     await e({ mutation: data })
+                // );
+                // if (res?.status === 200) {
+                //     const result = JSON.parse(await d(res.data));
+                //     toast.success(result?.message);
+                // }
             } catch (error) {
                 console.error("Upload failed", error);
                 // Check if error is due to status code 429
@@ -197,53 +177,108 @@ export default function BacklogInheritanceMutationForm({
                 }
             }
 
-            onSuccess?.(); // ✅ auto-close dialog
+            // onSuccess?.(); // ✅ auto-close dialog
         } catch (err: any) {
             toast.error("Something went wrong!");
         }
     };
 
-      const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
-      const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string }[]>([]);
-      
-      
+    const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
+    const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string }[]>([]);
 
-    const handleKhewatChange = async () => {
-   
+    const [cultivatorOptions, setCultivatorOptions] = useState<{ label: string; value: string }[]>([]);
+    const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string }[]>([]);
 
-         try {
+
+
+    const handleKhewatChange = async (khewatId: string | number) => {
+
+        try {
             const param = {
                 villageId: villageId,
-                khewatId: selectedKhewat,
+                khewatId: khewatId,
             };
-            const response = await axiosPrivate.post(
-                "/api/v1/get-khewat-data-by-khewat-id",
-                await e(param)
-            );
+
+            console.log(param)
+            const response = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
+
+
+
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
-                 console.log(result);
-               
-                   const parsedOptions = result[0].ownerstr
-    .split(",")
-    .map((item) => item.trim()) // remove extra spaces
-    .filter((item) => item !== "") // remove empty values
-    .map((item) => ({ label: item, value: item }));
+                //   console.log(result);
 
-      // ✅ Set fetched owners as options
-      setOwnerOptions(parsedOptions);
+                const parsedOptions = result[0].owner_str
+                    .split(",")
+                    .map((item) => item.trim()) // remove extra spaces
+                    .filter((item) => item !== "") // remove empty values
+                    .map((item) => ({ label: item, value: item }));
 
-      // ✅ Reset selected owners (so dropdown shows placeholder)
-      setSelectedOwners([]);
-    console.log(parsedOptions)
+                // ✅ Set fetched owners as options
+                setOwnerOptions(parsedOptions);
+
+                // ✅ Reset selected owners (so dropdown shows placeholder)
+                setSelectedOwners([]);
+                //  console.log(parsedOptions)
+            }
+
+            const response2 = await axiosPrivate.post("/api/v1/get-khewat-khata-data-by-khewat-id", await e(param));
+            if (response2?.status === 200) {
+                const result2 = JSON.parse(await d(response2.data));
+                console.log(result2);
+
+                const parsedOptions = result2[0].kast_str
+                    .split(",")
+                    .map((item) => item.trim()) // remove extra spaces
+                    .filter((item) => item !== "") // remove empty values
+                    .map((item) => ({ label: item, value: item }));
+
+                // ✅ Set fetched owners as options
+                setCultivatorOptions(parsedOptions);
+
+                // ✅ Reset selected owners (so dropdown shows placeholder)
+                setSelectedCultivators([]);
+                console.log(parsedOptions)
             }
         } catch (error) {
             console.error("Failed to fetch Tehsil:", error);
         }
-  // You can fetch data, update other state, etc.
-  };
+        // You can fetch data, update other state, etc.
+    };
 
 
+    const [owners, setOwners] = useState([
+        { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
+    ]);
+
+    const addNewOwner = () => {
+        setOwners([
+            ...owners,
+            { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
+        ]);
+    };
+
+    const handleChange = (index, field, value) => {
+        const updatedOwners = [...owners];
+        updatedOwners[index][field] = value;
+        setOwners(updatedOwners);
+    };
+
+    const getOwnerString = () => {
+        return owners
+            .map((o) => {
+                const relationPart =
+                    o.relation === "Others" && o.otherRelation
+                        ? o.otherRelation
+                        : o.relation;
+
+                return `${o.name} ${relationPart}  ${o.parentage} ${o.address} ${o.share}`;
+            })
+            .join(", ");
+    };
+
+
+    const [strTypeSelected, setStrTypeSelected] = useState("Owner_str");
     return (
         <>
             <form
@@ -286,13 +321,84 @@ export default function BacklogInheritanceMutationForm({
                             if (!option) return;
                             // Store both ID and No (label) in the state
                             setSelectedKhewat({ id: option.value, no: option.label });
-                            handleKhewatChange();
-    
+                            handleKhewatChange(option.value);
+
                         }}
                         placeholder="Select Khewat Number"
                         className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
                         classNamePrefix="react-select"
                         menuPlacement="auto"
+                    />
+                </div>
+
+                <div className="p-4 space-y-4">
+                    <h3 className="text-lg font-semibold">Append new owner string to:</h3>
+                    <RadioGroup
+                        value={strTypeSelected}
+                        onValueChange={setStrTypeSelected}
+                        className="flex flex-row items-center space-x-6"
+                    >
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Owner_str" id="Owner_str" />
+                            <Label htmlFor="Owner_str">Owner_str</Label>
+                        </div>
+
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Kast_str" id="Kast_str" />
+                            <Label htmlFor="Kast_str">Kast_str</Label>
+                        </div>
+                    </RadioGroup>
+                </div>
+
+                {/* Owner */}
+                {strTypeSelected=="Owner_str" &&
+                <div>
+                    <Label>Owner Name</Label>
+                    {/* <Input name="owner_name" className="mt-1 w-full" />*/}
+                    {/* Multi-select dropdown */}
+                    <ReactSelect
+                        options={ownerOptions}        // available owners
+                        value={selectedOwners}        // only user-chosen owners
+                        onChange={setSelectedOwners}  // update selection
+                        placeholder="Select owners..."
+                        className="mt-2"
+                        classNamePrefix="react-select"
+                    />
+                </div>
+}
+
+                {/* Cultivator */}
+                  {strTypeSelected=="Kast_str" &&
+                <div>
+                    <Label>Cultivator Name</Label>
+                    {/* <Input name="owner_name" className="mt-1 w-full" />*/}
+                    {/* Multi-select dropdown */}
+                    <ReactSelect
+                        options={cultivatorOptions}        // available owners
+                        value={selectedCultivators}        // only user-chosen owners
+                        onChange={setSelectedCultivators}  // update selection
+                        placeholder="Select cultivators..."
+                        className="mt-2"
+                        classNamePrefix="react-select"
+                    />
+                </div>
+
+                  }
+
+                {/* Mutation Number */}
+                <div>
+                    <Label>Mutation Number</Label>
+                    <Input name="mutation_number" required className="mt-1 w-full" />
+                </div>
+
+                {/* Mutation Date */}
+                <div>
+                    <Label>Mutation Date</Label>
+                    <Input
+                        type="date"
+                        name="mutation_date"
+                        required
+                        className="mt-1 w-full"
                     />
                 </div>
 
@@ -323,91 +429,128 @@ export default function BacklogInheritanceMutationForm({
                         menuPlacement="auto"
                     />
                 </div>
-
+                {/* Add New Owner */}
                 <div>
-                    <Label>Mutation Number</Label>
-                    <Input name="mutation_number" required className="mt-1 w-full" />
-                </div>
+                    <h2 className="text-2xl font-semibold text-gray-800 mb-6 border-b pb-2">
+                        🧾 New Owners
+                    </h2>
 
-                {/* Mutation Date */}
-                <div>
-                    <Label>Mutation Date</Label>
-                    <Input
-                        type="date"
-                        name="mutation_date"
-                        required
-                        className="mt-1 w-full"
-                    />
-                </div>
+                    {owners.map((owner, index) => (
+                        <div
+                            key={index}
+                            className="border border-gray-200 rounded-xl p-5 mb-6 bg-gray-50 hover:bg-gray-100 transition"
+                        >
+                            <h3 className="text-lg font-medium text-blue-700 mb-4">
+                                Owner {index + 1}
+                            </h3>
 
-                {/* Owner */}
-                <div>
-                    <Label>Owner Name (Cultivator)</Label>
-                    {/* <Input name="owner_name" className="mt-1 w-full" />*/}
-                       {/* Multi-select dropdown */}
-                       <ReactSelect
-  isMulti
-  options={ownerOptions}        // available owners
-  value={selectedOwners}        // only user-chosen owners
-  onChange={setSelectedOwners}  // update selection
-  placeholder="Select owners..."
-  className="mt-2"
-  classNamePrefix="react-select"
-/>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-600 mb-1">
+                                        New Owner Name:
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name={`new_owners[${index}][name]`}
+                                        value={owner.name}
+                                        onChange={(e) => handleChange(index, "name", e.target.value)}
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                                        required
+                                    />
+                                </div>
 
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-600 mb-1">
+                                        Relation (S/o, D/o, W/o, Others):
+                                    </label>
+                                    <select
+                                        name={`new_owners[${index}][relation]`}
+                                        value={owner.relation}
+                                        onChange={(e) => handleChange(index, "relation", e.target.value)}
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                                        required
+                                    >
+                                        <option value="S/o">S/o</option>
+                                        <option value="D/o">D/o</option>
+                                        <option value="W/o">W/o</option>
+                                        <option value="Others">Others</option>
+                                    </select>
+                                </div>
 
-                </div>
+                                {owner.relation === "Others" && (
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-600 mb-1">
+                                            Specify Relation:
+                                        </label>
+                                        <input
+                                            type="text"
+                                            name={`new_owners[${index}][other_relation]`}
+                                            placeholder="Enter relation"
+                                            value={owner.otherRelation}
+                                            onChange={(e) =>
+                                                handleChange(index, "otherRelation", e.target.value)
+                                            }
+                                            className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                                        />
+                                    </div>
+                                )}
 
-                {/* Area */}
-                <div>
-                    <Label>Area Kanal</Label>
-                    <Input
-                        type="number"
-                        step="0.01"
-                        name="area_kanal"
-                        className="mt-1 w-full"
-                    />
-                </div>
-                <div>
-                    <Label>Area Marla</Label>
-                    <Input
-                        type="number"
-                        step="0.01"
-                        name="area_marla"
-                        className="mt-1 w-full"
-                    />
-                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-600 mb-1">
+                                        Parentage:
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name={`new_owners[${index}][parentage]`}
+                                        value={owner.parentage}
+                                        onChange={(e) => handleChange(index, "parentage", e.target.value)}
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                                        required
+                                    />
+                                </div>
 
-                {/* Soil Type */}
-                <div>
-                    <Label>Qism Zameen (Soil Type)</Label>
-                    <ReactSelect
-                        options={soilType.map((sl) => ({
-                            value: sl.soilId, // ID
-                            label: `${sl.soilNameE} / ${sl.soilNameU}`, // Soil Type Name
-                        }))}
-                        value={
-                            selectedSoilType.id
-                                ? {
-                                    value: selectedSoilType.id,
-                                    label: `${selectedSoilType.no}`,
-                                }
-                                : null
-                        }
-                        onChange={(option) => {
-                            if (!option) return;
-                            // Store both ID and No (label) in the state
-                            setSelectedSoilType({ id: option.value, no: option.label });
-                        }}
-                        placeholder="Select Qism Zameen (Soil Type)"
-                        className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-                        classNamePrefix="react-select"
-                        menuPlacement="auto"
-                    />
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-600 mb-1">
+                                        Address:
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name={`new_owners[${index}][address]`}
+                                        value={owner.address}
+                                        onChange={(e) => handleChange(index, "address", e.target.value)}
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                                        required
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-600 mb-1">
+                                        Share (e.g., 1/1, 1/2):
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name={`new_owners[${index}][share]`}
+                                        value={owner.share}
+                                        onChange={(e) => handleChange(index, "share", e.target.value)}
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                                        required
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+
+                    <button
+                        type="button"
+                        onClick={addNewOwner}
+                        className="bg-blue-600 text-white px-5 py-2 rounded-xl shadow hover:bg-blue-700 transition"
+                    >
+                        ➕ Add New Owner
+                    </button>
                 </div>
 
                 {/* Patwari */}
-                <div>
+                {/* <div>
                     <Label>Patwari Name</Label>
                     <Input
                         name="patwari_name"
@@ -415,7 +558,7 @@ export default function BacklogInheritanceMutationForm({
                         required
                         className="mt-1 w-full"
                     />
-                </div>
+                </div> */}
 
                 {/* Remarks */}
                 <div className="col-span-1 md:col-span-2">

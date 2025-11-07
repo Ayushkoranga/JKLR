@@ -30,4 +30,10 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
                     nativeQuery = true)
     boolean checkKhataInVillage(BigDecimal villageId, String KhataNo);
 
+      @Query(value = """
+                   select COALESCE(string_agg(DISTINCT kast_str::text, ', '), '') AS kast_str from jm_khewat_khata where khewat_id=:khewatId
+                    """,
+                    nativeQuery = true)
+    List<Map<String, Object>> getKhewatKhatadataByKhewatId(Long villageId, String khewatId);
+
 }

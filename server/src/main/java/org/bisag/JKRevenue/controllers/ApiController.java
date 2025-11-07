@@ -458,8 +458,35 @@ public class ApiController {
 	public ResponseEntity<String> getKhewatdata(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			 System.out.println("JSON: " + jsonData.get("khewatId").get("id").asText());
-			List<Map<String, Object>> khata = jmKhewatDetailService.getKhewatdataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").get("id").asText());
+			 System.out.println("JSON: " + jsonData.get("khewatId").asText());
+			List<Map<String, Object>> data = jmKhewatDetailService.getKhewatdataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/get-khewat-khata-data-by-khewat-id")
+	public ResponseEntity<String> getKhewatKhatadata(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			 System.out.println("JSON: " + jsonData.get("khewatId").asText());
+			List<Map<String, Object>> khata = jmKhewatKhataService.getKhewatKhatadataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
+			return ResponseEntity.ok(Json.serialize(khata));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	
+	@PostMapping("/get-khata-data-by-khata-id")
+	public ResponseEntity<String> getKhatadataByKhataId(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			 System.out.println("JSON: " + jsonData.get("khewatId").asText());
+			List<Map<String, Object>> khata = jmKhewatKhataService.getKhatadataByKhataId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
 			ex.printStackTrace();

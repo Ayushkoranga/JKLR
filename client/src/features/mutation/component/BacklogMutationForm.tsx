@@ -220,6 +220,89 @@ export default function BacklogMutationForm({
         }
     };
 
+
+    
+        const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
+        const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string }[]>([]);
+    
+        const [cultivatorOptions, setCultivatorOptions] = useState<{ label: string; value: string }[]>([]);
+        const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string }[]>([]);
+    
+    
+    
+        const handleKhewatChange = async (khewatId: string | number) => {
+    
+            try {
+                const param = {
+                    villageId: villageId,
+                    khewatId: khewatId,
+                };
+    
+                console.log(param)
+                const response = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
+    
+    
+    
+                if (response?.status === 200) {
+                    const result = JSON.parse(await d(response.data));
+                    //   console.log(result);
+    
+                    const parsedOptions = result[0].ownerstr
+                        .split(",")
+                        .map((item) => item.trim()) // remove extra spaces
+                        .filter((item) => item !== "") // remove empty values
+                        .map((item) => ({ label: item, value: item }));
+    
+                    // ✅ Set fetched owners as options
+                    setOwnerOptions(parsedOptions);
+    
+                    // ✅ Reset selected owners (so dropdown shows placeholder)
+                    setSelectedOwners([]);
+                    //  console.log(parsedOptions)
+                }
+    
+                const response2 = await axiosPrivate.post("/api/v1/get-khewat-khata-data-by-khewat-id", await e(param));
+                if (response2?.status === 200) {
+                    const result2 = JSON.parse(await d(response2.data));
+                    console.log(result2);
+    
+                    const parsedOptions = result2[0].kast_str
+                        .split(",")
+                        .map((item) => item.trim()) // remove extra spaces
+                        .filter((item) => item !== "") // remove empty values
+                        .map((item) => ({ label: item, value: item }));
+    
+                    // ✅ Set fetched owners as options
+                    setCultivatorOptions(parsedOptions);
+    
+                    // ✅ Reset selected owners (so dropdown shows placeholder)
+                    setSelectedCultivators([]);
+                    console.log(parsedOptions)
+                }
+            } catch (error) {
+                console.error("Failed to fetch Tehsil:", error);
+            }
+            // You can fetch data, update other state, etc.
+        };
+    
+    
+        const [owners, setOwners] = useState([
+            { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
+        ]);
+    
+        const addNewOwner = () => {
+            setOwners([
+                ...owners,
+                { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
+            ]);
+        };
+    
+        const handleChange = (index, field, value) => {
+            const updatedOwners = [...owners];
+            // updatedOwners[index][field] = value;
+            // setOwners(updatedOwners);
+        };
+
     return (
         <>
             <form
@@ -303,10 +386,6 @@ export default function BacklogMutationForm({
                     />
                 </div>
 
-                <div>
-                    <Label>New Khata Number</Label>
-                    <Input name="new_khata_no" required className="mt-1 w-full" placeholder="Enter new khata" />
-                </div>
 
                 {/* Khasra */}
                 <div>
@@ -336,7 +415,48 @@ export default function BacklogMutationForm({
                     />
                 </div>
 
-                {/* New Khasra */}
+                  {/* Owner */}
+                {/* <div>
+                    <Label>Owner Name (Cultivator)</Label>
+                    <Input name="owner_name" className="mt-1 w-full" />
+                </div> */}
+
+              <div>
+                    <Label>Owner Name</Label>
+                    {/* <Input name="owner_name" className="mt-1 w-full" />*/}
+                    {/* Multi-select dropdown */}
+                    <ReactSelect
+                        isMulti
+                        options={ownerOptions}        // available owners
+                        value={selectedOwners}        // only user-chosen owners
+                        onChange={setSelectedOwners}  // update selection
+                        placeholder="Select owners..."
+                        className="mt-2"
+                        classNamePrefix="react-select"
+                    />
+                </div>
+
+                  {/* Cultivator */}
+                {/* <div>
+                    <Label>Cultivator Name</Label>
+                  
+                    <ReactSelect
+                        isMulti
+                        options={cultivatorOptions}        // available owners
+                        value={selectedCultivators}        // only user-chosen owners
+                        onChange={setSelectedCultivators}  // update selection
+                        placeholder="Select cultivators..."
+                        className="mt-2"
+                        classNamePrefix="react-select"
+                    />
+                </div> */}
+                
+                <div>
+                    <Label>New Khata Number</Label>
+                    <Input name="new_khata_no" required className="mt-1 w-full" placeholder="Enter new khata" />
+                </div>
+
+                   {/* New Khasra */}
                 <div>
                     <Label>New Khasra Number</Label>
                     <Input
@@ -346,7 +466,8 @@ export default function BacklogMutationForm({
                     />
                 </div>
 
-                {/* Mutation Type */}
+
+                    {/* Mutation Type */}
                 <div>
                     <Label>Mutation Type</Label>
                     <ReactSelect
@@ -390,11 +511,7 @@ export default function BacklogMutationForm({
                     />
                 </div>
 
-                {/* Owner */}
-                <div>
-                    <Label>Owner Name (Cultivator)</Label>
-                    <Input name="owner_name" className="mt-1 w-full" />
-                </div>
+              
 
                 {/* Area */}
                 <div>
