@@ -157,12 +157,15 @@ public class JmKhewatDetailService {
            String newOwner=khKhataNode.path("newOwnerString").asText();
            String egKastStr=modified.get(0).get("owner_str").toString()+","+newOwner;
            
-           System.out.println("owegKastStr  "+egKastStr);
+         //  System.out.println("owegKastStr  "+egKastStr);
            khewatData.setOwnerStr(egKastStr);
-           // jmKhewatDetailRepository.save(khewatData);
+
+           String remark="Original Owner: " +khKhataNode.path("owner_str").asText()+"  Inherited To: "+newOwner+"  Mutation Date: "+khKhataNode.path("mutation_date").asText();
+           khewatData.setKhewatRemark(remark);
+            jmKhewatDetailRepository.save(khewatData);
 
             khKhataMap.put("statusCode", "1");
-           // khKhataMap.put("newKhKhataId", jmKhewatKhata.getKhKhataId());
+            khKhataMap.put("khewat_id", khewatData.getKhewatId());
             khKhataMap.put("message", "Khata Created Successfully!");
 
         } catch (Exception ex) {

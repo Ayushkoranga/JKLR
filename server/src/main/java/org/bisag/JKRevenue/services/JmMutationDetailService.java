@@ -2,13 +2,16 @@ package org.bisag.JKRevenue.services;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.bisag.JKRevenue.DTO.BacklogMutationDto;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.MutationStatus;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
+import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
@@ -135,6 +138,37 @@ public class JmMutationDetailService {
             e.printStackTrace();
         }
         return response;
+    }
+
+    
+    public Map<String, String> getMutationByKhasra(JsonNode json,String khasraId) {
+        Map<String, String> khKhataMap = new HashMap<>();
+
+        try {
+           
+            JsonNode khasraNode = json.path("mutation");
+
+           List<JmMutationDetail> jmMutData= jmMutationDetailRepository.findByKhasraId(khasraId);
+         //  System.out.println("jmKhata  "+jmKhata.getKastStr());
+        
+         List<JmMutationDetail> newMut=new ArrayList<>();
+          for(JmMutationDetail jmMut:jmMutData){
+            jmMut.setMutType(khasraNode.path("mut_type_id").asText());
+            jmMut.setMutNo(khasraNode.path("mutation_number").asText());
+            newMut.add(jmMut);
+          }
+
+        //  System.out.println("newMut  "+newMut);
+            jmMutationDetailRepository.saveAll(newMut);
+            khKhataMap.put("statusCode", "1");
+            khKhataMap.put("message", "Khata Created Successfully!");
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error saving khewat khata: " + ex.getMessage(), ex);
+        }
+
+        return khKhataMap;
     }
 
 }

@@ -240,9 +240,11 @@ List<Map<String, Object>> modified = new ArrayList<>();
            String newOwner=khKhataNode.path("newOwnerString").asText();
            String egKastStr=modified.get(0).get("kast_str").toString()+","+newOwner;
            
-           System.out.println("egKastStr  "+egKastStr);
+         //  System.out.println("egKastStr  "+egKastStr);
            jmKhata.setKastStr(egKastStr);
-           // jmKhewatKhataRepository.save(jmKhata);
+           String remark="Original Owner: " +khKhataNode.path("owner_str").asText()+"  Inherited To: "+newOwner+"  Mutation Date: "+khKhataNode.path("mutation_date").asText();
+           jmKhata.setKhataRemarks(remark);
+           jmKhewatKhataRepository.save(jmKhata);
 
             khKhataMap.put("statusCode", "1");
            // khKhataMap.put("newKhKhataId", jmKhewatKhata.getKhKhataId());

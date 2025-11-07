@@ -349,15 +349,19 @@ public class ApiController {
 					return ResponseEntity.badRequest()
 							.body(Json.serialize("Something went wrong while creating new khewat khata!"));
 				}
-
-				String  khewatId=khewatRes.get("khewat_id");
-				List<Map<String, Object>> khasraData= jmKhasraDetailService.getDataByKhewatId(khewatId);
-
-				for(Map<String, Object> kh:khasraData){
-			System.out.println("khasra_idddddd: " + kh.get("khasra_id"));
-		}
-
+				
 			}
+
+			String  khewatId=json.path("mutation").path("khewat_id").asText();
+				List<Map<String, Object>> khasraData= jmKhasraDetailService.getDataByKhewatId(khewatId);
+				for(Map<String, Object> kh:khasraData){
+
+			var mutRes= jmMutationDetailService.getMutationByKhasra(json,kh.get("khasra_id").toString());
+			if (!"1".equals(mutRes.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while creating new khewat khata!"));
+			}
+		        }
 			
 
 			// String khKhataId = khataRes.get("newKhKhataId");

@@ -118,7 +118,7 @@ export default function BacklogInheritanceMutationForm({
             // formData.append("kast_str", selectedCultivators.map(o => o.value).join(","));
             formData.append("kast_str", selectedCultivators?.label || "");
             formData.append("khata_id", selectedCultivators?.value || "");
-            formData.append("new_owners", owners.toString());
+          //  formData.append("new_owners", owners.toString());
 
              const ownerString = getOwnerString();
              formData.append("newOwnerString", ownerString);
@@ -554,10 +554,10 @@ export default function BacklogInheritanceMutationForm({
                 </div> */}
 
                 {/* Remarks */}
-                <div className="col-span-1 md:col-span-2">
+                {/* <div className="col-span-1 md:col-span-2">
                     <Label>Remarks (Column 12)</Label>
                     <Textarea name="remarks" className="mt-1 w-full" />
-                </div>
+                </div> */}
 
                 <div className="col-span-1 md:col-span-2 flex justify-center">
                     <Button type="submit" className="w-full sm:w-auto">
