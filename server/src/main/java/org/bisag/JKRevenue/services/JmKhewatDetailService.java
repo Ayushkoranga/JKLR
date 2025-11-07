@@ -1,11 +1,14 @@
 package org.bisag.JKRevenue.services;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
+import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
@@ -14,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
@@ -64,10 +68,10 @@ public class JmKhewatDetailService {
 
                         List<Map<String, Object>> modified = new ArrayList<>();
 
-                          List<Map<String, Object>> map = objectMapper.convertValue(khataDtls,
-                    new TypeReference<List<Map<String, Object>>>() {
-                    });
-            modified = processTransliteration(map, convertTo, transrev);
+                    //       List<Map<String, Object>> map = objectMapper.convertValue(khataDtls,
+                    // new TypeReference<List<Map<String, Object>>>() {
+                    // });
+            modified = processTransliteration(khataDtls, convertTo, transrev);
             return modified;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -126,6 +130,49 @@ public class JmKhewatDetailService {
             return text; // fallback to original if anything fails
         }
     }
+
+   
+
+     public Map<String, String> updateKhewat(JsonNode json, User user) {
+        Map<String, String> khKhataMap = new HashMap<>();
+
+        try {
+            String convertTo = "ur_in";
+            boolean transrev = true;
+            List<Map<String,Object>> data=new ArrayList<>();
+            Map<String,Object> data2=new HashMap<>();
+
+            JsonNode khKhataNode = json.path("mutation");
+
+            JmKhewatDetail khewatData= findByKhewatId(khKhataNode.path("khewat_id").asText());
+            //  System.out.println("jmKhata  "+jmKhata.getKastStr());
+        
+          
+           data2.put("owner_str", khewatData.getOwnerStr());
+           data.add(data2);
+
+          List<Map<String,Object>> modified = processTransliteration(data, convertTo, transrev);
+
+           System.out.println(modified.get(0).get("owner_str"));
+           String newOwner=khKhataNode.path("newOwnerString").asText();
+           String egKastStr=modified.get(0).get("owner_str").toString()+","+newOwner;
+           
+           System.out.println("owegKastStr  "+egKastStr);
+           khewatData.setOwnerStr(egKastStr);
+           // jmKhewatDetailRepository.save(khewatData);
+
+            khKhataMap.put("statusCode", "1");
+           // khKhataMap.put("newKhKhataId", jmKhewatKhata.getKhKhataId());
+            khKhataMap.put("message", "Khata Created Successfully!");
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error saving khewat khata: " + ex.getMessage(), ex);
+        }
+
+        return khKhataMap;
+    }
+
 
 
 

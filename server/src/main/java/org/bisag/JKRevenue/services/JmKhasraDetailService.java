@@ -674,4 +674,15 @@ public class JmKhasraDetailService {
         return khasraMap;
     }
 
+   
+    public List<Map<String, Object>> getDataByKhewatId(String khewatId) {
+        try {
+            List<Map<String, Object>> khasraDtls = jmKhasraDetailRepository.getDataByKhewatId(khewatId);
+            return khasraDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khasra");
+        }
+    }
+
 }

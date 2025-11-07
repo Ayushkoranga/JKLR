@@ -234,4 +234,9 @@ nativeQuery = true)
                 """,nativeQuery = true)
         boolean checkKhasraInVillage(BigDecimal villageId, String khasraNo);
 
+        @Query(value="""
+                SELECT khasra_id FROM jm_khasra_detail WHERE khewat_id =:khewatId
+                """,nativeQuery = true)
+        List<Map<String, Object>> getDataByKhewatId(String khewatId);
+
 }
