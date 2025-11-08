@@ -12,7 +12,7 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
 
     @Query(value = """
                 SELECT
-                    bkmut.mutation_id,
+                    bkmut.id,
                     bkmut.district_id,
                     jkd.dist_name_e,
                     bkmut.tehsil_id,
@@ -40,9 +40,9 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
                 WHERE bkmut.village_id IN (:villId)
                   AND (
                       :searchText IS NULL OR :searchText = '' OR
-                      LOWER(CAST(bkmut.mutation_id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
+                      LOWER(CAST(id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
                   )
-                ORDER BY bkmut.mutation_id DESC
+                ORDER BY id DESC
             """, nativeQuery = true)
     Page<BacklogMutationDto> findAllBacklogMutation(
             @Param("searchText") String searchText,

@@ -2,9 +2,11 @@ package org.bisag.JKRevenue.services;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.MutationStatus;
@@ -14,13 +16,22 @@ import org.bisag.JKRevenue.models.mutation.BacklogMutation;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
+import org.bisag.JKRevenue.utils.TransliterationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class JmKhewatKhataService {
+
+    @Autowired
+    ObjectMapper objectMapper;
+
+    @Autowired
+    TransliterationUtil transliterationUtil;
 
     @Autowired
     JmKhewatKhataRepository khewatKhataRepository;
@@ -82,6 +93,166 @@ public class JmKhewatKhataService {
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("newKhKhataId", jmKhewatKhata.getKhKhataId());
+            khKhataMap.put("message", "Khata Created Successfully!");
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error saving khewat khata: " + ex.getMessage(), ex);
+        }
+
+        return khKhataMap;
+    }
+
+    public List<Map<String, Object>> getKhewatKhatadataByKhewatId(Long villageId, String khewatId) {
+        try {
+            // System.out.println("lang : " + lang);
+            String convertTo = "ur_in";
+            boolean transrev = true;
+            List<Map<String, Object>> khataDtls = jmKhewatKhataRepository.getKhewatKhatadataByKhewatId(villageId,
+                    khewatId);
+
+            ObjectMapper mapper = new ObjectMapper();
+
+            String kastJsonString = (String) khataDtls.get(0).get("kastjson");
+
+            List<Map<String, Object>> kastList2 = mapper.readValue(
+                    kastJsonString,
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
+
+
+            List<Map<String, Object>> modified = new ArrayList<>();
+
+            List<Map<String, Object>> map = objectMapper.convertValue(kastList2,
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
+            modified = processTransliteration(map, convertTo, transrev);
+
+
+            return modified;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khata");
+        }
+    }
+
+    private List<Map<String, Object>> processTransliteration(List<Map<String, Object>> rows, String convertTo,
+            boolean transrev) {
+
+        return rows.stream()
+                .map(row -> {
+                    Map<String, Object> map = objectMapper.convertValue(row, new TypeReference<Map<String, Object>>() {
+                    });
+
+                    String owner = map.get("owner_str") == null ? "" : map.get("owner_str").toString();
+                    String cultivator = map.get("kast_str") == null ? "" : map.get("kast_str").toString();
+                    String hisOwner = map.get("history_owner_str") == null ? ""
+                            : map.get("history_owner_str").toString();
+                    String hisCultivator = map.get("history_kast_str") == null ? ""
+                            : map.get("history_kast_str").toString();
+                    String patti = map.get("taraf_patti_nm") == null ? ""
+                            : map.get("taraf_patti_nm").toString();
+
+                    // Transliterate each field safely
+                    map.put("owner_str", getSafeTransliteration(owner, convertTo, transrev));
+                    map.put("kast_str", getSafeTransliteration(cultivator, convertTo, transrev));
+                    map.put("history_owner_str", getSafeTransliteration(hisOwner, convertTo, transrev));
+                    map.put("history_kast_str", getSafeTransliteration(hisCultivator, convertTo, transrev));
+                    map.put("taraf_patti_nm", getSafeTransliteration(patti, convertTo, transrev));
+
+                    return map;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private String getSafeTransliteration(String text, String lang, boolean transrev) {
+        if (text == null || text.isBlank()) {
+            return text;
+        }
+        try {
+            Map<String, Object> result = transliterationUtil.transliterationText(text, lang, transrev);
+            String afterData = result.get("afterData") == null ? text : result.get("afterData").toString();
+
+            // If API response is quoted JSON string, unquote it safely
+            if (afterData.startsWith("\"") && afterData.endsWith("\"")) {
+                return new ObjectMapper().readValue(afterData, String.class);
+            }
+
+            return afterData;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return text; // fallback to original if anything fails
+        }
+    }
+
+    public List<Map<String, Object>> getKhataByKhataId(Long villageId, String khataId) {
+        try {
+            // System.out.println("lang : " + lang);
+            String convertTo = "ur_in";
+            boolean transrev = true;
+            List<Map<String, Object>> khataDtls = jmKhewatKhataRepository.getKhataByKhataId(villageId,
+                    khataId);
+
+            ObjectMapper mapper = new ObjectMapper();
+
+            String kastJsonString = (String) khataDtls.get(0).get("kastjson");
+            // System.out.println("khataDtls "+kastJsonString);
+
+            List<Map<String, Object>> kastList2 = mapper.readValue(
+                    kastJsonString,
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
+
+            // System.out.println("kastList2 "+kastList2);
+
+            List<Map<String, Object>> modified = new ArrayList<>();
+
+            // for(Map<String, Object> khData : kastList2){
+            List<Map<String, Object>> map = objectMapper.convertValue(kastList2,
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
+            modified = processTransliteration(map, convertTo, transrev);
+
+            return modified;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khata");
+        }
+    }
+
+    public Map<String, String> updateKhata(JsonNode json, User user) {
+        Map<String, String> khKhataMap = new HashMap<>();
+
+        try {
+            String convertTo = "ur_in";
+            boolean transrev = true;
+            List<Map<String, Object>> data = new ArrayList<>();
+            Map<String, Object> data2 = new HashMap<>();
+
+            JsonNode khKhataNode = json.path("mutation");
+
+            JmKhewatKhata jmKhata = findByKhKhataId(khKhataNode.path("khata_id").asText());
+            // System.out.println("jmKhata "+jmKhata.getKastStr());
+
+            data2.put("kast_str", jmKhata.getKastStr());
+            data.add(data2);
+
+            List<Map<String, Object>> modified = processTransliteration(data, convertTo, transrev);
+
+            System.out.println(modified.get(0).get("kast_str"));
+            String newOwner = khKhataNode.path("newOwnerString").asText();
+            String egKastStr = modified.get(0).get("kast_str").toString() + ", " + newOwner;
+
+            // System.out.println("egKastStr "+egKastStr);
+            jmKhata.setKastStr(egKastStr);
+            String remark = "Original Owner: " + khKhataNode.path("kast_str").asText() + "  Inherited To: " + newOwner
+                    + "  Mutation Date: " + khKhataNode.path("mutation_date").asText();
+            jmKhata.setKhataRemarks(remark);
+            jmKhewatKhataRepository.save(jmKhata);
+
+            khKhataMap.put("statusCode", "1");
+            // khKhataMap.put("newKhKhataId", jmKhewatKhata.getKhKhataId());
             khKhataMap.put("message", "Khata Created Successfully!");
 
         } catch (Exception ex) {

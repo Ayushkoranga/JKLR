@@ -593,10 +593,8 @@ public class JmKhasraDetailService {
 
             Map<String, Object> jamabandi = new HashMap<>();
             Map<String, Object> khasra = jmKhasraDetailRepository.getDataByKhasraId(khasraId);
-            List<Map<String, Object>> khewat = jmKhewatDetailRepository
-                    .getDataByKhewatId(khasra.get("khewat_id").toString());
-            List<Map<String, Object>> khata = jmKhewatKhataRepository
-                    .getDataByKhKhataId(khasra.get("kh_khata_id").toString());
+            List<Map<String, Object>> khewat = jmKhewatDetailRepository.getDataByKhewatId(khasra.get("khewat_id").toString());
+            List<Map<String, Object>> khata = jmKhewatKhataRepository.getDataByKhKhataId(khasra.get("kh_khata_id").toString());
             List<JamabandiHistoryDto> clarification = jamabandiHistoryRepository.getClarificationByKhasraId(khasraId);
             List<Map<String, Object>> mutDetail = mutationDetailRepository.getDataByKhasraId(khasraId);
 
@@ -674,6 +672,17 @@ public class JmKhasraDetailService {
         }
 
         return khasraMap;
+    }
+
+   
+    public List<Map<String, Object>> getDataByKhewatId(String khewatId) {
+        try {
+            List<Map<String, Object>> khasraDtls = jmKhasraDetailRepository.getDataByKhewatId(khewatId);
+            return khasraDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khasra");
+        }
     }
 
 }

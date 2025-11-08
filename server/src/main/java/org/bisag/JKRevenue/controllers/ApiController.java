@@ -325,6 +325,58 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/inheritance-mutation-entry")
+	//@RateLimited(key = "forms", perUser = true, perIp = true)
+	public ResponseEntity<String> inheritanceMutationEntry(@RequestBody String req, Principal p) throws Exception {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			//System.out.println("JSON: " + json);
+            
+			String  cultOrOwn= json.path("mutation").path("cultOrOwn").asText();
+			boolean isCultivator=cultOrOwn.equals("Owner_str") ? false :true;
+			if(isCultivator){
+				var khataRes = jmKhewatKhataService.updateKhata(json, user);
+			if (!"1".equals(khataRes.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while creating new khewat khata!"));
+			}
+			}else{
+
+				var khewatRes = jmKhewatDetailService.updateKhewat(json, user);
+				if (!"1".equals(khewatRes.get("statusCode"))) {
+					return ResponseEntity.badRequest()
+							.body(Json.serialize("Something went wrong while creating new khewat khata!"));
+				}
+				
+			}
+
+			String  khewatId=json.path("mutation").path("khewat_id").asText();
+				List<Map<String, Object>> khasraData= jmKhasraDetailService.getDataByKhewatId(khewatId);
+				for(Map<String, Object> kh:khasraData){
+
+			var mutRes= jmMutationDetailService.getMutationByKhasra(json,kh.get("khasra_id").toString());
+			if (!"1".equals(mutRes.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while creating new khewat khata!"));
+			}
+		        }
+			
+
+			var backlogMutationInsertion = jmMutationDetailService.insertInheritanceMutation(json, user);
+			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
+			}
+
+			return ResponseEntity.ok(Json.serialize(null));
+		} catch (
+
+		Exception ex) {
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
 	@PostMapping("/get-backlog-mutation")
 	public ResponseEntity<String> getBacklogMutation(@RequestBody String req, Principal p) throws Exception {
 		try {
@@ -458,8 +510,35 @@ public class ApiController {
 	public ResponseEntity<String> getKhewatdata(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			 System.out.println("JSON: " + jsonData.get("khewatId").get("id").asText());
-			List<Map<String, Object>> khata = jmKhewatDetailService.getKhewatdataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").get("id").asText());
+			 System.out.println("JSON: " + jsonData.get("khewatId").asText());
+			List<Map<String, Object>> data = jmKhewatDetailService.getKhewatdataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/get-khewat-khata-data-by-khewat-id")
+	public ResponseEntity<String> getKhewatKhatadata(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			 System.out.println("JSON: " + jsonData.get("khewatId").asText());
+			List<Map<String, Object>> khata = jmKhewatKhataService.getKhewatKhatadataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
+			return ResponseEntity.ok(Json.serialize(khata));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	
+	@PostMapping("/get-khata-by-khata-id")
+	public ResponseEntity<String> getKhataByKhataId(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			 System.out.println("JSON: " + jsonData.get("khataId").asText());
+			List<Map<String, Object>> khata = jmKhewatKhataService.getKhataByKhataId(jsonData.get("villageId").asLong(), jsonData.get("khataId").asText());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
 			ex.printStackTrace();

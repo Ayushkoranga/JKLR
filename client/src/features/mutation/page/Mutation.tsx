@@ -474,31 +474,7 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
                                                     menuPlacement="auto"
                                                 />
 
-                                                {/* Add Mutation button + dialog */}
-                                                {isPatwari && selectedVillage && (
-                                                    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-                                                        <DialogTrigger asChild>
-                                                            <Button variant="default">Add Mutation</Button>
-                                                        </DialogTrigger>
-                                                        <DialogContent className="sm:max-w-[90vw] max-h-[90vh] overflow-y-auto">
-                                                            <DialogHeader>
-                                                                <DialogTitle>Add Mutation</DialogTitle>
-                                                            </DialogHeader>
-                                                            <BacklogMutationForm
-                                                                districtId={selectedDistrict}
-                                                                tehsilId={selectedTehsils}
-                                                                villageId={selectedVillage}
-                                                                onSuccess={() => {
-                                                                    setTimeout(() => {
-                                                                        setOpenDialog(false);
-                                                                        fetchMutationData();
-                                                                    }, 500); // .5 seconds delay (500ms)
-                                                                }}
-                                                            />
-                                                        </DialogContent>
-                                                    </Dialog>
-                                                )}
-
+                                              
                                                  {isPatwari && selectedVillage && (
                                                     <Dialog open={openInheritanceDialog} onOpenChange={setOpenInheritanceDialog}>
                                                         <DialogTrigger asChild>
@@ -522,6 +498,32 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
                                                         </DialogContent>
                                                     </Dialog>
                                                 )}
+
+                                                  {/* Add Mutation button + dialog */}
+                                                {isPatwari && selectedVillage && (
+                                                    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+                                                        <DialogTrigger asChild>
+                                                            <Button variant="default">Transactional Mutation</Button>
+                                                        </DialogTrigger>
+                                                        <DialogContent className="sm:max-w-[90vw] max-h-[90vh] overflow-y-auto">
+                                                            <DialogHeader>
+                                                                <DialogTitle>Transactional Mutation</DialogTitle>
+                                                            </DialogHeader>
+                                                            <BacklogMutationForm
+                                                                districtId={selectedDistrict}
+                                                                tehsilId={selectedTehsils}
+                                                                villageId={selectedVillage}
+                                                                onSuccess={() => {
+                                                                    setTimeout(() => {
+                                                                        setOpenDialog(false);
+                                                                        fetchMutationData();
+                                                                    }, 500); // .5 seconds delay (500ms)
+                                                                }}
+                                                            />
+                                                        </DialogContent>
+                                                    </Dialog>
+                                                )}
+
 
                                             </div>
                                         </div>
@@ -551,8 +553,7 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
                                                     onPaginationChange={({ pageIndex, pageSize }) => {
                                                         setPageIndex(pageIndex);
                                                         setPageSize(pageSize);
-                                                    }}
-                                                />
+                                                    } } isLoading={false}                                                />
                                             )}
                                         </div>
 
