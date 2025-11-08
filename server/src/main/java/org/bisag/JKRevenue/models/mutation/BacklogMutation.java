@@ -23,8 +23,8 @@ public class BacklogMutation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long Id;
 
-    @Column(name = "mutation_id", nullable = false, length = 15, unique = true)
-    private Long mutationId;
+    // @Column(name = "mutation_id", nullable = false, length = 15, unique = true)
+    // private Long mutationId;
 
     @Column(name = "old_khewat_no", nullable = false)
     private String oldKhewatNo;
@@ -132,35 +132,50 @@ public class BacklogMutation {
     @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;
 
-   
-    @Column(name = "seller_name",length = 100)
-    private String sellerName;
-   
-    @Column(name = "purchaser_name",length = 100)
-    private String purchaserName;
-
-    @Column(name = "total_area",precision = 10, scale = 2)
-    private BigDecimal totalArea;
-
-    @Column(name = "area_transferred",precision = 10, scale = 2)
-    private BigDecimal areaTransferred;
-
-    @Column(name = "village_name",length = 100)
-    private String VillageName;
-
-    @Column(name = "tehsil_name",length = 100)
-    private String tehsilName;
-
-    @Column(name = "district_name",length = 100)
-    private String districtName;
-
-    @CreationTimestamp
-    @Column(name = "date_of_mutation", nullable = false, updatable = false)
-    private LocalDateTime dateOfMutation;
+    // @CreationTimestamp
+    // @Column(name = "date_of_mutation", nullable = false, updatable = false)
+    // private LocalDateTime dateOfMutation;
 
     @Column(name = "owner_str", nullable = false)
     private String ownerStr;
 
-     @Column(name = "kast_str", nullable = false)
-    private String kastStr;
+    //  @Column(name = "kast_str", nullable = false)
+    // private String kastStr;
+
+    @Column(name = "mutation_nature",length = 100)
+    private String mutationNature;
+
+    @Column(name = "new_owners",length = 100)
+    private String newOwners;
+
+
+    @PrePersist
+    @PreUpdate
+    public void setDefaultValues() {
+        if (oldKhewatNo == null || oldKhewatNo.trim().isEmpty()) oldKhewatNo = "NA";
+        if (oldKhewatId == null || oldKhewatId.trim().isEmpty()) oldKhewatId = "NA";
+        if (newKhewatNo == null || newKhewatNo.trim().isEmpty()) newKhewatNo = "NA";
+        if (newKhewatId == null || newKhewatId.trim().isEmpty()) newKhewatId = "NA";
+        if (oldKhataNo == null || oldKhataNo.trim().isEmpty()) oldKhataNo = "NA";
+        if (oldKhataId == null || oldKhataId.trim().isEmpty()) oldKhataId = "NA";
+        if (newKhataNo == null || newKhataNo.trim().isEmpty()) newKhataNo = "NA";
+        if (newKhataId == null || newKhataId.trim().isEmpty()) newKhataId = "NA";
+        if (oldKhasraNo == null || oldKhasraNo.trim().isEmpty()) oldKhasraNo = "NA";
+        if (oldKhasraId == null || oldKhasraId.trim().isEmpty()) oldKhasraId = "NA";
+        if (newKhasraNo == null || newKhasraNo.trim().isEmpty()) newKhasraNo = "NA";
+        if (newKhasraId == null || newKhasraId.trim().isEmpty()) newKhasraId = "NA";
+        if (mutationNumber == null || mutationNumber.trim().isEmpty()) mutationNumber = "NA";
+        if (mutationType == null || mutationType.trim().isEmpty()) mutationType = "NA";
+        if (mutDtlId == null || mutDtlId.trim().isEmpty()) mutDtlId = "NA";
+        if (remarks == null || remarks.trim().isEmpty()) remarks = "NA";
+        if (ownerName == null || ownerName.trim().isEmpty()) ownerName = "NA";
+        if (patwariName == null || patwariName.trim().isEmpty()) patwariName = "NA";
+        if (soilType == null || soilType.trim().isEmpty()) soilType = "NA";
+        if (soilId == null || soilId.trim().isEmpty()) soilId = "NA"; // ✅ Add this line
+        if (ownerStr == null || ownerStr.trim().isEmpty()) ownerStr = "NA";
+        if (mutationNature == null || mutationNature.trim().isEmpty()) mutationNature = "NA";
+        if (newOwners == null || newOwners.trim().isEmpty()) newOwners = "NA";
+    }
+    
+
 }

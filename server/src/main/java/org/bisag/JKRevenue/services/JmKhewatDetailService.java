@@ -155,7 +155,7 @@ public class JmKhewatDetailService {
 
            System.out.println(modified.get(0).get("owner_str"));
            String newOwner=khKhataNode.path("newOwnerString").asText();
-           String egKastStr=modified.get(0).get("owner_str").toString()+","+newOwner;
+           String egKastStr=modified.get(0).get("owner_str").toString()+", "+newOwner;
            
          //  System.out.println("owegKastStr  "+egKastStr);
            khewatData.setOwnerStr(egKastStr);
@@ -165,7 +165,7 @@ public class JmKhewatDetailService {
             jmKhewatDetailRepository.save(khewatData);
 
             khKhataMap.put("statusCode", "1");
-            khKhataMap.put("khewat_id", khewatData.getKhewatId());
+            khKhataMap.put("khewat_no", khewatData.getKhewatNo());
             khKhataMap.put("message", "Khata Created Successfully!");
 
         } catch (Exception ex) {

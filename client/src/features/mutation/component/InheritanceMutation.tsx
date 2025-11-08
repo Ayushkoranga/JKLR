@@ -38,6 +38,11 @@ export default function BacklogInheritanceMutationForm({
         mut_type_u: string;
     };
 
+    type Khatas = {
+        khatano: string;
+        khataid: string;
+      };
+
     // Create hooks & map types
     const [khewat, setKhewat] = useState<Khewats[]>([]);
     const [selectedKhewat, setSelectedKhewat] = useState<{
@@ -57,7 +62,7 @@ export default function BacklogInheritanceMutationForm({
             const param = {
                 villageId: villageId,
             };
-            console.log(param)
+          //  console.log(param)
             const response = await axiosPrivate.post(
                 "/api/v1/get-khewat-by-village",
                 await e(param)
@@ -81,10 +86,10 @@ export default function BacklogInheritanceMutationForm({
 
             if (mutRes?.status === 200) {
                 const data = JSON.parse(await d(mutRes.data));
-                const filtered = data.filter((item) => item.mut_id === "M000000119");
+                const filtered = data.filter((item:any) => item.mut_id === "M000000119");
                 setMutType(filtered);
             }
-            console.log(JSON.parse(await d(mutRes.data)));
+           // console.log(JSON.parse(await d(mutRes.data)));
         } catch (err) {
             console.error("Options fetch failed", err);
         }
@@ -118,6 +123,7 @@ export default function BacklogInheritanceMutationForm({
             // formData.append("kast_str", selectedCultivators.map(o => o.value).join(","));
             formData.append("kast_str", selectedCultivators?.label || "");
             formData.append("khata_id", selectedCultivators?.value || "");
+            formData.append("khata_no", selectedKhata?.no || "");
           //  formData.append("new_owners", owners.toString());
 
              const ownerString = getOwnerString();
@@ -127,7 +133,7 @@ export default function BacklogInheritanceMutationForm({
             const data = Object.fromEntries(formData.entries());
 
 
-            console.log("data", data)
+          //  console.log("data", data)
 
             // Manually add ReactSelect values
             data["khewat_id"] = selectedKhewat.id.toString();
@@ -147,8 +153,8 @@ export default function BacklogInheritanceMutationForm({
                     const result = JSON.parse(await d(res.data));
                     toast.success(result?.message);
                 }
-            } catch (error) {
-                console.error("Upload failed", error);
+            } catch (error:any) {
+               // console.error("Upload failed", error);
                 // Check if error is due to status code 429
                 if (error.response && error.response.status === 429) {
                     toast.error(error?.response.data);
@@ -159,7 +165,7 @@ export default function BacklogInheritanceMutationForm({
                 }
             }
 
-            // onSuccess?.(); // ✅ auto-close dialog
+             onSuccess?.(); // ✅ auto-close dialog
         } catch (err: any) {
             toast.error("Something went wrong!");
         }
@@ -184,7 +190,7 @@ export default function BacklogInheritanceMutationForm({
                 khewatId: khewatId,
             };
 
-            console.log(param)
+           // console.log(param)
             const response = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
 
 
@@ -195,9 +201,9 @@ export default function BacklogInheritanceMutationForm({
 
                 const parsedOptions = result[0].owner_str
                     .split(",")
-                    .map((item) => item.trim()) // remove extra spaces
-                    .filter((item) => item !== "") // remove empty values
-                    .map((item) => ({ label: item, value: item }));
+                    .map((item:any) => item.trim()) // remove extra spaces
+                    .filter((item:any) => item !== "") // remove empty values
+                    .map((item:any) => ({ label: item, value: item }));
 
                 // ✅ Set fetched owners as options
                 setOwnerOptions(parsedOptions);
@@ -207,24 +213,68 @@ export default function BacklogInheritanceMutationForm({
                 //  console.log(parsedOptions)
             }
 
-            const response2 = await axiosPrivate.post("/api/v1/get-khewat-khata-data-by-khewat-id", await e(param));
+            // const response2 = await axiosPrivate.post("/api/v1/get-khewat-khata-data-by-khewat-id", await e(param));
+            // if (response2?.status === 200) {
+            //     const result2 = JSON.parse(await d(response2.data));
+            //     console.log("ssss ",result2);
+            //   //  const kastArray = JSON.parse(result2);
+
+            //     // const parsedOptions = result2[0].kast_str
+            //     //     .split(",")
+            //     //     .map((item) => item.trim()) // remove extra spaces
+            //     //     .filter((item) => item !== "") // remove empty values
+            //     //     .map((item) => ({ label: item, value: item }));
+
+            //     const parsedOptions = result2.flatMap((item) => {
+            //         return item.kast_str
+            //           .split(",")
+            //           .map((name) => name.trim())
+            //           .filter((name) => name !== "")
+            //           .map((name) => ({
+            //             label: name,
+            //             value: item.kh_khata_id,
+            //           }));
+            //       });
+                
+                  
+
+            //     // ✅ Set fetched owners as options
+            //     setCultivatorOptions(parsedOptions);
+
+            //     // ✅ Reset selected owners (so dropdown shows placeholder)
+            //     setSelectedCultivators(null);
+            //     console.log(parsedOptions)
+            // }
+        } catch (error) {
+            console.error("Failed to fetch Tehsil:", error);
+        }
+        // You can fetch data, update other state, etc.
+    };
+
+
+
+    const handleKhataChange = async (khataId: string | number) => {
+
+        try {
+            const param = {
+                villageId: villageId,
+                khataId: khataId,
+            };
+
+           // console.log(param)
+           
+            const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
             if (response2?.status === 200) {
                 const result2 = JSON.parse(await d(response2.data));
-                console.log("ssss ",result2);
+               // console.log("ssss ",result2);
               //  const kastArray = JSON.parse(result2);
 
-                // const parsedOptions = result2[0].kast_str
-                //     .split(",")
-                //     .map((item) => item.trim()) // remove extra spaces
-                //     .filter((item) => item !== "") // remove empty values
-                //     .map((item) => ({ label: item, value: item }));
-
-                const parsedOptions = result2.flatMap((item) => {
+                const parsedOptions = result2.flatMap((item:any) => {
                     return item.kast_str
                       .split(",")
-                      .map((name) => name.trim())
-                      .filter((name) => name !== "")
-                      .map((name) => ({
+                      .map((name:any) => name.trim())
+                      .filter((name:any) => name !== "")
+                      .map((name:any) => ({
                         label: name,
                         value: item.kh_khata_id,
                       }));
@@ -237,7 +287,7 @@ export default function BacklogInheritanceMutationForm({
 
                 // ✅ Reset selected owners (so dropdown shows placeholder)
                 setSelectedCultivators(null);
-                console.log(parsedOptions)
+              //  console.log(parsedOptions)
             }
         } catch (error) {
             console.error("Failed to fetch Tehsil:", error);
@@ -278,6 +328,43 @@ export default function BacklogInheritanceMutationForm({
 
 
     const [strTypeSelected, setStrTypeSelected] = useState("Owner_str");
+
+    const [khata, setKhata] = useState<Khatas[]>([]);
+    const [selectedKhata, setSelectedKhata] = useState<{
+        id: string | number;
+        no: string;
+      }>({ id: "", no: "" });
+
+
+  const [selectedData, setSelectedData] = useState({
+    district: "",
+    tehsil: "",
+    village: "",
+    khewat: "",
+    khata: "",
+    khasra: "",
+  });
+
+  // Khata API
+  const fetchKhataByKhewat = async (khewatId: string) => {
+    try {
+      const param = {
+        villageId: villageId,
+        khewatId: khewatId,
+      };
+      const response = await axiosPrivate.post(
+        "/api/v1/get-khata-by-khewat",
+        await e(param)
+      );
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        // console.log(result);
+        setKhata(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
     return (
         <>
             <form
@@ -321,6 +408,11 @@ export default function BacklogInheritanceMutationForm({
                             // Store both ID and No (label) in the state
                             setSelectedKhewat({ id: option.value, no: option.label });
                             handleKhewatChange(option.value);
+                          
+                            fetchKhataByKhewat(option.value.toString()); // Fetch Khata data based on Khewat ID
+                            setSelectedKhata({ id: "", no: "" }); // Reset Khata selection
+                            setSelectedCultivators(null); // Reset Khata selection
+
 
                         }}
                         placeholder="Select Khewat Number"
@@ -348,6 +440,45 @@ export default function BacklogInheritanceMutationForm({
                         </div>
                     </RadioGroup>
                 </div>
+
+                  {/* Khata */}
+                {strTypeSelected=="Kast_str" && 
+                  <div>
+                          <Label>Khata Number</Label>
+                          <ReactSelect
+                            options={khata.map((ka) => ({
+                              value: ka.khataid, // ID
+                              label: ka.khatano, // Khata No
+                            }))}
+                            value={
+                              selectedKhata.id
+                                ? {
+                                  value: selectedKhata.id,
+                                  label: selectedKhata.no,
+                                }
+                                : null
+                            }
+                            onChange={(option) => {
+                              if (!option) return;
+                              // Store both ID and No (label) in the state
+                              handleKhataChange(option.value);
+                              setSelectedKhata({ id: option.value, no: option.label });
+                              setSelectedData((prev) => ({
+                                ...prev,
+                                khata: option.value.toString(),
+                                khasra: ""
+                              }));
+                            
+                              
+                            }}
+                            placeholder="Select Khata Number"
+                            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                            classNamePrefix="react-select"
+                            menuPlacement="auto"
+                          />
+                        </div>
+
+}
 
                 {/* Owner */}
                 {strTypeSelected=="Owner_str" &&
@@ -543,7 +674,7 @@ export default function BacklogInheritanceMutationForm({
                 </div>
 
                 {/* Patwari */}
-                {/* <div>
+                <div>
                     <Label>Patwari Name</Label>
                     <Input
                         name="patwari_name"
@@ -551,7 +682,7 @@ export default function BacklogInheritanceMutationForm({
                         required
                         className="mt-1 w-full"
                     />
-                </div> */}
+                </div>
 
                 {/* Remarks */}
                 {/* <div className="col-span-1 md:col-span-2">
