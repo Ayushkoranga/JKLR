@@ -25,43 +25,47 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
     List<Map<String, Object>> getKhewatByVillage(Long villId, String khewatId);
 
     @Query(value = """
-                    SELECT EXISTS (SELECT 1 FROM jm_khewat_khata  WHERE village_id =:villageId and trim(khata_no)=:KhataNo)
-                    """,
-                    nativeQuery = true)
+            SELECT EXISTS (SELECT 1 FROM jm_khewat_khata  WHERE village_id =:villageId and trim(khata_no)=:KhataNo)
+            """, nativeQuery = true)
     boolean checkKhataInVillage(BigDecimal villageId, String KhataNo);
 
-      @Query(value = """
-                  SELECT 
-    COALESCE(
-        json_agg(
-            DISTINCT jsonb_build_object(
-                'kh_khata_id', kh_khata_id,
-                'kast_str', kast_str
-            )
-        ) FILTER (WHERE kast_str IS NOT NULL),
-        '[]'
-    ) AS kastJson
-FROM jm_khewat_khata
-WHERE khewat_id =:khewatId
-                    """,
-                    nativeQuery = true)
+    @Query(value = """
+                              SELECT
+                COALESCE(
+                    json_agg(
+                        DISTINCT jsonb_build_object(
+                            'kh_khata_id', kh_khata_id,
+                            'kast_str', kast_str
+                        )
+                    ) FILTER (WHERE kast_str IS NOT NULL),
+                    '[]'
+                ) AS kastJson
+            FROM jm_khewat_khata
+            WHERE khewat_id =:khewatId
+                                """, nativeQuery = true)
     List<Map<String, Object>> getKhewatKhatadataByKhewatId(Long villageId, String khewatId);
 
     @Query(value = """
-        SELECT 
-COALESCE(
-json_agg(
-  DISTINCT jsonb_build_object(
-      'kh_khata_id', kh_khata_id,
-      'kast_str', kast_str
-  )
-) FILTER (WHERE kast_str IS NOT NULL),
-'[]'
-) AS kastJson
-FROM jm_khewat_khata
-WHERE kh_khata_id =:khataId
-          """,
-          nativeQuery = true)
-      List<Map<String, Object>> getKhataByKhataId(Long villageId, String khataId);
+                    SELECT
+            COALESCE(
+            json_agg(
+              DISTINCT jsonb_build_object(
+                  'kh_khata_id', kh_khata_id,
+                  'kast_str', kast_str
+              )
+            ) FILTER (WHERE kast_str IS NOT NULL),
+            '[]'
+            ) AS kastJson
+            FROM jm_khewat_khata
+            WHERE kh_khata_id =:khataId
+                      """, nativeQuery = true)
+    List<Map<String, Object>> getKhataByKhataId(Long villageId, String khataId);
+
+    @Query(value = """
+                          SELECT MAX(NULLIF(split_part(khata_no, '/', 1), '')::numeric) AS max_khata
+            FROM jm_khewat_khata
+            WHERE village_id =:villageId
+                          """, nativeQuery = true)
+    List<Map<String, Object>> getMaxKhata(long villageId);
 
 }

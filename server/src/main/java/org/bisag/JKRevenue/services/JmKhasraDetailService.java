@@ -685,4 +685,14 @@ public class JmKhasraDetailService {
         }
     }
 
+        public List<Map<String, Object>> getMaxKhasra(Long villId) {
+        try {
+            List<Map<String, Object>> khasraDtls = jmKhasraDetailRepository.getMaxKhasra(villId);
+            return khasraDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khasra");
+        }
+    }
+
 }

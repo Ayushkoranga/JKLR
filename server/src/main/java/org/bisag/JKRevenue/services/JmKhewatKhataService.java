@@ -263,4 +263,14 @@ public class JmKhewatKhataService {
         return khKhataMap;
     }
 
+    public List<Map<String, Object>> getMaxKhata(long asLong) {
+        try {
+            List<Map<String, Object>> khataDtls = jmKhewatKhataRepository.getMaxKhata(asLong);
+            return khataDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khata");
+        }
+    }
+
 }

@@ -510,7 +510,7 @@ public class ApiController {
 	public ResponseEntity<String> getKhewatdata(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			 System.out.println("JSON: " + jsonData.get("khewatId").asText());
+			// System.out.println("JSON: " + jsonData.get("khewatId").asText());
 			List<Map<String, Object>> data = jmKhewatDetailService.getKhewatdataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
@@ -523,7 +523,7 @@ public class ApiController {
 	public ResponseEntity<String> getKhewatKhatadata(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			 System.out.println("JSON: " + jsonData.get("khewatId").asText());
+			// System.out.println("JSON: " + jsonData.get("khewatId").asText());
 			List<Map<String, Object>> khata = jmKhewatKhataService.getKhewatKhatadataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
@@ -537,8 +537,35 @@ public class ApiController {
 	public ResponseEntity<String> getKhataByKhataId(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			 System.out.println("JSON: " + jsonData.get("khataId").asText());
+		//	 System.out.println("JSON: " + jsonData.get("khataId").asText());
 			List<Map<String, Object>> khata = jmKhewatKhataService.getKhataByKhataId(jsonData.get("villageId").asLong(), jsonData.get("khataId").asText());
+			return ResponseEntity.ok(Json.serialize(khata));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/get-max-khata-of-village")
+	public ResponseEntity<String> getMaxKhata(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			 System.out.println("JSON: " + jsonData);
+			List<Map<String, Object>> khata = jmKhewatKhataService.getMaxKhata(jsonData.asLong());
+			return ResponseEntity.ok(Json.serialize(khata));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+
+	@PostMapping("/get-max-khasra-of-village")
+	public ResponseEntity<String> getMaxKhasra(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("JSON: " + jsonData.get("villageId").asText());
+			List<Map<String, Object>> khata = jmKhasraDetailService.getMaxKhasra(jsonData.asLong());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
 			ex.printStackTrace();

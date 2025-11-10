@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
@@ -108,7 +108,7 @@ export default function BacklogMutationForm({
             );
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
-                // console.log(result);
+                 console.log(result);
                 setKhata(result); // assuming response.data is an array
             }
         } catch (error) {
@@ -131,6 +131,7 @@ export default function BacklogMutationForm({
                 const result = JSON.parse(await d(response.data));
                 // console.log(result);
                 setKhasra(result); // assuming response.data is an array
+                handleKhataChange(khataId);
             }
         } catch (error) {
             console.error("Failed to fetch Tehsil:", error);
@@ -153,10 +154,29 @@ export default function BacklogMutationForm({
         }
     };
 
+     // Mutation & Soil Type API
+    const fetchMaxKhataAndKhasra = async () => {
+        try {
+            const kahatRes = await axiosPrivate.post("/api/v1/get-max-khata-of-village", await e(villageId));
+            const khasraRes = await axiosPrivate.post("/api/v1/get-max-khasra-of-village",await e(villageId));
+
+             console.log(JSON.parse(await d(kahatRes.data)));
+            if (kahatRes?.status === 200)
+               // setSoilType(JSON.parse(await d(kahatRes.data)));
+             console.log(JSON.parse(await d(kahatRes.data)));
+            if (khasraRes?.status === 200)
+               //  setMutType(JSON.parse(await d(khasraRes.data)));
+             console.log(JSON.parse(await d(khasraRes.data)));
+        } catch (err) {
+            console.error("Options fetch failed", err);
+        }
+    };
+
     // used useEffect for onload call for khewat & Mutation & Soil Type.
     useEffect(() => {
         fetchKhewatByVillage();
         fetchOptions();
+        fetchMaxKhataAndKhasra()
     }, []);
 
     if (!districtId || !tehsilId || !villageId) {
@@ -221,87 +241,137 @@ export default function BacklogMutationForm({
     };
 
 
-    
-        const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
-        const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string }[]>([]);
-    
-        const [cultivatorOptions, setCultivatorOptions] = useState<{ label: string; value: string }[]>([]);
-        const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string }[]>([]);
-    
-    
-    
-        const handleKhewatChange = async (khewatId: string | number) => {
-    
-            try {
-                const param = {
-                    villageId: villageId,
-                    khewatId: khewatId,
-                };
-    
-                console.log(param)
-                const response = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
-    
-    
-    
-                if (response?.status === 200) {
-                    const result = JSON.parse(await d(response.data));
-                    //   console.log(result);
-    
-                    const parsedOptions = result[0].ownerstr
-                        .split(",")
-                        .map((item) => item.trim()) // remove extra spaces
-                        .filter((item) => item !== "") // remove empty values
-                        .map((item) => ({ label: item, value: item }));
-    
-                    // ✅ Set fetched owners as options
-                    setOwnerOptions(parsedOptions);
-    
-                    // ✅ Reset selected owners (so dropdown shows placeholder)
-                    setSelectedOwners([]);
-                    //  console.log(parsedOptions)
-                }
-    
-                const response2 = await axiosPrivate.post("/api/v1/get-khewat-khata-data-by-khewat-id", await e(param));
-                if (response2?.status === 200) {
-                    const result2 = JSON.parse(await d(response2.data));
-                    console.log(result2);
-    
-                    const parsedOptions = result2[0].kast_str
-                        .split(",")
-                        .map((item) => item.trim()) // remove extra spaces
-                        .filter((item) => item !== "") // remove empty values
-                        .map((item) => ({ label: item, value: item }));
-    
-                    // ✅ Set fetched owners as options
-                    setCultivatorOptions(parsedOptions);
-    
-                    // ✅ Reset selected owners (so dropdown shows placeholder)
-                    setSelectedCultivators([]);
-                    console.log(parsedOptions)
-                }
-            } catch (error) {
-                console.error("Failed to fetch Tehsil:", error);
+
+    const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
+    const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string }[]>([]);
+
+    const [cultivatorOptions, setCultivatorOptions] = useState<{ label: string; value: string }[]>([]);
+    // const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string }[]>([]);
+    const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string } | null>(null);
+
+    const [editCultivators, setEditCultivators] = useState<{ name: string; share: string }[]>([]);
+
+    const handleKhataChange = async (khataId: string | number) => {
+
+        try {
+            const param = {
+                villageId: villageId,
+                khataId: khataId,
+            };
+
+            // console.log(param)
+
+            const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
+            if (response2?.status === 200) {
+                const result2 = JSON.parse(await d(response2.data));
+
+                const parsedOptions = result2.flatMap((item: any) => {
+                    const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}
+                    setEditCultivators(nameShareArray);
+                    return nameShareArray.map((ns: any) => ({
+                        label: `Cultivator:  ${ns.name}${ns.share ? " [Share: " + ns.share + "]" : ""}`, // e.g., "افروزہ (1/5)"
+                        value: item.kh_khata_id,
+                    }));
+                });
+
+                //  console.log(parsedOptions);
+
+                // ✅ Set fetched owners as options
+                setCultivatorOptions(parsedOptions);
+
+                // ✅ Reset selected owners (so dropdown shows placeholder)
+                setSelectedCultivators(null);
+                //  console.log(parsedOptions)
+
             }
-            // You can fetch data, update other state, etc.
-        };
-    
-    
-        const [owners, setOwners] = useState([
+        } catch (error) {
+            console.error("Failed to fetch Tehsil:", error);
+        }
+        // You can fetch data, update other state, etc.
+    };
+
+
+
+    const [owners, setOwners] = useState([
+        { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
+    ]);
+
+    const addNewOwner = () => {
+        setOwners([
+            ...owners,
             { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
         ]);
-    
-        const addNewOwner = () => {
-            setOwners([
-                ...owners,
-                { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
-            ]);
+    };
+
+    const handleChange = (index, field, value) => {
+        const updatedOwners = [...owners];
+        updatedOwners[index][field] = value;
+        setOwners(updatedOwners);
+    };
+
+
+    const NameShareParser = (entry: string) => {
+        if (!entry) return [];
+
+        // Split by comma into individual entries
+        const parts = entry
+            .split(",")
+            .map((part) => part.trim())
+            .filter((part) => part.length > 0);
+
+        // Function to parse one entry
+        const parseSingle = (text: string) => {
+            const orig = text;
+            text = text.trim();
+
+            // Replace parentheses or square brackets with spaces
+            text = text.replace(/[()\[\]]+/g, " ");
+
+            // Match fraction pattern like 1/2 or 1 / 5
+            const match = text.match(/(\d+\s*\/\s*\d+)/u);
+            if (match) {
+                const share = match[1].replace(/\s+/g, ""); // normalize -> "1/2"
+                let name = text.replace(match[1], "").trim();
+                name = name.replace(/[-\s]+$/u, "").trim();
+
+                return {
+                    name: name === "" ? orig : name,
+                    share,
+                };
+            }
+
+            // No fraction found
+            return {
+                name: text,
+                share: "",
+            };
         };
-    
-        const handleChange = (index, field, value) => {
-            const updatedOwners = [...owners];
-            // updatedOwners[index][field] = value;
-            // setOwners(updatedOwners);
-        };
+
+        // Parse each part and return an array of results
+        return parts.map(parseSingle);
+    };
+
+    const [area, setArea] = useState({ kanal: 0, marla: 0, sqft: 0 });
+
+    const urduArea = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.sqft}`;
+    const englishArea = `${area.kanal} Kanal ${area.marla} Marla ${area.sqft} Sq Ft`;
+
+    const handleInputChange = (index, field, value) => {
+        setEditCultivators(prev =>
+            prev.map((item, i) =>
+                i === index ? { ...item, [field]: value } : item
+            )
+        );
+    };
+
+
+
+    const removeOwner = (index) => {
+        if (owners.length === 1) return alert("At least one owner is required!");
+        setOwners(owners.filter((_, i) => i !== index));
+    };
+
+
 
     return (
         <>
@@ -348,6 +418,7 @@ export default function BacklogMutationForm({
                             fetchKhataByKhewat(option.value.toString()); // Fetch Khata data based on Khewat ID
                             setSelectedKhata({ id: "", no: "" }); // Reset Khata selection
                             setSelectedKhasra({ id: "", no: "" }); // Reset Khasra selection
+                            setSelectedCultivators(null)
                         }}
                         placeholder="Select Khewat Number"
                         className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
@@ -415,33 +486,11 @@ export default function BacklogMutationForm({
                     />
                 </div>
 
-                  {/* Owner */}
-                {/* <div>
-                    <Label>Owner Name (Cultivator)</Label>
-                    <Input name="owner_name" className="mt-1 w-full" />
-                </div> */}
+                {/* Cultivator */}
+                <div>
+                    <Label>Select Seller (Owner/Cultivator):</Label>
 
-              <div>
-                    <Label>Owner Name</Label>
-                    {/* <Input name="owner_name" className="mt-1 w-full" />*/}
-                    {/* Multi-select dropdown */}
                     <ReactSelect
-                        isMulti
-                        options={ownerOptions}        // available owners
-                        value={selectedOwners}        // only user-chosen owners
-                        onChange={setSelectedOwners}  // update selection
-                        placeholder="Select owners..."
-                        className="mt-2"
-                        classNamePrefix="react-select"
-                    />
-                </div>
-
-                  {/* Cultivator */}
-                {/* <div>
-                    <Label>Cultivator Name</Label>
-                  
-                    <ReactSelect
-                        isMulti
                         options={cultivatorOptions}        // available owners
                         value={selectedCultivators}        // only user-chosen owners
                         onChange={setSelectedCultivators}  // update selection
@@ -449,14 +498,206 @@ export default function BacklogMutationForm({
                         className="mt-2"
                         classNamePrefix="react-select"
                     />
-                </div> */}
-                
+                </div>
+
+                {selectedCultivators &&
+                    <div>
+                        <h3 style={{ color: "blue" }}>Sale Owner Area</h3>
+                        <div style={{ padding: "20px", border: "1px solid #ccc", borderRadius: "10px" }}>
+                            <div>
+                                <h3 style={{ color: "black", fontWeight: "bold" }}>Selected Owner/Kastkar:{selectedCultivators?.label}</h3>
+                                <div style={{ marginTop: "20px" }}>
+
+                                    <label>Kanal:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                    <label>marla:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                    <label>Sq Ft:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                </div>
+                            </div>
+
+                            <div style={{ marginTop: "20px" }}>
+                                <h3 style={{ color: "black", fontWeight: "bold" }}>Deducted Area</h3>
+                                <div style={{ marginTop: "20px" }}>
+
+                                    <label>Kanal:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                    <label>marla:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                    <label>Sq Ft:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                </div>
+                            </div>
+
+                            <div style={{ marginTop: "20px" }}>
+                                <h4 style={{ color: "blue" }}>New Area (Urdu):</h4>
+                                <p>{urduArea}</p>
+
+                                <h4 style={{ color: "blue" }}>New Area (English):</h4>
+                                <p>{englishArea}</p>
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+
+                {editCultivators.length > 0 &&
+                    <div>
+                        <h3 style={{ fontWeight: "bold", color: "black" }}>Edit Cultivator</h3>
+
+                        {editCultivators.map((cultivator, index) => (
+                            <div
+                                key={index}
+                                style={{
+                                    padding: "15px",
+                                    border: "1px solid #ccc",
+                                    borderRadius: "10px",
+                                    marginBottom: "10px",
+                                }}
+                            >
+                                <Label style={{ fontWeight: "bold" }}>
+                                    Cultivators:
+                                </Label>
+
+                                <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
+                                    <div>
+                                        <Input
+                                            type="text"
+                                            style={{ width: "300px" }}
+                                            value={cultivator.name}
+                                            onChange={(e) =>
+                                                handleInputChange(index, "name", e.target.value)
+                                            }
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <Input
+                                            type="text"
+                                            style={{ width: "100px" }}
+                                            value={cultivator.share}
+                                            onChange={(e) =>
+                                                handleInputChange(index, "share", e.target.value)
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+
+                }
+
+                {/* Add New Owner */}
+                <div className="space-y-6">
+                    <h2 className="text-2xl font-semibold text-gray-900 border-b pb-2 flex items-center justify-between">
+                        🧾 New Owners
+                        <span className="text-sm text-gray-500">({owners.length} total)</span>
+                    </h2>
+
+                    {owners.map((owner, index) => (
+                        <Card key={index} className="shadow-sm border border-gray-200">
+                            <CardHeader className="flex flex-row justify-between items-center">
+                                <CardTitle className="text-blue-700 text-lg font-semibold">
+                                    Owner {index + 1}
+                                </CardTitle>
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="sm"
+                                    onClick={() => removeOwner(index)}
+                                    disabled={owners.length === 1}
+                                >
+                                    Remove
+                                </Button>
+                            </CardHeader>
+
+                            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {/* Name */}
+                                <div className="flex flex-col space-y-1.5">
+                                    <Label>New Owner Name</Label>
+                                    <Input
+                                        value={owner.name}
+                                        onChange={(e) => handleChange(index, "name", e.target.value)}
+                                        placeholder="Enter owner's name"
+                                        required
+                                    />
+                                </div>
+
+                                {/* Relation */}
+                                <div className="flex flex-col space-y-1.5">
+                                    <Label>Relation (S/o, D/o, W/o, Others)</Label>
+                                    <select
+                                        value={owner.relation}
+                                        onChange={(e) => handleChange(index, "relation", e.target.value)}
+                                        className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
+                                    >
+                                        <option value="S/o">S/o</option>
+                                        <option value="D/o">D/o</option>
+                                        <option value="W/o">W/o</option>
+                                        <option value="Others">Others</option>
+                                    </select>
+                                </div>
+
+                                {/* Specify Relation if “Others” */}
+                                {owner.relation === "Others" && (
+                                    <div className="flex flex-col space-y-1.5">
+                                        <Label>Specify Relation</Label>
+                                        <Input
+                                            value={owner.otherRelation}
+                                            onChange={(e) => handleChange(index, "otherRelation", e.target.value)}
+                                            placeholder="Enter relation type"
+                                        />
+                                    </div>
+                                )}
+
+                                {/* Parentage */}
+                                <div className="flex flex-col space-y-1.5">
+                                    <Label>Parentage</Label>
+                                    <Input
+                                        value={owner.parentage}
+                                        onChange={(e) => handleChange(index, "parentage", e.target.value)}
+                                        placeholder="Enter parentage"
+                                    />
+                                </div>
+
+                                {/* Address */}
+                                <div className="flex flex-col space-y-1.5">
+                                    <Label>Address</Label>
+                                    <Input
+                                        value={owner.address}
+                                        onChange={(e) => handleChange(index, "address", e.target.value)}
+                                        placeholder="Enter address"
+                                    />
+                                </div>
+
+                                {/* Share */}
+                                <div className="flex flex-col space-y-1.5">
+                                    <Label>Share (e.g., 1/1, 1/2)</Label>
+                                    <Input
+                                        value={owner.share}
+                                        onChange={(e) => handleChange(index, "share", e.target.value)}
+                                        placeholder="Enter share (e.g., 1/2)"
+                                    />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))}
+
+                    {/* Add Button */}
+                    <Button onClick={addNewOwner} type="button" className="mt-2">
+                        ➕ Add New Owner
+                    </Button>
+                </div>
                 <div>
                     <Label>New Khata Number</Label>
                     <Input name="new_khata_no" required className="mt-1 w-full" placeholder="Enter new khata" />
                 </div>
 
-                   {/* New Khasra */}
+                {/* New Khasra */}
                 <div>
                     <Label>New Khasra Number</Label>
                     <Input
@@ -467,7 +708,7 @@ export default function BacklogMutationForm({
                 </div>
 
 
-                    {/* Mutation Type */}
+                {/* Mutation Type */}
                 <div>
                     <Label>Mutation Type</Label>
                     <ReactSelect
@@ -511,7 +752,7 @@ export default function BacklogMutationForm({
                     />
                 </div>
 
-              
+
 
                 {/* Area */}
                 <div>
