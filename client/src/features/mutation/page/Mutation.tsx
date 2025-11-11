@@ -480,10 +480,10 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
                                                         <DialogTrigger asChild>
                                                             <Button variant="default">Inheritance Mutation</Button>
                                                         </DialogTrigger>
-                                                        <DialogContent className="sm:max-w-[90vw] max-h-[90vh] overflow-y-auto">
-                                                            <DialogHeader>
+                                                        <DialogContent className="sm:max-w-[40vw] max-h-[90vh] overflow-y-auto">
+                                                            {/* <DialogHeader>
                                                                 <DialogTitle>Inheritance Mutation</DialogTitle>
-                                                            </DialogHeader>
+                                                            </DialogHeader> */}
                                                             <BacklogInheritanceMutationForm
                                                                 districtId={selectedDistrict}
                                                                 tehsilId={selectedTehsils}

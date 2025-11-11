@@ -41,7 +41,7 @@ export default function BacklogInheritanceMutationForm({
     type Khatas = {
         khatano: string;
         khataid: string;
-      };
+    };
 
     // Create hooks & map types
     const [khewat, setKhewat] = useState<Khewats[]>([]);
@@ -62,7 +62,7 @@ export default function BacklogInheritanceMutationForm({
             const param = {
                 villageId: villageId,
             };
-          //  console.log(param)
+            //  console.log(param)
             const response = await axiosPrivate.post(
                 "/api/v1/get-khewat-by-village",
                 await e(param)
@@ -86,10 +86,10 @@ export default function BacklogInheritanceMutationForm({
 
             if (mutRes?.status === 200) {
                 const data = JSON.parse(await d(mutRes.data));
-                const filtered = data.filter((item:any) => item.mut_id === "M000000119");
+                const filtered = data.filter((item: any) => item.mut_id === "M000000119");
                 setMutType(filtered);
             }
-           // console.log(JSON.parse(await d(mutRes.data)));
+            // console.log(JSON.parse(await d(mutRes.data)));
         } catch (err) {
             console.error("Options fetch failed", err);
         }
@@ -124,16 +124,16 @@ export default function BacklogInheritanceMutationForm({
             formData.append("kast_str", selectedCultivators?.label || "");
             formData.append("khata_id", selectedCultivators?.value || "");
             formData.append("khata_no", selectedKhata?.no || "");
-          //  formData.append("new_owners", owners.toString());
+            //  formData.append("new_owners", owners.toString());
 
-             const ownerString = getOwnerString();
-             formData.append("newOwnerString", ownerString);
-             formData.append("cultOrOwn", strTypeSelected);
+            const ownerString = getOwnerString();
+            formData.append("newOwnerString", ownerString);
+            formData.append("cultOrOwn", strTypeSelected);
 
             const data = Object.fromEntries(formData.entries());
 
 
-          //  console.log("data", data)
+            //  console.log("data", data)
 
             // Manually add ReactSelect values
             data["khewat_id"] = selectedKhewat.id.toString();
@@ -153,8 +153,8 @@ export default function BacklogInheritanceMutationForm({
                     const result = JSON.parse(await d(res.data));
                     toast.success(result?.message);
                 }
-            } catch (error:any) {
-               // console.error("Upload failed", error);
+            } catch (error: any) {
+                // console.error("Upload failed", error);
                 // Check if error is due to status code 429
                 if (error.response && error.response.status === 429) {
                     toast.error(error?.response.data);
@@ -165,7 +165,7 @@ export default function BacklogInheritanceMutationForm({
                 }
             }
 
-             onSuccess?.(); // ✅ auto-close dialog
+            onSuccess?.(); // ✅ auto-close dialog
         } catch (err: any) {
             toast.error("Something went wrong!");
         }
@@ -174,7 +174,7 @@ export default function BacklogInheritanceMutationForm({
     const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
     // const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string }[]>([]);
 
-    const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string } |  null>(null);
+    const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string } | null>(null);
 
     const [cultivatorOptions, setCultivatorOptions] = useState<{ label: string; value: string }[]>([]);
     // const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string }[]>([]);
@@ -190,7 +190,7 @@ export default function BacklogInheritanceMutationForm({
                 khewatId: khewatId,
             };
 
-           // console.log(param)
+            // console.log(param)
             const response = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
 
 
@@ -201,9 +201,9 @@ export default function BacklogInheritanceMutationForm({
 
                 const parsedOptions = result[0].owner_str
                     .split(",")
-                    .map((item:any) => item.trim()) // remove extra spaces
-                    .filter((item:any) => item !== "") // remove empty values
-                    .map((item:any) => ({ label: item, value: item }));
+                    .map((item: any) => item.trim()) // remove extra spaces
+                    .filter((item: any) => item !== "") // remove empty values
+                    .map((item: any) => ({ label: item, value: item }));
 
                 // ✅ Set fetched owners as options
                 setOwnerOptions(parsedOptions);
@@ -235,8 +235,8 @@ export default function BacklogInheritanceMutationForm({
             //             value: item.kh_khata_id,
             //           }));
             //       });
-                
-                  
+
+
 
             //     // ✅ Set fetched owners as options
             //     setCultivatorOptions(parsedOptions);
@@ -261,33 +261,33 @@ export default function BacklogInheritanceMutationForm({
                 khataId: khataId,
             };
 
-           // console.log(param)
-           
+            // console.log(param)
+
             const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
             if (response2?.status === 200) {
                 const result2 = JSON.parse(await d(response2.data));
-               // console.log("ssss ",result2);
-              //  const kastArray = JSON.parse(result2);
+                // console.log("ssss ",result2);
+                //  const kastArray = JSON.parse(result2);
 
-                const parsedOptions = result2.flatMap((item:any) => {
+                const parsedOptions = result2.flatMap((item: any) => {
                     return item.kast_str
-                      .split(",")
-                      .map((name:any) => name.trim())
-                      .filter((name:any) => name !== "")
-                      .map((name:any) => ({
-                        label: name,
-                        value: item.kh_khata_id,
-                      }));
-                  });
-                
-                  
+                        .split(",")
+                        .map((name: any) => name.trim())
+                        .filter((name: any) => name !== "")
+                        .map((name: any) => ({
+                            label: name,
+                            value: item.kh_khata_id,
+                        }));
+                });
+
+
 
                 // ✅ Set fetched owners as options
                 setCultivatorOptions(parsedOptions);
 
                 // ✅ Reset selected owners (so dropdown shows placeholder)
                 setSelectedCultivators(null);
-              //  console.log(parsedOptions)
+                //  console.log(parsedOptions)
             }
         } catch (error) {
             console.error("Failed to fetch Tehsil:", error);
@@ -333,345 +333,418 @@ export default function BacklogInheritanceMutationForm({
     const [selectedKhata, setSelectedKhata] = useState<{
         id: string | number;
         no: string;
-      }>({ id: "", no: "" });
+    }>({ id: "", no: "" });
 
 
-  const [selectedData, setSelectedData] = useState({
-    district: "",
-    tehsil: "",
-    village: "",
-    khewat: "",
-    khata: "",
-    khasra: "",
-  });
-
-  // Khata API
-  const fetchKhataByKhewat = async (khewatId: string) => {
-    try {
-      const param = {
-        villageId: villageId,
-        khewatId: khewatId,
-      };
-      const response = await axiosPrivate.post(
-        "/api/v1/get-khata-by-khewat",
-        await e(param)
-      );
-      if (response?.status === 200) {
-        const result = JSON.parse(await d(response.data));
-        // console.log(result);
-        setKhata(result); // assuming response.data is an array
-      }
-    } catch (error) {
-      console.error("Failed to fetch Tehsil:", error);
-    }
-  };
+    const [selectedData, setSelectedData] = useState({
+        district: "",
+        tehsil: "",
+        village: "",
+        khewat: "",
+        khata: "",
+        khasra: "",
+    });
+    
+    // Khata API
+    const fetchKhataByKhewat = async (khewatId: string) => {
+        try {
+            const param = {
+                villageId: villageId,
+                khewatId: khewatId,
+            };
+            const response = await axiosPrivate.post(
+                "/api/v1/get-khata-by-khewat",
+                await e(param)
+            );
+            if (response?.status === 200) {
+                const result = JSON.parse(await d(response.data));
+                // console.log(result);
+                setKhata(result); // assuming response.data is an array
+            }
+        } catch (error) {
+            console.error("Failed to fetch Tehsil:", error);
+        }
+    };
     return (
         <>
             <form
-                onSubmit={handleMutationEntrySubmit}
-                className="grid grid-cols-1 gap-4 md:grid-cols-2"
-            >
-                {/* Hidden IDs */}
-                <Input type="hidden" name="district_id" value={districtId} />
-                <Input type="hidden" name="tehsil_id" value={tehsilId} />
-                <Input type="hidden" name="village_id" value={villageId} />
+    onSubmit={handleMutationEntrySubmit}
+    className=" bg-white p-4 space-y-6"
+>
+    {/* Hidden IDs */}
+    <Input type="hidden" name="district_id" value={districtId} />
+    <Input type="hidden" name="tehsil_id" value={tehsilId} />
+    <Input type="hidden" name="village_id" value={villageId} />
 
-                {/* Entry Date */}
-                <div className="col-span-1 md:col-span-2">
-                    <Label>Entry Date & Time</Label>
-                    <Input
-                        name="entry_datetime"
-                        value={new Date().toISOString().slice(0, 19).replace("T", " ")}
-                        readOnly
-                        className="mt-1 w-full cursor-not-allowed"
-                    />
+    {/* FORM HEADER */}
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b pb-4">
+        <h1 className="text-2xl font-semibold text-gray-900">
+        Inheritance Mutation
+        </h1>
+        
+    </div>
+
+    {/* Entry Info Section */}
+    <section className="space-y-6">
+        <h2 className="text-lg font-medium text-gray-800 border-l-4 border-blue-600 pl-3">
+            Entry Information
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="md:col-span-2">
+                <Label className="block text-sm font-semibold text-gray-700">
+                    Entry Date & Time
+                </Label>
+                <Input
+                    name="entry_datetime"
+                    value={new Date().toISOString().slice(0, 19).replace('T', ' ')}
+                    readOnly
+                    className="mt-2 w-full cursor-not-allowed rounded-md border-gray-300 bg-gray-50 text-gray-600 shadow-sm"
+                />
+            </div>
+
+            {/* Khewat */}
+            <div>
+                <Label className="block text-sm font-semibold text-gray-700">
+                    Khewat Number
+                </Label>
+                <ReactSelect
+                    options={khewat.map((kh) => ({
+                        value: kh.khewatid,
+                        label: kh.khewatno,
+                    }))}
+                    value={
+                        selectedKhewat.id
+                            ? { value: selectedKhewat.id, label: selectedKhewat.no }
+                            : null
+                    }
+                    onChange={(option) => {
+                        if (!option) return;
+                        setSelectedKhewat({ id: option.value, no: option.label });
+                        handleKhewatChange(option.value);
+                        fetchKhataByKhewat(option.value.toString());
+                        setSelectedKhata({ id: '', no: '' });
+                        setSelectedCultivators(null);
+                    }}
+                    placeholder="Select Khewat Number"
+                    className="mt-2 w-full text-sm"
+                    classNamePrefix="react-select"
+                    menuPlacement="auto"
+                />
+            </div>
+        </div>
+    </section>
+
+    {/* Owner String Section */}
+    <section className="space-y-6">
+        <h2 className="text-lg font-medium text-gray-800 border-l-4 border-blue-600 pl-3">
+            Owner String Configuration
+        </h2>
+
+        <div className="rounded-md border border-gray-200 bg-gray-50 p-5">
+            <RadioGroup
+                value={strTypeSelected}
+                onValueChange={setStrTypeSelected}
+                className="flex flex-col sm:flex-row sm:items-center sm:space-x-8 space-y-3 sm:space-y-0"
+            >
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="Owner_str" id="Owner_str" />
+                    <Label htmlFor="Owner_str" className="text-gray-700 font-medium">
+                        Owner_str
+                    </Label>
                 </div>
 
-                {/* Khewat */}
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="Kast_str" id="Kast_str" />
+                    <Label htmlFor="Kast_str" className="text-gray-700 font-medium">
+                        Kast_str
+                    </Label>
+                </div>
+            </RadioGroup>
+        </div>
+
+        {/* Conditional Fields */}
+        {strTypeSelected === 'Kast_str' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <Label>Khewat Number</Label>
+                    <Label className="block text-sm font-semibold text-gray-700">
+                        Khata Number
+                    </Label>
                     <ReactSelect
-                        options={khewat.map((kh) => ({
-                            value: kh.khewatid, // ID
-                            label: kh.khewatno, // Khewat No
+                        options={khata.map((ka) => ({
+                            value: ka.khataid,
+                            label: ka.khatano,
                         }))}
                         value={
-                            selectedKhewat.id
-                                ? {
-                                    value: selectedKhewat.id,
-                                    label: selectedKhewat.no,
-                                }
+                            selectedKhata.id
+                                ? { value: selectedKhata.id, label: selectedKhata.no }
                                 : null
                         }
                         onChange={(option) => {
                             if (!option) return;
-                            // Store both ID and No (label) in the state
-                            setSelectedKhewat({ id: option.value, no: option.label });
-                            handleKhewatChange(option.value);
-                          
-                            fetchKhataByKhewat(option.value.toString()); // Fetch Khata data based on Khewat ID
-                            setSelectedKhata({ id: "", no: "" }); // Reset Khata selection
-                            setSelectedCultivators(null); // Reset Khata selection
-
-
-                        }}
-                        placeholder="Select Khewat Number"
-                        className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-                        classNamePrefix="react-select"
-                        menuPlacement="auto"
-                    />
-                </div>
-
-                <div className="p-4 space-y-4">
-                    <h3 className="text-lg font-semibold">Append new owner string to:</h3>
-                    <RadioGroup
-                        value={strTypeSelected}
-                        onValueChange={setStrTypeSelected}
-                        className="flex flex-row items-center space-x-6"
-                    >
-                        <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="Owner_str" id="Owner_str" />
-                            <Label htmlFor="Owner_str">Owner_str</Label>
-                        </div>
-
-                        <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="Kast_str" id="Kast_str" />
-                            <Label htmlFor="Kast_str">Kast_str</Label>
-                        </div>
-                    </RadioGroup>
-                </div>
-
-                  {/* Khata */}
-                {strTypeSelected=="Kast_str" && 
-                  <div>
-                          <Label>Khata Number</Label>
-                          <ReactSelect
-                            options={khata.map((ka) => ({
-                              value: ka.khataid, // ID
-                              label: ka.khatano, // Khata No
-                            }))}
-                            value={
-                              selectedKhata.id
-                                ? {
-                                  value: selectedKhata.id,
-                                  label: selectedKhata.no,
-                                }
-                                : null
-                            }
-                            onChange={(option) => {
-                              if (!option) return;
-                              // Store both ID and No (label) in the state
-                              handleKhataChange(option.value);
-                              setSelectedKhata({ id: option.value, no: option.label });
-                              setSelectedData((prev) => ({
+                            handleKhataChange(option.value);
+                            setSelectedKhata({ id: option.value, no: option.label });
+                            setSelectedData((prev) => ({
                                 ...prev,
                                 khata: option.value.toString(),
-                                khasra: ""
-                              }));
-                            
-                              
-                            }}
-                            placeholder="Select Khata Number"
-                            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-                            classNamePrefix="react-select"
-                            menuPlacement="auto"
-                          />
-                        </div>
-
-}
-
-                {/* Owner */}
-                {strTypeSelected=="Owner_str" &&
-                <div>
-                    <Label>Owner Name</Label>
-                    {/* <Input name="owner_name" className="mt-1 w-full" />*/}
-                    {/* Multi-select dropdown */}
-                    <ReactSelect
-                        options={ownerOptions || []}        // available owners
-                        value={selectedOwners}        // only user-chosen owners
-                        onChange={setSelectedOwners}  // update selection
-                        placeholder="Select owners..."
-                        className="mt-2"
-                        classNamePrefix="react-select"
-                    />
-                </div>
-}
-
-                {/* Cultivator */}
-                  {strTypeSelected=="Kast_str" &&
-                <div>
-                    <Label>Cultivator Name</Label>
-                    {/* <Input name="owner_name" className="mt-1 w-full" />*/}
-                    {/* Multi-select dropdown */}
-                    <ReactSelect
-                        options={cultivatorOptions || []}        // available owners
-                        value={selectedCultivators}        // only user-chosen owners
-                        onChange={setSelectedCultivators}  // update selection
-                        placeholder="Select cultivators..."
-                        className="mt-2"
-                        classNamePrefix="react-select"
-                    />
-                </div>
-
-                  }
-
-                {/* Mutation Number */}
-                <div>
-                    <Label>Mutation Number</Label>
-                    <Input name="mutation_number" required className="mt-1 w-full" />
-                </div>
-
-                {/* Mutation Date */}
-                <div>
-                    <Label>Mutation Date</Label>
-                    <Input
-                        type="date"
-                        name="mutation_date"
-                        required
-                        className="mt-1 w-full"
-                    />
-                </div>
-
-                {/* Mutation Type */}
-                <div>
-                    <Label>Mutation Type</Label>
-                    <ReactSelect
-                        options={mutType.map((mt) => ({
-                            value: mt.mut_id, // ID
-                            label: `${mt.mut_type_e} / ${mt.mut_type_u}`, // Mutation Type
-                        }))}
-                        value={
-                            selectedMutType.id
-                                ? {
-                                    value: selectedMutType.id,
-                                    label: `${selectedMutType.no}`,
-                                }
-                                : null
-                        }
-                        onChange={(option) => {
-                            if (!option) return;
-                            // Store both ID and No (label) in the state
-                            setSelectedMutType({ id: option.value, no: option.label });
+                                khasra: '',
+                            }));
                         }}
-                        placeholder="Select Mutation Type"
-                        className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                        placeholder="Select Khata Number"
+                        className="mt-2 w-full text-sm"
                         classNamePrefix="react-select"
                         menuPlacement="auto"
                     />
                 </div>
-                {/* Add New Owner */}
+
                 <div>
-                    <h2 className="text-2xl font-semibold text-gray-800 mb-6 border-b pb-2">
-                        🧾 New Owners
-                    </h2>
-
-                    {owners.map((owner, index) => (
-                        <div
-                            key={index}
-                            className="border border-gray-200 rounded-xl p-5 mb-6 bg-gray-50 hover:bg-gray-100 transition"
-                        >
-                            <h3 className="text-lg font-medium text-blue-700 mb-4">
-                                Owner {index + 1}
-                            </h3>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-600 mb-1">
-                                        New Owner Name:
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={owner.name}
-                                        onChange={(e) => handleChange(index, "name", e.target.value)}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                                        required
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-600 mb-1">
-                                        Relation (S/o, D/o, W/o, Others):
-                                    </label>
-                                    <select
-                                        value={owner.relation}
-                                        onChange={(e) => handleChange(index, "relation", e.target.value)}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                                        required
-                                    >
-                                        <option value="S/o">S/o</option>
-                                        <option value="D/o">D/o</option>
-                                        <option value="W/o">W/o</option>
-                                        <option value="Others">Others</option>
-                                    </select>
-                                </div>
-
-                                {owner.relation === "Others" && (
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-600 mb-1">
-                                            Specify Relation:
-                                        </label>
-                                        <input
-                                            type="text"
-                                            placeholder="Enter relation"
-                                            value={owner.otherRelation}
-                                            onChange={(e) =>
-                                                handleChange(index, "otherRelation", e.target.value)
-                                            }
-                                            className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                                        />
-                                    </div>
-                                )}
-
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-600 mb-1">
-                                        Parentage:
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={owner.parentage}
-                                        onChange={(e) => handleChange(index, "parentage", e.target.value)}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                                        required
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-600 mb-1">
-                                        Address:
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={owner.address}
-                                        onChange={(e) => handleChange(index, "address", e.target.value)}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                                        required
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-600 mb-1">
-                                        Share (e.g., 1/1, 1/2):
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={owner.share}
-                                        onChange={(e) => handleChange(index, "share", e.target.value)}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                                        required
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-
-                    <button
-                        type="button"
-                        onClick={addNewOwner}
-                        className="bg-blue-600 text-white px-5 py-2 rounded-xl shadow hover:bg-blue-700 transition"
-                    >
-                        ➕ Add New Owner
-                    </button>
+                    <Label className="block text-sm font-semibold text-gray-700">
+                        Cultivator Name
+                    </Label>
+                    <ReactSelect
+                        options={cultivatorOptions || []}
+                        value={selectedCultivators}
+                        onChange={setSelectedCultivators}
+                        placeholder="Select cultivators..."
+                        className="mt-2 text-sm"
+                        classNamePrefix="react-select"
+                    />
                 </div>
+            </div>
+        )}
+
+        {strTypeSelected === 'Owner_str' && (
+            <div>
+                <Label className="block text-sm font-semibold text-gray-700">
+                    Owner Name
+                </Label>
+                <ReactSelect
+                    options={ownerOptions || []}
+                    value={selectedOwners}
+                    onChange={setSelectedOwners}
+                    placeholder="Select owners..."
+                    className="mt-2 text-sm"
+                    classNamePrefix="react-select"
+                />
+            </div>
+        )}
+    </section>
+
+    {/* Mutation Section */}
+    <section className="space-y-6 border-t border-gray-200 pt-8">
+        <h2 className="text-lg font-medium text-gray-800 border-l-4 border-blue-600 pl-3">
+            Mutation Details
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <Label className="block text-sm font-semibold text-gray-700">
+                    Mutation Number
+                </Label>
+                <Input
+                    name="mutation_number"
+                    required
+                    className="mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                />
+            </div>
+
+            <div>
+                <Label className="block text-sm font-semibold text-gray-700">
+                    Mutation Date
+                </Label>
+                <Input
+                    type="date"
+                    name="mutation_date"
+                    required
+                    className="mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                />
+            </div>
+
+            <div className="md:col-span-2">
+                <Label className="block text-sm font-semibold text-gray-700">
+                    Mutation Type
+                </Label>
+                <ReactSelect
+                    options={mutType.map((mt) => ({
+                        value: mt.mut_id,
+                        label: `${mt.mut_type_e} / ${mt.mut_type_u}`,
+                    }))}
+                    value={
+                        selectedMutType.id
+                            ? { value: selectedMutType.id, label: `${selectedMutType.no}` }
+                            : null
+                    }
+                    onChange={(option) => {
+                        if (!option) return;
+                        setSelectedMutType({ id: option.value, no: option.label });
+                    }}
+                    placeholder="Select Mutation Type"
+                    className="mt-2 w-full text-sm"
+                    classNamePrefix="react-select"
+                    menuPlacement="auto"
+                />
+            </div>
+        </div>
+    </section>
+
+   
+
+                {/* Add New Owner */}
+                <section className="space-y-10">
+  {/* Section Header */}
+  <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+    <div>
+      <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+        🧾 New Owners
+      </h2>
+     
+    </div>
+
+    <button
+      type="button"
+      onClick={addNewOwner}
+      className="mt-4 md:mt-0 inline-flex items-center gap-2 bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-md shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 transition-all"
+    >
+      ➕ Add Owner
+    </button>
+  </div>
+
+  {/* Owners List */}
+  <div className="space-y-8">
+    {owners.map((owner, index) => (
+      <div
+        key={index}
+        className="relative border border-gray-200 rounded-lg shadow-sm bg-white hover:shadow-md transition-all"
+      >
+        {/* Header Row */}
+        <div className="flex items-center justify-between bg-gray-50 border-b border-gray-200 rounded-t-lg px-5 py-3">
+          <h3 className="text-base font-semibold text-gray-800">
+            Owner {index + 1}
+          </h3>
+
+          {/* Working Remove Button */}
+          {/* <button
+            type="button"
+            //onClick={() => removeOwner(index)} // ✅ fixed remove button functionality
+            className="flex items-center text-red-600 text-sm font-medium hover:text-red-700 transition-colors"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.8}
+              stroke="currentColor"
+              className="w-4 h-4 mr-1"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Remove
+          </button> */}
+        </div>
+
+        {/* Owner Fields */}
+        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Owner Name */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Full Name
+            </label>
+            <input
+              type="text"
+              value={owner.name}
+              onChange={(e) => handleChange(index, "name", e.target.value)}
+              placeholder="Enter full name"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+              required
+            />
+          </div>
+
+          {/* Relation */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Relation (S/o, D/o, W/o, Others)
+            </label>
+            <select
+              value={owner.relation}
+              onChange={(e) => handleChange(index, "relation", e.target.value)}
+              className="w-full border border-gray-300 rounded-md px-3 py-2 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+              required
+            >
+              <option value="S/o">S/o</option>
+              <option value="D/o">D/o</option>
+              <option value="W/o">W/o</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+
+          {/* Other Relation (Conditional) */}
+          {owner.relation === "Others" && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Specify Relation
+              </label>
+              <input
+                type="text"
+                placeholder="Enter relation type"
+                value={owner.otherRelation}
+                onChange={(e) =>
+                  handleChange(index, "otherRelation", e.target.value)
+                }
+                className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+          )}
+
+          {/* Parentage */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Parentage
+            </label>
+            <input
+              type="text"
+              value={owner.parentage}
+              onChange={(e) => handleChange(index, "parentage", e.target.value)}
+              placeholder="Enter parentage"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+              required
+            />
+          </div>
+
+          {/* Address */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Address
+            </label>
+            <input
+              type="text"
+              value={owner.address}
+              onChange={(e) => handleChange(index, "address", e.target.value)}
+              placeholder="Enter address"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+              required
+            />
+          </div>
+
+          {/* Share */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Share (e.g., 1/1, 1/2)
+            </label>
+            <input
+              type="text"
+              value={owner.share}
+              onChange={(e) => handleChange(index, "share", e.target.value)}
+              placeholder="Enter share ratio"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
+              required
+            />
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
 
                 {/* Patwari */}
                 <div>
