@@ -241,6 +241,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         FROM jm_khasra_detail
                         WHERE village_id =:villId;
                                         """, nativeQuery = true)
-        List<Map<String, Object>> getMaxKhasra(Long villId);
+        Long getMaxKhasra(Long villId);
 
 }

@@ -66,6 +66,6 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
             FROM jm_khewat_khata
             WHERE village_id =:villageId
                           """, nativeQuery = true)
-    List<Map<String, Object>> getMaxKhata(long villageId);
+    Long getMaxKhata(long villageId);
 
 }

@@ -551,7 +551,7 @@ public class ApiController {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			 System.out.println("JSON: " + jsonData);
-			List<Map<String, Object>> khata = jmKhewatKhataService.getMaxKhata(jsonData.asLong());
+			Long khata = jmKhewatKhataService.getMaxKhata(jsonData.asLong());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
 			ex.printStackTrace();
@@ -565,7 +565,7 @@ public class ApiController {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			// System.out.println("JSON: " + jsonData.get("villageId").asText());
-			List<Map<String, Object>> khata = jmKhasraDetailService.getMaxKhasra(jsonData.asLong());
+			Long khata = jmKhasraDetailService.getMaxKhasra(jsonData.asLong());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
 			ex.printStackTrace();

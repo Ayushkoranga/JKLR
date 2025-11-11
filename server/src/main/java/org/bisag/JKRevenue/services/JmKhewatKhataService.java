@@ -263,9 +263,9 @@ public class JmKhewatKhataService {
         return khKhataMap;
     }
 
-    public List<Map<String, Object>> getMaxKhata(long asLong) {
+    public Long getMaxKhata(long asLong) {
         try {
-            List<Map<String, Object>> khataDtls = jmKhewatKhataRepository.getMaxKhata(asLong);
+            Long khataDtls = jmKhewatKhataRepository.getMaxKhata(asLong);
             return khataDtls;
         } catch (Exception ex) {
             ex.printStackTrace();

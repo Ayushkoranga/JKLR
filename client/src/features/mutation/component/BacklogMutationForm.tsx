@@ -75,6 +75,9 @@ export default function BacklogMutationForm({
         no: string;
     }>({ id: "", no: "" });
 
+    const [newKhata, setNewKhata] = useState("");
+    const [newKhasra, setNewKhasra] = useState("");
+
     // Khewat API
     const fetchKhewatByVillage = async () => {
         try {
@@ -108,7 +111,7 @@ export default function BacklogMutationForm({
             );
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
-                 console.log(result);
+                console.log(result);
                 setKhata(result); // assuming response.data is an array
             }
         } catch (error) {
@@ -117,8 +120,9 @@ export default function BacklogMutationForm({
     };
 
     // Khasra API
-    const fetchKhasraByKhata = async (khataId: string) => {
+    const fetchKhasraByKhata = async (khataId: string, khataNo: string) => {
         try {
+
             const param = {
                 villageId: villageId,
                 khataId: khataId,
@@ -129,9 +133,10 @@ export default function BacklogMutationForm({
             );
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
-                // console.log(result);
+                //   console.log(result);
                 setKhasra(result); // assuming response.data is an array
                 handleKhataChange(khataId);
+               // setNewKhata(newKhata + "/" + khataNo)
             }
         } catch (error) {
             console.error("Failed to fetch Tehsil:", error);
@@ -154,19 +159,26 @@ export default function BacklogMutationForm({
         }
     };
 
-     // Mutation & Soil Type API
+    // Mutation & Soil Type API
     const fetchMaxKhataAndKhasra = async () => {
         try {
-            const kahatRes = await axiosPrivate.post("/api/v1/get-max-khata-of-village", await e(villageId));
-            const khasraRes = await axiosPrivate.post("/api/v1/get-max-khasra-of-village",await e(villageId));
+            const khataRes = await axiosPrivate.post("/api/v1/get-max-khata-of-village", await e(villageId));
+            const khasraRes = await axiosPrivate.post("/api/v1/get-max-khasra-of-village", await e(villageId));
 
-             console.log(JSON.parse(await d(kahatRes.data)));
-            if (kahatRes?.status === 200)
-               // setSoilType(JSON.parse(await d(kahatRes.data)));
-             console.log(JSON.parse(await d(kahatRes.data)));
-            if (khasraRes?.status === 200)
-               //  setMutType(JSON.parse(await d(khasraRes.data)));
-             console.log(JSON.parse(await d(khasraRes.data)));
+            // console.log(JSON.parse(await d(khataRes.data)));
+            if (khataRes?.status === 200) {
+                const maxKhata = JSON.parse(await d(khataRes.data));
+                const newKhataNo = maxKhata + 1;
+                setNewKhata(newKhataNo);
+                //  console.log("newkahat ", newKhata)
+            }
+
+            if (khasraRes?.status === 200) {
+                const maxKhasra = JSON.parse(await d(khasraRes.data));
+                const newKhasraNo = maxKhasra + 1;
+                setNewKhasra(newKhasraNo);
+                // console.log("newkahat ", newKhasra)
+            }
         } catch (err) {
             console.error("Options fetch failed", err);
         }
@@ -264,7 +276,6 @@ export default function BacklogMutationForm({
             const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
             if (response2?.status === 200) {
                 const result2 = JSON.parse(await d(response2.data));
-
                 const parsedOptions = result2.flatMap((item: any) => {
                     const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}
                     setEditCultivators(nameShareArray);
@@ -447,7 +458,8 @@ export default function BacklogMutationForm({
                             if (!option) return;
                             // Store both ID and No (label) in the state
                             setSelectedKhata({ id: option.value, no: option.label });
-                            fetchKhasraByKhata(option.value.toString()); // Fetch Khasra data based on Khata ID
+                         //   setNewKhata("");
+                            fetchKhasraByKhata(option.value.toString(), option.label.toString()); // Fetch Khasra data based on Khata ID
                             setSelectedKhasra({ id: "", no: "" }); // Reset Khasra selection
                         }}
                         placeholder="Select Khata Number"
@@ -694,7 +706,7 @@ export default function BacklogMutationForm({
                 </div>
                 <div>
                     <Label>New Khata Number</Label>
-                    <Input name="new_khata_no" required className="mt-1 w-full" placeholder="Enter new khata" />
+                    <Input name="new_khata_no" required className="mt-1 w-full" value={newKhata} placeholder="Enter new khata" readOnly />
                 </div>
 
                 {/* New Khasra */}
@@ -704,6 +716,8 @@ export default function BacklogMutationForm({
                         name="new_khasra_no"
                         placeholder="Enter new khasra if splitting"
                         className="mt-1 w-full"
+                        value={newKhasra}
+                        readOnly
                     />
                 </div>
 
