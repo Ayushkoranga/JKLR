@@ -193,8 +193,6 @@ export default function BacklogInheritanceMutationForm({
             // console.log(param)
             const response = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
 
-
-
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
                 //   console.log(result);
@@ -463,7 +461,7 @@ export default function BacklogInheritanceMutationForm({
             </RadioGroup>
         </div>
 
-        {/* Conditional Fields */}
+        {/* cultivator  section */}
         {strTypeSelected === 'Kast_str' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>

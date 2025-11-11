@@ -1,6 +1,7 @@
 package org.bisag.JKRevenue.services;
 
 import java.util.List;
+import java.util.Map;
 
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.repository.JkSoilTypRepository;
@@ -23,6 +24,16 @@ public class JkSoilTypService {
             throw new RuntimeException("Error getting data");
         }
    
+    }
+
+    public List<Map<String, Object>> getSoilKhasraId(String khasraId) {
+        try {
+            List<Map<String, Object>> khataDtls = jkSoilTypRepository.getSoilType(khasraId);
+            return khataDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khasra");
+        }
     }
 
 }

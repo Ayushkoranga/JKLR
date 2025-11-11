@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 import ReactSelect from "react-select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 interface BacklogMutationFormProps {
     districtId: string;
@@ -38,9 +39,9 @@ export default function BacklogMutationForm({
         khasraid: string;
     };
     type SoilTypes = {
-        soilId: string;
-        soilNameE: string;
-        soilNameU: string;
+        soil_id: string;
+        soil_name_e: string;
+        soil_name_u: string;
     };
     type MutationTypes = {
         mut_id: number;
@@ -75,8 +76,8 @@ export default function BacklogMutationForm({
         no: string;
     }>({ id: "", no: "" });
 
-    const [newKhata, setNewKhata] = useState("");
-    const [newKhasra, setNewKhasra] = useState("");
+    const [newKhata, setNewKhata] = useState<string>("");
+    const [newKhasra, setNewKhasra] = useState<string>("");
 
     // Khewat API
     const fetchKhewatByVillage = async () => {
@@ -105,14 +106,28 @@ export default function BacklogMutationForm({
                 villageId: villageId,
                 khewatId: khewatId,
             };
-            const response = await axiosPrivate.post(
-                "/api/v1/get-khata-by-khewat",
-                await e(param)
-            );
+            const response = await axiosPrivate.post("/api/v1/get-khata-by-khewat", await e(param));
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
                 console.log(result);
                 setKhata(result); // assuming response.data is an array
+            }
+
+            const OwnerResponse = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
+
+            if (OwnerResponse?.status === 200) {
+                const ownerResult = JSON.parse(await d(OwnerResponse.data));
+                //   console.log(result);
+                const parsedOptions = ownerResult[0].owner_str
+                OwnerShareParser(parsedOptions)
+
+                console.log(OwnerShareParser(parsedOptions))
+                // ✅ Set fetched owners as options
+                //    setOwnerOptions(parsedOptions);
+
+                // ✅ Reset selected owners (so dropdown shows placeholder)
+                //  setSelectedOwners(null);
+                //  console.log(parsedOptions)
             }
         } catch (error) {
             console.error("Failed to fetch Tehsil:", error);
@@ -136,24 +151,61 @@ export default function BacklogMutationForm({
                 //   console.log(result);
                 setKhasra(result); // assuming response.data is an array
                 handleKhataChange(khataId);
-               // setNewKhata(newKhata + "/" + khataNo)
+                setNewKhata((prev) => {
+                    // if prev is empty, fall back to some known base value
+                    const base = prev.split("/")[0] || newKhata; // 👈 use a known base number here
+                    return `${base}/${khataNo}`;
+                });
+
+
             }
         } catch (error) {
             console.error("Failed to fetch Tehsil:", error);
         }
     };
 
+
+    const handleKhasraChange = async (khasra: { id: string | number; no: string }) => {
+        try {
+
+            const param = {
+
+                khasraId: khasra.id,
+            };
+            console.log(selectedKhasra)
+            const soilRes = await axiosPrivate.post("/api/v1/get-soil-by-khasra-id", await e(param));
+
+            console.log(JSON.parse(await d(soilRes.data)))
+            if (soilRes?.status === 200) setSoilType(JSON.parse(await d(soilRes.data)));
+
+            setNewKhasra((prev) => {
+                // if prev is empty, fall back to some known base value
+                const base = prev.split("/")[0] || newKhasra; // 👈 use a known base number here
+                return `${base}/${khasra.no}`;
+            });
+
+        } catch (error) {
+            console.error("Failed to fetch Tehsil:", error);
+        }
+    };
+
+
     // Mutation & Soil Type API
     const fetchOptions = async () => {
         try {
-            const soilRes = await axiosPrivate.post("/api/v1/get-soil-type");
+            //  const soilRes = await axiosPrivate.post("/api/v1/get-soil-type");
             const mutRes = await axiosPrivate.post("/api/v1/get-mutation-type");
 
-            if (soilRes?.status === 200)
-                setSoilType(JSON.parse(await d(soilRes.data)));
+            // if (soilRes?.status === 200)
+            //     setSoilType(JSON.parse(await d(soilRes.data)));
             // console.log(JSON.parse(await d(soilRes.data)));
-            if (mutRes?.status === 200) setMutType(JSON.parse(await d(mutRes.data)));
+            //  if (mutRes?.status === 200) setMutType(JSON.parse(await d(mutRes.data)));
             // console.log(JSON.parse(await d(mutRes.data)));
+            if (mutRes?.status === 200) {
+                const data = JSON.parse(await d(mutRes.data));
+                const filtered = data.filter((item: any) => item.mut_id !== "M000000119");
+                setMutType(filtered);
+            }
         } catch (err) {
             console.error("Options fetch failed", err);
         }
@@ -168,14 +220,14 @@ export default function BacklogMutationForm({
             // console.log(JSON.parse(await d(khataRes.data)));
             if (khataRes?.status === 200) {
                 const maxKhata = JSON.parse(await d(khataRes.data));
-                const newKhataNo = maxKhata + 1;
+                const newKhataNo = (maxKhata + 1).toString();
                 setNewKhata(newKhataNo);
                 //  console.log("newkahat ", newKhata)
             }
 
             if (khasraRes?.status === 200) {
                 const maxKhasra = JSON.parse(await d(khasraRes.data));
-                const newKhasraNo = maxKhasra + 1;
+                const newKhasraNo = (maxKhasra + 1).toString();
                 setNewKhasra(newKhasraNo);
                 // console.log("newkahat ", newKhasra)
             }
@@ -361,6 +413,63 @@ export default function BacklogMutationForm({
         // Parse each part and return an array of results
         return parts.map(parseSingle);
     };
+    const OwnerShareParser = (entry: string) => {
+        if (!entry) return [];
+
+        // Step 1: Split by commas
+        const parts = entry
+            .split(",")
+            .map((part) => part.trim())
+            .filter((part) => part.length > 0);
+
+        // Step 2: Parse each person’s info
+        const parseSingle = (text: string) => {
+            const originalText = text.trim();
+
+            // Remove brackets or unwanted symbols
+            text = originalText.replace(/[()\[\]]+/g, " ");
+
+            // Extract area info
+            const kanalMatch = text.match(/(\d+)\s*kanal/i);
+            const marlaMatch = text.match(/(\d+)\s*(?:marla|marala)/i);
+            const marabbaMatch = text.match(/(\d+)\s*marabba/i);
+            const footMatch = text.match(/(\d+)\s*foot/i);
+
+            const kanal = kanalMatch ? kanalMatch[1] : "0";
+            const marla = marlaMatch ? marlaMatch[1] : "0";
+            const marabba = marabbaMatch ? marabbaMatch[1] : "0";
+            const foot = footMatch ? footMatch[1] : "0";
+
+            // Extract fractional share if any (e.g. 1/2)
+            const shareMatch = text.match(/(\d+\s*\/\s*\d+)/);
+            const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
+
+            // Remove all the parsed parts from the name
+            text = text
+                .replace(/(\d+\s*kanal)/i, "")
+                .replace(/(\d+\s*marla)/i, "")
+                .replace(/(\d+\s*marabba)/i, "")
+                .replace(/(\d+\s*foot)/i, "")
+                .replace(/(\d+\s*\/\s*\d+)/, "")
+                .trim();
+
+            // Remaining part is name + relation info
+            const name = text.trim();
+
+            return {
+                name,
+                kanal,
+                marla,
+                marabba,
+                foot,
+                share,
+            };
+        };
+
+        // Step 3: Return parsed array
+        return parts.map(parseSingle);
+    };
+
 
     const [area, setArea] = useState({ kanal: 0, marla: 0, sqft: 0 });
 
@@ -381,6 +490,9 @@ export default function BacklogMutationForm({
         if (owners.length === 1) return alert("At least one owner is required!");
         setOwners(owners.filter((_, i) => i !== index));
     };
+
+    const [strTypeSelected, setStrTypeSelected] = useState("Owner_str");
+
 
 
 
@@ -458,7 +570,7 @@ export default function BacklogMutationForm({
                             if (!option) return;
                             // Store both ID and No (label) in the state
                             setSelectedKhata({ id: option.value, no: option.label });
-                         //   setNewKhata("");
+                            //  setNewKhata("");
                             fetchKhasraByKhata(option.value.toString(), option.label.toString()); // Fetch Khasra data based on Khata ID
                             setSelectedKhasra({ id: "", no: "" }); // Reset Khasra selection
                         }}
@@ -489,7 +601,9 @@ export default function BacklogMutationForm({
                         onChange={(option) => {
                             if (!option) return;
                             // Store both ID and No (label) in the state
-                            setSelectedKhasra({ id: option.value, no: option.label });
+                            const newSelection = { id: option.value, no: option.label };
+                            setSelectedKhasra(newSelection);
+                            handleKhasraChange(newSelection);
                         }}
                         placeholder="Select Khasra Number"
                         className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
@@ -498,9 +612,41 @@ export default function BacklogMutationForm({
                     />
                 </div>
 
+                {/* Owner String Section */}
+                <section className="space-y-6">
+                    <h2 className="text-lg font-medium text-gray-800 border-l-4 border-blue-600 pl-3">
+                        Owner String Configuration
+                    </h2>
+
+                    <div className="rounded-md border border-gray-200 bg-gray-50 p-5">
+                        <RadioGroup
+                            value={strTypeSelected}
+                            onValueChange={setStrTypeSelected}
+                            className="flex flex-col sm:flex-row sm:items-center sm:space-x-8 space-y-3 sm:space-y-0"
+                        >
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Owner_str" id="Owner_str" />
+                                <Label htmlFor="Owner_str" className="text-gray-700 font-medium">
+                                    Owner_str
+                                </Label>
+                            </div>
+
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Kast_str" id="Kast_str" />
+                                <Label htmlFor="Kast_str" className="text-gray-700 font-medium">
+                                    Kast_str
+                                </Label>
+                            </div>
+                        </RadioGroup>
+                    </div>
+                </section>
+
+                
+       
                 {/* Cultivator */}
+                   {strTypeSelected === 'Kast_str' && (
                 <div>
-                    <Label>Select Seller (Owner/Cultivator):</Label>
+                    <Label>Select Seller (Cultivator):</Label>
 
                     <ReactSelect
                         options={cultivatorOptions}        // available owners
@@ -511,51 +657,9 @@ export default function BacklogMutationForm({
                         classNamePrefix="react-select"
                     />
                 </div>
+                   )}
 
-                {selectedCultivators &&
-                    <div>
-                        <h3 style={{ color: "blue" }}>Sale Owner Area</h3>
-                        <div style={{ padding: "20px", border: "1px solid #ccc", borderRadius: "10px" }}>
-                            <div>
-                                <h3 style={{ color: "black", fontWeight: "bold" }}>Selected Owner/Kastkar:{selectedCultivators?.label}</h3>
-                                <div style={{ marginTop: "20px" }}>
-
-                                    <label>Kanal:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                    <label>marla:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                    <label>Sq Ft:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                </div>
-                            </div>
-
-                            <div style={{ marginTop: "20px" }}>
-                                <h3 style={{ color: "black", fontWeight: "bold" }}>Deducted Area</h3>
-                                <div style={{ marginTop: "20px" }}>
-
-                                    <label>Kanal:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                    <label>marla:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                    <label>Sq Ft:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                </div>
-                            </div>
-
-                            <div style={{ marginTop: "20px" }}>
-                                <h4 style={{ color: "blue" }}>New Area (Urdu):</h4>
-                                <p>{urduArea}</p>
-
-                                <h4 style={{ color: "blue" }}>New Area (English):</h4>
-                                <p>{englishArea}</p>
-                            </div>
-                        </div>
-
-                    </div>
-                }
-
-
-                {editCultivators.length > 0 &&
+                   {editCultivators.length > 0 && strTypeSelected === 'Kast_str' &&
                     <div>
                         <h3 style={{ fontWeight: "bold", color: "black" }}>Edit Cultivator</h3>
 
@@ -599,9 +703,71 @@ export default function BacklogMutationForm({
                             </div>
                         ))}
                     </div>
-
-
                 }
+
+              
+              
+                 {strTypeSelected === 'Owner_str' && (
+            <div>
+                <Label className="block text-sm font-semibold text-gray-700">
+                    Owner Name
+                </Label>
+                <ReactSelect
+                    options={ownerOptions || []}
+                    value={selectedOwners}
+                    onChange={setSelectedOwners}
+                    placeholder="Select owners..."
+                    className="mt-2 text-sm"
+                    classNamePrefix="react-select"
+                />
+            </div>
+        )}
+
+
+                {strTypeSelected === 'Owner_str' &&
+                    <div>
+                        <h3 style={{ color: "blue" }}>Sale Owner Area</h3>
+                        <div style={{ padding: "20px", border: "1px solid #ccc", borderRadius: "10px" }}>
+                            <div>
+                                <h3 style={{ color: "black", fontWeight: "bold" }}>Selected Owner/Kastkar:{selectedCultivators?.label}</h3>
+                                <div style={{ marginTop: "20px" }}>
+
+                                    <label>Kanal:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                    <label>marla:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                    <label>Sq Ft:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                </div>
+                            </div>
+
+                            <div style={{ marginTop: "20px" }}>
+                                <h3 style={{ color: "black", fontWeight: "bold" }}>Deducted Area</h3>
+                                <div style={{ marginTop: "20px" }}>
+
+                                    <label>Kanal:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                    <label>marla:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                    <label>Sq Ft:</label>
+                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
+                                </div>
+                            </div>
+
+                            <div style={{ marginTop: "20px" }}>
+                                <h4 style={{ color: "blue" }}>New Area (Urdu):</h4>
+                                <p>{urduArea}</p>
+
+                                <h4 style={{ color: "blue" }}>New Area (English):</h4>
+                                <p>{englishArea}</p>
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+
+             
 
                 {/* Add New Owner */}
                 <div className="space-y-6">
@@ -793,8 +959,8 @@ export default function BacklogMutationForm({
                     <Label>Qism Zameen (Soil Type)</Label>
                     <ReactSelect
                         options={soilType.map((sl) => ({
-                            value: sl.soilId, // ID
-                            label: `${sl.soilNameE} / ${sl.soilNameU}`, // Soil Type Name
+                            value: sl.soil_id, // ID
+                            label: `${sl.soil_name_e} / ${sl.soil_name_u}`, // Soil Type Name
                         }))}
                         value={
                             selectedSoilType.id

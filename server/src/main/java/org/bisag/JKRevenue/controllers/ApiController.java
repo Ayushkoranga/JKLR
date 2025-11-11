@@ -573,4 +573,19 @@ public class ApiController {
 		}
 	}
 
+		@PostMapping("/get-soil-by-khasra-id")
+	public ResponseEntity<String> getSoilKhasraId(@RequestBody String d) throws Exception {
+		try {
+			
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			 System.out.println("khasra: " + jsonData.get("khasraId").asText());
+			List<Map<String, Object>> khata = jkSoilTypService.getSoilKhasraId(jsonData.get("khasraId").asText());
+			return ResponseEntity.ok(Json.serialize(khata));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+
 }
