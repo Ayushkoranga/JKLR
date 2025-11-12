@@ -99,6 +99,8 @@ export default function BacklogMutationForm({
         }
     };
 
+    const [originalOwnerString,setOriginalOwnerString]=useState("");
+
     // Khata API
     const fetchKhataByKhewat = async (khewatId: string) => {
         try {
@@ -120,7 +122,8 @@ export default function BacklogMutationForm({
                 //   console.log(result);
                 const parsedOptions = ownerResult[0].owner_str
                 //  OwnerShareParser(parsedOptions)
-                console.log(OwnerShareParser(parsedOptions))
+                setOriginalOwnerString(parsedOptions);
+                console.log(parsedOptions)
                 const OwnerParsedOptions = OwnerShareParser(parsedOptions).flatMap((item: any) => {
                     setEditOwners(item)
                     return {
@@ -262,55 +265,83 @@ export default function BacklogMutationForm({
         );
     }
 
-    const handleMutationEntrySubmit = async (
-        ee: React.FormEvent<HTMLFormElement>
-    ) => {
+    const handleMutationEntrySubmit = async (ee: React.FormEvent<HTMLFormElement>) => {
         ee.preventDefault();
+      
         try {
-            const formData = new FormData(ee.currentTarget);
-            const data = Object.fromEntries(formData.entries());
+          const formData = new FormData(ee.currentTarget);
+          const data: any = Object.fromEntries(formData.entries());
+      
+          // Attach dropdown + computed fields manually
+          data["district_id"] = districtId;
+          data["tehsil_id"] = tehsilId;
+          data["village_id"] = villageId;
+      
+          data["old_khewat_no"] = selectedKhewat.no;
+          data["old_khewat_id"] = selectedKhewat.id?.toString() || "NA";
+          data["old_khata_no"] = selectedKhata.no;
+          data["old_khata_id"] = selectedKhata.id?.toString() || "NA";
+          data["old_khasra_no"] = selectedKhasra.no;
+          data["old_khasra_id"] = selectedKhasra.id?.toString() || "NA";
+      
+          data["mutation_type"] = selectedMutType.no;
+          data["mut_type_id"] = selectedMutType.id?.toString() || "NA";
+          data["soil_type"] = selectedSoilType.no;
+          data["soil_type_id"] = selectedSoilType.id?.toString() || "NA";
+      
+          // ✅ Include deducted and computed new area
+          data["deducted_kanal"] = deductedKanal;
+          data["deducted_marla"] = deductedMarla;
+          data["deducted_foot"] = deductedFoot;
+          data["remaining_kanal"] = area.kanal;
+          data["remaining_marla"] = area.marla;
+          data["remaining_foot"] = area.foot;
+      
+          // ✅ Attach readable area strings
+          data["urdu_area_str"] = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.foot}`;
+          data["english_area_str"] = `${area.kanal} Kanal ${area.marla} Marla ${area.foot} Sq Ft`;
+      
+          // ✅ Owner and cultivator info
+          data["owner_str"] = selectedOwners?.label || "NA";
+          data["kast_str"] = selectedCultivators?.label || "NA";
+      
+          // ✅ New Owner Names Combined
+          
+          data["new_owners"] = getOwnerString();
 
-            // Manually add ReactSelect values
-            data["old_khewat_no"] = selectedKhewat.no;
-            data["old_khewat_id"] = selectedKhewat.id.toString();
-            data["old_khata_no"] = selectedKhata.no;
-            data["old_khata_id"] = selectedKhata.id.toString();
-            data["old_khasra_no"] = selectedKhasra.no;
-            data["old_khasra_id"] = selectedKhasra.id.toString();
-            data["mutation_type"] = selectedMutType.no;
-            data["mut_type_id"] = selectedMutType.id.toString();
-            data["soil_type"] = selectedSoilType.no;
-            data["soil_type_id"] = selectedSoilType.id.toString();
+          const originalOwnerStr=originalOwnerString;
+          const oldOwnerStr=editOwners.map((e)=>e.name);
+          const replacedOwnerStr= replaceArea;
 
-            // Simulate API call (replace with real fetch/axios call)
-            // console.log("Submitted Data:", data);
-
-            try {
-                const res = await axiosPrivate.post(
-                    "/api/v1/backlog-mutation-entry",
-                    await e({ mutation: data })
-                );
-                if (res?.status === 200) {
-                    const result = JSON.parse(await d(res.data));
-                    toast.success(result?.message);
-                }
-            } catch (error: any) {
-                console.error("Upload failed", error);
-                // Check if error is due to status code 429
-                if (error.response && error.response.status === 429) {
-                    toast.error(error?.response.data);
-                } else {
-                    toast.error("Upload failed", {
-                        description: "Something went wrong while uploading the file.",
-                    });
-                }
-            }
-
-            onSuccess?.(); // ✅ auto-close dialog
-        } catch (err: any) {
-            toast.error("Something went wrong!");
+       //  console.log("dd   ",replaceOwnerSubstring(originalOwnerStr,oldOwnerStr[0],replacedOwnerStr))
+         data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerStr,oldOwnerStr[0],replacedOwnerStr);
+          // ✅ Debug Log
+          console.log("Submitting Mutation Data:", data);
+      
+          // 🔐 Encrypt and send to backend
+        //   const res = await axiosPrivate.post(
+        //     "/api/v1/backlog-mutation-entry",
+        //     await e({ mutation: data })
+        //   );
+      
+        //   if (res?.status === 200) {
+        //     const result = JSON.parse(await d(res.data));
+        //     toast.success(result?.message || "Mutation saved successfully!");
+      
+        //     // Optional auto-close callback
+        //     onSuccess?.();
+        //   }
+        } catch (error: any) {
+          console.error("Mutation Save Failed:", error);
+      
+          if (error.response?.status === 429) {
+            toast.error(error?.response.data || "Too many requests. Try again later.");
+          } else {
+            toast.error("Failed to save mutation entry.");
+          }
         }
-    };
+      };
+      
 
 
 
@@ -482,10 +513,10 @@ export default function BacklogMutationForm({
     };
 
 
-    const [area, setArea] = useState({ kanal: 0, marla: 0, sqft: 0 });
+    const [area, setArea] = useState({ kanal: 0, marla: 0, foot: 0 });
 
-    const urduArea = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.sqft}`;
-    const englishArea = `${area.kanal} Kanal ${area.marla} Marla ${area.sqft} Sq Ft`;
+    const urduArea = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.foot}`;
+    const englishArea = `${area.kanal} Kanal ${area.marla} Marla ${area.foot} Sq Ft`;
 
     const handleInputChange = (index: number, field: any, value: any) => {
         console.log(field)
@@ -510,6 +541,7 @@ export default function BacklogMutationForm({
         // console.log("ownSubStr  ", newSelection)
         //console.log(OwnerShareParser(ownSubStr))
         const areaStr = OwnerShareParser(newSelection.label)
+       // console.log("areaStr  ", areaStr)
         setEditOwners(areaStr)
 
     }
@@ -517,38 +549,98 @@ export default function BacklogMutationForm({
 
  const [deductedArea, setDeductedArea] = useState({kanal: "0",marla: "0",foot: "0"});
 
- const [deductedKanal, setDeductedKanal] =useState("0");
- const [deductedMarla, setDeductedMarla] =useState("0");
- const [deductedFoot, setDeductedFoot] =useState("0");
+ const [deductedKanal, setDeductedKanal] = useState("0");
+const [deductedMarla, setDeductedMarla] = useState("0");
+const [deductedFoot, setDeductedFoot] = useState("0");
+const [replaceArea,setReplaceArea]=useState("");
 
+const handleAreaInputChange = (field: string, value: string) => {
+  // Update the local deducted field
+  switch (field) {
+    case "kanal":
+      setDeductedKanal(value);
+      break;
+    case "marla":
+      setDeductedMarla(value);
+      break;
+    case "sqFt":
+      setDeductedFoot(value);
+      break;
+  }
 
-    const handleAreaInputChange = (field: string, value: string) => {
-        console.log("ownSubStr  ", field)
-       
-        
-    //     setDeductedArea((prev) => ({
-    //   ...prev,
-    //   [field]: value,
-    // }));
+  // Compute differences for all owners
+  editOwners.forEach((owner) => {
+    const origKanal = parseFloat(owner.kanal || "0");
+    const origMarla = parseFloat(owner.marla || "0");
+    const origSqFt = parseFloat(owner.foot || "0");
 
-       
-        editOwners.map((e)=>{
-            
-            const origKanal=parseInt(e.kanal.trim());
-            const origMarla=parseInt(e.marla.trim());
-            const origSqFt=parseInt(e.foot.trim());
-
-            
-            console.log(origKanal-parseInt(value.trim()))
-
-
-        })
-        //console.log(OwnerShareParser(ownSubStr))
-        // const areaStr = OwnerShareParser(newSelection.label)
-        // setEditOwners(areaStr)
-
+    const diffKanal=origKanal - parseFloat(field === "kanal" ? value : deductedKanal);
+    const diffMarla=origMarla - parseFloat(field === "marla" ? value : deductedMarla);
+    const diffSqFt=origSqFt - parseFloat(field === "sqFt" ? value : deductedFoot);
+    // Differences
+    const diff={
+        kanal:diffKanal,
+        marla:diffMarla,
+        foot:diffSqFt
     }
+      setArea(diff)
+      setReplaceArea(replaceAreaInOwnerString(owner.name,diffKanal,diffMarla,diffSqFt))
+    // console.log(replaceAreaInOwnerString(owner.name,diffKanal,diffMarla,diffSqFt))
+  //  console.log(diff);
+    // console.log(
+    //     `Owner: ${owner.name || "unknown"} | Kanal diff: ${diffKanal}, Marla diff: ${diffMarla}, SqFt diff: ${diffSqFt}`
+    //   );
+      });
+};
 
+const replaceAreaInOwnerString = (ownerText: string, kanal: number, marla: number, foot: number): string => {
+    if (!ownerText) return "";
+  
+    let updated = ownerText;
+  
+    // Replace kanal, marla, and foot using regex
+    updated = updated.replace(/\d+\s*kanal/i, `${kanal} kanal`);
+    updated = updated.replace(/\d+\s*(marla|marala)/i, `${marla} marla`);
+    updated = updated.replace(/\d+\s*foot/i, `${foot} foot`);
+  
+    // If an area type didn't exist, append it neatly at the end
+    // if (!/\d+\s*kanal/i.test(updated)) updated += ` ${kanal} kanal`;
+    // if (!/\d+\s*(marla|marala)/i.test(updated)) updated += ` ${marla} marla`;
+    // if (!/\d+\s*foot/i.test(updated)) updated += ` ${foot} foot`;
+  
+    return updated.trim();
+  };
+
+const getOwnerString = () => {
+    return owners
+        .map((o) => {
+            const relationPart =
+                o.relation === "Others" && o.otherRelation
+                    ? o.otherRelation
+                    : o.relation;
+
+            return `${o.name} ${relationPart}  ${o.parentage} ${o.address} ${o.share}`;
+        })
+        .join(", ");
+};
+
+
+
+const replaceOwnerSubstring = (original: string, oldPart: string, newPart: string): string => {
+    if (!original || !oldPart) return original;
+  
+    // Trim to avoid space mismatches
+    const normalizedOriginal = original.trim();
+    const normalizedOld = oldPart.trim();
+  
+    // Use regex for flexible matching (case insensitive, handles punctuation)
+    const regex = new RegExp(`\\b${normalizedOld}\\b`, "i");
+  
+    // Replace only first occurrence
+    const updated = normalizedOriginal.replace(regex, newPart.trim());
+  
+    return updated;
+  };
 
 
     return (
@@ -849,6 +941,7 @@ export default function BacklogMutationForm({
                                             onChange={(e) =>
                                                 handleInputChange(index, "name", e.target.value)
                                             }
+                                            readOnly
                                         />
                                     </div>
 
