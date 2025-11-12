@@ -119,11 +119,19 @@ export default function BacklogMutationForm({
                 const ownerResult = JSON.parse(await d(OwnerResponse.data));
                 //   console.log(result);
                 const parsedOptions = ownerResult[0].owner_str
-                OwnerShareParser(parsedOptions)
-
+                //  OwnerShareParser(parsedOptions)
                 console.log(OwnerShareParser(parsedOptions))
+                const OwnerParsedOptions = OwnerShareParser(parsedOptions).flatMap((item: any) => {
+                    setEditOwners(item)
+                    return {
+                        label: `${item.name}`, // e.g., "افروزہ (1/5)"
+                        value: `${item.name}`,
+                    };
+                });
+
+                // console.log(OwnerParsedOptions)
                 // ✅ Set fetched owners as options
-                //    setOwnerOptions(parsedOptions);
+                setOwnerOptions(OwnerParsedOptions);
 
                 // ✅ Reset selected owners (so dropdown shows placeholder)
                 //  setSelectedOwners(null);
@@ -286,7 +294,7 @@ export default function BacklogMutationForm({
                     const result = JSON.parse(await d(res.data));
                     toast.success(result?.message);
                 }
-            } catch (error) {
+            } catch (error: any) {
                 console.error("Upload failed", error);
                 // Check if error is due to status code 429
                 if (error.response && error.response.status === 429) {
@@ -307,7 +315,10 @@ export default function BacklogMutationForm({
 
 
     const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
-    const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string }[]>([]);
+    // const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string }[]>([]);
+    const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string } | null>(null);
+    const [editOwners, setEditOwners] = useState<{ foot: string, kanal: string, marabba: string, marla: string, name: string; share: string }[]>([]);
+
 
     const [cultivatorOptions, setCultivatorOptions] = useState<{ label: string; value: string }[]>([]);
     // const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string }[]>([]);
@@ -366,7 +377,7 @@ export default function BacklogMutationForm({
         ]);
     };
 
-    const handleChange = (index, field, value) => {
+    const handleChange = (index: number, field: any, value: any) => {
         const updatedOwners = [...owners];
         updatedOwners[index][field] = value;
         setOwners(updatedOwners);
@@ -445,13 +456,13 @@ export default function BacklogMutationForm({
             const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
 
             // Remove all the parsed parts from the name
-            text = text
-                .replace(/(\d+\s*kanal)/i, "")
-                .replace(/(\d+\s*marla)/i, "")
-                .replace(/(\d+\s*marabba)/i, "")
-                .replace(/(\d+\s*foot)/i, "")
-                .replace(/(\d+\s*\/\s*\d+)/, "")
-                .trim();
+            // text = text
+            //     .replace(/(\d+\s*kanal)/i, "")
+            //     .replace(/(\d+\s*marla)/i, "")
+            //     .replace(/(\d+\s*marabba)/i, "")
+            //     .replace(/(\d+\s*foot)/i, "")
+            //     .replace(/(\d+\s*\/\s*\d+)/, "")
+            //     .trim();
 
             // Remaining part is name + relation info
             const name = text.trim();
@@ -476,7 +487,8 @@ export default function BacklogMutationForm({
     const urduArea = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.sqft}`;
     const englishArea = `${area.kanal} Kanal ${area.marla} Marla ${area.sqft} Sq Ft`;
 
-    const handleInputChange = (index, field, value) => {
+    const handleInputChange = (index: number, field: any, value: any) => {
+        console.log(field)
         setEditCultivators(prev =>
             prev.map((item, i) =>
                 i === index ? { ...item, [field]: value } : item
@@ -486,13 +498,56 @@ export default function BacklogMutationForm({
 
 
 
-    const removeOwner = (index) => {
+    const removeOwner = (index: any) => {
         if (owners.length === 1) return alert("At least one owner is required!");
         setOwners(owners.filter((_, i) => i !== index));
     };
 
     const [strTypeSelected, setStrTypeSelected] = useState("Owner_str");
 
+
+    const handleOwnerChange = (newSelection: { label: string, value: string }) => {
+        // console.log("ownSubStr  ", newSelection)
+        //console.log(OwnerShareParser(ownSubStr))
+        const areaStr = OwnerShareParser(newSelection.label)
+        setEditOwners(areaStr)
+
+    }
+
+
+ const [deductedArea, setDeductedArea] = useState({kanal: "0",marla: "0",foot: "0"});
+
+ const [deductedKanal, setDeductedKanal] =useState("0");
+ const [deductedMarla, setDeductedMarla] =useState("0");
+ const [deductedFoot, setDeductedFoot] =useState("0");
+
+
+    const handleAreaInputChange = (field: string, value: string) => {
+        console.log("ownSubStr  ", field)
+       
+        
+    //     setDeductedArea((prev) => ({
+    //   ...prev,
+    //   [field]: value,
+    // }));
+
+       
+        editOwners.map((e)=>{
+            
+            const origKanal=parseInt(e.kanal.trim());
+            const origMarla=parseInt(e.marla.trim());
+            const origSqFt=parseInt(e.foot.trim());
+
+            
+            console.log(origKanal-parseInt(value.trim()))
+
+
+        })
+        //console.log(OwnerShareParser(ownSubStr))
+        // const areaStr = OwnerShareParser(newSelection.label)
+        // setEditOwners(areaStr)
+
+    }
 
 
 
@@ -613,12 +668,12 @@ export default function BacklogMutationForm({
                 </div>
 
                 {/* Owner String Section */}
-                <section className="space-y-6">
-                    <h2 className="text-lg font-medium text-gray-800 border-l-4 border-blue-600 pl-3">
+                {/* <section className="space-y-6">
+                    <h2 className="text-lg font-medium border-l-4 border-blue-600 pl-3">
                         Owner String Configuration
                     </h2>
 
-                    <div className="rounded-md border border-gray-200 bg-gray-50 p-5">
+                    <div className="rounded-md border border-gray-200  p-5">
                         <RadioGroup
                             value={strTypeSelected}
                             onValueChange={setStrTypeSelected}
@@ -626,25 +681,132 @@ export default function BacklogMutationForm({
                         >
                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="Owner_str" id="Owner_str" />
-                                <Label htmlFor="Owner_str" className="text-gray-700 font-medium">
+                                <Label htmlFor="Owner_str" className="font-medium">
                                     Owner_str
                                 </Label>
                             </div>
 
                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="Kast_str" id="Kast_str" />
-                                <Label htmlFor="Kast_str" className="text-gray-700 font-medium">
+                                <Label htmlFor="Kast_str" className="font-medium">
                                     Kast_str
                                 </Label>
                             </div>
                         </RadioGroup>
                     </div>
-                </section>
+                </section> */}
 
-                
-       
+                {/* {strTypeSelected === 'Owner_str' && ( */}
+                <div>
+                    <Label className="block text-sm font-semibold ">
+                        Owner Name
+                    </Label>
+                    <ReactSelect
+                        options={ownerOptions || []}
+                        value={selectedOwners}
+                        onChange={(option) => {
+                            if (!option) {
+                                setSelectedOwners(null);
+                                return;
+                            }
+                            const newSelection = { label: option?.label, value: option?.value };
+                            setSelectedOwners(newSelection)
+                            handleOwnerChange(newSelection);
+                        }
+                        }
+                        placeholder="Select owners..."
+                        className="mt-2 text-sm"
+                        classNamePrefix="react-select"
+                    />
+                </div>
+                {/* )} */}
+
+
+                {/* {strTypeSelected === 'Owner_str' && selectedOwners != null && */}
+                {selectedOwners != null &&
+                    <div>
+                        <h3 style={{ color: "blue" }}>Sale Owner Area</h3>
+                        <div style={{ padding: "20px", border: "1px solid #ccc", borderRadius: "10px" }}>
+                            <div>
+
+                                {editOwners.map((own, index) => (
+
+                                    <div style={{ marginTop: "20px" }}>
+                                        <h3 className="font-medium">Selected Owner: {own?.name}</h3>
+                                        <label>Kanal:</label>
+                                        <Input
+                                            type="number"
+                                            style={{ width: "100px", marginRight: "10px" }}
+                                            value={own.kanal}
+                                            onChange={(e) =>
+                                                handleInputChange(index, "kanal", e.target.value)
+                                            }></Input>
+                                        <label>marla:</label>
+                                        <Input
+                                            type="number"
+                                            style={{ width: "100px", marginRight: "10px" }}
+                                            value={own.marla}
+                                            onChange={(e) =>
+                                                handleInputChange(index, "marla", e.target.value)
+                                            }></Input>
+                                        <label>Sq Ft:</label>
+                                        <Input
+                                            type="number"
+                                            style={{ width: "100px", marginRight: "10px" }}
+                                            value={own.foot}
+                                            onChange={(e) =>
+                                                handleInputChange(index, "foot", e.target.value)
+                                            }></Input>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div style={{ marginTop: "20px" }}>
+                                <h3 className="font-medium">Deducted Area</h3>
+                                <div style={{ marginTop: "20px" }}>
+
+                                    <label>Kanal:</label>
+                                    <Input type="number"
+                                        style={{ width: "100px", marginRight: "10px" }}
+                                        value={deductedKanal}
+                                        onChange={(e) =>
+                                            handleAreaInputChange("kanal", e.target.value)
+                                        }
+                                    ></Input>
+                                    <label>marla:</label>
+                                    <Input type="number"
+                                        style={{ width: "100px", marginRight: "10px" }}
+                                        value={deductedMarla}
+                                        onChange={(e) =>
+                                            handleAreaInputChange("marla", e.target.value)
+                                        }
+                                    ></Input>
+                                    <label>Sq Ft:</label>
+                                    <Input type="number"
+                                        style={{ width: "100px", marginRight: "10px" }}
+                                        value={deductedFoot}
+                                        onChange={(e) =>
+                                            handleAreaInputChange("sqFt", e.target.value)
+                                        }
+                                    ></Input>
+                                </div>
+                            </div>
+
+                            <div style={{ marginTop: "20px" }}>
+                                <h4 style={{ color: "blue" }}>New Area (Urdu):</h4>
+                                <p>{urduArea}</p>
+
+                                <h4 style={{ color: "blue" }}>New Area (English):</h4>
+                                <p>{englishArea}</p>
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+
                 {/* Cultivator */}
-                   {strTypeSelected === 'Kast_str' && (
+                {/* {strTypeSelected === 'Kast_str' && ( */}
                 <div>
                     <Label>Select Seller (Cultivator):</Label>
 
@@ -657,9 +819,10 @@ export default function BacklogMutationForm({
                         classNamePrefix="react-select"
                     />
                 </div>
-                   )}
+                {/* )} */}
 
-                   {editCultivators.length > 0 && strTypeSelected === 'Kast_str' &&
+                {/* {editCultivators.length > 0 && strTypeSelected === 'Kast_str' && */}
+                {editCultivators.length > 0 &&
                     <div>
                         <h3 style={{ fontWeight: "bold", color: "black" }}>Edit Cultivator</h3>
 
@@ -705,73 +868,15 @@ export default function BacklogMutationForm({
                     </div>
                 }
 
-              
-              
-                 {strTypeSelected === 'Owner_str' && (
-            <div>
-                <Label className="block text-sm font-semibold text-gray-700">
-                    Owner Name
-                </Label>
-                <ReactSelect
-                    options={ownerOptions || []}
-                    value={selectedOwners}
-                    onChange={setSelectedOwners}
-                    placeholder="Select owners..."
-                    className="mt-2 text-sm"
-                    classNamePrefix="react-select"
-                />
-            </div>
-        )}
 
 
-                {strTypeSelected === 'Owner_str' &&
-                    <div>
-                        <h3 style={{ color: "blue" }}>Sale Owner Area</h3>
-                        <div style={{ padding: "20px", border: "1px solid #ccc", borderRadius: "10px" }}>
-                            <div>
-                                <h3 style={{ color: "black", fontWeight: "bold" }}>Selected Owner/Kastkar:{selectedCultivators?.label}</h3>
-                                <div style={{ marginTop: "20px" }}>
-
-                                    <label>Kanal:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                    <label>marla:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                    <label>Sq Ft:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                </div>
-                            </div>
-
-                            <div style={{ marginTop: "20px" }}>
-                                <h3 style={{ color: "black", fontWeight: "bold" }}>Deducted Area</h3>
-                                <div style={{ marginTop: "20px" }}>
-
-                                    <label>Kanal:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                    <label>marla:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                    <label>Sq Ft:</label>
-                                    <Input type="number" style={{ width: "100px", marginRight: "10px" }}></Input>
-                                </div>
-                            </div>
-
-                            <div style={{ marginTop: "20px" }}>
-                                <h4 style={{ color: "blue" }}>New Area (Urdu):</h4>
-                                <p>{urduArea}</p>
-
-                                <h4 style={{ color: "blue" }}>New Area (English):</h4>
-                                <p>{englishArea}</p>
-                            </div>
-                        </div>
-
-                    </div>
-                }
 
 
-             
+
 
                 {/* Add New Owner */}
                 <div className="space-y-6">
-                    <h2 className="text-2xl font-semibold text-gray-900 border-b pb-2 flex items-center justify-between">
+                    <h2 className="text-2xl font-semibold  border-b pb-2 flex items-center justify-between">
                         🧾 New Owners
                         <span className="text-sm text-gray-500">({owners.length} total)</span>
                     </h2>
