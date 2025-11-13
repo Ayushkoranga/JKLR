@@ -659,7 +659,7 @@ public class JmKhasraDetailService {
                     .status("JAMABANDI_SUBMITTED")
                     .build();
 
-           // jmKhasraDetailRepository.save(jmKhasraDetail);
+            jmKhasraDetailRepository.save(jmKhasraDetail);
 
            //update khasra
            Optional<JmKhasraDetail> origKhasra= jmKhasraDetailRepository.findById(khasraNode.path("old_khasra_id").asText());
@@ -675,9 +675,9 @@ public class JmKhasraDetailService {
            origKhasra.get().setAreaMarla(remainingMarla);
            origKhasra.get().setUpdateDate(Calendar.getInstance().getTime());
            origKhasra.get().setUpdateBy(user.getId().toString());
-        // jmKhasraDetailRepository.save(origKhasra.get());
+           jmKhasraDetailRepository.save(origKhasra.get());
 
-         System.out.println("origKhasra  "+origKhasra);
+        // System.out.println("origKhasra  "+origKhasra);
 
 
             khasraMap.put("message", "Khasra Created Successfully!");

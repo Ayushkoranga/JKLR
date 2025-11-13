@@ -1,6 +1,7 @@
 package org.bisag.JKRevenue.services;
 
 import java.math.BigDecimal;
+import java.sql.Time;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -87,22 +88,24 @@ public class JmKhewatKhataService {
                     .oldKhataNo(khKhataNode.path("old_khata_no").asText())
                     .kastStr(khKhataNode.path("new_owners").asText())
                     .createBy(user.getId().toString())
-                    .createDate(null)
+                    .createDate(Timestamp.from(Instant.now()))
                     .updateBy(user.getId().toString())
                     .khewatPeriod(khewatPeriod)
                     .villageId(new BigDecimal(khKhataNode.path("village_id").asText("0")))
                     .build();
 
-          //  jmKhewatKhataRepository.save(jmKhewatKhata);
+                  //  System.out.println("jmKhewatKhata  "+jmKhewatKhata);
+
+            jmKhewatKhataRepository.save(jmKhewatKhata);
 
            Optional<JmKhewatKhata> origKhata= jmKhewatKhataRepository.findById(khKhataNode.path("old_khata_id").asText());
 
            origKhata.get().setKastStr(khKhataNode.path("updated_kast_str").asText());
            origKhata.get().setUpdateBy(user.getId().toString());
            origKhata.get().setUpdateDate(Timestamp.from(Instant.now()));
-          // jmKhewatKhataRepository.save(origKhata.get());
+           jmKhewatKhataRepository.save(origKhata.get());
 
-           System.out.println("origKhata  "+origKhata);
+          // System.out.println("origKhata  "+origKhata);
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("newKhKhataId", jmKhewatKhata.getKhKhataId());

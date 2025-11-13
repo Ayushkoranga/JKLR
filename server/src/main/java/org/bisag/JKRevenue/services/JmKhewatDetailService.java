@@ -177,6 +177,32 @@ public class JmKhewatDetailService {
     }
 
 
+     public Map<String, String> updateOwnerInKhewat(JsonNode json, User user) {
+        Map<String, String> khKhataMap = new HashMap<>();
+
+        try {
+          
+
+            JsonNode khKhataNode = json.path("mutation");
+
+            JmKhewatDetail khewatData= findByKhewatId(khKhataNode.path("old_khewat_id").asText());
+         //  System.out.println("owegKastStr  "+egKastStr);
+           khewatData.setOwnerStr(khKhataNode.path("updated_owner_str").asText());
+           jmKhewatDetailRepository.save(khewatData);
+
+            khKhataMap.put("statusCode", "1");
+            khKhataMap.put("khewat_no", khewatData.getKhewatNo());
+            khKhataMap.put("message", "Khata Created Successfully!");
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error saving khewat khata: " + ex.getMessage(), ex);
+        }
+
+        return khKhataMap;
+    }
+
+
 
 
     // public List<KhewatDto> getPaginatedJamabandi(JsonNode json) {
