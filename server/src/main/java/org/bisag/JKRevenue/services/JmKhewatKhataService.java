@@ -1,11 +1,15 @@
 package org.bisag.JKRevenue.services;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.models.User;
@@ -81,7 +85,7 @@ public class JmKhewatKhataService {
                     .khewatId(khKhataNode.path("old_khewat_id").asText())
                     .khataNo(khKhataNode.path("new_khata_no").asText())
                     .oldKhataNo(khKhataNode.path("old_khata_no").asText())
-                    .kastStr(khKhataNode.path("owner_name").asText())
+                    .kastStr(khKhataNode.path("new_owners").asText())
                     .createBy(user.getId().toString())
                     .createDate(null)
                     .updateBy(user.getId().toString())
@@ -89,7 +93,16 @@ public class JmKhewatKhataService {
                     .villageId(new BigDecimal(khKhataNode.path("village_id").asText("0")))
                     .build();
 
-            jmKhewatKhataRepository.save(jmKhewatKhata);
+          //  jmKhewatKhataRepository.save(jmKhewatKhata);
+
+           Optional<JmKhewatKhata> origKhata= jmKhewatKhataRepository.findById(khKhataNode.path("old_khata_id").asText());
+
+           origKhata.get().setKastStr(khKhataNode.path("updated_kast_str").asText());
+           origKhata.get().setUpdateBy(user.getId().toString());
+           origKhata.get().setUpdateDate(Timestamp.from(Instant.now()));
+          // jmKhewatKhataRepository.save(origKhata.get());
+
+           System.out.println("origKhata  "+origKhata);
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("newKhKhataId", jmKhewatKhata.getKhKhataId());

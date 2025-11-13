@@ -2,6 +2,7 @@ package org.bisag.JKRevenue.services;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -382,8 +383,7 @@ public class JmKhasraDetailService {
                     if (jmSoilDet.isPresent()) {
                         BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
                         BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
-                        BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla)
-                                .multiply(new BigDecimal("272.25"));
+                        BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla).multiply(new BigDecimal("272.25"));
 
                         jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                         jmSoilDet.get().setAreaKanal(kanal);
@@ -659,7 +659,26 @@ public class JmKhasraDetailService {
                     .status("JAMABANDI_SUBMITTED")
                     .build();
 
-            jmKhasraDetailRepository.save(jmKhasraDetail);
+           // jmKhasraDetailRepository.save(jmKhasraDetail);
+
+           //update khasra
+           Optional<JmKhasraDetail> origKhasra= jmKhasraDetailRepository.findById(khasraNode.path("old_khasra_id").asText());
+           
+           BigDecimal remainingKanal = new BigDecimal(khasraNode.path("remaining_kanal").asText());
+           BigDecimal remainingMarla = new BigDecimal(khasraNode.path("remaining_marla").asText());
+
+           String first = khasraNode.path("new_khasra_no").asText().split("/")[0];
+           String updatedKhasra=first.trim()+"/"+khasraNode.path("old_khasra_no").asText().trim();
+
+           origKhasra.get().setKhasraNo(updatedKhasra);
+           origKhasra.get().setAreaKanal(remainingKanal);
+           origKhasra.get().setAreaMarla(remainingMarla);
+           origKhasra.get().setUpdateDate(Calendar.getInstance().getTime());
+           origKhasra.get().setUpdateBy(user.getId().toString());
+        // jmKhasraDetailRepository.save(origKhasra.get());
+
+         System.out.println("origKhasra  "+origKhasra);
+
 
             khasraMap.put("message", "Khasra Created Successfully!");
             khasraMap.put("newKhKhataId", newKhKahataID);

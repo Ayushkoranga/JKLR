@@ -270,14 +270,14 @@ public class ApiController {
 	}
 
 	@PostMapping("/backlog-mutation-entry")
-	@RateLimited(key = "forms", perUser = true, perIp = true)
+	// @RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<String> backlogMutationEntry(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			System.out.println("JSON: " + json);
+		//	System.out.println("JSON: " + json);
 
-			// Step 1: Create new khewat khata record
+			//Step 1: Create new khewat khata record
 			var khataRes = jmKhewatKhataService.insertKhewatKhataRecord(json, user);
 			if (!"1".equals(khataRes.get("statusCode"))) {
 				return ResponseEntity.badRequest()
@@ -285,7 +285,7 @@ public class ApiController {
 			}
 			String khKhataId = khataRes.get("newKhKhataId");
 
-			// Step 2: Create new khasra record
+			// // Step 2: Create new khasra record
 			var khasraRes = jmKhasraDetailService.insertKhasraRecord(json, user, khKhataId);
 			if (!"1".equals(khasraRes.get("statusCode"))) {
 				return ResponseEntity.badRequest()
@@ -293,7 +293,7 @@ public class ApiController {
 			}
 			String khasraId = khasraRes.get("newKhasraId");
 
-			// Step 3: Create new soil record
+			// // Step 3: Create new soil record
 			var soilRes = jmSoilDetailService.insertSoilRecord(json, user, khasraId);
 			if (!"1".equals(soilRes.get("statusCode"))) {
 				return ResponseEntity.badRequest()
@@ -301,23 +301,23 @@ public class ApiController {
 			}
 			String soilId = soilRes.get("soilId");
 
-			// Step 4: Create new mutation detail record
-			var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(json, user, khasraId);
-			if (!"1".equals(mutationDtlRes.get("statusCode"))) {
-				return ResponseEntity.badRequest()
-						.body(Json.serialize("Something went wrong while creating new mutation detail!"));
-			}
-			String mutDtlId = mutationDtlRes.get("mutDtlId");
+			// // Step 4: Create new mutation detail record
+			// var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(json, user, khasraId);
+			// if (!"1".equals(mutationDtlRes.get("statusCode"))) {
+			// 	return ResponseEntity.badRequest()
+			// 			.body(Json.serialize("Something went wrong while creating new mutation detail!"));
+			// }
+			// String mutDtlId = mutationDtlRes.get("mutDtlId");
 
-			// Step 5: Insert new record in Backlog Mutation
-			var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user, khKhataId,
-					khasraId, soilId, mutDtlId);
-			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
-				return ResponseEntity.badRequest()
-						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
-			}
+			// // Step 5: Insert new record in Backlog Mutation
+			// var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user, khKhataId,
+			// 		khasraId, soilId, mutDtlId);
+			// if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
+			// 	return ResponseEntity.badRequest()
+			// 			.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
+			// }
 
-			return ResponseEntity.ok(Json.serialize(backlogMutationInsertion));
+			return ResponseEntity.ok(Json.serialize(null));
 		} catch (
 
 		Exception ex) {

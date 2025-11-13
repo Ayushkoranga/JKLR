@@ -43,7 +43,9 @@ public class JmSoilDetailService {
                     .areaSqft(totalSqFt)
                     .build();
 
-            jmSoilDetailRepository.save(jmKhasraDetail);
+         //   jmSoilDetailRepository.save(jmKhasraDetail);
+
+         //JmSoilDetail origSoilDet=jmSoilDetailRepository.findByKhasraId(khasraId)
 
             khasraMap.put("message", "Soil Created Successfully!");
             khasraMap.put("soilId", jmKhasraDetail.getSoilId());
