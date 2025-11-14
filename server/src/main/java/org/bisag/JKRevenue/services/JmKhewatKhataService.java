@@ -13,11 +13,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.MutationStatus;
+import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
+import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
@@ -47,6 +50,12 @@ public class JmKhewatKhataService {
     @Autowired
     JmKhewatDetailRepository jmKhewatDetailRepository;
 
+    @Autowired
+    JmKhasraDetailRepository jmKhasraDetailRepository;
+
+    @Autowired
+    JamabandiHistoryRepository jamabandiHistoryRepository;
+
     public JmKhewatKhata findByKhKhataId(String khataId) {
         try {
             // get all districts from the database
@@ -72,11 +81,41 @@ public class JmKhewatKhataService {
         }
     }
 
+    public JsonNode getJamabandiByKhasraId(String khasraId) {
+        try {
+
+            JamabandiSummaryDto jamabandiByKhasra = jmKhasraDetailRepository.findJamabandiByKhasraId(khasraId);
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode jamabandiNode = mapper.valueToTree(jamabandiByKhasra);
+            // System.out.println("jamabandiByKhasra " + jamabandiNode);
+            return jamabandiNode;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting data");
+        }
+    }
+
+    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId, String status, String remark,
+            String updatedByName) {
+        JamabandiHistory history = new JamabandiHistory();
+        history.fromJson(json, userId, status, remark, updatedByName);
+        return history;
+    }
+
     public Map<String, String> insertKhewatKhataRecord(JsonNode json, User user) {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
+
             JsonNode khKhataNode = json.path("mutation");
+
+            List<JamabandiHistory> existingHistory = jamabandiHistoryRepository
+                    .findByKhasraId(khKhataNode.path("old_khasra_id").asText());
+            if (existingHistory.isEmpty()) {
+                jamabandiHistoryRepository
+                        .save(createHistoryFromJson(getJamabandiByKhasraId(khKhataNode.path("old_khasra_id").asText()),
+                                0L, "", "", ""));
+            }
 
             String khewatPeriod = jmKhewatDetailRepository.findKhewatPeriodByKhewatIdAndVillageId(
                     khKhataNode.path("old_khewat_id").asText(),
@@ -94,18 +133,19 @@ public class JmKhewatKhataService {
                     .villageId(new BigDecimal(khKhataNode.path("village_id").asText("0")))
                     .build();
 
-                  //  System.out.println("jmKhewatKhata  "+jmKhewatKhata);
+            // System.out.println("jmKhewatKhata "+jmKhewatKhata);
 
             jmKhewatKhataRepository.save(jmKhewatKhata);
 
-           Optional<JmKhewatKhata> origKhata= jmKhewatKhataRepository.findById(khKhataNode.path("old_khata_id").asText());
+            Optional<JmKhewatKhata> origKhata = jmKhewatKhataRepository
+                    .findById(khKhataNode.path("old_khata_id").asText());
 
-           origKhata.get().setKastStr(khKhataNode.path("updated_kast_str").asText());
-           origKhata.get().setUpdateBy(user.getId().toString());
-           origKhata.get().setUpdateDate(Timestamp.from(Instant.now()));
-           jmKhewatKhataRepository.save(origKhata.get());
+            origKhata.get().setKastStr(khKhataNode.path("updated_kast_str").asText());
+            origKhata.get().setUpdateBy(user.getId().toString());
+            origKhata.get().setUpdateDate(Timestamp.from(Instant.now()));
+            jmKhewatKhataRepository.save(origKhata.get());
 
-          // System.out.println("origKhata  "+origKhata);
+            // System.out.println("origKhata "+origKhata);
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("newKhKhataId", jmKhewatKhata.getKhKhataId());
@@ -136,14 +176,12 @@ public class JmKhewatKhataService {
                     new TypeReference<List<Map<String, Object>>>() {
                     });
 
-
             List<Map<String, Object>> modified = new ArrayList<>();
 
             List<Map<String, Object>> map = objectMapper.convertValue(kastList2,
                     new TypeReference<List<Map<String, Object>>>() {
                     });
             modified = processTransliteration(map, convertTo, transrev);
-
 
             return modified;
         } catch (Exception ex) {
@@ -247,23 +285,24 @@ public class JmKhewatKhataService {
             Map<String, Object> data2 = new HashMap<>();
 
             JsonNode khKhataNode = json.path("mutation");
-
+            // System.out.println("khata   "+khKhataNode.path("old_khasra_id").asText());
+            // List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraId(khKhataNode.path("old_khasra_id").asText());
+            // if (existingHistory.isEmpty()) {
+            //     jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khKhataNode.path("old_khasra_id").asText()),0L, "", "", ""));
+            // }
             JmKhewatKhata jmKhata = findByKhKhataId(khKhataNode.path("khata_id").asText());
-            // System.out.println("jmKhata "+jmKhata.getKastStr());
-
             data2.put("kast_str", jmKhata.getKastStr());
             data.add(data2);
 
             List<Map<String, Object>> modified = processTransliteration(data, convertTo, transrev);
 
-            System.out.println(modified.get(0).get("kast_str"));
+        //    System.out.println(modified.get(0).get("kast_str"));
             String newOwner = khKhataNode.path("newOwnerString").asText();
             String egKastStr = modified.get(0).get("kast_str").toString() + ", " + newOwner;
-
-            // System.out.println("egKastStr "+egKastStr);
-            jmKhata.setKastStr(egKastStr);
             String remark = "Original Owner: " + khKhataNode.path("kast_str").asText() + "  Inherited To: " + newOwner
                     + "  Mutation Date: " + khKhataNode.path("mutation_date").asText();
+            // System.out.println("egKastStr "+egKastStr);
+            jmKhata.setKastStr(egKastStr);
             jmKhata.setKhataRemarks(remark);
             jmKhewatKhataRepository.save(jmKhata);
 

@@ -71,5 +71,8 @@ public class JmKhasraDetail {
     private BigDecimal villageId;
 
     private String status;
+
+    @Column(name = "khasra_remark", length = 3000)
+    private String khasraRemark;
 }
   

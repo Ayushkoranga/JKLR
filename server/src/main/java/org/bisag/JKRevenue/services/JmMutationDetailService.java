@@ -69,6 +69,9 @@ public class JmMutationDetailService {
             String newKhasraId, String soilId, String mutDtlId) {
         Map<String, String> mutationMap = new HashMap<>();
 
+        String newOwner = json.path("mutation").path("new_owners").asText();
+        String remark = "Seller Owners: " + newOwner;
+
         try {
             JsonNode mutationNode = json.path("mutation");
 
@@ -87,7 +90,8 @@ public class JmMutationDetailService {
                     .mutationType(mutationNode.path("mutation_type").asText())
                     .mutDtlId(mutDtlId)
                     .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
-                    .remarks(mutationNode.path("remarks").asText())
+                    // .remarks(mutationNode.path("remarks").asText())
+                    .remarks(remark)
                     .ownerName(mutationNode.path("owner_name").asText())
                     .areaKanal(new BigDecimal(mutationNode.path("area_kanal").asText("0")))
                     .areaMarla(new BigDecimal(mutationNode.path("area_marla").asText("0")))
@@ -115,56 +119,56 @@ public class JmMutationDetailService {
         return mutationMap;
     }
 
-
     public Map<String, String> insertInheritanceMutation(JsonNode json, User user) {
-Map<String, String> mutationMap = new HashMap<>();
+        Map<String, String> mutationMap = new HashMap<>();
 
-try {
-    JsonNode mutationNode = json.path("mutation");
+        try {
+            JsonNode mutationNode = json.path("mutation");
 
-    JmKhewatDetail jmKhDt=jmKhewatDetailRepository.findByKhewatId(mutationNode.path("khewat_id").asText());
-   
-    String  cultOrOwn= json.path("mutation").path("cultOrOwn").asText();
-    String str=cultOrOwn.equals("Owner_str") ? mutationNode.path("owner_str").asText() :mutationNode.path("kast_str").asText();
-   
-    String newOwner = mutationNode.path("newOwnerString").asText();
-    String remark = "Original Owner: " + str + "  Inherited To: " + newOwner
-    + "  Mutation Date: " + mutationNode.path("mutation_date").asText();
+            JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findByKhewatId(mutationNode.path("khewat_id").asText());
 
-    BacklogMutation backlogMutation = BacklogMutation.builder()
-            .oldKhewatId(mutationNode.path("khewat_id").asText())
-            .oldKhewatNo(jmKhDt.getKhewatNo())
-            .oldKhataNo(mutationNode.path("khata_no").asText())
-            .oldKhataId(mutationNode.path("khata_id").asText())
-            .mutationNumber(mutationNode.path("mutation_number").asText())
-            .mutationType(mutationNode.path("mutation_type").asText())
-           // .mutDtlId(mutDtlId)
-            .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
-            .remarks(remark)
-           // .ownerName(mutationNode.path("owner_name").asText())
-            .newOwners(mutationNode.path("newOwnerString").asText())
-            .patwariName(mutationNode.path("patwari_name").asText())
-            .districtId(mutationNode.path("district_id").asLong())
-            .tehsilId(mutationNode.path("tehsil_id").asLong())
-            .villageId(mutationNode.path("village_id").asLong())
-            .status(MutationStatus.INHERITANCE_SUBMITTED)
-            .mutationNature("INHERITANCE")
-            .createdById(user.getId())
-            .updatedById(user.getId())
-            .isDeleted(false)
-            .build();
+            String cultOrOwn = json.path("mutation").path("cultOrOwn").asText();
+            String str = cultOrOwn.equals("Owner_str") ? mutationNode.path("owner_str").asText()
+                    : mutationNode.path("kast_str").asText();
 
-    jmMutationBacklogRepository.save(backlogMutation);
+            String newOwner = mutationNode.path("newOwnerString").asText();
+            String remark = "Original Owner: " + str + "  Inherited To: " + newOwner
+                    + "  Mutation Date: " + mutationNode.path("mutation_date").asText();
 
-    mutationMap.put("statusCode", "1");
-    mutationMap.put("message", "Backlog Mutation Saved Successfully!");
-} catch (Exception ex) {
-    ex.printStackTrace();
-    throw new RuntimeException("Error saving backlog mutation: " + ex.getMessage(), ex);
-}
+            BacklogMutation backlogMutation = BacklogMutation.builder()
+                    .oldKhewatId(mutationNode.path("khewat_id").asText())
+                    .oldKhewatNo(jmKhDt.getKhewatNo())
+                    .oldKhataNo(mutationNode.path("khata_no").asText())
+                    .oldKhataId(mutationNode.path("khata_id").asText())
+                    .mutationNumber(mutationNode.path("mutation_number").asText())
+                    .mutationType(mutationNode.path("mutation_type").asText())
+                    // .mutDtlId(mutDtlId)
+                    .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
+                    .remarks(remark)
+                    // .ownerName(mutationNode.path("owner_name").asText())
+                    .newOwners(mutationNode.path("newOwnerString").asText())
+                    .patwariName(mutationNode.path("patwari_name").asText())
+                    .districtId(mutationNode.path("district_id").asLong())
+                    .tehsilId(mutationNode.path("tehsil_id").asLong())
+                    .villageId(mutationNode.path("village_id").asLong())
+                    .status(MutationStatus.INHERITANCE_SUBMITTED)
+                    .mutationNature("INHERITANCE")
+                    .createdById(user.getId())
+                    .updatedById(user.getId())
+                    .isDeleted(false)
+                    .build();
 
-return mutationMap;
-}
+            jmMutationBacklogRepository.save(backlogMutation);
+
+            mutationMap.put("statusCode", "1");
+            mutationMap.put("message", "Backlog Mutation Saved Successfully!");
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error saving backlog mutation: " + ex.getMessage(), ex);
+        }
+
+        return mutationMap;
+    }
 
     public Map<String, Object> getBacklogMutation(JsonNode json) {
         Map<String, Object> response = new HashMap<>();
@@ -196,25 +200,24 @@ return mutationMap;
         return response;
     }
 
-    
-    public Map<String, String> getMutationByKhasra(JsonNode json,String khasraId) {
+    public Map<String, String> getMutationByKhasra(JsonNode json, String khasraId) {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
-           
+
             JsonNode khasraNode = json.path("mutation");
 
-           List<JmMutationDetail> jmMutData= jmMutationDetailRepository.findByKhasraId(khasraId);
-         //  System.out.println("jmKhata  "+jmKhata.getKastStr());
-        
-         List<JmMutationDetail> newMut=new ArrayList<>();
-          for(JmMutationDetail jmMut:jmMutData){
-            jmMut.setMutType(khasraNode.path("mut_type_id").asText());
-            jmMut.setMutNo(khasraNode.path("mutation_number").asText());
-            newMut.add(jmMut);
-          }
+            List<JmMutationDetail> jmMutData = jmMutationDetailRepository.findByKhasraId(khasraId);
+            // System.out.println("jmKhata "+jmKhata.getKastStr());
 
-        //  System.out.println("newMut  "+newMut);
+            List<JmMutationDetail> newMut = new ArrayList<>();
+            for (JmMutationDetail jmMut : jmMutData) {
+                jmMut.setMutType(khasraNode.path("mut_type_id").asText());
+                jmMut.setMutNo(khasraNode.path("mutation_number").asText());
+                newMut.add(jmMut);
+            }
+
+            // System.out.println("newMut "+newMut);
             jmMutationDetailRepository.saveAll(newMut);
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("message", "Khata Created Successfully!");

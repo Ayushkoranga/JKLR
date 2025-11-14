@@ -318,12 +318,12 @@ public class ApiController {
 			//String mutDtlId = mutationDtlRes.get("mutDtlId");
 
 			// Step 6: Insert new record in Backlog Mutation
-			// var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user, khKhataId,
-			// 		khasraId, soilId, mutDtlId);
-			// if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
-			// 	return ResponseEntity.badRequest()
-			// 			.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
-			// }
+			var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user, khKhataId,
+					khasraId, soilId, mutDtlId);
+			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
+			}
 
 			return ResponseEntity.ok(Json.serialize(null));
 		} catch (

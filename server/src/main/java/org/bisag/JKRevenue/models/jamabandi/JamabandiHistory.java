@@ -124,7 +124,7 @@ public class JamabandiHistory {
         return node.hasNonNull(field) ? bd : null;
     }
 
-    private Long getLong(JsonNode node, String field) {
-        return node.hasNonNull(field) ? node.get(field).asLong() : null;
-    }
+    // private Long getLong(JsonNode node, String field) {
+    //     return node.hasNonNull(field) ? node.get(field).asLong() : null;
+    // }
 }

@@ -5,13 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 import ReactSelect from "react-select";
 import { Select } from "@radix-ui/react-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import FullScreenLoader from "@/components/loader/FullScreenLoader";
 
 interface BacklogMutationFormProps {
     districtId: string;
@@ -305,7 +306,7 @@ export default function BacklogInheritanceMutationForm({
         ]);
     };
 
-    const handleChange = (index, field, value) => {
+    const handleChange = (index:any, field:any, value:any) => {
         const updatedOwners = [...owners];
         updatedOwners[index][field] = value;
         setOwners(updatedOwners);
@@ -363,8 +364,14 @@ export default function BacklogInheritanceMutationForm({
             console.error("Failed to fetch Tehsil:", error);
         }
     };
+
+      const removeOwner = (index: any) => {
+    if (owners.length === 1) return alert("At least one owner is required!");
+    setOwners((prev) => prev.filter((_, i) => i !== index));
+  };
     return (
         <>
+         <FullScreenLoader/>
             <form
                 onSubmit={handleMutationEntrySubmit}
                 className="p-4 space-y-6"
@@ -398,6 +405,7 @@ export default function BacklogInheritanceMutationForm({
                                 value={new Date().toISOString().slice(0, 19).replace('T', ' ')}
                                 readOnly
                                 className="mt-2 w-full cursor-not-allowed rounded-md border-gray-300 bg-gray-50 shadow-sm"
+                                required
                             />
                         </div>
 
@@ -428,6 +436,7 @@ export default function BacklogInheritanceMutationForm({
                                 className="mt-2 w-full text-sm"
                                 classNamePrefix="react-select"
                                 menuPlacement="auto"
+                                required
                             />
                         </div>
                     </div>
@@ -436,7 +445,7 @@ export default function BacklogInheritanceMutationForm({
                 {/* Owner String Section */}
                 <section className="space-y-6">
                     <h2 className="text-lg font-medium border-l-4 border-blue-600 pl-3">
-                        Owner String Configuration
+                        Append new owner string to:
                     </h2>
 
                     <div className="rounded-md border border-gray-200  p-5">
@@ -446,14 +455,14 @@ export default function BacklogInheritanceMutationForm({
                             className="flex flex-col sm:flex-row sm:items-center sm:space-x-8 space-y-3 sm:space-y-0"
                         >
                             <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="Owner_str" id="Owner_str" />
+                                <RadioGroupItem value="Owner_str" id="Owner_str" required/>
                                 <Label htmlFor="Owner_str" className="font-medium">
                                     Owner_str
                                 </Label>
                             </div>
 
                             <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="Kast_str" id="Kast_str" />
+                                <RadioGroupItem value="Kast_str" id="Kast_str" required/>
                                 <Label htmlFor="Kast_str" className="font-medium">
                                     Kast_str
                                 </Label>
@@ -492,6 +501,7 @@ export default function BacklogInheritanceMutationForm({
                                     className="mt-2 w-full text-sm"
                                     classNamePrefix="react-select"
                                     menuPlacement="auto"
+                                    required
                                 />
                             </div>
 
@@ -506,6 +516,7 @@ export default function BacklogInheritanceMutationForm({
                                     placeholder="Select cultivators..."
                                     className="mt-2 text-sm"
                                     classNamePrefix="react-select"
+                                    required
                                 />
                             </div>
                         </div>
@@ -523,6 +534,7 @@ export default function BacklogInheritanceMutationForm({
                                 placeholder="Select owners..."
                                 className="mt-2 text-sm"
                                 classNamePrefix="react-select"
+                                required
                             />
                         </div>
                     )}
@@ -565,7 +577,7 @@ export default function BacklogInheritanceMutationForm({
                             <ReactSelect
                                 options={mutType.map((mt) => ({
                                     value: mt.mut_id,
-                                    label: `${mt.mut_type_e} / ${mt.mut_type_u}`,
+                                    label: `${mt.mut_type_e}`,
                                 }))}
                                 value={
                                     selectedMutType.id
@@ -580,6 +592,7 @@ export default function BacklogInheritanceMutationForm({
                                 className="mt-2 w-full text-sm"
                                 classNamePrefix="react-select"
                                 menuPlacement="auto"
+                                required
                             />
                         </div>
                     </div>
@@ -590,139 +603,52 @@ export default function BacklogInheritanceMutationForm({
                 {/* Add New Owner */}
                 <section className="space-y-6">
                     {/* Section Header */}
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-                        <div>
-                            <h2 className="text-xl font-semibold flex items-center gap-2">
-                                🧾 New Owners
-                            </h2>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={addNewOwner}
-                            className="mt-4 md:mt-0 inline-flex items-center gap-2 bg-blue-500 text-sm font-medium px-4 py-2 rounded-md shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 transition-all"
-                        >
-                            ➕ Add Owner
-                        </button>
-                    </div>
-
-                    {/* Owners List */}
-                    <div className="space-y-8">
-                        {owners.map((owner, index) => (
-                            <div
-                                key={index}
-                                className="relative border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all"
-                            >
-                                {/* Header Row */}
-                                <div className="flex items-center justify-between border-b border-gray-200 rounded-t-lg px-5 py-3">
-                                    <h3 className="text-base font-semibold">
-                                        Owner {index + 1}
-                                    </h3>
-
-                                </div>
-
-                                {/* Owner Fields */}
-                                <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* Owner Name */}
-                                    <div>
-                                        <label className="block text-sm font-medium mb-1">
-                                            Full Name
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={owner.name}
-                                            onChange={(e) => handleChange(index, "name", e.target.value)}
-                                            placeholder="Enter full name"
-                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
-                                            required
-                                        />
-                                    </div>
-
-                                    {/* Relation */}
-                                    <div>
-                                        <Label className="block text-sm font-medium mb-1">
-                                            Relation (S/o, D/o, W/o, Others)
-                                        </Label>
-                                        <select
-                                            value={owner.relation}
-                                            onChange={(e) => handleChange(index, "relation", e.target.value)}
-                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
-                                            required
-                                        >
-                                            <option value="S/o">S/o</option>
-                                            <option value="D/o">D/o</option>
-                                            <option value="W/o">W/o</option>
-                                            <option value="Others">Others</option>
-                                        </select>
-                                    </div>
-
-                                    {/* Other Relation (Conditional) */}
-                                    {owner.relation === "Others" && (
-                                        <div>
-                                            <Label className="block text-sm font-medium mb-1">
-                                                Specify Relation
-                                            </Label>
-                                            <input
-                                                type="text"
-                                                placeholder="Enter relation type"
-                                                value={owner.otherRelation}
-                                                onChange={(e) =>
-                                                    handleChange(index, "otherRelation", e.target.value)
-                                                }
-                                                className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
-                                            />
-                                        </div>
-                                    )}
-
-                                    {/* Parentage */}
-                                    <div>
-                                        <label className="block text-sm font-medium mb-1">
-                                            Parentage
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={owner.parentage}
-                                            onChange={(e) => handleChange(index, "parentage", e.target.value)}
-                                            placeholder="Enter parentage"
-                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
-                                            required
-                                        />
-                                    </div>
-
-                                    {/* Address */}
-                                    <div>
-                                        <label className="block text-sm font-medium  mb-1">
-                                            Address
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={owner.address}
-                                            onChange={(e) => handleChange(index, "address", e.target.value)}
-                                            placeholder="Enter address"
-                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
-                                            required
-                                        />
-                                    </div>
-
-                                    {/* Share */}
-                                    <div>
-                                        <label className="block text-sm font-medium mb-1">
-                                            Share (e.g., 1/1, 1/2)
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={owner.share}
-                                            onChange={(e) => handleChange(index, "share", e.target.value)}
-                                            placeholder="Enter share ratio"
-                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
-                                            required
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                       {/* Add New Owner */}
+        <div className="space-y-6">
+          <h2 className="text-2xl font-semibold  border-b pb-2 flex items-center justify-between">🧾 New Owners <span className="text-sm text-gray-500">({owners.length} total)</span></h2>
+          {owners.map((owner, index) => (
+            <Card key={index} className="shadow-sm border border-gray-200">
+              <CardHeader className="flex flex-row justify-between items-center">
+                <CardTitle className="text-blue-700 text-lg font-semibold">Owner {index + 1}</CardTitle>
+                <Button type="button" variant="destructive" size="sm" onClick={() => removeOwner(index)} disabled={owners.length === 1}>Remove</Button>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col space-y-1.5">
+                  <Label>New Owner Name</Label>
+                  <Input value={owner.name} onChange={(e) => handleChange(index, "name", e.target.value)} placeholder="Enter owner's name" required />
+                </div>
+                <div className="flex flex-col space-y-1.5">
+                  <Label>Relation (S/o, D/o, W/o, Others)</Label>
+                  <select value={owner.relation} onChange={(e) => handleChange(index, "relation", e.target.value)} className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none" required>
+                    <option value="S/o">S/o</option>
+                    <option value="D/o">D/o</option>
+                    <option value="W/o">W/o</option>
+                    <option value="Others">Others</option>
+                  </select>
+                </div>
+                {owner.relation === "Others" && (
+                  <div className="flex flex-col space-y-1.5">
+                    <Label>Specify Relation</Label>
+                    <Input value={owner.otherRelation} onChange={(e) => handleChange(index, "otherRelation", e.target.value)} placeholder="Enter relation type" required />
+                  </div>
+                )}
+                <div className="flex flex-col space-y-1.5">
+                  <Label>Parentage</Label>
+                  <Input value={owner.parentage} onChange={(e) => handleChange(index, "parentage", e.target.value)} placeholder="Enter parentage" required />
+                </div>
+                <div className="flex flex-col space-y-1.5">
+                  <Label>Address</Label>
+                  <Input value={owner.address} onChange={(e) => handleChange(index, "address", e.target.value)} placeholder="Enter address" required />
+                </div>
+                <div className="flex flex-col space-y-1.5">
+                  <Label>Share (e.g., 1/1, 1/2)</Label>
+                  <Input value={owner.share} onChange={(e) => handleChange(index, "share", e.target.value)} placeholder="Enter share (e.g., 1/2)" required />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+          <Button onClick={addNewOwner} type="button" className="mt-2">➕ Add New Owner</Button>
+        </div>
                 </section>
 
 

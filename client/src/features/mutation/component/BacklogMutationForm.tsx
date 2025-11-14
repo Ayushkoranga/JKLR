@@ -11,6 +11,7 @@ import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 import ReactSelect from "react-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import FullScreenLoader from "@/components/loader/FullScreenLoader";
 
 interface BacklogMutationFormProps {
   districtId: string;
@@ -29,7 +30,7 @@ export default function BacklogMutationForm({
   type Khewats = { khewatno: string; khewatid: string };
   type Khatas = { khatano: string; khataid: string };
   type Khasras = { khasrano: string; khasraid: string };
-  type SoilTypes = { soil_id: string; soil_name_e: string; soil_name_u: string,soildetid:string };
+  type SoilTypes = { soil_id: string; soil_name_e: string; soil_name_u: string, soildetid: string, area_kanal: number, area_marla: number };
   type MutationTypes = { mut_id: number; mut_type_e: string; mut_type_u: string };
 
   // States (existing)
@@ -72,7 +73,15 @@ export default function BacklogMutationForm({
 
   // ---------- NEW: soil-wise calculation states ----------
   // separate multi-select for calculations (Option C)
-  const [calcSoilTypes, setCalcSoilTypes] = useState<{ value: string; label: string }[]>([]);
+  type SoilOption = {
+    value: string;
+    label: string;
+    area_kanal: string;
+    area_marla: string;
+  };
+  const [calcSoilTypes, setCalcSoilTypes] = useState<SoilOption[]>([]);
+
+  // const [calcSoilTypes, setCalcSoilTypes] = useState<{ value: string; label: string; area_kanal: string; area_marla: string }[]>([]);
   // per-soil deduction values entered by user
   const [soilCalcValues, setSoilCalcValues] = useState<Record<string, { kanal: string; marla: string; foot: string }>>(
     {}
@@ -143,8 +152,8 @@ export default function BacklogMutationForm({
     try {
       const param = { khasraId: khasra.id };
       const soilRes = await axiosPrivate.post("/api/v1/get-soil-by-khasra-id", await e(param));
-      if (soilRes?.status === 200){
-       // console.log(JSON.parse(await d(soilRes.data)))
+      if (soilRes?.status === 200) {
+        console.log(JSON.parse(await d(soilRes.data)))
         setSoilType(JSON.parse(await d(soilRes.data)));
       }
       setNewKhasra((prev) => {
@@ -259,15 +268,15 @@ export default function BacklogMutationForm({
   };
 
   // ---------- Soil-wise helpers ----------
-  const handleSoilCalcChange = (soilId: string, field: "kanal" | "marla" | "foot", value: string) => {
-    setSoilCalcValues((prev) => ({
-      ...prev,
-      [soilId]: {
-        ...prev[soilId],
-        [field]: value,
-      },
-    }));
-  };
+  // const handleSoilCalcChange = (soilId: string, field: "kanal" | "marla" | "foot", value: string) => {
+  //   setSoilCalcValues((prev) => ({
+  //     ...prev,
+  //     [soilId]: {
+  //       ...prev[soilId],
+  //       [field]: value,
+  //     },
+  //   }));
+  // };
 
   // calculates remaining area for a soil: total original (sum of all editOwners) - soilDeduction
   const calculateSoilRemaining = (soilId: string) => {
@@ -317,62 +326,74 @@ export default function BacklogMutationForm({
     setOwners(updatedOwners);
   };
 
+  const DEFAULT = { kanal: "0", marla: "0", foot: "0" };
+
   // handle global deduction inputs and compute owner diffs (existing behavior)
   const handleAreaInputChange = (soilId: string, field: string, value: string) => {
     setSoilCalcValues((prev) => {
-      // 1️⃣ Update this soil’s input
+      const prevEntry = prev[soilId] ?? DEFAULT;
+
+      // 1️⃣ Safe update
       const updated = {
         ...prev,
         [soilId]: {
-          ...prev[soilId],
+          kanal: prevEntry.kanal,
+          marla: prevEntry.marla,
+          foot: prevEntry.foot,
           [field]: value,
         },
       };
-  
-      // 2️⃣ Calculate total of all selected soils
+
+      // 2️⃣ Sum all soil fields
       let totalKanal = 0;
       let totalMarla = 0;
       let totalFoot = 0;
-  
+
       Object.values(updated).forEach((val: any) => {
         totalKanal += parseFloat(val.kanal || "0");
         totalMarla += parseFloat(val.marla || "0");
         totalFoot += parseFloat(val.foot || "0");
       });
-  
-      // 3️⃣ Calculate total area of all selected owners (base area)
+
+      // 3️⃣ Owner base totals
       let ownerTotalKanal = 0;
       let ownerTotalMarla = 0;
       let ownerTotalFoot = 0;
-      let ownStr="";
-  
+      let ownStr = "";
+
       editOwners.forEach((owner) => {
         ownerTotalKanal += parseFloat(owner.kanal || "0");
         ownerTotalMarla += parseFloat(owner.marla || "0");
         ownerTotalFoot += parseFloat(owner.foot || "0");
-        ownStr=owner.name;
+        ownStr = owner.name;
       });
 
-    const kanalDiff=(ownerTotalKanal - totalKanal).toFixed(2);
-    const marlaDiff= (ownerTotalMarla - totalMarla).toFixed(2);
-    const footDiff= (ownerTotalFoot - totalFoot).toFixed(2)
-  
-      // 4️⃣ Compute new remaining area (just for display)
+      const kanalDiff = (ownerTotalKanal - totalKanal).toFixed(2);
+      const marlaDiff = (ownerTotalMarla - totalMarla).toFixed(2);
+      const footDiff = (ownerTotalFoot - totalFoot).toFixed(2);
+
+      // 4️⃣ Remaining area
       const remaining = {
         kanal: kanalDiff,
         marla: marlaDiff,
-        foot: footDiff
+        foot: footDiff,
       };
 
-      setReplaceArea(replaceAreaInOwnerString(ownStr, parseFloat(kanalDiff), parseFloat(marlaDiff), parseFloat(footDiff)));
-      // 5️⃣ Update only the "area" state (used for Urdu/English)
+      setReplaceArea(
+        replaceAreaInOwnerString(
+          ownStr,
+          parseFloat(kanalDiff),
+          parseFloat(marlaDiff),
+          parseFloat(footDiff)
+        )
+      );
+
       setArea(remaining);
 
-  
       return updated;
     });
   };
-  
+
 
   const replaceAreaInOwnerString = (ownerText: string, kanal: number, marla: number, foot: number): string => {
     if (!ownerText) return "";
@@ -443,16 +464,16 @@ export default function BacklogMutationForm({
       data["soil_type_id"] = selectedSoilType.id?.toString() || "NA";
 
       // Include deducted and computed new area (global)
-      data["deducted_kanal"] = deductedKanal;
-      data["deducted_marla"] = deductedMarla;
-      data["deducted_foot"] = deductedFoot;
+      // data["deducted_kanal"] = deductedKanal;
+      // data["deducted_marla"] = deductedMarla;
+      // data["deducted_foot"] = deductedFoot;
       data["remaining_kanal"] = area.kanal;
       data["remaining_marla"] = area.marla;
       data["remaining_foot"] = area.foot;
 
       // Attach readable area strings
-      data["urdu_area_str"] = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.foot}`;
-      data["english_area_str"] = `${area.kanal} Kanal ${area.marla} Marla ${area.foot} Sq Ft`;
+      //   data["urdu_area_str"] = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.foot}`;
+      //  data["english_area_str"] = `${area.kanal} Kanal ${area.marla} Marla ${area.foot} Sq Ft`;
 
       // Owner and cultivator info
       data["owner_str"] = selectedOwners?.label || "NA";
@@ -465,19 +486,19 @@ export default function BacklogMutationForm({
       const originalOwnerStr = originalOwnerString;
       const oldOwnerStr = editOwners.map((e) => e.name);
       const replacedOwnerStr = replaceArea;
-      console.log("replacedOwnerStr  ",replacedOwnerStr)
+      // console.log("replacedOwnerStr  ", replacedOwnerStr)
       data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerStr, oldOwnerStr[0], replacedOwnerStr);
 
       // ---------- Attach soil-wise deductions (ded + remaining) ----------
       const soilWise = calcSoilTypes.map((soil) => {
         const values = soilCalcValues[soil.value] || { kanal: "0", marla: "0", foot: "0" };
-      
+
         const dedK = parseFloat(values.kanal || "0") || 0;
         const dedM = parseFloat(values.marla || "0") || 0;
         const dedF = parseFloat(values.foot || "0") || 0;
-      
+
         const rem = calculateSoilRemaining(soil.value);
-      
+
         return {
           soil_id: soil.value,
           ded_kanal: dedK,
@@ -488,7 +509,7 @@ export default function BacklogMutationForm({
           rem_foot: rem.foot,
         };
       });
-      
+
       data["soil_wise_deductions"] = soilWise;
       // ---------- end soil-wise attach ----------
 
@@ -499,7 +520,7 @@ export default function BacklogMutationForm({
         const result = JSON.parse(await d(res.data));
         toast.success(result?.message || "Mutation saved successfully!");
         // optionally call onSuccess
-       // onSuccess?.();
+         onSuccess?.();
       }
     } catch (error: any) {
       console.error("Mutation Save Failed:", error);
@@ -512,52 +533,53 @@ export default function BacklogMutationForm({
   };
 
 
-   const handleKhataChange = async (khataId: string | number) => {
+  const handleKhataChange = async (khataId: string | number) => {
 
-        try {
-            const param = {
-                villageId: villageId,
-                khataId: khataId,
-            };
+    try {
+      const param = {
+        villageId: villageId,
+        khataId: khataId,
+      };
 
-            // console.log(param)
+      // console.log(param)
 
-            const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
-            if (response2?.status === 200) {
-                const result2 = JSON.parse(await d(response2.data));
-              //  console.log("result2  ",result2)
-                setOriginalKastString(result2[0].kast_str)
-                const parsedOptions = result2.flatMap((item: any) => {
-                    const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}
-                    setEditCultivators(nameShareArray);
-                    return nameShareArray.map((ns: any) => ({
-                        label: `Cultivator:  ${ns.name}${ns.share ? " [Share: " + ns.share + "]" : ""}`, // e.g., "افروزہ (1/5)"
-                        value: item.kh_khata_id,
-                    }));
-                });
+      const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
+      if (response2?.status === 200) {
+        const result2 = JSON.parse(await d(response2.data));
+        //  console.log("result2  ",result2)
+        setOriginalKastString(result2[0].kast_str)
+        const parsedOptions = result2.flatMap((item: any) => {
+          const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}
+          setEditCultivators(nameShareArray);
+          return nameShareArray.map((ns: any) => ({
+            label: `Cultivator:  ${ns.name}${ns.share ? " [Share: " + ns.share + "]" : ""}`, // e.g., "افروزہ (1/5)"
+            value: item.kh_khata_id,
+          }));
+        });
 
-                //  console.log(parsedOptions);
+        //  console.log(parsedOptions);
 
-                // ✅ Set fetched owners as options
-                setCultivatorOptions(parsedOptions);
+        // ✅ Set fetched owners as options
+        setCultivatorOptions(parsedOptions);
 
-                // ✅ Reset selected owners (so dropdown shows placeholder)
-                setSelectedCultivators(null);
-                //  console.log(parsedOptions)
+        // ✅ Reset selected owners (so dropdown shows placeholder)
+        setSelectedCultivators(null);
+        //  console.log(parsedOptions)
 
-            }
-        } catch (error) {
-            console.error("Failed to fetch Tehsil:", error);
-        }
-        // You can fetch data, update other state, etc.
-    };
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+    // You can fetch data, update other state, etc.
+  };
 
 
 
 
   // ---------- UI ----------
   return (
-    <>
+    <> 
+     <FullScreenLoader/>
       <form onSubmit={handleMutationEntrySubmit} className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* Hidden IDs */}
         <Input type="hidden" name="district_id" value={districtId} />
@@ -567,7 +589,7 @@ export default function BacklogMutationForm({
         {/* Entry Date */}
         <div className="col-span-1 md:col-span-2">
           <Label>Entry Date & Time</Label>
-          <Input name="entry_datetime" value={new Date().toISOString().slice(0, 19).replace("T", " ")} readOnly className="mt-1 w-full cursor-not-allowed" />
+          <Input name="entry_datetime" value={new Date().toISOString().slice(0, 19).replace("T", " ")} readOnly className="mt-1 w-full cursor-not-allowed" required />
         </div>
 
         {/* Khewat */}
@@ -583,11 +605,13 @@ export default function BacklogMutationForm({
               setSelectedKhata({ id: "", no: "" });
               setSelectedKhasra({ id: "", no: "" });
               setSelectedCultivators(null);
+              setSelectedOwners(null)
             }}
             placeholder="Select Khewat Number"
             className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
             classNamePrefix="react-select"
             menuPlacement="auto"
+            required
           />
         </div>
 
@@ -607,6 +631,7 @@ export default function BacklogMutationForm({
             className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
             classNamePrefix="react-select"
             menuPlacement="auto"
+            required
           />
         </div>
 
@@ -621,11 +646,14 @@ export default function BacklogMutationForm({
               const newSelection = { id: option.value, no: option.label };
               setSelectedKhasra(newSelection);
               handleKhasraChange(newSelection);
+              setCalcSoilTypes([]);
+
             }}
             placeholder="Select Khasra Number"
             className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
             classNamePrefix="react-select"
             menuPlacement="auto"
+            required
           />
         </div>
 
@@ -647,6 +675,7 @@ export default function BacklogMutationForm({
             placeholder="Select owners..."
             className="mt-2 text-sm"
             classNamePrefix="react-select"
+            required
           />
         </div>
 
@@ -699,39 +728,55 @@ export default function BacklogMutationForm({
               {/* ---------------- SOIL-WISE DEDUCTION BLOCK (APPENDED) ---------------- */}
               <div style={{ marginTop: "30px" }}>
                 <h3 className="font-medium" style={{ color: "green" }}>
-                  Soil Wise Deduction (Based on Mutation Soil Selection)
+                  Soil Wise Deduction
                 </h3>
 
                 <ReactSelect
                   isMulti
-                  options={soilType.map((sl) => ({ value: sl.soildetid, label: `${sl.soil_name_e} / ${sl.soil_name_u}` }))}
+                  options={soilType.map(sl => ({
+                    value: sl.soildetid,
+                    label: `${sl.soil_name_e}`,
+                    area_kanal: sl.area_kanal.toString(),
+                    area_marla: sl.area_marla.toString(),
+                  }))}
+
                   value={calcSoilTypes}
-                  onChange={(options) => setCalcSoilTypes((options as any) || [])}
+                  onChange={(options) =>
+                    setCalcSoilTypes([...(options ?? [])])
+                  }
+
                   placeholder="Select soil types for calculation"
                   className="mt-2 text-sm"
+                  required
                 />
 
                 {calcSoilTypes.length > 0 &&
                   calcSoilTypes.map((soil) => {
-                    const val = soilCalcValues[soil.value] || { kanal: "0", marla: "0", foot: "0" };
-                    const rem = calculateSoilRemaining(soil.value);
+                    const val = {
+                      kanal: soilCalcValues[soil.value]?.kanal ?? "0",
+                      marla: soilCalcValues[soil.value]?.marla ?? "0",
+                      foot: soilCalcValues[soil.value]?.foot ?? "0",
+                    };
+
+                    //   const rem = calculateSoilRemaining(soil.value);
                     return (
                       <div key={soil.value} style={{ border: "1px solid #ccc", padding: "15px", marginTop: "20px", borderRadius: "10px" }}>
-                        <h4 style={{ fontWeight: "bold" }}>{soil.label}</h4>
-
+                        <h4 style={{ fontWeight: "bold" }}>{soil.label} ({soil.area_kanal} Kanal , {soil.area_marla} Marla)</h4>
                         <div style={{ marginTop: "10px" }}>
                           <label>Kanal:</label>
                           <Input
-  type="number"
-  value={val.kanal}
-  onChange={(e) => handleAreaInputChange(soil.value, "kanal", e.target.value)}
-/>
+                            type="number"
+                            style={{ width: "100px", marginRight: "10px" }}
+                            value={val.kanal}
+                            onChange={(e) => handleAreaInputChange(soil.value, "kanal", e.target.value)}
+                          />
 
                           <label>Marla:</label>
-                          <Input type="number" style={{ width: "100px", marginRight: "10px" }} value={val.marla} onChange={(e) => handleAreaInputChange(soil.value,"marla", e.target.value)} />
+                          <Input
+                            type="number" style={{ width: "100px", marginRight: "10px" }} value={val.marla} onChange={(e) => handleAreaInputChange(soil.value, "marla", e.target.value)} />
 
                           <label>Sq Ft:</label>
-                          <Input type="number" style={{ width: "100px", marginRight: "10px" }} value={val.foot} onChange={(e) => handleAreaInputChange(soil.value,"foot", e.target.value)} />
+                          <Input type="number" style={{ width: "100px", marginRight: "10px" }} value={val.foot} onChange={(e) => handleAreaInputChange(soil.value, "foot", e.target.value)} />
                         </div>
 
                         {/* <div style={{ marginTop: "10px" }}>
@@ -745,7 +790,7 @@ export default function BacklogMutationForm({
                   })}
               </div>
 
-               <div style={{ marginTop: "20px" }}>
+              <div style={{ marginTop: "20px" }}>
                 <h4 style={{ color: "blue" }}>New Area (Urdu):</h4>
                 <p>{urduArea}</p>
 
@@ -758,10 +803,10 @@ export default function BacklogMutationForm({
         )}
 
         {/* Cultivator */}
-        <div>
+        {/* <div>
           <Label>Select Seller (Cultivator):</Label>
           <ReactSelect options={cultivatorOptions} value={selectedCultivators} onChange={setSelectedCultivators} placeholder="Select cultivators..." className="mt-2" classNamePrefix="react-select" />
-        </div>
+        </div> */}
 
         {editCultivators.length > 0 && (
           <div>
@@ -771,10 +816,10 @@ export default function BacklogMutationForm({
                 <Label style={{ fontWeight: "bold" }}>Cultivators:</Label>
                 <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
                   <div>
-                    <Input type="text" style={{ width: "300px" }} value={cultivator.name} onChange={(e) => handleInputChange(index, "name", e.target.value)} readOnly />
+                    <Input type="text" style={{ width: "300px" }} value={cultivator.name} onChange={(e) => handleInputChange(index, "name", e.target.value)} readOnly required />
                   </div>
                   <div>
-                    <Input type="text" style={{ width: "100px" }} value={cultivator.share} onChange={(e) => handleInputChange(index, "share", e.target.value)} />
+                    <Input type="text" style={{ width: "100px" }} value={cultivator.share} onChange={(e) => handleInputChange(index, "share", e.target.value)} required />
                   </div>
                 </div>
               </div>
@@ -798,7 +843,7 @@ export default function BacklogMutationForm({
                 </div>
                 <div className="flex flex-col space-y-1.5">
                   <Label>Relation (S/o, D/o, W/o, Others)</Label>
-                  <select value={owner.relation} onChange={(e) => handleChange(index, "relation", e.target.value)} className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none">
+                  <select value={owner.relation} onChange={(e) => handleChange(index, "relation", e.target.value)} className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none" required>
                     <option value="S/o">S/o</option>
                     <option value="D/o">D/o</option>
                     <option value="W/o">W/o</option>
@@ -808,20 +853,20 @@ export default function BacklogMutationForm({
                 {owner.relation === "Others" && (
                   <div className="flex flex-col space-y-1.5">
                     <Label>Specify Relation</Label>
-                    <Input value={owner.otherRelation} onChange={(e) => handleChange(index, "otherRelation", e.target.value)} placeholder="Enter relation type" />
+                    <Input value={owner.otherRelation} onChange={(e) => handleChange(index, "otherRelation", e.target.value)} placeholder="Enter relation type" required />
                   </div>
                 )}
                 <div className="flex flex-col space-y-1.5">
                   <Label>Parentage</Label>
-                  <Input value={owner.parentage} onChange={(e) => handleChange(index, "parentage", e.target.value)} placeholder="Enter parentage" />
+                  <Input value={owner.parentage} onChange={(e) => handleChange(index, "parentage", e.target.value)} placeholder="Enter parentage" required />
                 </div>
                 <div className="flex flex-col space-y-1.5">
                   <Label>Address</Label>
-                  <Input value={owner.address} onChange={(e) => handleChange(index, "address", e.target.value)} placeholder="Enter address" />
+                  <Input value={owner.address} onChange={(e) => handleChange(index, "address", e.target.value)} placeholder="Enter address" required />
                 </div>
                 <div className="flex flex-col space-y-1.5">
                   <Label>Share (e.g., 1/1, 1/2)</Label>
-                  <Input value={owner.share} onChange={(e) => handleChange(index, "share", e.target.value)} placeholder="Enter share (e.g., 1/2)" />
+                  <Input value={owner.share} onChange={(e) => handleChange(index, "share", e.target.value)} placeholder="Enter share (e.g., 1/2)" required />
                 </div>
               </CardContent>
             </Card>
@@ -836,14 +881,14 @@ export default function BacklogMutationForm({
 
         <div>
           <Label>New Khasra Number</Label>
-          <Input name="new_khasra_no" placeholder="Enter new khasra if splitting" className="mt-1 w-full" value={newKhasra} readOnly />
+          <Input name="new_khasra_no" placeholder="Enter new khasra if splitting" className="mt-1 w-full" value={newKhasra} readOnly required />
         </div>
 
         {/* Mutation Type */}
         <div>
           <Label>Mutation Type</Label>
           <ReactSelect
-            options={mutType.map((mt) => ({ value: mt.mut_id, label: `${mt.mut_type_e} / ${mt.mut_type_u}` }))}
+            options={mutType.map((mt) => ({ value: mt.mut_id, label: `${mt.mut_type_e}` }))}
             value={selectedMutType.id ? { value: selectedMutType.id, label: `${selectedMutType.no}` } : null}
             onChange={(option) => {
               if (!option) return;
@@ -853,12 +898,13 @@ export default function BacklogMutationForm({
             className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
             classNamePrefix="react-select"
             menuPlacement="auto"
+            required
           />
         </div>
 
         <div>
           <Label>Mutation Number</Label>
-          <Input name="mutation_number" required className="mt-1 w-full" />
+          <Input name="mutation_number" required className="mt-1 w-full"/>
         </div>
 
         <div>
@@ -868,18 +914,18 @@ export default function BacklogMutationForm({
 
         <div>
           <Label>Area Kanal</Label>
-          <Input type="number" step="0.01" name="area_kanal" className="mt-1 w-full" />
+          <Input type="number" step="0.01" name="area_kanal" className="mt-1 w-full" required />
         </div>
         <div>
           <Label>Area Marla</Label>
-          <Input type="number" step="0.01" name="area_marla" className="mt-1 w-full" />
+          <Input type="number" step="0.01" name="area_marla" className="mt-1 w-full" required />
         </div>
 
         {/* Soil Type (single - kept for mutation saving) */}
         <div>
           <Label>Qism Zameen (Soil Type)</Label>
           <ReactSelect
-            options={soilType.map((sl) => ({ value: sl.soil_id, label: `${sl.soil_name_e} / ${sl.soil_name_u}` }))}
+            options={soilType.map((sl) => ({ value: sl.soil_id, label: `${sl.soil_name_e}` }))}
             value={selectedSoilType.id ? { value: selectedSoilType.id, label: `${selectedSoilType.no}` } : null}
             onChange={(option) => {
               if (!option) return;
@@ -889,6 +935,7 @@ export default function BacklogMutationForm({
             className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
             classNamePrefix="react-select"
             menuPlacement="auto"
+            required
           />
         </div>
 
@@ -897,10 +944,10 @@ export default function BacklogMutationForm({
           <Input name="patwari_name" placeholder="Enter Patwari Name" required className="mt-1 w-full" />
         </div>
 
-        <div className="col-span-1 md:col-span-2">
+        {/* <div className="col-span-1 md:col-span-2">
           <Label>Remarks (Column 12)</Label>
-          <Textarea name="remarks" className="mt-1 w-full" />
-        </div>
+          <Textarea name="remarks" className="mt-1 w-full" required />
+        </div> */}
 
         <div className="col-span-1 md:col-span-2 flex justify-center">
           <Button type="submit" className="w-full sm:w-auto">Save Mutation</Button>
