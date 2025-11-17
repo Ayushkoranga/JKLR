@@ -674,9 +674,8 @@ public class JmKhasraDetailService {
 
             jmKhasraDetailRepository.save(jmKhasraDetail);
 
-            // update khasra
-            Optional<JmKhasraDetail> origKhasra = jmKhasraDetailRepository
-                    .findById(khasraNode.path("old_khasra_id").asText());
+            // update old khasra
+            Optional<JmKhasraDetail> origKhasra = jmKhasraDetailRepository.findById(khasraNode.path("old_khasra_id").asText());
 
             BigDecimal remainingKanal = new BigDecimal(khasraNode.path("remaining_kanal").asText());
             BigDecimal remainingMarla = new BigDecimal(khasraNode.path("remaining_marla").asText());
