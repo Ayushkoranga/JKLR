@@ -520,7 +520,7 @@ export default function BacklogMutationForm({
         const result = JSON.parse(await d(res.data));
         toast.success(result?.message || "Mutation saved successfully!");
         // optionally call onSuccess
-         onSuccess?.();
+        onSuccess?.();
       }
     } catch (error: any) {
       console.error("Mutation Save Failed:", error);
@@ -578,8 +578,8 @@ export default function BacklogMutationForm({
 
   // ---------- UI ----------
   return (
-    <> 
-     <FullScreenLoader/>
+    <>
+      <FullScreenLoader />
       <form onSubmit={handleMutationEntrySubmit} className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* Hidden IDs */}
         <Input type="hidden" name="district_id" value={districtId} />
@@ -657,27 +657,69 @@ export default function BacklogMutationForm({
           />
         </div>
 
-        {/* Owner Name */}
-        <div>
-          <Label className="block text-sm font-semibold ">Owner Name</Label>
-          <ReactSelect
-            options={ownerOptions || []}
-            value={selectedOwners}
-            onChange={(option) => {
-              if (!option) {
+        {/* Owner String Section */}
+        <section className="space-y-6">
+          <h2 className="text-lg font-medium border-l-4 border-blue-600 pl-3">
+            Update in:
+          </h2>
+
+          <div className="rounded-md border border-gray-200  p-5">
+            <RadioGroup
+              value={strTypeSelected}
+              onValueChange={(value) => {
+                setStrTypeSelected(value);
                 setSelectedOwners(null);
-                return;
-              }
-              const newSelection = { label: option?.label, value: option?.value };
-              setSelectedOwners(newSelection);
-              handleOwnerChange(newSelection);
-            }}
-            placeholder="Select owners..."
-            className="mt-2 text-sm"
-            classNamePrefix="react-select"
-            required
-          />
-        </div>
+              }}
+              className="flex flex-col sm:flex-row sm:items-center sm:space-x-8 space-y-3 sm:space-y-0"
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="Owner_str" id="Owner_str" required />
+                <Label htmlFor="Owner_str" className="font-medium">
+                  Owner
+                </Label>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="Kast_str" id="Kast_str" required />
+                <Label htmlFor="Kast_str" className="font-medium">
+                  Cultivator
+                </Label>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="Both" id="Both" required />
+                <Label htmlFor="Both" className="font-medium">
+                  Both
+                </Label>
+              </div>
+            </RadioGroup>
+          </div>
+        </section>
+
+        {/* Owner Name */}
+        {(strTypeSelected == "Owner_str" || strTypeSelected == "Both") &&
+          <div>
+            <Label className="block text-sm font-semibold ">Owner Name</Label>
+            <ReactSelect
+              options={ownerOptions || []}
+              value={selectedOwners}
+              onChange={(option) => {
+                if (!option) {
+                  setSelectedOwners(null);
+                  return;
+                }
+                const newSelection = { label: option?.label, value: option?.value };
+                setSelectedOwners(newSelection);
+                handleOwnerChange(newSelection);
+              }}
+              placeholder="Select owners..."
+              className="mt-2 text-sm"
+              classNamePrefix="react-select"
+              required
+            />
+          </div>
+
+        }
 
         {/* Selected Owners & Deduction */}
         {selectedOwners != null && (
@@ -698,32 +740,6 @@ export default function BacklogMutationForm({
                 ))}
               </div>
 
-              {/* <div style={{ marginTop: "20px" }}>
-                <h3 className="font-medium">Deducted Area</h3>
-                <div style={{ marginTop: "20px" }}>
-                  <label>Kanal:</label>
-                  <Input
-                    type="number"
-                    style={{ width: "100px", marginRight: "10px" }}
-                    value={deductedKanal}
-                    onChange={(e) => handleAreaInputChange("kanal", e.target.value)}
-                  />
-                  <label>marla:</label>
-                  <Input
-                    type="number"
-                    style={{ width: "100px", marginRight: "10px" }}
-                    value={deductedMarla}
-                    onChange={(e) => handleAreaInputChange("marla", e.target.value)}
-                  />
-                  <label>Sq Ft:</label>
-                  <Input
-                    type="number"
-                    style={{ width: "100px", marginRight: "10px" }}
-                    value={deductedFoot}
-                    onChange={(e) => handleAreaInputChange("sqFt", e.target.value)}
-                  />
-                </div>
-              </div> */}
 
               {/* ---------------- SOIL-WISE DEDUCTION BLOCK (APPENDED) ---------------- */}
               <div style={{ marginTop: "30px" }}>
@@ -731,24 +747,22 @@ export default function BacklogMutationForm({
                   Soil Wise Deduction
                 </h3>
 
-                <ReactSelect
-                  isMulti
-                  options={soilType.map(sl => ({
-                    value: sl.soildetid,
-                    label: `${sl.soil_name_e}`,
-                    area_kanal: sl.area_kanal.toString(),
-                    area_marla: sl.area_marla.toString(),
-                  }))}
-
-                  value={calcSoilTypes}
-                  onChange={(options) =>
-                    setCalcSoilTypes([...(options ?? [])])
-                  }
-
-                  placeholder="Select soil types for calculation"
-                  className="mt-2 text-sm"
-                  required
-                />
+                <div style={{ width: "250px" }}>
+                  <ReactSelect
+                    isMulti
+                    options={soilType.map(sl => ({
+                      value: sl.soildetid,
+                      label: sl.soil_name_e,
+                      area_kanal: sl.area_kanal.toString(),
+                      area_marla: sl.area_marla.toString(),
+                    }))}
+                    value={calcSoilTypes}
+                    onChange={(options) => setCalcSoilTypes([...(options ?? [])])}
+                    placeholder="Select soil types for calculation"
+                    className="mt-2 text-sm"
+                    required
+                  />
+                </div>
 
                 {calcSoilTypes.length > 0 &&
                   calcSoilTypes.map((soil) => {
@@ -802,13 +816,14 @@ export default function BacklogMutationForm({
           </div>
         )}
 
+
         {/* Cultivator */}
         {/* <div>
           <Label>Select Seller (Cultivator):</Label>
           <ReactSelect options={cultivatorOptions} value={selectedCultivators} onChange={setSelectedCultivators} placeholder="Select cultivators..." className="mt-2" classNamePrefix="react-select" />
         </div> */}
-
-        {editCultivators.length > 0 && (
+        {/* {editCultivators.length > 0 && (strTypeSelected == "Kast_str" || strTypeSelected == "Both") && ( */}
+        {(strTypeSelected == "Kast_str" || strTypeSelected == "Both") && (
           <div>
             <h3 style={{ fontWeight: "bold", color: "black" }}>Edit Cultivator</h3>
             {editCultivators.map((cultivator, index) => (
@@ -904,7 +919,7 @@ export default function BacklogMutationForm({
 
         <div>
           <Label>Mutation Number</Label>
-          <Input name="mutation_number" required className="mt-1 w-full"/>
+          <Input name="mutation_number" required className="mt-1 w-full" />
         </div>
 
         <div>

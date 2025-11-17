@@ -13,6 +13,7 @@ import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.services.ActionHistoryService;
+import org.bisag.JKRevenue.services.BacklogMutationService;
 import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JkSoilTypService;
@@ -87,6 +88,10 @@ public class ApiController {
 
 	@Autowired
 	ActionHistoryService actionHistoryService;
+
+	@Autowired
+	BacklogMutationService backlogMutationService;
+	
 
 	@PostMapping("/get-all-users")
 	public ResponseEntity<String> getAllUsers(@RequestBody String req) throws Exception {
@@ -186,6 +191,21 @@ public class ApiController {
 			// System.out.println("user "+user.getRoles());
 
 			Map<String, Object> res = jmKhasraDetailService.getJamabandiCount(user);
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			// ex.printStackTrace();
+			// System.out.println(ex);
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
+	@PostMapping("/get-mutation-count")
+	public ResponseEntity<String> getMutationCount(Principal p) throws Exception {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+			// System.out.println("user "+user.getRoles());
+
+			Map<String, Object> res = backlogMutationService.getMutationCount(user);
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
 			// ex.printStackTrace();
