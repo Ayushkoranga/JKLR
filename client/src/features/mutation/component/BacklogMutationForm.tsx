@@ -51,19 +51,30 @@ export default function BacklogMutationForm({
   // Additional states
   const [originalOwnerString, setOriginalOwnerString] = useState("");
   const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
-  const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string } | null>(null);
-  const [editOwners, setEditOwners] = useState<
-    { foot: string; kanal: string; marabba: string; marla: string; name: string; share: string }[]
-  >([]);
+  // const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string } | null>(null);
+  const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string }[]>([]);
+
+  const [editOwners, setEditOwners] = useState<{ foot: string; kanal: string; marabba: string; marla: string; name: string; share: string }[]>([]);
   const [cultivatorOptions, setCultivatorOptions] = useState<{ label: string; value: string }[]>([]);
   const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string } | null>(null);
   const [editCultivators, setEditCultivators] = useState<{ name: string; share: string }[]>([]);
   const [originalKastString, setOriginalKastString] = useState("");
 
   // Deduction & area states
-  const [area, setArea] = useState({ kanal: 0, marla: 0, foot: 0 });
-  const urduArea = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.foot}`;
-  const englishArea = `${area.kanal} Kanal ${area.marla} Marla ${area.foot} Sq Ft`;
+  // const [area, setArea] = useState({ kanal: 0, marla: 0, foot: 0 });
+  // const urduArea = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.foot}`;
+  // const englishArea = `${area.kanal} Kanal ${area.marla} Marla ${area.foot} Sq Ft`;
+
+  const getUrduArea = (ownerId: string) => {
+    const a = areaByOwner[ownerId] || { kanal: 0, marla: 0, foot: 0 };
+    return `کنال ${a.kanal} مرلہ ${a.marla} مربع فٹ ${a.foot}`;
+  };
+
+  const getEnglishArea = (ownerId: string) => {
+    const a = areaByOwner[ownerId] || { kanal: 0, marla: 0, foot: 0 };
+    return `${a.kanal} Kanal ${a.marla} Marla ${a.foot} Sq Ft`;
+  };
+
 
   const [deductedArea, setDeductedArea] = useState({ kanal: "0", marla: "0", foot: "0" });
   const [deductedKanal, setDeductedKanal] = useState("0");
@@ -311,10 +322,24 @@ export default function BacklogMutationForm({
 
   const [strTypeSelected, setStrTypeSelected] = useState("Owner_str");
 
-  const handleOwnerChange = (newSelection: { label: string; value: string }) => {
-    const areaStr = OwnerShareParser(newSelection.label);
-    setEditOwners(areaStr);
+  const handleOwnerChange = (owners: { label: string; value: string }[]) => {
+    const parsed = owners.map((o) => {
+      const parsedOwner = OwnerShareParser(o.label)[0];
+
+      return {
+        name: parsedOwner.name,
+        kanal: parsedOwner.kanal,
+        marla: parsedOwner.marla,
+        marabba: parsedOwner.marabba,
+        foot: parsedOwner.foot,
+        share: parsedOwner.share,
+      };
+    });
+
+    console.log("parsed ", parsed)
+    setEditOwners(parsed);
   };
+
 
   const [owners, setOwners] = useState([
     { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
@@ -327,72 +352,158 @@ export default function BacklogMutationForm({
   };
 
   const DEFAULT = { kanal: "0", marla: "0", foot: "0" };
+  const [areaByOwner, setAreaByOwner] = useState<
+    Record<string, { kanal: string; marla: string; foot: string }>
+  >({});
+
+  const [replaceAreaByOwner, setReplaceAreaByOwner] = useState<{ old: string; new: string}[]>([]);
+
 
   // handle global deduction inputs and compute owner diffs (existing behavior)
-  const handleAreaInputChange = (soilId: string, field: string, value: string) => {
-    setSoilCalcValues((prev) => {
-      const prevEntry = prev[soilId] ?? DEFAULT;
+  // const handleAreaInputChange = (
+  //   ownerId: string,
+  //   soilId: string,
+  //   field: "kanal" | "marla" | "foot",
+  //   value: string
+  // ) => {
+  //   setSoilCalcValuesByOwner((prev) => {
+  //     const prevOwnerValues = prev[ownerId] || {};
+  //     const prevSoilValues = prevOwnerValues[soilId] || { kanal: "0", marla: "0", foot: "0" };
 
-      // 1️⃣ Safe update
-      const updated = {
-        ...prev,
+  //     // update soil values
+  //     const updatedOwnerSoilValues = {
+  //       ...prevOwnerValues,
+  //       [soilId]: { ...prevSoilValues, [field]: value },
+  //     };
+
+  //     const updated = { ...prev, [ownerId]: updatedOwnerSoilValues };
+
+  //     // compute totals for this owner
+  //     let totalKanal = 0,
+  //       totalMarla = 0,
+  //       totalFoot = 0;
+
+  //     Object.values(updatedOwnerSoilValues).forEach((v: any) => {
+  //       totalKanal += parseFloat(v.kanal || "0");
+  //       totalMarla += parseFloat(v.marla || "0");
+  //       totalFoot += parseFloat(v.foot || "0");
+  //     });
+
+  //     // base area of this owner
+  //     const owner = editOwners.find((o) => o.name === ownerId);
+  //     const baseK = parseFloat(owner?.kanal || "0");
+  //     const baseM = parseFloat(owner?.marla || "0");
+  //     const baseF = parseFloat(owner?.foot || "0");
+
+  //     const rem = {
+  //       kanal: parseFloat((baseK - totalKanal).toFixed(2)),
+  //       marla: parseFloat((baseM - totalMarla).toFixed(2)),
+  //       foot: parseFloat((baseF - totalFoot).toFixed(2)),
+  //     };
+
+  //     // store per-owner remaining area
+  //     setAreaByOwner((prevArea) => ({
+  //       ...prevArea,
+  //       [ownerId]: {
+  //         kanal: rem.kanal.toString(),
+  //         marla: rem.marla.toString(),
+  //         foot: rem.foot.toString(),
+  //       },
+  //     }));
+
+  //         setReplaceArea(
+  //         replaceAreaInOwnerString(
+  //         ownerId,
+  //         parseFloat(rem.kanal.toFixed(2)),
+  //         parseFloat(rem.marla.toFixed(2)),
+  //         parseFloat(rem.foot.toFixed(2))
+  //       )
+  //     );
+
+
+  //     console.log(replaceArea)
+
+  //     return updated;
+  //   });
+  // };
+
+  const handleAreaInputChange = (
+    ownerId: string,
+    soilId: string,
+    field: "kanal" | "marla" | "foot",
+    value: string
+  ) => {
+    setSoilCalcValuesByOwner((prev) => {
+      const prevOwnerValues = prev[ownerId] || {};
+      const prevSoilValues = prevOwnerValues[soilId] || DEFAULT;
+
+      // 1) update values
+      const updatedOwnerSoilValues = {
+        ...prevOwnerValues,
         [soilId]: {
-          kanal: prevEntry.kanal,
-          marla: prevEntry.marla,
-          foot: prevEntry.foot,
+          ...prevSoilValues,
           [field]: value,
         },
       };
 
-      // 2️⃣ Sum all soil fields
+      const updated = {
+        ...prev,
+        [ownerId]: updatedOwnerSoilValues,
+      };
+
+      // 2) Now calculate totals for THIS owner only
       let totalKanal = 0;
       let totalMarla = 0;
       let totalFoot = 0;
 
-      Object.values(updated).forEach((val: any) => {
+      Object.values(updatedOwnerSoilValues).forEach((val) => {
         totalKanal += parseFloat(val.kanal || "0");
         totalMarla += parseFloat(val.marla || "0");
         totalFoot += parseFloat(val.foot || "0");
       });
 
-      // 3️⃣ Owner base totals
-      let ownerTotalKanal = 0;
-      let ownerTotalMarla = 0;
-      let ownerTotalFoot = 0;
-      let ownStr = "";
+      // 3) Base area for this owner only
+      const owner = editOwners.find((x) => x.name === ownerId);
 
-      editOwners.forEach((owner) => {
-        ownerTotalKanal += parseFloat(owner.kanal || "0");
-        ownerTotalMarla += parseFloat(owner.marla || "0");
-        ownerTotalFoot += parseFloat(owner.foot || "0");
-        ownStr = owner.name;
-      });
+      const ownerK = parseFloat(owner?.kanal || "0");
+      const ownerM = parseFloat(owner?.marla || "0");
+      const ownerF = parseFloat(owner?.foot || "0");
 
-      const kanalDiff = (ownerTotalKanal - totalKanal).toFixed(2);
-      const marlaDiff = (ownerTotalMarla - totalMarla).toFixed(2);
-      const footDiff = (ownerTotalFoot - totalFoot).toFixed(2);
+      const kanalDiff = (ownerK - totalKanal).toFixed(2);
+      const marlaDiff = (ownerM - totalMarla).toFixed(2);
+      const footDiff = (ownerF - totalFoot).toFixed(2);
 
-      // 4️⃣ Remaining area
-      const remaining = {
-        kanal: kanalDiff,
-        marla: marlaDiff,
-        foot: footDiff,
-      };
+      // 4) Update area PER OWNER
+      setAreaByOwner((prevArea) => ({
+        ...prevArea,
+        [ownerId]: {
+          kanal: kanalDiff,
+          marla: marlaDiff,
+          foot: footDiff,
+        },
+      }));
 
-      setReplaceArea(
-        replaceAreaInOwnerString(
-          ownStr,
-          parseFloat(kanalDiff),
-          parseFloat(marlaDiff),
-          parseFloat(footDiff)
-        )
-      );
+      // 5) Update owner string PER OWNER
+      setReplaceAreaByOwner((prev) => ({
+        ...prev,
+          old: ownerId,
+          new: replaceAreaInOwnerString(
+            ownerId,
+            parseFloat(kanalDiff),
+            parseFloat(marlaDiff),
+            parseFloat(footDiff)
+          ),
+      
+      }));
 
-      setArea(remaining);
+
+      //console.log(replaceAreaByOwner)
 
       return updated;
     });
   };
+
+
 
 
   const replaceAreaInOwnerString = (ownerText: string, kanal: number, marla: number, foot: number): string => {
@@ -413,6 +524,8 @@ export default function BacklogMutationForm({
       .join(", ");
 
   const replaceOwnerSubstring = (original: string, oldPart: string, newPart: string): string => {
+
+    console.log("original  ", original, "  oldPart  ", "  newPart  ", newPart)
     if (!original || !oldPart) return original;
     const normalizedOriginal = original.trim();
     const normalizedOld = oldPart.trim();
@@ -462,21 +575,23 @@ export default function BacklogMutationForm({
       data["mut_type_id"] = selectedMutType.id?.toString() || "NA";
       data["soil_type"] = selectedSoilType.no;
       data["soil_type_id"] = selectedSoilType.id?.toString() || "NA";
+      data["soil_wise_deduction"] = soilCalcValuesByOwner || "NA";
 
       // Include deducted and computed new area (global)
       // data["deducted_kanal"] = deductedKanal;
       // data["deducted_marla"] = deductedMarla;
       // data["deducted_foot"] = deductedFoot;
-      data["remaining_kanal"] = area.kanal;
-      data["remaining_marla"] = area.marla;
-      data["remaining_foot"] = area.foot;
+      // data["remaining_kanal"] = area.kanal;
+      // data["remaining_marla"] = area.marla;
+      // data["remaining_foot"] = area.foot;
 
       // Attach readable area strings
       //   data["urdu_area_str"] = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.foot}`;
       //  data["english_area_str"] = `${area.kanal} Kanal ${area.marla} Marla ${area.foot} Sq Ft`;
 
       // Owner and cultivator info
-      data["owner_str"] = selectedOwners?.label || "NA";
+      //  data["owner_str"] = selectedOwners?.label || "NA";
+      data["owner_str"] = selectedOwners.map((ow => ow.label)) || "NA";
       data["kast_str"] = selectedCultivators?.label || "NA";
       data["updated_kast_str"] = getUpdatedCultivatorString(originalKastString);
 
@@ -485,9 +600,11 @@ export default function BacklogMutationForm({
 
       const originalOwnerStr = originalOwnerString;
       const oldOwnerStr = editOwners.map((e) => e.name);
-      const replacedOwnerStr = replaceArea;
-      // console.log("replacedOwnerStr  ", replacedOwnerStr)
-      data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerStr, oldOwnerStr[0], replacedOwnerStr);
+      const replacedOwnerStr = replaceAreaByOwner;
+
+      console.log("orig :", originalOwnerStr, "  old  ", oldOwnerStr, "  new  ", replacedOwnerStr)
+      //  console.log("replacedOwnerStr  ", replacedOwnerStr)
+      //  data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerStr, oldOwnerStr[0], replacedOwnerStr);
 
       // ---------- Attach soil-wise deductions (ded + remaining) ----------
       const soilWise = calcSoilTypes.map((soil) => {
@@ -515,13 +632,13 @@ export default function BacklogMutationForm({
 
       console.log("Submitting Mutation Data:", data);
 
-      const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-      if (res?.status === 200) {
-        const result = JSON.parse(await d(res.data));
-        toast.success(result?.message || "Mutation saved successfully!");
-        // optionally call onSuccess
-        onSuccess?.();
-      }
+      // const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+      // if (res?.status === 200) {
+      //   const result = JSON.parse(await d(res.data));
+      //   toast.success(result?.message || "Mutation saved successfully!");
+      //   // optionally call onSuccess
+      //   onSuccess?.();
+      // }
     } catch (error: any) {
       console.error("Mutation Save Failed:", error);
       if (error.response?.status === 429) {
@@ -573,7 +690,27 @@ export default function BacklogMutationForm({
     // You can fetch data, update other state, etc.
   };
 
+  const [calcSoilTypesByOwner, setCalcSoilTypesByOwner] = useState<
+    Record<string, SoilOption[]>
+  >({});
 
+  const [soilCalcValuesByOwner, setSoilCalcValuesByOwner] = useState<
+    Record<string, Record<string, { kanal: string; marla: string; foot: string }>>
+  >({});
+
+
+  const handleOwnerSoilChange = (ownerId: string, soilId: string, field: "kanal" | "marla" | "foot", value: string) => {
+    setSoilCalcValuesByOwner((prev) => ({
+      ...prev,
+      [ownerId]: {
+        ...(prev[ownerId] || {}),
+        [soilId]: {
+          ...(prev[ownerId]?.[soilId] || { kanal: "0", marla: "0", foot: "0" }),
+          [field]: value,
+        },
+      },
+    }));
+  };
 
 
   // ---------- UI ----------
@@ -605,7 +742,7 @@ export default function BacklogMutationForm({
               setSelectedKhata({ id: "", no: "" });
               setSelectedKhasra({ id: "", no: "" });
               setSelectedCultivators(null);
-              setSelectedOwners(null)
+              setSelectedOwners([])
             }}
             placeholder="Select Khewat Number"
             className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
@@ -668,7 +805,7 @@ export default function BacklogMutationForm({
               value={strTypeSelected}
               onValueChange={(value) => {
                 setStrTypeSelected(value);
-                setSelectedOwners(null);
+                setSelectedOwners([]);
               }}
               className="flex flex-col sm:flex-row sm:items-center sm:space-x-8 space-y-3 sm:space-y-0"
             >
@@ -701,16 +838,13 @@ export default function BacklogMutationForm({
           <div>
             <Label className="block text-sm font-semibold ">Owner Name</Label>
             <ReactSelect
+              isMulti
               options={ownerOptions || []}
               value={selectedOwners}
-              onChange={(option) => {
-                if (!option) {
-                  setSelectedOwners(null);
-                  return;
-                }
-                const newSelection = { label: option?.label, value: option?.value };
-                setSelectedOwners(newSelection);
-                handleOwnerChange(newSelection);
+              onChange={(options) => {
+                const newOwners = options ?? [];
+                setSelectedOwners([...newOwners]);
+                handleOwnerChange([...newOwners]);
               }}
               placeholder="Select owners..."
               className="mt-2 text-sm"
@@ -718,103 +852,175 @@ export default function BacklogMutationForm({
               required
             />
           </div>
-
         }
 
         {/* Selected Owners & Deduction */}
-        {selectedOwners != null && (
-          <div>
-            <h3 style={{ color: "blue" }}>Sale Owner Area</h3>
-            <div style={{ padding: "20px", border: "1px solid #ccc", borderRadius: "10px" }}>
-              <div>
-                {editOwners.map((own, index) => (
-                  <div style={{ marginTop: "20px" }} key={index}>
-                    <h3 className="font-medium">Selected Owner: {own?.name}</h3>
-                    <label>Kanal:</label>
-                    <Input type="number" style={{ width: "100px", marginRight: "10px" }} value={own.kanal} onChange={(e) => handleInputChange(index, "kanal", e.target.value)} />
-                    <label>marla:</label>
-                    <Input type="number" style={{ width: "100px", marginRight: "10px" }} value={own.marla} onChange={(e) => handleInputChange(index, "marla", e.target.value)} />
-                    <label>Sq Ft:</label>
-                    <Input type="number" style={{ width: "100px", marginRight: "10px" }} value={own.foot} onChange={(e) => handleInputChange(index, "foot", e.target.value)} />
-                  </div>
-                ))}
-              </div>
+        {selectedOwners.length > 0 &&
+          selectedOwners.map((owner, ownerIndex) => {
+            const ownerId = owner.value;
 
+            const soilList = calcSoilTypesByOwner[ownerId] || [];
 
-              {/* ---------------- SOIL-WISE DEDUCTION BLOCK (APPENDED) ---------------- */}
-              <div style={{ marginTop: "30px" }}>
-                <h3 className="font-medium" style={{ color: "green" }}>
-                  Soil Wise Deduction
+            return (
+              <div key={ownerId} style={{ marginTop: "30px" }}>
+                <h3 style={{ color: "blue" }}>
+                  Sale Owner Area – {owner.label}
                 </h3>
 
-                <div style={{ width: "250px" }}>
-                  <ReactSelect
-                    isMulti
-                    options={soilType.map(sl => ({
-                      value: sl.soildetid,
-                      label: sl.soil_name_e,
-                      area_kanal: sl.area_kanal.toString(),
-                      area_marla: sl.area_marla.toString(),
-                    }))}
-                    value={calcSoilTypes}
-                    onChange={(options) => setCalcSoilTypes([...(options ?? [])])}
-                    placeholder="Select soil types for calculation"
-                    className="mt-2 text-sm"
-                    required
-                  />
-                </div>
+                <div
+                  style={{
+                    padding: "20px",
+                    border: "1px solid #ccc",
+                    borderRadius: "10px",
+                    marginTop: "10px",
+                  }}
+                >
+                  {/* Owner area inputs */}
+                  <div style={{ marginBottom: "20px" }}>
+                    <label>Kanal:</label>
+                    <Input
+                      type="number"
+                      style={{ width: "100px", marginRight: "10px" }}
+                      value={editOwners[ownerIndex]?.kanal || ""}
+                      onChange={(e) =>
+                        handleInputChange(ownerIndex, "kanal", e.target.value)
+                      }
+                    />
 
-                {calcSoilTypes.length > 0 &&
-                  calcSoilTypes.map((soil) => {
-                    const val = {
-                      kanal: soilCalcValues[soil.value]?.kanal ?? "0",
-                      marla: soilCalcValues[soil.value]?.marla ?? "0",
-                      foot: soilCalcValues[soil.value]?.foot ?? "0",
-                    };
+                    <label>Marla:</label>
+                    <Input
+                      type="number"
+                      style={{ width: "100px", marginRight: "10px" }}
+                      value={editOwners[ownerIndex]?.marla || ""}
+                      onChange={(e) =>
+                        handleInputChange(ownerIndex, "marla", e.target.value)
+                      }
+                    />
 
-                    //   const rem = calculateSoilRemaining(soil.value);
+                    <label>Sq Ft:</label>
+                    <Input
+                      type="number"
+                      style={{ width: "100px", marginRight: "10px" }}
+                      value={editOwners[ownerIndex]?.foot || ""}
+                      onChange={(e) =>
+                        handleInputChange(ownerIndex, "foot", e.target.value)
+                      }
+                    />
+                  </div>
+
+                  {/* Soil Wise Deduction per owner */}
+                  <h3 className="font-medium" style={{ color: "green" }}>
+                    Soil Wise Deduction
+                  </h3>
+
+                  <div style={{ width: "250px" }}>
+                    <ReactSelect
+                      isMulti
+                      options={soilType.map((sl) => ({
+                        value: sl.soildetid,
+                        label: sl.soil_name_e,
+                        area_kanal: sl.area_kanal.toString(),
+                        area_marla: sl.area_marla.toString(),
+                      }))}
+                      value={soilList}
+                      onChange={(options) =>
+                        setCalcSoilTypesByOwner((prev) => ({
+                          ...prev,
+                          [ownerId]: [...(options ?? [])],
+                        }))
+                      }
+                      placeholder="Select soil types for calculation"
+                      className="mt-2 text-sm"
+                      required
+                    />
+                  </div>
+
+                  {/* Soil inputs for each soil selected */}
+                  {soilList.map((soil) => {
+                    const soilVals =
+                      soilCalcValuesByOwner[ownerId]?.[soil.value] || {
+                        kanal: "0",
+                        marla: "0",
+                        foot: "0",
+                      };
+
                     return (
-                      <div key={soil.value} style={{ border: "1px solid #ccc", padding: "15px", marginTop: "20px", borderRadius: "10px" }}>
-                        <h4 style={{ fontWeight: "bold" }}>{soil.label} ({soil.area_kanal} Kanal , {soil.area_marla} Marla)</h4>
+                      <div
+                        key={soil.value}
+                        style={{
+                          border: "1px solid #ccc",
+                          padding: "15px",
+                          marginTop: "20px",
+                          borderRadius: "10px",
+                        }}
+                      >
+                        <h4 style={{ fontWeight: "bold" }}>
+                          {soil.label} ({soil.area_kanal} Kanal , {soil.area_marla}{" "}
+                          Marla)
+                        </h4>
+
                         <div style={{ marginTop: "10px" }}>
                           <label>Kanal:</label>
                           <Input
                             type="number"
                             style={{ width: "100px", marginRight: "10px" }}
-                            value={val.kanal}
-                            onChange={(e) => handleAreaInputChange(soil.value, "kanal", e.target.value)}
+                            value={soilVals.kanal}
+                            onChange={(e) =>
+                              handleAreaInputChange(
+                                ownerId,
+                                soil.value,
+                                "kanal",
+                                e.target.value
+                              )
+                            }
                           />
 
                           <label>Marla:</label>
                           <Input
-                            type="number" style={{ width: "100px", marginRight: "10px" }} value={val.marla} onChange={(e) => handleAreaInputChange(soil.value, "marla", e.target.value)} />
+                            type="number"
+                            style={{ width: "100px", marginRight: "10px" }}
+                            value={soilVals.marla}
+                            onChange={(e) =>
+                              handleAreaInputChange(
+                                ownerId,
+                                soil.value,
+                                "marla",
+                                e.target.value
+                              )
+                            }
+                          />
 
                           <label>Sq Ft:</label>
-                          <Input type="number" style={{ width: "100px", marginRight: "10px" }} value={val.foot} onChange={(e) => handleAreaInputChange(soil.value, "foot", e.target.value)} />
+                          <Input
+                            type="number"
+                            style={{ width: "100px", marginRight: "10px" }}
+                            value={soilVals.foot}
+                            onChange={(e) =>
+                              handleAreaInputChange(
+                                ownerId,
+                                soil.value,
+                                "foot",
+                                e.target.value
+                              )
+                            }
+                          />
                         </div>
-
-                        {/* <div style={{ marginTop: "10px" }}>
-                          <strong>Remaining for {soil.label}:</strong>
-                          <p>
-                            {rem.kanal} Kanal, {rem.marla} Marla, {rem.foot} SqFt
-                          </p>
-                        </div> */}
                       </div>
                     );
                   })}
-              </div>
 
-              <div style={{ marginTop: "20px" }}>
-                <h4 style={{ color: "blue" }}>New Area (Urdu):</h4>
-                <p>{urduArea}</p>
+                  {/* Owner final area (optional) */}
+                  <div style={{ marginTop: "20px" }}>
+                    <h4 style={{ color: "blue" }}>New Area (Urdu):</h4>
+                    <p>{getUrduArea(owner.value)}</p>
 
-                <h4 style={{ color: "blue" }}>New Area (English):</h4>
-                <p>{englishArea}</p>
+                    <h4 style={{ color: "blue" }}>New Area (English):</h4>
+                    <p>{getEnglishArea(owner.value)}</p>
+                  </div>
+                </div>
               </div>
-              {/* ---------------- END SOIL-WISE BLOCK ---------------- */}
-            </div>
-          </div>
-        )}
+            );
+          })}
 
 
         {/* Cultivator */}
