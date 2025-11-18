@@ -117,54 +117,54 @@ public class JmMutationDetailService {
 
 
     public Map<String, String> insertInheritanceMutation(JsonNode json, User user) {
-Map<String, String> mutationMap = new HashMap<>();
+    Map<String, String> mutationMap = new HashMap<>();
 
-try {
-    JsonNode mutationNode = json.path("mutation");
+    try {
+        JsonNode mutationNode = json.path("mutation");
 
-    JmKhewatDetail jmKhDt=jmKhewatDetailRepository.findByKhewatId(mutationNode.path("khewat_id").asText());
-   
-    String  cultOrOwn= json.path("mutation").path("cultOrOwn").asText();
-    String str=cultOrOwn.equals("Owner_str") ? mutationNode.path("owner_str").asText() :mutationNode.path("kast_str").asText();
-   
-    String newOwner = mutationNode.path("newOwnerString").asText();
-    String remark = "Original Owner: " + str + "  Inherited To: " + newOwner
-    + "  Mutation Date: " + mutationNode.path("mutation_date").asText();
+        JmKhewatDetail jmKhDt=jmKhewatDetailRepository.findByKhewatId(mutationNode.path("khewat_id").asText());
+    
+        String  cultOrOwn= json.path("mutation").path("cultOrOwn").asText();
+        String str=cultOrOwn.equals("Owner_str") ? mutationNode.path("owner_str").asText() :mutationNode.path("kast_str").asText();
+    
+        String newOwner = mutationNode.path("newOwnerString").asText();
+        String remark = "Original Owner: " + str + "  Inherited To: " + newOwner
+        + "  Mutation Date: " + mutationNode.path("mutation_date").asText();
 
-    BacklogMutation backlogMutation = BacklogMutation.builder()
-            .oldKhewatId(mutationNode.path("khewat_id").asText())
-            .oldKhewatNo(jmKhDt.getKhewatNo())
-            .oldKhataNo(mutationNode.path("khata_no").asText())
-            .oldKhataId(mutationNode.path("khata_id").asText())
-            .mutationNumber(mutationNode.path("mutation_number").asText())
-            .mutationType(mutationNode.path("mutation_type").asText())
-           // .mutDtlId(mutDtlId)
-            .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
-            .remarks(remark)
-           // .ownerName(mutationNode.path("owner_name").asText())
-            .newOwners(mutationNode.path("newOwnerString").asText())
-            .patwariName(mutationNode.path("patwari_name").asText())
-            .districtId(mutationNode.path("district_id").asLong())
-            .tehsilId(mutationNode.path("tehsil_id").asLong())
-            .villageId(mutationNode.path("village_id").asLong())
-            .status(MutationStatus.INHERITANCE_SUBMITTED)
-            .mutationNature("INHERITANCE")
-            .createdById(user.getId())
-            .updatedById(user.getId())
-            .isDeleted(false)
-            .build();
+        BacklogMutation backlogMutation = BacklogMutation.builder()
+                .oldKhewatId(mutationNode.path("khewat_id").asText())
+                .oldKhewatNo(jmKhDt.getKhewatNo())
+                .oldKhataNo(mutationNode.path("khata_no").asText())
+                .oldKhataId(mutationNode.path("khata_id").asText())
+                .mutationNumber(mutationNode.path("mutation_number").asText())
+                .mutationType(mutationNode.path("mutation_type").asText())
+            // .mutDtlId(mutDtlId)
+                .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
+                .remarks(remark)
+            // .ownerName(mutationNode.path("owner_name").asText())
+                .newOwners(mutationNode.path("newOwnerString").asText())
+                .patwariName(mutationNode.path("patwari_name").asText())
+                .districtId(mutationNode.path("district_id").asLong())
+                .tehsilId(mutationNode.path("tehsil_id").asLong())
+                .villageId(mutationNode.path("village_id").asLong())
+                .status(MutationStatus.INHERITANCE_SUBMITTED)
+                .mutationNature("INHERITANCE")
+                .createdById(user.getId())
+                .updatedById(user.getId())
+                .isDeleted(false)
+                .build();
 
-    jmMutationBacklogRepository.save(backlogMutation);
+        jmMutationBacklogRepository.save(backlogMutation);
 
-    mutationMap.put("statusCode", "1");
-    mutationMap.put("message", "Backlog Mutation Saved Successfully!");
-} catch (Exception ex) {
-    ex.printStackTrace();
-    throw new RuntimeException("Error saving backlog mutation: " + ex.getMessage(), ex);
-}
+        mutationMap.put("statusCode", "1");
+        mutationMap.put("message", "Backlog Mutation Saved Successfully!");
+    } catch (Exception ex) {
+        ex.printStackTrace();
+        throw new RuntimeException("Error saving backlog mutation: " + ex.getMessage(), ex);
+    }
 
-return mutationMap;
-}
+    return mutationMap;
+    }
 
     public Map<String, Object> getBacklogMutation(JsonNode json) {
         Map<String, Object> response = new HashMap<>();
