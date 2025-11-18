@@ -135,11 +135,12 @@ public class JmKhewatKhataService {
 
             // System.out.println("jmKhewatKhata "+jmKhewatKhata);
 
-            jmKhewatKhataRepository.save(jmKhewatKhata);
+           JmKhewatKhata saveKhata= jmKhewatKhataRepository.save(jmKhewatKhata);
 
             // update old khata
-            Optional<JmKhewatKhata> origKhata = jmKhewatKhataRepository
-                    .findById(khKhataNode.path("old_khata_id").asText());
+            if(saveKhata!=null && khKhataNode.path("updation_string").asText().equals("Kast_str")){
+
+            Optional<JmKhewatKhata> origKhata = jmKhewatKhataRepository.findById(khKhataNode.path("old_khata_id").asText());
 
             origKhata.get().setKastStr(khKhataNode.path("updated_kast_str").asText());
             origKhata.get().setUpdateBy(user.getId().toString());
@@ -147,6 +148,7 @@ public class JmKhewatKhataService {
             jmKhewatKhataRepository.save(origKhata.get());
 
             // System.out.println("origKhata "+origKhata);
+        }
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("newKhKhataId", jmKhewatKhata.getKhKhataId());

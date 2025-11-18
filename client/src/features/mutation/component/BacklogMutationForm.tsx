@@ -166,6 +166,7 @@ export default function BacklogMutationForm({
       if (soilRes?.status === 200) {
         console.log(JSON.parse(await d(soilRes.data)))
         setSoilType(JSON.parse(await d(soilRes.data)));
+        setCalcSoilTypesByOwner({});
       }
       setNewKhasra((prev) => {
         const base = prev.split("/")[0] || newKhasra;
@@ -320,7 +321,7 @@ export default function BacklogMutationForm({
     setOwners((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const [strTypeSelected, setStrTypeSelected] = useState("Owner_str");
+  const [strTypeSelected, setStrTypeSelected] = useState("");
 
   const handleOwnerChange = (owners: { label: string; value: string }[]) => {
     const parsed = owners.map((o) => {
@@ -336,7 +337,7 @@ export default function BacklogMutationForm({
       };
     });
 
-    console.log("parsed ", parsed)
+   // console.log("parsed ", parsed)
     setEditOwners(parsed);
   };
 
@@ -356,8 +357,7 @@ export default function BacklogMutationForm({
     Record<string, { kanal: string; marla: string; foot: string }>
   >({});
 
-  const [replaceAreaByOwner, setReplaceAreaByOwner] = useState<{ old: string; new: string}[]>([]);
-
+  const [replaceAreaByOwner, setReplaceAreaByOwner] = useState<{ old: string; new: string }[]>([]);
 
   const handleAreaInputChange = (
     ownerId: string,
@@ -365,16 +365,22 @@ export default function BacklogMutationForm({
     field: "kanal" | "marla" | "foot",
     value: string
   ) => {
-    // 1) Update flat soil entries
+    const dedField =
+      field === "kanal"
+        ? "ded_kanal"
+        : field === "marla"
+          ? "ded_marla"
+          : "ded_foot";
+
     setSoilCalcValuesByOwner(prev => {
       const exists = prev.some(e => e.ownerId === ownerId && e.soilId === soilId);
-  
+
       let updatedList;
-  
+
       if (exists) {
         updatedList = prev.map(e =>
           e.ownerId === ownerId && e.soilId === soilId
-            ? { ...e, [field]: value }
+            ? { ...e, [dedField]: value }
             : e
         );
       } else {
@@ -389,39 +395,34 @@ export default function BacklogMutationForm({
           }
         ];
       }
-  
-      // 2) Compute total area for this owner
+
       const ownerSoils = updatedList.filter(e => e.ownerId === ownerId);
-  
-      const totalKanal = ownerSoils.reduce((sum, e) => sum + parseFloat(e.ded_kanal || "0"), 0);
-      const totalMarla = ownerSoils.reduce((sum, e) => sum + parseFloat(e.ded_marla || "0"), 0);
-      const totalFoot  = ownerSoils.reduce((sum, e) => sum + parseFloat(e.ded_foot  || "0"), 0);
-  
-      // 3) Base owner area
+
+      const totalK = ownerSoils.reduce((s, e) => s + parseFloat(e.ded_kanal || "0"), 0);
+      const totalM = ownerSoils.reduce((s, e) => s + parseFloat(e.ded_marla || "0"), 0);
+      const totalF = ownerSoils.reduce((s, e) => s + parseFloat(e.ded_foot || "0"), 0);
+
       const owner = editOwners.find(x => x.name === ownerId);
-  
       const ownerK = parseFloat(owner?.kanal || "0");
       const ownerM = parseFloat(owner?.marla || "0");
-      const ownerF = parseFloat(owner?.foot  || "0");
-  
-      const kanalDiff = (ownerK - totalKanal).toFixed(2);
-      const marlaDiff = (ownerM - totalMarla).toFixed(2);
-      const footDiff  = (ownerF - totalFoot ).toFixed(2);
-  
-      // 4) Update remaining area
+      const ownerF = parseFloat(owner?.foot || "0");
+
+      const kanalDiff = (ownerK - totalK).toFixed(2);
+      const marlaDiff = (ownerM - totalM).toFixed(2);
+      const footDiff = (ownerF - totalF).toFixed(2);
+
       setAreaByOwner(prevArea => ({
         ...prevArea,
         [ownerId]: {
           kanal: kanalDiff,
           marla: marlaDiff,
-          foot:  footDiff
+          foot: footDiff
         }
       }));
-  
-      // 5) Update owner substring replace data
+
       setReplaceAreaByOwner(prev => {
         const exists = prev.some(item => item.old === ownerId);
-  
+
         const updatedItem = {
           old: ownerId,
           new: replaceAreaInOwnerString(
@@ -431,20 +432,16 @@ export default function BacklogMutationForm({
             parseFloat(footDiff)
           )
         };
-  
-        if (exists) {
-          return prev.map(item =>
-            item.old === ownerId ? updatedItem : item
-          );
-        }
-  
-        return [...prev, updatedItem];
+
+        return exists
+          ? prev.map(item => (item.old === ownerId ? updatedItem : item))
+          : [...prev, updatedItem];
       });
-  
+
       return updatedList;
     });
   };
-  
+
 
 
   const replaceAreaInOwnerString = (ownerText: string, kanal: number, marla: number, foot: number): string => {
@@ -464,30 +461,30 @@ export default function BacklogMutationForm({
       })
       .join(", ");
 
-      type ReplaceEntry = { old: string; new: string };
+  type ReplaceEntry = { old: string; new: string };
 
-      const replaceOwnerSubstring = (original: string, pairs: ReplaceEntry[]): string => {
-        if (!original || !pairs?.length) return original;
-      
-        let result = original;
-      
-        for (const { old, new: newVal } of pairs) {
-          if (!old || !newVal) continue;
-      
-          const normalizedOld = old.trim();
-          const normalizedNew = newVal.trim();
-      
-          // escape regex chars for safe matching
-          const escapedOld = normalizedOld.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      
-          const regex = new RegExp(`\\b${escapedOld}\\b`, "gi");
-      
-          result = result.replace(regex, normalizedNew);
-        }
-      
-        return result;
-      };
-      
+  const replaceOwnerSubstring = (original: string, pairs: ReplaceEntry[]): string => {
+    if (!original || !pairs?.length) return original;
+
+    let result = original;
+
+    for (const { old, new: newVal } of pairs) {
+      if (!old || !newVal) continue;
+
+      const normalizedOld = old.trim();
+      const normalizedNew = newVal.trim();
+
+      // escape regex chars for safe matching
+      const escapedOld = normalizedOld.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      const regex = new RegExp(`\\b${escapedOld}\\b`, "gi");
+
+      result = result.replace(regex, normalizedNew);
+    }
+
+    return result;
+  };
+
 
   const replaceCultivatorSubstring = (original: string, oldName: string, newPart: string): string => {
     if (!original || !oldName) return original;
@@ -506,6 +503,27 @@ export default function BacklogMutationForm({
     });
     return updated;
   };
+
+  function consolidateSoilWise(values: any[]) {
+    const kanalMap: Record<string, number> = {};
+    const marlaMap: Record<string, number> = {};
+
+    values.forEach(item => {
+      const soilId = item.soilId;
+      const kanal = parseFloat(item.ded_kanal || "0");
+      const marla = parseFloat(item.ded_marla || "0");
+
+      kanalMap[soilId] = (kanalMap[soilId] || 0) + kanal;
+      marlaMap[soilId] = (marlaMap[soilId] || 0) + marla;
+    });
+
+    return Object.keys(kanalMap).map(soilId => ({
+      soilId,
+      deducted_Kanal: kanalMap[soilId],
+      deducted_Marla: marlaMap[soilId]
+    }));
+  }
+
 
   // ---------- Submit (includes soil_wise_deductions) ----------
   const handleMutationEntrySubmit = async (ee: React.FormEvent<HTMLFormElement>) => {
@@ -530,70 +548,35 @@ export default function BacklogMutationForm({
       data["mut_type_id"] = selectedMutType.id?.toString() || "NA";
       data["soil_type"] = selectedSoilType.no;
       data["soil_type_id"] = selectedSoilType.id?.toString() || "NA";
-      data["soil_wise_deductions"] = soilCalcValuesByOwner || "NA";
+    //  data["soil_wise_deductions"] = soilCalcValuesByOwner || "NA";
 
-      // Include deducted and computed new area (global)
-      // data["deducted_kanal"] = deductedKanal;
-      // data["deducted_marla"] = deductedMarla;
-      // data["deducted_foot"] = deductedFoot;
-      // data["remaining_kanal"] = area.kanal;
-      // data["remaining_marla"] = area.marla;
-      // data["remaining_foot"] = area.foot;
-
-      // Attach readable area strings
-      //   data["urdu_area_str"] = `کنال ${area.kanal} مرلہ ${area.marla} مربع فٹ ${area.foot}`;
-      //  data["english_area_str"] = `${area.kanal} Kanal ${area.marla} Marla ${area.foot} Sq Ft`;
-
-      // Owner and cultivator info
-      //  data["owner_str"] = selectedOwners?.label || "NA";
       data["owner_str"] = selectedOwners.map((ow => ow.label)) || "NA";
       data["kast_str"] = selectedCultivators?.label || "NA";
       data["updated_kast_str"] = getUpdatedCultivatorString(originalKastString);
 
-      // New owner names
       data["new_owners"] = getOwnerString();
 
       const originalOwnerStr = originalOwnerString;
-      const oldOwnerStr = editOwners.map((e) => e.name);
+   //   const oldOwnerStr = editOwners.map((e) => e.name);
       const replacedOwnerStr = replaceAreaByOwner;
 
-      console.log("orig :", originalOwnerStr, "  old  ", oldOwnerStr, "  new  ", replacedOwnerStr)
+    //  console.log("orig :", originalOwnerStr, "  old  ", oldOwnerStr, "  new  ", replacedOwnerStr)
       //  console.log("replacedOwnerStr  ", replacedOwnerStr)
-        data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerStr,replacedOwnerStr);
+      data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerStr, replacedOwnerStr);
 
-      // ---------- Attach soil-wise deductions (ded + remaining) ----------
-    //   const soilWise = calcSoilTypes.map((soil) => {
-    //     const values = soilCalcValues[soil.value] || { kanal: "0", marla: "0", foot: "0" };
-
-    //     const dedK = parseFloat(values.kanal || "0") || 0;
-    //     const dedM = parseFloat(values.marla || "0") || 0;
-    //     const dedF = parseFloat(values.foot || "0") || 0;
-
-    //     const rem = calculateSoilRemaining(soil.value);
-
-    //     return {
-    //       soil_id: soil.value,
-    //       ded_kanal: dedK,
-    //       ded_marla: dedM,
-    //       ded_foot: dedF,
-    //       rem_kanal: rem.kanal,
-    //       rem_marla: rem.marla,
-    //       rem_foot: rem.foot,
-    //     };
-    //   });
-
-    //  data["soil_wise_deductions"] = soilWise;
-      // ---------- end soil-wise attach ----------
+      const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
+      data["consolidate_deductions"] = consolidatedSoil;
+      data["updation_string"]=strTypeSelected;
 
       console.log("Submitting Mutation Data:", data);
 
-      const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-      if (res?.status === 200) {
-        const result = JSON.parse(await d(res.data));
-        toast.success(result?.message || "Mutation saved successfully!");
-        // optionally call onSuccess
-       // onSuccess?.();
-      }
+      //  const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+      // if (res?.status === 200) {
+      //   const result = JSON.parse(await d(res.data));
+      //   toast.success(result?.message || "Mutation saved successfully!");
+      //   // optionally call onSuccess
+      //   // onSuccess?.();
+      // }
     } catch (error: any) {
       console.error("Mutation Save Failed:", error);
       if (error.response?.status === 429) {
@@ -731,6 +714,7 @@ export default function BacklogMutationForm({
               setSelectedKhasra(newSelection);
               handleKhasraChange(newSelection);
               setCalcSoilTypes([]);
+            //  setCalcSoilTypesByOwner({});
 
             }}
             placeholder="Select Khasra Number"
@@ -884,15 +868,15 @@ export default function BacklogMutationForm({
 
                   {/* Soil inputs for each soil selected */}
                   {soilList.map((soil) => {
-                   const soilVals =
-                   soilCalcValuesByOwner.find(
-                     (x) => x.ownerId === ownerId && x.soilId === soil.value
-                   ) || {
-                     ded_kanal: "0",
-                     ded_marla: "0",
-                     ded_foot: "0",
-                   };
-                 
+                    const soilVals =
+                      soilCalcValuesByOwner.find(
+                        (x) => x.ownerId === ownerId && x.soilId === soil.value
+                      ) || {
+                        ded_kanal: "0",
+                        ded_marla: "0",
+                        ded_foot: "0",
+                      };
+
 
                     return (
                       <div
@@ -914,7 +898,7 @@ export default function BacklogMutationForm({
                           <Input
                             type="number"
                             style={{ width: "100px", marginRight: "10px" }}
-                            value={soilVals.kanal}
+                            value={soilVals.ded_kanal}
                             onChange={(e) =>
                               handleAreaInputChange(
                                 ownerId,
@@ -929,7 +913,7 @@ export default function BacklogMutationForm({
                           <Input
                             type="number"
                             style={{ width: "100px", marginRight: "10px" }}
-                            value={soilVals.marla}
+                            value={soilVals.ded_marla}
                             onChange={(e) =>
                               handleAreaInputChange(
                                 ownerId,
@@ -944,7 +928,7 @@ export default function BacklogMutationForm({
                           <Input
                             type="number"
                             style={{ width: "100px", marginRight: "10px" }}
-                            value={soilVals.foot}
+                            value={soilVals.ded_foot}
                             onChange={(e) =>
                               handleAreaInputChange(
                                 ownerId,

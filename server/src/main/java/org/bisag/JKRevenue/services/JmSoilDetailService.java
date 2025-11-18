@@ -2,6 +2,7 @@ package org.bisag.JKRevenue.services;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,98 +54,80 @@ public class JmSoilDetailService {
                     .areaSqft(totalSqFt)
                     .build();
 
-        jmSoilDetailRepository.save(jmKhasraDetail);
+            JmSoilDetail saveSoilDetail = jmSoilDetailRepository.save(jmKhasraDetail);
 
-        JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
-         // Recalculate totals
-        List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
-                   
-        BigDecimal finalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal finalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
-                   
-        jmKhasra.setAreaKanal(finalKanal);
-        jmKhasra.setAreaMarla(finalMarla);
-        jmKhasraDetailRepository.save(jmKhasra);
+            if (saveSoilDetail != null) {
+                JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
+                // Recalculate totals
+                List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
 
-        // List<JmSoilDetail> origSoilDet=jmSoilDetailRepository.findByKhasraId(khasraId);
+                BigDecimal finalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal finalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        //update old soil
-        JsonNode  soilJson= soilNode.path("soil_wise_deductions");
-        // System.out.println("soilJson  "+soilJson);
+                jmKhasra.setAreaKanal(finalKanal);
+                jmKhasra.setAreaMarla(finalMarla);
 
-        List<JmSoilDetail> updatedSoilDet = new ArrayList<>();
+                JmKhasraDetail saveKhasra = jmKhasraDetailRepository.save(jmKhasra);
 
+                if (saveKhasra != null) {
 
-BigDecimal totalKanal = BigDecimal.ZERO;
-BigDecimal totalMarla = BigDecimal.ZERO;
+                    // update old soil
+                    JsonNode soilJson = soilNode.path("consolidate_deductions");
+                    List<JmSoilDetail> updatedSoilDet = new ArrayList<>();
 
+                    for (JsonNode slDt : soilJson) {
 
-for (JsonNode slDt : soilJson) {
+                        Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.get("soilId").asText());
+                        if (jmSoilDet.isPresent()) {
+                            BigDecimal dKanal = new BigDecimal(slDt.path("deducted_Kanal").asText("0"));
+                            BigDecimal dMarla = new BigDecimal(slDt.path("deducted_Marla").asText("0"));
 
-    String dynamicSoilId = slDt.path("soilId").asText();
+                            BigDecimal origKanal = jmSoilDet.get().getAreaKanal();
+                            BigDecimal origMarla = jmSoilDet.get().getAreaMarla();
 
+                            BigDecimal afterDeductKanal = origKanal.subtract(dKanal);
+                            BigDecimal afterDeductMarla = origMarla.subtract(dMarla);
 
-    String soilId = slDt.path("soilId").asText("");
+                            BigDecimal dTotalSqFt = afterDeductKanal.multiply(new BigDecimal("20"))
+                                    .add(afterDeductMarla)
+                                    .multiply(new BigDecimal("272.25"));
 
-    // Only sum entries for the selected soilId
-    if (!soilId.equals(dynamicSoilId)) continue;
+                            // jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
+                            jmSoilDet.get().setAreaKanal(afterDeductKanal);
+                            jmSoilDet.get().setAreaMarla(afterDeductMarla);
+                            jmSoilDet.get().setAreaSqft(dTotalSqFt);
 
-    BigDecimal dedKanal = new BigDecimal(slDt.path("kanal").asText("0"));
-    BigDecimal dedMarla = new BigDecimal(slDt.path("marla").asText("0"));
+                            updatedSoilDet.add(jmSoilDet.get());
 
-    totalKanal = totalKanal.add(dedKanal);
-    totalMarla = totalMarla.add(dedMarla);
-}
+                        }
+                    }
 
-System.out.println("Total Kanal = " + totalKanal);
-System.out.println("Total Marla = " + totalMarla);
+                    jmSoilDetailRepository.saveAll(updatedSoilDet);
 
+                    String first = soilNode.path("new_khasra_no").asText().split("/")[0];
+                    String newKhasra = String.valueOf(Integer.parseInt(first) + 1);
+                    String updatedKhasra = newKhasra.trim() + "/" + soilNode.path("old_khasra_no").asText().trim();
 
-        //   for (JsonNode slDt : soilJson) {
+                    JmKhasraDetail updateJmKhasra = jmKhasraDetailRepository
+                            .findByKhasraId(soilNode.path("old_khasra_id").asText());
+                    // Recalculate totals
+                    List<JmSoilDetail> updateJmSoDet = jmSoilDetailRepository
+                            .findByKhasraId(soilNode.path("old_khasra_id").asText());
+                    BigDecimal updatFinalKanal = updateJmSoDet.stream().map(JmSoilDetail::getAreaKanal)
+                            .filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+                    BigDecimal updateFinalMarla = updateJmSoDet.stream().map(JmSoilDetail::getAreaMarla)
+                            .filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+                    updateJmKhasra.setAreaKanal(updatFinalKanal);
+                    updateJmKhasra.setAreaMarla(updateFinalMarla);
+                    updateJmKhasra.setKhasraNo(updatedKhasra);
+                    updateJmKhasra.setUpdateDate(Calendar.getInstance().getTime());
+                    updateJmKhasra.setUpdateBy(user.getId().toString());
+                    jmKhasraDetailRepository.save(updateJmKhasra);
 
-
-
-        //             Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.get("soilId").asText());
-        //             if (jmSoilDet.isPresent()) {
-        //                 BigDecimal dKanal = new BigDecimal(slDt.path("ded_kanal").asText("0"));
-        //                 BigDecimal dMarla = new BigDecimal(slDt.path("ded_marla").asText("0"));
-
-        //                 BigDecimal origKanal=jmSoilDet.get().getAreaKanal();
-        //                 BigDecimal origMarla=jmSoilDet.get().getAreaMarla();
-
-
-        //                 BigDecimal afterDeductKanal = origKanal.subtract(dKanal);
-        //                 BigDecimal afterDeductMarla =origMarla.subtract(dMarla);
-
-        //                 BigDecimal dTotalSqFt = afterDeductKanal.multiply(new BigDecimal("20")).add(afterDeductMarla).multiply(new BigDecimal("272.25"));
-
-
-        //                // jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
-        //                 jmSoilDet.get().setAreaKanal(afterDeductKanal);
-        //                 jmSoilDet.get().setAreaMarla(afterDeductMarla);
-        //                 jmSoilDet.get().setAreaSqft(dTotalSqFt);
-
-        //                 updatedSoilDet.add(jmSoilDet.get());
-
-        //                 // Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository.findById(slDt.get("soil_id").asText());
-        //                 // soilTypes.add(jkSoilTyp.get().getSoilNameE());
-        //             }
-        //         }
-
-                jmSoilDetailRepository.saveAll(updatedSoilDet);
-
-              JmKhasraDetail updateJmKhasra = jmKhasraDetailRepository.findByKhasraId(soilNode.path("old_khasra_id").asText());
-              // Recalculate totals
-                         List<JmSoilDetail> updateJmSoDet = jmSoilDetailRepository.findByKhasraId(soilNode.path("old_khasra_id").asText());
-                         BigDecimal updatFinalKanal = updateJmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull)
-                                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-                         BigDecimal updateFinalMarla = updateJmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull)
-                                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-                                 updateJmKhasra.setAreaKanal(updatFinalKanal);
-                                 updateJmKhasra.setAreaMarla(updateFinalMarla);
-                                 jmKhasraDetailRepository.save(updateJmKhasra);
-
-           
+                }
+            }
 
             khasraMap.put("message", "Soil Created Successfully!");
             khasraMap.put("soilId", jmKhasraDetail.getSoilId());
