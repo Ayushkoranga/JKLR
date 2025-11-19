@@ -386,7 +386,7 @@ public class JmKhasraDetailService {
                         BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
                         BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
                         BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla)
-                                .multiply(new BigDecimal("272.25"));
+                                .multiply(new BigDecimal("272"));
 
                         jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                         jmSoilDet.get().setAreaKanal(kanal);
@@ -469,7 +469,7 @@ public class JmKhasraDetailService {
                         BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
                         BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
                         BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla)
-                                .multiply(new BigDecimal("272.25"));
+                                .multiply(new BigDecimal("272"));
 
                         jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                         jmSoilDet.get().setAreaKanal(kanal);
@@ -719,6 +719,16 @@ public class JmKhasraDetailService {
         try {
             Long khasraDtls = jmKhasraDetailRepository.getMaxKhasra(villId);
             return khasraDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khasra");
+        }
+    }
+
+       public JmKhasraDetail getKhasraKhasraId(String khasraId) {
+        try {
+           JmKhasraDetail data = jmKhasraDetailRepository.findByKhasraId(khasraId);
+            return data;
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new RuntimeException("Error getting Khasra");

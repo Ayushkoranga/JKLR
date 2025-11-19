@@ -41,8 +41,8 @@ public class JmSoilDetailService {
             // Convert everything to Marla first (1 Kanal = 20 Marla)
             BigDecimal kanalToMarla = kanal.multiply(new BigDecimal("20")).add(marla);
 
-            // Convert Marla to Sq Ft (1 Marla = 272.25 sq ft)
-            BigDecimal marlaToSqFt = new BigDecimal("272.25");
+            // Convert Marla to Sq Ft (1 Marla = 272 sq ft)
+            BigDecimal marlaToSqFt = new BigDecimal("272");
             BigDecimal totalSqFt = kanalToMarla.multiply(marlaToSqFt);
 
             JmSoilDetail jmKhasraDetail = JmSoilDetail.builder()
@@ -92,7 +92,7 @@ public class JmSoilDetailService {
 
                             BigDecimal dTotalSqFt = afterDeductKanal.multiply(new BigDecimal("20"))
                                     .add(afterDeductMarla)
-                                    .multiply(new BigDecimal("272.25"));
+                                    .multiply(new BigDecimal("272"));
 
                             // jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                             jmSoilDet.get().setAreaKanal(afterDeductKanal);
@@ -110,8 +110,7 @@ public class JmSoilDetailService {
                     String newKhasra = String.valueOf(Integer.parseInt(first) + 1);
                     String updatedKhasra = newKhasra.trim() + "/" + soilNode.path("old_khasra_no").asText().trim();
 
-                    JmKhasraDetail updateJmKhasra = jmKhasraDetailRepository
-                            .findByKhasraId(soilNode.path("old_khasra_id").asText());
+                    JmKhasraDetail updateJmKhasra = jmKhasraDetailRepository.findByKhasraId(soilNode.path("old_khasra_id").asText());
                     // Recalculate totals
                     List<JmSoilDetail> updateJmSoDet = jmSoilDetailRepository
                             .findByKhasraId(soilNode.path("old_khasra_id").asText());

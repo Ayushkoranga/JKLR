@@ -14,6 +14,7 @@ import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
+import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.services.ActionHistoryService;
@@ -301,7 +302,7 @@ public class ApiController {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			System.out.println("JSON: " + json);
+			//System.out.println("JSON: " + json);
 
 			//Step 1: Create new khewat khata record
 			var khataRes = jmKhewatKhataService.insertKhewatKhataRecord(json, user);
@@ -584,7 +585,7 @@ public class ApiController {
 	public ResponseEntity<String> getMaxKhata(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			 System.out.println("JSON: " + jsonData);
+			// System.out.println("JSON: " + jsonData);
 			Long khata = jmKhewatKhataService.getMaxKhata(jsonData.asLong());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
@@ -614,6 +615,20 @@ public class ApiController {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			// System.out.println("khasra: " + jsonData.get("khasraId").asText());
 			List<Map<String, Object>> khata = jkSoilTypService.getSoilKhasraId(jsonData.get("khasraId").asText());
+			return ResponseEntity.ok(Json.serialize(khata));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+			@PostMapping("/get-khasra-by-khasra-id")
+	public ResponseEntity<String> getKhasraKhasraId(@RequestBody String d) throws Exception {
+		try {
+			
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			 System.out.println("khasra: " + jsonData.get("khasraId").asText());
+			JmKhasraDetail khata = jmKhasraDetailService.getKhasraKhasraId(jsonData.get("khasraId").asText());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
 			ex.printStackTrace();

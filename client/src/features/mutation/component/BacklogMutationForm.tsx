@@ -82,6 +82,8 @@ export default function BacklogMutationForm({
   const [deductedFoot, setDeductedFoot] = useState("0");
   const [replaceArea, setReplaceArea] = useState("");
 
+  const [khasraArea, setKhasraArea] = useState<{ kanal: number, marla: number }>();
+
   // ---------- NEW: soil-wise calculation states ----------
   // separate multi-select for calculations (Option C)
   type SoilOption = {
@@ -161,17 +163,32 @@ export default function BacklogMutationForm({
 
   const handleKhasraChange = async (khasra: { id: string | number; no: string }) => {
     try {
-      const param = { khasraId: khasra.id };
-      const soilRes = await axiosPrivate.post("/api/v1/get-soil-by-khasra-id", await e(param));
-      if (soilRes?.status === 200) {
-        console.log(JSON.parse(await d(soilRes.data)))
-        setSoilType(JSON.parse(await d(soilRes.data)));
-        setCalcSoilTypesByOwner({});
-      }
+
       setNewKhasra((prev) => {
         const base = prev.split("/")[0] || newKhasra;
         return `${base}/${khasra.no}`;
       });
+
+      const param = { khasraId: khasra.id };
+      const soilRes = await axiosPrivate.post("/api/v1/get-soil-by-khasra-id", await e(param));
+      if (soilRes?.status === 200) {
+        // console.log(JSON.parse(await d(soilRes.data)))
+        setSoilType(JSON.parse(await d(soilRes.data)));
+        setCalcSoilTypesByOwner({});
+      }
+
+      const khasraRes = await axiosPrivate.post("/api/v1/get-khasra-by-khasra-id", await e(param));
+      if (khasraRes?.status === 200) {
+        console.log(JSON.parse(await d(khasraRes.data)))
+        const kharsa = JSON.parse(await d(khasraRes.data));
+
+        const data = {
+          kanal: kharsa.areaKanal,
+          marla: kharsa.areaMarla
+        }
+        setKhasraArea(data)
+      }
+
     } catch (error) {
       console.error("Failed to fetch Tehsil:", error);
     }
@@ -266,16 +283,16 @@ export default function BacklogMutationForm({
 
   // ---------- Area helpers (sqft conversions) ----------
   const toSqFt = (k: number, m: number, f: number) => {
-    // Kanal = 5445 sqft, Marla = 272.25 sqft (based on earlier logic)
-    return Math.max(0, (k || 0) * 5445 + (m || 0) * 272.25 + (f || 0));
+    // Kanal = 5445 sqft, Marla = 272 sqft (based on earlier logic)
+    return Math.max(0, (k || 0) * 5445 + (m || 0) * 272 + (f || 0));
   };
 
   const fromSqFt = (sq: number) => {
     if (isNaN(sq) || sq <= 0) return { kanal: 0, marla: 0, foot: 0 };
     const kanal = Math.floor(sq / 5445);
     sq = sq % 5445;
-    const marla = Math.floor(sq / 272.25);
-    sq = sq - marla * 272.25;
+    const marla = Math.floor(sq / 272);
+    sq = sq - marla * 272;
     return { kanal, marla, foot: Math.round(sq) };
   };
 
@@ -337,7 +354,7 @@ export default function BacklogMutationForm({
       };
     });
 
-   // console.log("parsed ", parsed)
+    // console.log("parsed ", parsed)
     setEditOwners(parsed);
   };
 
@@ -352,19 +369,29 @@ export default function BacklogMutationForm({
     setOwners(updatedOwners);
   };
 
-  const DEFAULT = { kanal: "0", marla: "0", foot: "0" };
   const [areaByOwner, setAreaByOwner] = useState<
     Record<string, { kanal: string; marla: string; foot: string }>
   >({});
 
   const [replaceAreaByOwner, setReplaceAreaByOwner] = useState<{ old: string; new: string }[]>([]);
-
   const handleAreaInputChange = (
     ownerId: string,
     soilId: string,
     field: "kanal" | "marla" | "foot",
     value: string
   ) => {
+
+    // restrict marla to max 19
+    if (field === "marla") {
+      const n = Number(value);
+      if (n > 19) value = "19";
+    }
+
+    if (field === "foot") {
+      const n = Number(value);
+      if (n > 271) value = "271";
+    }
+
     const dedField =
       field === "kanal"
         ? "ded_kanal"
@@ -405,7 +432,7 @@ export default function BacklogMutationForm({
       const owner = editOwners.find(x => x.name === ownerId);
       const ownerK = parseFloat(owner?.kanal || "0");
       const ownerM = parseFloat(owner?.marla || "0");
-      const ownerF = parseFloat(owner?.foot || "0");
+      const ownerF = parseFloat(owner?.marabba || "0");
 
       const kanalDiff = (ownerK - totalK).toFixed(2);
       const marlaDiff = (ownerM - totalM).toFixed(2);
@@ -441,7 +468,6 @@ export default function BacklogMutationForm({
       return updatedList;
     });
   };
-
 
 
   const replaceAreaInOwnerString = (ownerText: string, kanal: number, marla: number, foot: number): string => {
@@ -548,7 +574,7 @@ export default function BacklogMutationForm({
       data["mut_type_id"] = selectedMutType.id?.toString() || "NA";
       data["soil_type"] = selectedSoilType.no;
       data["soil_type_id"] = selectedSoilType.id?.toString() || "NA";
-    //  data["soil_wise_deductions"] = soilCalcValuesByOwner || "NA";
+      //  data["soil_wise_deductions"] = soilCalcValuesByOwner || "NA";
 
       data["owner_str"] = selectedOwners.map((ow => ow.label)) || "NA";
       data["kast_str"] = selectedCultivators?.label || "NA";
@@ -557,16 +583,16 @@ export default function BacklogMutationForm({
       data["new_owners"] = getOwnerString();
 
       const originalOwnerStr = originalOwnerString;
-   //   const oldOwnerStr = editOwners.map((e) => e.name);
+      //   const oldOwnerStr = editOwners.map((e) => e.name);
       const replacedOwnerStr = replaceAreaByOwner;
 
-    //  console.log("orig :", originalOwnerStr, "  old  ", oldOwnerStr, "  new  ", replacedOwnerStr)
+      //  console.log("orig :", originalOwnerStr, "  old  ", oldOwnerStr, "  new  ", replacedOwnerStr)
       //  console.log("replacedOwnerStr  ", replacedOwnerStr)
       data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerStr, replacedOwnerStr);
 
       const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
       data["consolidate_deductions"] = consolidatedSoil;
-      data["updation_string"]=strTypeSelected;
+      data["updation_string"] = strTypeSelected;
 
       console.log("Submitting Mutation Data:", data);
 
@@ -714,7 +740,7 @@ export default function BacklogMutationForm({
               setSelectedKhasra(newSelection);
               handleKhasraChange(newSelection);
               setCalcSoilTypes([]);
-            //  setCalcSoilTypesByOwner({});
+              //  setCalcSoilTypesByOwner({});
 
             }}
             placeholder="Select Khasra Number"
@@ -724,7 +750,12 @@ export default function BacklogMutationForm({
             required
           />
         </div>
-
+        
+        {selectedKhasra.no!="" &&
+        <div>
+          <h3 className="text-lg font-medium border-l-4 border-blue-600 pl-3">Area in khasra: {khasraArea?.kanal} kanal, {khasraArea?.marla} marla</h3>
+        </div>
+}
         {/* Owner String Section */}
         <section className="space-y-6">
           <h2 className="text-lg font-medium border-l-4 border-blue-600 pl-3">
@@ -736,7 +767,7 @@ export default function BacklogMutationForm({
               value={strTypeSelected}
               onValueChange={(value) => {
                 setStrTypeSelected(value);
-                setSelectedOwners([]);
+                //setSelectedOwners([]);
               }}
               className="flex flex-col sm:flex-row sm:items-center sm:space-x-8 space-y-3 sm:space-y-0"
             >
@@ -765,7 +796,8 @@ export default function BacklogMutationForm({
         </section>
 
         {/* Owner Name */}
-        {(strTypeSelected == "Owner_str" || strTypeSelected == "Both") &&
+        {/* {(strTypeSelected == "Owner_str" || strTypeSelected == "Both") && */}
+        {selectedKhewat.no != "" &&
           <div>
             <Label className="block text-sm font-semibold ">Owner Name</Label>
             <ReactSelect
@@ -832,7 +864,7 @@ export default function BacklogMutationForm({
                     <Input
                       type="number"
                       style={{ width: "100px", marginRight: "10px" }}
-                      value={editOwners[ownerIndex]?.foot || ""}
+                      value={editOwners[ownerIndex]?.marabba || ""}
                       onChange={(e) =>
                         handleInputChange(ownerIndex, "foot", e.target.value)
                       }
@@ -963,7 +995,7 @@ export default function BacklogMutationForm({
           <ReactSelect options={cultivatorOptions} value={selectedCultivators} onChange={setSelectedCultivators} placeholder="Select cultivators..." className="mt-2" classNamePrefix="react-select" />
         </div> */}
         {/* {editCultivators.length > 0 && (strTypeSelected == "Kast_str" || strTypeSelected == "Both") && ( */}
-        {(strTypeSelected == "Kast_str" || strTypeSelected == "Both") && (
+        {editCultivators.length > 0 && (
           <div>
             <h3 style={{ fontWeight: "bold", color: "black" }}>Edit Cultivator</h3>
             {editCultivators.map((cultivator, index) => (

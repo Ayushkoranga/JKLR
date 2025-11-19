@@ -123,13 +123,13 @@ function groupByKhasraAndKhata(
 
   const pushKhewatTotals = (khewatNo: any) => {
     const normalized = normalizeArea(khewatTotals.kanal, khewatTotals.marla);
-    // result.push({
-    //   isKhewatTotalRow: true,
-    //   khewat_no: khewatNo,
-    //   totalKanal: normalized.kanal,
-    //   totalMarla: normalized.marla,
-    //   fullRow: true,
-    // });
+    result.push({
+      isKhewatTotalRow: true,
+    //  khewat_no: khewatNo,
+      totalKanal: normalized.kanal,
+      totalMarla: normalized.marla,
+      fullRow: true,
+    });
 
     // update bubble in the dashboard if setter provided
     if (setKhewatBubble) {
