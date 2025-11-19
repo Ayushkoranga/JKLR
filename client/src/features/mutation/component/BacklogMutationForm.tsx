@@ -373,6 +373,12 @@ export default function BacklogMutationForm({
     Record<string, { kanal: string; marla: string; foot: string }>
   >({});
 
+  const  [newSoilArea,setNewSoilArea] = useState<{
+    soilId: string;
+    deducted_Kanal: number;
+    deducted_Marla: number;
+  }[]>([]);
+
   const [replaceAreaByOwner, setReplaceAreaByOwner] = useState<{ old: string; new: string }[]>([]);
   const handleAreaInputChange = (
     ownerId: string,
@@ -464,6 +470,9 @@ export default function BacklogMutationForm({
           ? prev.map(item => (item.old === ownerId ? updatedItem : item))
           : [...prev, updatedItem];
       });
+
+      setNewSoilArea(consolidateSoilWise(updatedList));
+      console.log(consolidateSoilWise(updatedList))
 
       return updatedList;
     });
@@ -1099,13 +1108,15 @@ export default function BacklogMutationForm({
           <Input type="date" name="mutation_date" required className="mt-1 w-full" />
         </div>
 
+        {newSoilArea.map((s, index) => (
+       <React.Fragment key={index}>
         <div>
           <Label>Area Kanal</Label>
-          <Input type="number" step="0.01" name="area_kanal" className="mt-1 w-full" required />
+          <Input type="number" value={s.deducted_Kanal} className="mt-1 w-full" required readOnly/>
         </div>
         <div>
           <Label>Area Marla</Label>
-          <Input type="number" step="0.01" name="area_marla" className="mt-1 w-full" required />
+          <Input type="number" value={s.deducted_Marla} className="mt-1 w-full" required readOnly/>
         </div>
 
         {/* Soil Type (single - kept for mutation saving) */}
@@ -1125,6 +1136,8 @@ export default function BacklogMutationForm({
             required
           />
         </div>
+        </React.Fragment>
+        ))}
 
         <div>
           <Label>Patwari Name</Label>
