@@ -12,6 +12,7 @@ import { d, e } from "@/components/utils/crypto";
 import ReactSelect from "react-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import FullScreenLoader from "@/components/loader/FullScreenLoader";
+import { captureRejectionSymbol } from "events";
 
 interface BacklogMutationFormProps {
   districtId: string;
@@ -380,12 +381,35 @@ export default function BacklogMutationForm({
   }[]>([]);
 
   const [replaceAreaByOwner, setReplaceAreaByOwner] = useState<{ old: string; new: string }[]>([]);
+  
   const handleAreaInputChange = (
     ownerId: string,
     soilId: string,
     field: "kanal" | "marla" | "foot",
     value: string
   ) => {
+
+
+    console.log(calcSoilTypesByOwner)
+
+    //restrict the inputs beyond the area of selected soils
+const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
+    (x) => x.value === soilId
+  );
+  
+  if (soilMeta) {
+    const maxK = Number(soilMeta.area_kanal);
+    const maxM = Number(soilMeta.area_marla);
+  
+    if (field === "kanal") {
+      if (Number(value) > maxK) value = maxK.toString();
+    }
+  
+    if (field === "marla") {
+      if (Number(value) > maxM) value = maxM.toString();
+    }
+  }
+   // restriction end         
 
     // restrict marla to max 19
     if (field === "marla") {
@@ -467,7 +491,7 @@ export default function BacklogMutationForm({
       });
 
       setNewConsolidateSoilArea(consolidateSoilWise(updatedList));
-       console.log(consolidateSoilWise(updatedList))
+     //  console.log(consolidateSoilWise(updatedList))
 
       return updatedList;
     });
@@ -815,6 +839,8 @@ export default function BacklogMutationForm({
               handleKhasraChange(newSelection);
               setCalcSoilTypes([]);
               setNewSoilAreas([]);
+              setSoilCalcValuesByOwner([])
+              setAreaByOwner({})
               //  setCalcSoilTypesByOwner({});
 
             }}
@@ -871,19 +897,54 @@ export default function BacklogMutationForm({
         </section>
 
         {/* Owner Name */}
-        {/* {(strTypeSelected == "Owner_str" || strTypeSelected == "Both") && */}
-        {selectedKhewat.no != "" && 
+        {(strTypeSelected == "Owner_str" || strTypeSelected == "Both") &&
+        // {selectedKhewat.no != "" && 
           <div>
             <Label className="block text-sm font-semibold ">Owner Name</Label>
             <ReactSelect
               isMulti
               options={ownerOptions || []}
               value={selectedOwners}
-              onChange={(options) => {
-                const newOwners = options ?? [];
-                setSelectedOwners([...newOwners]);
-                handleOwnerChange([...newOwners]);
-              }}
+             onChange={(options) => {
+  const newOwners = options ?? [];
+
+  // 1. Update selected owners
+  setSelectedOwners([...newOwners]);
+  handleOwnerChange([...newOwners]);
+
+  // 2. Clear soil-deduction values of unselected owners and selected owners
+  setSoilCalcValuesByOwner((prev) =>
+    prev.filter((item) =>
+      newOwners.some((o) => o.value === item.ownerId)
+    )
+  );
+
+  // 3. Clear soil type selections of unselected owners
+  setCalcSoilTypesByOwner((prev) => {
+    const updated: Record<string, any> = {};  
+    newOwners.forEach((o) => {
+      updated[o.value] = prev[o.value] || [];
+    });
+    return updated;
+  });
+
+  // 4. Clear computed new area of unselected owners
+  setAreaByOwner((prev) => {
+    const updated: Record<string, any> = {};  
+    newOwners.forEach((o) => {
+      if (prev[o.value]) updated[o.value] = prev[o.value];
+    });
+    return updated;
+  });
+
+  // 5. Clear updated owner-area strings for unselected owners
+  setReplaceAreaByOwner((prev) =>
+    prev.filter((item) =>
+      newOwners.some((o) => o.value === item.old)
+    )
+  );
+}}
+
               placeholder="Select owners..."
               className="mt-2 text-sm"
               classNamePrefix="react-select"
@@ -893,10 +954,10 @@ export default function BacklogMutationForm({
         }
 
         {/* Selected Owners & Deduction */}
-        {selectedOwners.length > 0 &&
+        {selectedOwners.length > 0 && (strTypeSelected == "Owner_str" || strTypeSelected == "Both") &&
           selectedOwners.map((owner, ownerIndex) => {
             const ownerId = owner.value;
-
+           
             const soilList = calcSoilTypesByOwner[ownerId] || [];
 
             return (
@@ -1069,8 +1130,8 @@ export default function BacklogMutationForm({
           <Label>Select Seller (Cultivator):</Label>
           <ReactSelect options={cultivatorOptions} value={selectedCultivators} onChange={setSelectedCultivators} placeholder="Select cultivators..." className="mt-2" classNamePrefix="react-select" />
         </div> */}
-        {/* {editCultivators.length > 0 && (strTypeSelected == "Kast_str" || strTypeSelected == "Both") && ( */}
-        {editCultivators.length > 0 && (
+        {editCultivators.length > 0 && (strTypeSelected == "Kast_str" || strTypeSelected == "Both") && (
+        // {editCultivators.length > 0 && (
           <div>
             <h3 style={{ fontWeight: "bold", color: "black" }}>Edit Cultivator</h3>
             {editCultivators.map((cultivator, index) => (
