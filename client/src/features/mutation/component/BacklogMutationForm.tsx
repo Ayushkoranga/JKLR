@@ -770,552 +770,636 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
   // ---------- UI ----------
   return (
     <>
-      <FullScreenLoader />
-      <form onSubmit={handleMutationEntrySubmit} className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {/* Hidden IDs */}
-        <Input type="hidden" name="district_id" value={districtId} />
-        <Input type="hidden" name="tehsil_id" value={tehsilId} />
-        <Input type="hidden" name="village_id" value={villageId} />
-
-        {/* Entry Date */}
-        <div className="col-span-1 md:col-span-2">
-          <Label>Entry Date & Time</Label>
-          <Input name="entry_datetime" value={new Date().toISOString().slice(0, 19).replace("T", " ")} readOnly className="mt-1 w-full cursor-not-allowed" required />
+    <FullScreenLoader />
+  
+    <form
+      onSubmit={handleMutationEntrySubmit}
+      className="grid grid-cols-1 gap-8 md:grid-cols-2 p-6 bg-white shadow rounded-lg"
+    >
+      {/* Hidden IDs */}
+      <Input type="hidden" name="district_id" value={districtId} />
+      <Input type="hidden" name="tehsil_id" value={tehsilId} />
+      <Input type="hidden" name="village_id" value={villageId} />
+  
+      {/* Entry Date */}
+      <div className="md:col-span-2 space-y-1">
+        <Label className="font-semibold">Entry Date & Time</Label>
+        <Input
+          name="entry_datetime"
+          value={new Date().toISOString().slice(0, 19).replace("T", " ")}
+          readOnly
+          className="mt-1 w-full cursor-not-allowed bg-gray-100"
+          required
+        />
+      </div>
+  
+      {/* Khewat */}
+      <div className="space-y-1">
+        <Label className="font-semibold">Khewat Number</Label>
+        <ReactSelect
+          options={khewat.map(kh => ({ value: kh.khewatid, label: kh.khewatno }))}
+          value={
+            selectedKhewat.id
+              ? { value: selectedKhewat.id, label: selectedKhewat.no }
+              : null
+          }
+          onChange={(option) => {
+            if (!option) return;
+            setSelectedKhewat({ id: option.value, no: option.label });
+            fetchKhataByKhewat(option.value.toString());
+            setSelectedKhata({ id: "", no: "" });
+            setSelectedKhasra({ id: "", no: "" });
+            setSelectedCultivators(null);
+            setSelectedOwners([]);
+          }}
+          placeholder="Select Khewat Number"
+          className="react-select-container"
+          classNamePrefix="react-select"
+          required
+        />
+      </div>
+  
+      {/* Khata */}
+      <div className="space-y-1">
+        <Label className="font-semibold">Khata Number</Label>
+        <ReactSelect
+          options={khata.map(ka => ({ value: ka.khataid, label: ka.khatano }))}
+          value={
+            selectedKhata.id
+              ? { value: selectedKhata.id, label: selectedKhata.no }
+              : null
+          }
+          onChange={(option) => {
+            if (!option) return;
+            setSelectedKhata({ id: option.value, no: option.label });
+            fetchKhasraByKhata(option.value.toString(), option.label.toString());
+            setSelectedKhasra({ id: "", no: "" });
+          }}
+          placeholder="Select Khata Number"
+          className="react-select-container"
+          classNamePrefix="react-select"
+          required
+        />
+      </div>
+  
+      {/* Khasra */}
+      <div className="space-y-1">
+        <Label className="font-semibold">Khasra Number</Label>
+        <ReactSelect
+          options={khasra.map(ks => ({ value: ks.khasraid, label: ks.khasrano }))}
+          value={
+            selectedKhasra.id
+              ? { value: selectedKhasra.id, label: selectedKhasra.no }
+              : null
+          }
+          onChange={(option) => {
+            if (!option) return;
+            const newSelection = { id: option.value, no: option.label };
+            setSelectedKhasra(newSelection);
+            handleKhasraChange(newSelection);
+            setCalcSoilTypes([]);
+            setNewSoilAreas([]);
+            setSoilCalcValuesByOwner([]);
+            setAreaByOwner({});
+          }}
+          placeholder="Select Khasra Number"
+          className="react-select-container"
+          classNamePrefix="react-select"
+          required
+        />
+      </div>
+  
+      {/* Khasra Area Badge */}
+      {selectedKhasra.no !== "" && (
+        <div className="md:col-span-2 bg-blue-50 border-l-4 border-blue-600 p-4 rounded">
+          <h3 className="text-lg font-medium">
+            Area in Khasra: {khasraArea?.kanal} kanal, {khasraArea?.marla} marla
+          </h3>
         </div>
-
-        {/* Khewat */}
-        <div>
-          <Label>Khewat Number</Label>
+      )}
+  
+      {/* Update in Section */}
+      <section className="md:col-span-2 space-y-4">
+        <h2 className="text-lg font-semibold border-l-4 border-blue-600 pl-3">
+          Update in:
+        </h2>
+  
+        <div className="rounded-md border border-gray-200 bg-gray-50 p-5">
+          <RadioGroup
+            value={strTypeSelected}
+            onValueChange={setStrTypeSelected}
+            className="flex flex-col sm:flex-row sm:items-center sm:space-x-8 space-y-3 sm:space-y-0"
+          >
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="Owner_str" id="Owner_str" required />
+              <Label htmlFor="Owner_str">Owner</Label>
+            </div>
+  
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="Kast_str" id="Kast_str" required />
+              <Label htmlFor="Kast_str">Cultivator</Label>
+            </div>
+  
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="Both" id="Both" required />
+              <Label htmlFor="Both">Both</Label>
+            </div>
+          </RadioGroup>
+        </div>
+      </section>
+  
+      {/* Owner Select */}
+      {(strTypeSelected === "Owner_str" || strTypeSelected === "Both") && (
+        <div className="space-y-1">
+          <Label className="font-semibold">Owner Name</Label>
           <ReactSelect
-            options={khewat.map((kh) => ({ value: kh.khewatid, label: kh.khewatno }))}
-            value={selectedKhewat.id ? { value: selectedKhewat.id, label: selectedKhewat.no } : null}
-            onChange={(option) => {
-              if (!option) return;
-              setSelectedKhewat({ id: option.value, no: option.label });
-              fetchKhataByKhewat(option.value.toString());
-              setSelectedKhata({ id: "", no: "" });
-              setSelectedKhasra({ id: "", no: "" });
-              setSelectedCultivators(null);
-              setSelectedOwners([])
+            isMulti
+            options={ownerOptions || []}
+            value={selectedOwners}
+            onChange={(options) => {
+              const newOwners = options ?? [];
+  
+              setSelectedOwners([...newOwners]);
+              handleOwnerChange([...newOwners]);
+  
+              setSoilCalcValuesByOwner((prev) =>
+                prev.filter((item) =>
+                  newOwners.some((o) => o.value === item.ownerId)
+                )
+              );
+  
+              setCalcSoilTypesByOwner((prev) => {
+                const updated = {};
+                newOwners.forEach((o) => {
+                  updated[o.value] = prev[o.value] || [];
+                });
+                return updated;
+              });
+  
+              setAreaByOwner((prev) => {
+                const updated = {};
+                newOwners.forEach((o) => {
+                  if (prev[o.value]) updated[o.value] = prev[o.value];
+                });
+                return updated;
+              });
+  
+              setReplaceAreaByOwner((prev) =>
+                prev.filter((item) =>
+                  newOwners.some((o) => o.value === item.old)
+                )
+              );
             }}
-            placeholder="Select Khewat Number"
-            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+            placeholder="Select owners..."
+            className="react-select-container"
             classNamePrefix="react-select"
-            menuPlacement="auto"
             required
           />
         </div>
-
-        {/* Khata */}
-        <div>
-          <Label>Khata Number</Label>
-          <ReactSelect
-            options={khata.map((ka) => ({ value: ka.khataid, label: ka.khatano }))}
-            value={selectedKhata.id ? { value: selectedKhata.id, label: selectedKhata.no } : null}
-            onChange={(option) => {
-              if (!option) return;
-              setSelectedKhata({ id: option.value, no: option.label });
-              fetchKhasraByKhata(option.value.toString(), option.label.toString());
-              setSelectedKhasra({ id: "", no: "" });
-            }}
-            placeholder="Select Khata Number"
-            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-            classNamePrefix="react-select"
-            menuPlacement="auto"
-            required
-          />
-        </div>
-
-        {/* Khasra */}
-        <div>
-          <Label>Khasra Number</Label>
-          <ReactSelect
-            options={khasra.map((ks) => ({ value: ks.khasraid, label: ks.khasrano }))}
-            value={selectedKhasra.id ? { value: selectedKhasra.id, label: selectedKhasra.no } : null}
-            onChange={(option) => {
-              if (!option) return;
-              const newSelection = { id: option.value, no: option.label };
-              setSelectedKhasra(newSelection);
-              handleKhasraChange(newSelection);
-              setCalcSoilTypes([]);
-              setNewSoilAreas([]);
-              setSoilCalcValuesByOwner([])
-              setAreaByOwner({})
-              //  setCalcSoilTypesByOwner({});
-
-            }}
-            placeholder="Select Khasra Number"
-            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-            classNamePrefix="react-select"
-            menuPlacement="auto"
-            required
-          />
-        </div>
-
-        {selectedKhasra.no != "" &&
-          <div>
-            <h3 className="text-lg font-medium border-l-4 border-blue-600 pl-3">Area in khasra: {khasraArea?.kanal} kanal, {khasraArea?.marla} marla</h3>
-          </div>
-        }
-        {/* Owner String Section */}
-        <section className="space-y-6">
-          <h2 className="text-lg font-medium border-l-4 border-blue-600 pl-3">
-            Update in:
-          </h2>
-
-          <div className="rounded-md border border-gray-200  p-5">
-            <RadioGroup
-              value={strTypeSelected}
-              onValueChange={(value) => {
-                setStrTypeSelected(value);
-                //setSelectedOwners([]);
-              }}
-              className="flex flex-col sm:flex-row sm:items-center sm:space-x-8 space-y-3 sm:space-y-0"
+      )}
+  
+      {/* Owner Area & Soil Sections */}
+      {selectedOwners.length > 0 &&
+        (strTypeSelected === "Owner_str" || strTypeSelected === "Both") &&
+        selectedOwners.map((owner, ownerIndex) => {
+          const ownerId = owner.value;
+          const soilList = calcSoilTypesByOwner[ownerId] || [];
+  
+          return (
+            <div
+              key={ownerId}
+              className="md:col-span-2 border border-gray-300 rounded-lg p-6 bg-gray-50 space-y-6"
             >
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Owner_str" id="Owner_str" required />
-                <Label htmlFor="Owner_str" className="font-medium">
-                  Owner
-                </Label>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Kast_str" id="Kast_str" required />
-                <Label htmlFor="Kast_str" className="font-medium">
-                  Cultivator
-                </Label>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Both" id="Both" required />
-                <Label htmlFor="Both" className="font-medium">
-                  Both
-                </Label>
-              </div>
-            </RadioGroup>
-          </div>
-        </section>
-
-        {/* Owner Name */}
-        {(strTypeSelected == "Owner_str" || strTypeSelected == "Both") &&
-        // {selectedKhewat.no != "" && 
-          <div>
-            <Label className="block text-sm font-semibold ">Owner Name</Label>
-            <ReactSelect
-              isMulti
-              options={ownerOptions || []}
-              value={selectedOwners}
-             onChange={(options) => {
-  const newOwners = options ?? [];
-
-  // 1. Update selected owners
-  setSelectedOwners([...newOwners]);
-  handleOwnerChange([...newOwners]);
-
-  // 2. Clear soil-deduction values of unselected owners and selected owners
-  setSoilCalcValuesByOwner((prev) =>
-    prev.filter((item) =>
-      newOwners.some((o) => o.value === item.ownerId)
-    )
-  );
-
-  // 3. Clear soil type selections of unselected owners
-  setCalcSoilTypesByOwner((prev) => {
-    const updated: Record<string, any> = {};  
-    newOwners.forEach((o) => {
-      updated[o.value] = prev[o.value] || [];
-    });
-    return updated;
-  });
-
-  // 4. Clear computed new area of unselected owners
-  setAreaByOwner((prev) => {
-    const updated: Record<string, any> = {};  
-    newOwners.forEach((o) => {
-      if (prev[o.value]) updated[o.value] = prev[o.value];
-    });
-    return updated;
-  });
-
-  // 5. Clear updated owner-area strings for unselected owners
-  setReplaceAreaByOwner((prev) =>
-    prev.filter((item) =>
-      newOwners.some((o) => o.value === item.old)
-    )
-  );
-}}
-
-              placeholder="Select owners..."
-              className="mt-2 text-sm"
-              classNamePrefix="react-select"
-              required
-            />
-          </div>
-        }
-
-        {/* Selected Owners & Deduction */}
-        {selectedOwners.length > 0 && (strTypeSelected == "Owner_str" || strTypeSelected == "Both") &&
-          selectedOwners.map((owner, ownerIndex) => {
-            const ownerId = owner.value;
-           
-            const soilList = calcSoilTypesByOwner[ownerId] || [];
-
-            return (
-              <div key={ownerId} style={{ marginTop: "30px" }}>
-                <h3 style={{ color: "blue" }}>
-                  Sale Owner Area – {owner.label}
-                </h3>
-
-                <div
-                  style={{
-                    padding: "20px",
-                    border: "1px solid #ccc",
-                    borderRadius: "10px",
-                    marginTop: "10px",
-                  }}
-                >
-                  {/* Owner area inputs */}
-                  <div style={{ marginBottom: "20px" }}>
-                    <label>Kanal:</label>
-                    <Input
-                      type="number"
-                      style={{ width: "100px", marginRight: "10px" }}
-                      value={editOwners[ownerIndex]?.kanal || ""}
-                      onChange={(e) =>
-                        handleInputChange(ownerIndex, "kanal", e.target.value)
-                      }
-                    />
-
-                    <label>Marla:</label>
-                    <Input
-                      type="number"
-                      style={{ width: "100px", marginRight: "10px" }}
-                      value={editOwners[ownerIndex]?.marla || ""}
-                      onChange={(e) =>
-                        handleInputChange(ownerIndex, "marla", e.target.value)
-                      }
-                    />
-
-                    <label>Sq Ft:</label>
-                    <Input
-                      type="number"
-                      style={{ width: "100px", marginRight: "10px" }}
-                      value={editOwners[ownerIndex]?.marabba || ""}
-                      onChange={(e) =>
-                        handleInputChange(ownerIndex, "foot", e.target.value)
-                      }
-                    />
-                  </div>
-
-                  {/* Soil Wise Deduction per owner */}
-                  <h3 className="font-medium" style={{ color: "green" }}>
-                    Soil Wise Deduction
-                  </h3>
-
-                  <div style={{ width: "250px" }}>
-                    <ReactSelect
-                      isMulti
-                      options={soilType.map((sl) => ({
-                        value: sl.soildetid,
-                        label: sl.soil_name_e,
-                        area_kanal: sl.area_kanal.toString(),
-                        area_marla: sl.area_marla.toString(),
-                      }))}
-                      value={soilList}
-                      onChange={(options) =>
-                        setCalcSoilTypesByOwner((prev) => ({
-                          ...prev,
-                          [ownerId]: [...(options ?? [])],
-                        }))
-                      }
-                      placeholder="Select soil types for calculation"
-                      className="mt-2 text-sm"
-                      required
-                    />
-                  </div>
-
-                  {/* Soil inputs for each soil selected */}
-                  {soilList.map((soil) => {
-                    const soilVals =
-                      soilCalcValuesByOwner.find(
-                        (x) => x.ownerId === ownerId && x.soilId === soil.value
-                      ) || {
-                        ded_kanal: "0",
-                        ded_marla: "0",
-                        ded_foot: "0",
-                      };
-
-
-                    return (
-                      <div
-                        key={soil.value}
-                        style={{
-                          border: "1px solid #ccc",
-                          padding: "15px",
-                          marginTop: "20px",
-                          borderRadius: "10px",
-                        }}
-                      >
-                        <h4 style={{ fontWeight: "bold" }}>
-                          {soil.label} ({soil.area_kanal} Kanal , {soil.area_marla}{" "}
-                          Marla)
-                        </h4>
-
-                        <div style={{ marginTop: "10px" }}>
-                          <label>Kanal:</label>
-                          <Input
-                            type="number"
-                            style={{ width: "100px", marginRight: "10px" }}
-                            value={soilVals.ded_kanal}
-                            onChange={(e) =>
-                              handleAreaInputChange(
-                                ownerId,
-                                soil.value,
-                                "kanal",
-                                e.target.value
-                              )
-                            }
-                          />
-
-                          <label>Marla:</label>
-                          <Input
-                            type="number"
-                            style={{ width: "100px", marginRight: "10px" }}
-                            value={soilVals.ded_marla}
-                            onChange={(e) =>
-                              handleAreaInputChange(
-                                ownerId,
-                                soil.value,
-                                "marla",
-                                e.target.value
-                              )
-                            }
-                          />
-
-                          <label>Sq Ft:</label>
-                          <Input
-                            type="number"
-                            style={{ width: "100px", marginRight: "10px" }}
-                            value={soilVals.ded_foot}
-                            onChange={(e) =>
-                              handleAreaInputChange(
-                                ownerId,
-                                soil.value,
-                                "foot",
-                                e.target.value
-                              )
-                            }
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                  {/* Owner final area (optional) */}
-                  <div style={{ marginTop: "20px" }}>
-                    <h4 style={{ color: "blue" }}>New Area (Urdu):</h4>
-                    <p>{getUrduArea(owner.value)}</p>
-
-                    <h4 style={{ color: "blue" }}>New Area (English):</h4>
-                    <p>{getEnglishArea(owner.value)}</p>
-                  </div>
+              <h3 className="text-blue-700 font-semibold text-lg">
+                Sale Owner Area – {owner.label}
+              </h3>
+  
+              {/* Owner Area */}
+              <div className="flex flex-wrap gap-4">
+                <div>
+                  <Label>Kanal</Label>
+                  <Input
+                    type="number"
+                    className="mt-1 w-32"
+                    value={editOwners[ownerIndex]?.kanal || ""}
+                    onChange={(e) =>
+                      handleInputChange(ownerIndex, "kanal", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <Label>Marla</Label>
+                  <Input
+                    type="number"
+                    className="mt-1 w-32"
+                    value={editOwners[ownerIndex]?.marla || ""}
+                    onChange={(e) =>
+                      handleInputChange(ownerIndex, "marla", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <Label>Sq Ft</Label>
+                  <Input
+                    type="number"
+                    className="mt-1 w-32"
+                    value={editOwners[ownerIndex]?.marabba || ""}
+                    onChange={(e) =>
+                      handleInputChange(ownerIndex, "foot", e.target.value)
+                    }
+                  />
                 </div>
               </div>
-            );
-          })}
-
-
-        {/* Cultivator */}
-        {/* <div>
-          <Label>Select Seller (Cultivator):</Label>
-          <ReactSelect options={cultivatorOptions} value={selectedCultivators} onChange={setSelectedCultivators} placeholder="Select cultivators..." className="mt-2" classNamePrefix="react-select" />
-        </div> */}
-        {editCultivators.length > 0 && (strTypeSelected == "Kast_str" || strTypeSelected == "Both") && (
-        // {editCultivators.length > 0 && (
-          <div>
-            <h3 style={{ fontWeight: "bold", color: "black" }}>Edit Cultivator</h3>
+  
+              {/* Soil Deduction */}
+              <div className="space-y-2">
+                <h3 className="text-green-700 font-semibold">
+                  Soil Wise Deduction
+                </h3>
+  
+                <ReactSelect
+                  isMulti
+                  options={soilType.map((sl) => ({
+                    value: sl.soildetid,
+                    label: sl.soil_name_e,
+                    area_kanal: sl.area_kanal.toString(),
+                    area_marla: sl.area_marla.toString(),
+                  }))}
+                  value={soilList}
+                  onChange={(options) =>
+                    setCalcSoilTypesByOwner((prev) => ({
+                      ...prev,
+                      [ownerId]: [...(options ?? [])],
+                    }))
+                  }
+                  placeholder="Select soil types"
+                  className="react-select-container"
+                  classNamePrefix="react-select"
+                />
+              </div>
+  
+              {/* Soil Input Cards */}
+              {soilList.map((soil) => {
+                const soilVals =
+                  soilCalcValuesByOwner.find(
+                    (x) => x.ownerId === ownerId && x.soilId === soil.value
+                  ) || {
+                    ded_kanal: "0",
+                    ded_marla: "0",
+                    ded_foot: "0",
+                  };
+  
+                return (
+                  <div
+                    key={soil.value}
+                    className="border rounded-lg p-5 bg-white space-y-3"
+                  >
+                    <h4 className="font-semibold">
+                      {soil.label} ({soil.area_kanal} Kanal, {soil.area_marla} Marla)
+                    </h4>
+  
+                    <div className="flex flex-wrap gap-4">
+                      <div>
+                        <Label>Kanal</Label>
+                        <Input
+                          type="number"
+                          className="mt-1 w-28"
+                          value={soilVals.ded_kanal}
+                          onChange={(e) =>
+                            handleAreaInputChange(
+                              ownerId,
+                              soil.value,
+                              "kanal",
+                              e.target.value
+                            )
+                          }
+                        />
+                      </div>
+  
+                      <div>
+                        <Label>Marla</Label>
+                        <Input
+                          type="number"
+                          className="mt-1 w-28"
+                          value={soilVals.ded_marla}
+                          onChange={(e) =>
+                            handleAreaInputChange(
+                              ownerId,
+                              soil.value,
+                              "marla",
+                              e.target.value
+                            )
+                          }
+                        />
+                      </div>
+  
+                      <div>
+                        <Label>Sq Ft</Label>
+                        <Input
+                          type="number"
+                          className="mt-1 w-28"
+                          value={soilVals.ded_foot}
+                          onChange={(e) =>
+                            handleAreaInputChange(
+                              ownerId,
+                              soil.value,
+                              "foot",
+                              e.target.value
+                            )
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+  
+              {/* Final computed areas */}
+              <div className="space-y-2">
+                <h4 className="text-blue-600 font-semibold">New Area (Urdu)</h4>
+                <p className="p-2 bg-white rounded border">{getUrduArea(owner.value)}</p>
+  
+                <h4 className="text-blue-600 font-semibold">New Area (English)</h4>
+                <p className="p-2 bg-white rounded border">
+                  {getEnglishArea(owner.value)}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+  
+      {/* Cultivator Section */}
+      {editCultivators.length > 0 &&
+        (strTypeSelected === "Kast_str" || strTypeSelected === "Both") && (
+          <div className="md:col-span-2 space-y-4">
+            <h3 className="text-xl font-semibold text-gray-700">
+              Edit Cultivator
+            </h3>
+  
             {editCultivators.map((cultivator, index) => (
-              <div key={index} style={{ padding: "15px", border: "1px solid #ccc", borderRadius: "10px", marginBottom: "10px" }}>
-                <Label style={{ fontWeight: "bold" }}>Cultivators:</Label>
-                <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
-                  <div>
-                    <Input type="text" style={{ width: "300px" }} value={cultivator.name} onChange={(e) => handleInputChange(index, "name", e.target.value)} readOnly required />
-                  </div>
-                  <div>
-                    <Input type="text" style={{ width: "100px" }} value={cultivator.share} onChange={(e) => handleInputChange(index, "share", e.target.value)} required />
-                  </div>
+              <div
+                key={index}
+                className="border p-5 rounded-lg bg-gray-50 space-y-3"
+              >
+                <Label className="font-semibold">Cultivator</Label>
+  
+                <div className="flex flex-wrap gap-4">
+                  <Input
+                    type="text"
+                    className="w-72 bg-gray-100 cursor-not-allowed"
+                    value={cultivator.name}
+                    readOnly
+                    required
+                  />
+  
+                  <Input
+                    type="text"
+                    className="w-32"
+                    value={cultivator.share}
+                    onChange={(e) =>
+                      handleInputChange(index, "share", e.target.value)
+                    }
+                    required
+                  />
                 </div>
               </div>
             ))}
           </div>
         )}
-
-        {/* Add New Owner */}
-        <div className="space-y-6">
-          <h2 className="text-2xl font-semibold  border-b pb-2 flex items-center justify-between">🧾 New Owners <span className="text-sm text-gray-500">({owners.length} total)</span></h2>
-          {owners.map((owner, index) => (
-            <Card key={index} className="shadow-sm border border-gray-200">
-              <CardHeader className="flex flex-row justify-between items-center">
-                <CardTitle className="text-blue-700 text-lg font-semibold">Owner {index + 1}</CardTitle>
-                <Button type="button" variant="destructive" size="sm" onClick={() => removeOwner(index)} disabled={owners.length === 1}>Remove</Button>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex flex-col space-y-1.5">
-                  <Label>New Owner Name</Label>
-                  <Input value={owner.name} onChange={(e) => handleChange(index, "name", e.target.value)} placeholder="Enter owner's name" required />
+  
+      {/* New Owner Section */}
+      <div className="md:col-span-2 space-y-6">
+        <h2 className="text-xl font-semibold border-b pb-2">
+          New Owners <span className="text-sm text-gray-500">({owners.length} total)</span>
+        </h2>
+  
+        {owners.map((owner, index) => (
+          <Card key={index} className="shadow-sm border border-gray-200">
+            <CardHeader className="flex flex-row justify-between items-center">
+              <CardTitle className="text-blue-700 text-lg font-semibold">
+                Owner {index + 1}
+              </CardTitle>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                onClick={() => removeOwner(index)}
+                disabled={owners.length === 1}
+              >
+                Remove
+              </Button>
+            </CardHeader>
+  
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <Label>New Owner Name</Label>
+                <Input
+                  value={owner.name}
+                  onChange={(e) => handleChange(index, "name", e.target.value)}
+                  required
+                />
+              </div>
+  
+              <div className="space-y-1">
+                <Label>Relation (S/o, D/o, W/o, Others)</Label>
+                <select
+                  value={owner.relation}
+                  onChange={(e) =>
+                    handleChange(index, "relation", e.target.value)
+                  }
+                  className="border rounded-md px-3 py-2 text-sm"
+                  required
+                >
+                  <option value="S/o">S/o</option>
+                  <option value="D/o">D/o</option>
+                  <option value="W/o">W/o</option>
+                  <option value="Others">Others</option>
+                </select>
+              </div>
+  
+              {owner.relation === "Others" && (
+                <div className="space-y-1">
+                  <Label>Specify Relation</Label>
+                  <Input
+                    value={owner.otherRelation}
+                    onChange={(e) =>
+                      handleChange(index, "otherRelation", e.target.value)
+                    }
+                    required
+                  />
                 </div>
-                <div className="flex flex-col space-y-1.5">
-                  <Label>Relation (S/o, D/o, W/o, Others)</Label>
-                  <select value={owner.relation} onChange={(e) => handleChange(index, "relation", e.target.value)} className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none" required>
-                    <option value="S/o">S/o</option>
-                    <option value="D/o">D/o</option>
-                    <option value="W/o">W/o</option>
-                    <option value="Others">Others</option>
-                  </select>
-                </div>
-                {owner.relation === "Others" && (
-                  <div className="flex flex-col space-y-1.5">
-                    <Label>Specify Relation</Label>
-                    <Input value={owner.otherRelation} onChange={(e) => handleChange(index, "otherRelation", e.target.value)} placeholder="Enter relation type" required />
-                  </div>
-                )}
-                <div className="flex flex-col space-y-1.5">
-                  <Label>Parentage</Label>
-                  <Input value={owner.parentage} onChange={(e) => handleChange(index, "parentage", e.target.value)} placeholder="Enter parentage" required />
-                </div>
-                <div className="flex flex-col space-y-1.5">
-                  <Label>Address</Label>
-                  <Input value={owner.address} onChange={(e) => handleChange(index, "address", e.target.value)} placeholder="Enter address" required />
-                </div>
-                <div className="flex flex-col space-y-1.5">
-                  <Label>Share (e.g., 1/1, 1/2)</Label>
-                  <Input value={owner.share} onChange={(e) => handleChange(index, "share", e.target.value)} placeholder="Enter share (e.g., 1/2)" required />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-          <Button onClick={addNewOwner} type="button" className="mt-2">➕ Add New Owner</Button>
-        </div>
-
-        <div>
-          <Label>New Khata Number</Label>
-          <Input name="new_khata_no" required className="mt-1 w-full" value={newKhata} placeholder="Enter new khata" readOnly />
-        </div>
-
-        <div>
-          <Label>New Khasra Number</Label>
-          <Input name="new_khasra_no" placeholder="Enter new khasra if splitting" className="mt-1 w-full" value={newKhasra} readOnly required />
-        </div>
-
-        {/* Mutation Type */}
-        <div>
-          <Label>Mutation Type</Label>
-          <ReactSelect
-            options={mutType.map((mt) => ({ value: mt.mut_id, label: `${mt.mut_type_e}` }))}
-            value={selectedMutType.id ? { value: selectedMutType.id, label: `${selectedMutType.no}` } : null}
-            onChange={(option) => {
-              if (!option) return;
-              setSelectedMutType({ id: option.value, no: option.label });
-            }}
-            placeholder="Select Mutation Type"
-            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-            classNamePrefix="react-select"
-            menuPlacement="auto"
-            required
-          />
-        </div>
-
-        <div>
-          <Label>Mutation Number</Label>
-          <Input name="mutation_number" required className="mt-1 w-full" />
-        </div>
-
-        <div>
-          <Label>Mutation Date</Label>
-          <Input type="date" name="mutation_date" required className="mt-1 w-full" />
-        </div>
-
-        {/* Soil Type (single - kept for mutation saving) */}
-        <div>
-          <Label>Qism Zameen (Soil Type)</Label>
-          <ReactSelect
-            isMulti
-            options={soilType.map((sl) => ({
-              value: sl.soil_id,
-              label: sl.soil_name_e,
-            }))}
-            value={selectedSoilTypes.map((s) => ({
-              value: s.id,
-              label: s.name,
-            }))}
-            onChange={handleMultiSoilSelect}
-            placeholder="Select Qism Zameen (Soil Type)"
-            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-            classNamePrefix="react-select"
-            menuPlacement="auto"
-          />
-        </div>
-
-
-        {/* Dynamically generated Kanal/Marla for selected soil */}
-        {newSoilAreas.map((soil) => (
-          <React.Fragment key={soil.soilId}>
-            <div>
-              <Label>{soil.soilName} – Kanal</Label>
-              <Input
-                type="number"
-                className="mt-1 w-full"
-                value={soil.kanal}
-                onChange={(e) =>
-                  updateSoilArea(soil.soilId, "kanal", e.target.value)
-                }
-                required
-              />
-            </div>
-
-            <div>
-              <Label>{soil.soilName} – Marla</Label>
-              <Input
-                type="number"
-                className="mt-1 w-full"
-                value={soil.marla}
-                onChange={(e) =>
-                  updateSoilArea(soil.soilId, "marla", e.target.value)
-                }
-                required
-              />
-            </div>
-
-              <div>
-              <Label>{soil.soilName} – sqft</Label>
-              <Input
-                type="number"
-                className="mt-1 w-full"
-                value={soil.marabbaFoot}
-                onChange={(e) =>
-                  updateSoilArea(soil.soilId, "marabbaFoot", e.target.value)
-                }
-                required
-              />
-            </div>
-          </React.Fragment>
+              )}
+  
+              <div className="space-y-1">
+                <Label>Parentage</Label>
+                <Input
+                  value={owner.parentage}
+                  onChange={(e) => handleChange(index, "parentage", e.target.value)}
+                  required
+                />
+              </div>
+  
+              <div className="space-y-1">
+                <Label>Address</Label>
+                <Input
+                  value={owner.address}
+                  onChange={(e) => handleChange(index, "address", e.target.value)}
+                  required
+                />
+              </div>
+  
+              <div className="space-y-1">
+                <Label>Share (e.g., 1/1, 1/2)</Label>
+                <Input
+                  value={owner.share}
+                  onChange={(e) => handleChange(index, "share", e.target.value)}
+                  required
+                />
+              </div>
+            </CardContent>
+          </Card>
         ))}
-
-
-        <div>
-          <Label>Patwari Name</Label>
-          <Input name="patwari_name" placeholder="Enter Patwari Name" required className="mt-1 w-full" />
-        </div>
-
-        {/* <div className="col-span-1 md:col-span-2">
-          <Label>Remarks (Column 12)</Label>
-          <Textarea name="remarks" className="mt-1 w-full" required />
-        </div> */}
-
-        <div className="col-span-1 md:col-span-2 flex justify-center">
-          <Button type="submit" className="w-full sm:w-auto">Save Mutation</Button>
-        </div>
-      </form>
-    </>
+  
+        <Button type="button" onClick={addNewOwner} className="mt-2">
+          ➕ Add New Owner
+        </Button>
+      </div>
+  
+      {/* New Khata and Khasra */}
+      <div className="space-y-1">
+        <Label>New Khata Number</Label>
+        <Input
+          name="new_khata_no"
+          required
+          className="w-full"
+          value={newKhata}
+          readOnly
+        />
+      </div>
+  
+      <div className="space-y-1">
+        <Label>New Khasra Number</Label>
+        <Input
+          name="new_khasra_no"
+          required
+          className="w-full"
+          value={newKhasra}
+          readOnly
+        />
+      </div>
+  
+      {/* Mutation Type */}
+      <div className="space-y-1">
+        <Label>Mutation Type</Label>
+        <ReactSelect
+          options={mutType.map((mt) => ({
+            value: mt.mut_id,
+            label: mt.mut_type_e,
+          }))}
+          value={
+            selectedMutType.id
+              ? { value: selectedMutType.id, label: selectedMutType.no }
+              : null
+          }
+          onChange={(option) => {
+            if (!option) return;
+            setSelectedMutType({ id: option.value, no: option.label });
+          }}
+          placeholder="Select Mutation Type"
+          className="react-select-container"
+          classNamePrefix="react-select"
+          required
+        />
+      </div>
+  
+      <div className="space-y-1">
+        <Label>Mutation Number</Label>
+        <Input name="mutation_number" required />
+      </div>
+  
+      <div className="space-y-1">
+        <Label>Mutation Date</Label>
+        <Input type="date" name="mutation_date" required />
+      </div>
+  
+      {/* Soil Type */}
+      <div className="space-y-1">
+        <Label>Qism Zameen (Soil Type)</Label>
+        <ReactSelect
+          isMulti
+          options={soilType.map((sl) => ({
+            value: sl.soil_id,
+            label: sl.soil_name_e,
+          }))}
+          value={selectedSoilTypes.map((s) => ({
+            value: s.id,
+            label: s.name,
+          }))}
+          onChange={handleMultiSoilSelect}
+          placeholder="Select Soil Type"
+          className="react-select-container"
+          classNamePrefix="react-select"
+        />
+      </div>
+  
+      {/* Soil Kanal/Marla */}
+      {newSoilAreas.map((soil) => (
+        <React.Fragment key={soil.soilId}>
+          <div className="space-y-1">
+            <Label>{soil.soilName} – Kanal</Label>
+            <Input
+              type="number"
+              value={soil.kanal}
+              className="w-full"
+              onChange={(e) =>
+                updateSoilArea(soil.soilId, "kanal", e.target.value)
+              }
+              required
+            />
+          </div>
+  
+          <div className="space-y-1">
+            <Label>{soil.soilName} – Marla</Label>
+            <Input
+              type="number"
+              value={soil.marla}
+              className="w-full"
+              onChange={(e) =>
+                updateSoilArea(soil.soilId, "marla", e.target.value)
+              }
+              required
+            />
+          </div>
+  
+          <div className="space-y-1">
+            <Label>{soil.soilName} – Sq Ft</Label>
+            <Input
+              type="number"
+              value={soil.marabbaFoot}
+              className="w-full"
+              onChange={(e) =>
+                updateSoilArea(soil.soilId, "marabbaFoot", e.target.value)
+              }
+              required
+            />
+          </div>
+        </React.Fragment>
+      ))}
+  
+      {/* Patwari */}
+      <div className="space-y-1">
+        <Label>Patwari Name</Label>
+        <Input name="patwari_name" placeholder="Enter Patwari Name" required />
+      </div>
+  
+      {/* Submit Button */}
+      <div className="md:col-span-2 flex justify-center">
+        <Button type="submit" className="px-6 py-2 text-lg">
+          Save Mutation
+        </Button>
+      </div>
+    </form>
+  </>
+  
   );
 }
