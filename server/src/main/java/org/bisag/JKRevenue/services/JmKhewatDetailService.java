@@ -1,5 +1,6 @@
 package org.bisag.JKRevenue.services;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -182,17 +183,21 @@ public class JmKhewatDetailService {
 
         try {
           
-
+            
             JsonNode khKhataNode = json.path("mutation");
-
+            
+            if(!khKhataNode.path("updation_string").asText().equals("Kast_str")){
             JmKhewatDetail khewatData= findByKhewatId(khKhataNode.path("old_khewat_id").asText());
          //  System.out.println("owegKastStr  "+egKastStr);
            khewatData.setOwnerStr(khKhataNode.path("updated_owner_str").asText());
+           khewatData.setUpdateDate(LocalDateTime.now());
+           khewatData.setUpdateBy(user.getId().toString());
            jmKhewatDetailRepository.save(khewatData);
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("khewat_no", khewatData.getKhewatNo());
             khKhataMap.put("message", "Khata Created Successfully!");
+            }
 
         } catch (Exception ex) {
             ex.printStackTrace();

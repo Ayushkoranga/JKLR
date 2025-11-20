@@ -42,4 +42,7 @@ public class JmSoilDetail {
     @Column(name = "area_sqft", precision = 38, scale = 0)
     private BigDecimal areaSqft = BigDecimal.ZERO;
 
+    @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")
+    private BigDecimal areaSqftMarabba = BigDecimal.ZERO;
+
 }

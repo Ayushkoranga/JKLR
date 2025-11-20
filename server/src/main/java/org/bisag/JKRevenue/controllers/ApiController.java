@@ -337,6 +337,7 @@ public class ApiController {
 			String mutDtlId = mutationDtlRes.get("mutDtlId");
 
 			// Step 6: update owner_str
+			
 			var khewatRes = jmKhewatDetailService.updateOwnerInKhewat(json, user);
 			if (!"1".equals(khewatRes.get("statusCode"))) {
 				return ResponseEntity.badRequest()

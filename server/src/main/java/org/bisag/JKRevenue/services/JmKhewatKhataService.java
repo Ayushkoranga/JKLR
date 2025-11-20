@@ -138,7 +138,7 @@ public class JmKhewatKhataService {
            JmKhewatKhata saveKhata= jmKhewatKhataRepository.save(jmKhewatKhata);
 
             // update old khata
-            if(saveKhata!=null && khKhataNode.path("updation_string").asText().equals("Kast_str")){
+            if(saveKhata!=null && !khKhataNode.path("updation_string").asText().equals("Owner_str")){
 
             Optional<JmKhewatKhata> origKhata = jmKhewatKhataRepository.findById(khKhataNode.path("old_khata_id").asText());
 

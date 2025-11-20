@@ -373,7 +373,7 @@ export default function BacklogMutationForm({
     Record<string, { kanal: string; marla: string; foot: string }>
   >({});
 
-  const  [newSoilArea,setNewSoilArea] = useState<{
+  const [newConsolidateSoilArea, setNewConsolidateSoilArea] = useState<{
     soilId: string;
     deducted_Kanal: number;
     deducted_Marla: number;
@@ -458,12 +458,7 @@ export default function BacklogMutationForm({
 
         const updatedItem = {
           old: ownerId,
-          new: replaceAreaInOwnerString(
-            ownerId,
-            parseFloat(kanalDiff),
-            parseFloat(marlaDiff),
-            parseFloat(footDiff)
-          )
+          new: replaceAreaInOwnerString(ownerId,parseFloat(kanalDiff),parseFloat(marlaDiff),parseFloat(footDiff))
         };
 
         return exists
@@ -471,8 +466,8 @@ export default function BacklogMutationForm({
           : [...prev, updatedItem];
       });
 
-      setNewSoilArea(consolidateSoilWise(updatedList));
-      console.log(consolidateSoilWise(updatedList))
+      setNewConsolidateSoilArea(consolidateSoilWise(updatedList));
+       console.log(consolidateSoilWise(updatedList))
 
       return updatedList;
     });
@@ -484,7 +479,7 @@ export default function BacklogMutationForm({
     let updated = ownerText;
     updated = updated.replace(/\d+\s*kanal/i, `${kanal} kanal`);
     updated = updated.replace(/\d+\s*(marla|marala)/i, `${marla} marla`);
-    updated = updated.replace(/\d+\s*foot/i, `${foot} foot`);
+    updated = updated.replace(/\d+\s*(marabba|maraba)/i, `${foot} marabba`);
     return updated.trim();
   };
 
@@ -542,20 +537,24 @@ export default function BacklogMutationForm({
   function consolidateSoilWise(values: any[]) {
     const kanalMap: Record<string, number> = {};
     const marlaMap: Record<string, number> = {};
+    const marabbaMap: Record<string, number> = {};
 
     values.forEach(item => {
       const soilId = item.soilId;
       const kanal = parseFloat(item.ded_kanal || "0");
       const marla = parseFloat(item.ded_marla || "0");
+      const marabba = parseFloat(item.ded_foot || "0");
 
       kanalMap[soilId] = (kanalMap[soilId] || 0) + kanal;
       marlaMap[soilId] = (marlaMap[soilId] || 0) + marla;
+      marabbaMap[soilId] = (marabbaMap[soilId] || 0) + marabba;
     });
 
     return Object.keys(kanalMap).map(soilId => ({
       soilId,
       deducted_Kanal: kanalMap[soilId],
-      deducted_Marla: marlaMap[soilId]
+      deducted_Marla: marlaMap[soilId],
+      deducted_Marabba: marabbaMap[soilId]
     }));
   }
 
@@ -585,8 +584,8 @@ export default function BacklogMutationForm({
       data["soil_type_id"] = selectedSoilType.id?.toString() || "NA";
       //  data["soil_wise_deductions"] = soilCalcValuesByOwner || "NA";
 
-      data["owner_str"] = selectedOwners.map((ow => ow.label)) || "NA";
-      data["kast_str"] = selectedCultivators?.label || "NA";
+      //  data["owner_str"] = selectedOwners.map((ow => ow.label)) || "NA";
+      // data["kast_str"] = selectedCultivators?.label || "NA";
       data["updated_kast_str"] = getUpdatedCultivatorString(originalKastString);
 
       data["new_owners"] = getOwnerString();
@@ -599,19 +598,34 @@ export default function BacklogMutationForm({
       //  console.log("replacedOwnerStr  ", replacedOwnerStr)
       data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerStr, replacedOwnerStr);
 
-      const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
-      data["consolidate_deductions"] = consolidatedSoil;
+      // const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
+      data["consolidate_deductions"] = newConsolidateSoilArea;
       data["updation_string"] = strTypeSelected;
+      data["new_soil_area"] = newSoilAreas
+
+
+      let totalNewkanal = Number(0);
+      let totalNewMarla = Number(0);
+      newSoilAreas.map((c) => {
+        totalNewkanal += Number(c.kanal) || 0;
+        totalNewMarla += Number(c.marla) || 0;
+      })
+
+      if ((totalNewkanal > Number(khasraArea?.kanal)) || (totalNewMarla > Number(khasraArea?.marla))) {
+
+        alert("New soil area should not exceeds the existing khasra area")
+        return;
+      }
 
       console.log("Submitting Mutation Data:", data);
 
-      //  const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-      // if (res?.status === 200) {
-      //   const result = JSON.parse(await d(res.data));
-      //   toast.success(result?.message || "Mutation saved successfully!");
-      //   // optionally call onSuccess
-      //   // onSuccess?.();
-      // }
+       const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+      if (res?.status === 200) {
+        const result = JSON.parse(await d(res.data));
+        toast.success(result?.message || "Mutation saved successfully!");
+        // optionally call onSuccess
+        // onSuccess?.();
+      }
     } catch (error: any) {
       console.error("Mutation Save Failed:", error);
       if (error.response?.status === 429) {
@@ -675,6 +689,57 @@ export default function BacklogMutationForm({
     ded_foot: string;
   }[]>([]);
 
+
+  // Instead of single selected soil, now store an array
+  const [selectedSoilTypes, setSelectedSoilTypes] = useState<
+    { id: string; name: string }[]
+  >([]);
+
+  const [newSoilAreas, setNewSoilAreas] = useState<
+    { soilId: string; soilName: string; kanal: string; marla: string, marabbaFoot:string }[]
+  >([]);
+
+
+  const handleMultiSoilSelect = (options: any) => {
+    if (!options) {
+      setSelectedSoilTypes([]);
+      setNewSoilAreas([]);
+      return;
+    }
+
+    const selected = options.map((o: any) => ({ id: o.value, name: o.label }));
+    setSelectedSoilTypes(selected);
+
+    setNewSoilAreas((prev) => {
+      const updated = [...prev];
+
+      selected.forEach((s: any) => {
+        const exists = updated.some((p) => p.soilId === s.id);
+        if (!exists) {
+          updated.push({
+            soilId: s.id,
+            soilName: s.name,
+            kanal: "",
+            marla: "",
+            marabbaFoot:""
+          });
+        }
+      });
+
+      return updated.filter((a) =>
+        selected.some((s: any) => s.id === a.soilId)
+      );
+    });
+  };
+
+  const updateSoilArea = (soilId: string, field: "kanal" | "marla" | "marabbaFoot", value: string) => {
+    console.log(value)
+    setNewSoilAreas((prev) =>
+      prev.map((s) =>
+        s.soilId === soilId ? { ...s, [field]: value } : s
+      )
+    );
+  };
 
 
 
@@ -749,6 +814,7 @@ export default function BacklogMutationForm({
               setSelectedKhasra(newSelection);
               handleKhasraChange(newSelection);
               setCalcSoilTypes([]);
+              setNewSoilAreas([]);
               //  setCalcSoilTypesByOwner({});
 
             }}
@@ -759,12 +825,12 @@ export default function BacklogMutationForm({
             required
           />
         </div>
-        
-        {selectedKhasra.no!="" &&
-        <div>
-          <h3 className="text-lg font-medium border-l-4 border-blue-600 pl-3">Area in khasra: {khasraArea?.kanal} kanal, {khasraArea?.marla} marla</h3>
-        </div>
-}
+
+        {selectedKhasra.no != "" &&
+          <div>
+            <h3 className="text-lg font-medium border-l-4 border-blue-600 pl-3">Area in khasra: {khasraArea?.kanal} kanal, {khasraArea?.marla} marla</h3>
+          </div>
+        }
         {/* Owner String Section */}
         <section className="space-y-6">
           <h2 className="text-lg font-medium border-l-4 border-blue-600 pl-3">
@@ -806,7 +872,7 @@ export default function BacklogMutationForm({
 
         {/* Owner Name */}
         {/* {(strTypeSelected == "Owner_str" || strTypeSelected == "Both") && */}
-        {selectedKhewat.no != "" &&
+        {selectedKhewat.no != "" && 
           <div>
             <Label className="block text-sm font-semibold ">Owner Name</Label>
             <ReactSelect
@@ -1108,36 +1174,72 @@ export default function BacklogMutationForm({
           <Input type="date" name="mutation_date" required className="mt-1 w-full" />
         </div>
 
-        {newSoilArea.map((s, index) => (
-       <React.Fragment key={index}>
-        <div>
-          <Label>Area Kanal</Label>
-          <Input type="number" value={s.deducted_Kanal} className="mt-1 w-full" required readOnly/>
-        </div>
-        <div>
-          <Label>Area Marla</Label>
-          <Input type="number" value={s.deducted_Marla} className="mt-1 w-full" required readOnly/>
-        </div>
-
         {/* Soil Type (single - kept for mutation saving) */}
         <div>
           <Label>Qism Zameen (Soil Type)</Label>
           <ReactSelect
-            options={soilType.map((sl) => ({ value: sl.soil_id, label: `${sl.soil_name_e}` }))}
-            value={selectedSoilType.id ? { value: selectedSoilType.id, label: `${selectedSoilType.no}` } : null}
-            onChange={(option) => {
-              if (!option) return;
-              setSelectedSoilType({ id: option.value, no: option.label });
-            }}
+            isMulti
+            options={soilType.map((sl) => ({
+              value: sl.soil_id,
+              label: sl.soil_name_e,
+            }))}
+            value={selectedSoilTypes.map((s) => ({
+              value: s.id,
+              label: s.name,
+            }))}
+            onChange={handleMultiSoilSelect}
             placeholder="Select Qism Zameen (Soil Type)"
             className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
             classNamePrefix="react-select"
             menuPlacement="auto"
-            required
           />
         </div>
-        </React.Fragment>
+
+
+        {/* Dynamically generated Kanal/Marla for selected soil */}
+        {newSoilAreas.map((soil) => (
+          <React.Fragment key={soil.soilId}>
+            <div>
+              <Label>{soil.soilName} – Kanal</Label>
+              <Input
+                type="number"
+                className="mt-1 w-full"
+                value={soil.kanal}
+                onChange={(e) =>
+                  updateSoilArea(soil.soilId, "kanal", e.target.value)
+                }
+                required
+              />
+            </div>
+
+            <div>
+              <Label>{soil.soilName} – Marla</Label>
+              <Input
+                type="number"
+                className="mt-1 w-full"
+                value={soil.marla}
+                onChange={(e) =>
+                  updateSoilArea(soil.soilId, "marla", e.target.value)
+                }
+                required
+              />
+            </div>
+
+              <div>
+              <Label>{soil.soilName} – sqft</Label>
+              <Input
+                type="number"
+                className="mt-1 w-full"
+                value={soil.marabbaFoot}
+                onChange={(e) =>
+                  updateSoilArea(soil.soilId, "marabbaFoot", e.target.value)
+                }
+                required
+              />
+            </div>
+          </React.Fragment>
         ))}
+
 
         <div>
           <Label>Patwari Name</Label>

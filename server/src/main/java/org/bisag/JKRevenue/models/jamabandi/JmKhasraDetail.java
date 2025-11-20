@@ -74,5 +74,8 @@ public class JmKhasraDetail {
 
     @Column(name = "khasra_remark", length = 3000)
     private String khasraRemark;
+
+     @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")
+    private BigDecimal areaSqftMarabba = BigDecimal.ZERO;
 }
   
