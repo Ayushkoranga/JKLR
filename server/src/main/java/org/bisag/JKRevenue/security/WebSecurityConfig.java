@@ -119,7 +119,7 @@ public class WebSecurityConfig {
     http.addFilterAfter(new AuditFilter(auditRepository), AuthTokenFilter.class);
 
   http.headers(headers -> headers
-    // ✅ Content-Security-Policy (new syntax)
+    //  Content-Security-Policy (new syntax)
     .contentSecurityPolicy(csp -> csp
         .policyDirectives("default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
     )

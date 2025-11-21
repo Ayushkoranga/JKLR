@@ -366,48 +366,40 @@ public class ApiController {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			//System.out.println("JSON: " + json);
             
 			String  cultOrOwn= json.path("mutation").path("cultOrOwn").asText();
 			boolean isCultivator=cultOrOwn.equals("Owner_str") ? false :true;
 			if(isCultivator){
 				var khataRes = jmKhewatKhataService.updateKhata(json, user);
-			if (!"1".equals(khataRes.get("statusCode"))) {
-				return ResponseEntity.badRequest()
-						.body(Json.serialize("Something went wrong while creating new khewat khata!"));
-			}
-			}else{
-
+				if (!"1".equals(khataRes.get("statusCode"))) {
+					return ResponseEntity.badRequest()
+							.body(Json.serialize("Something went wrong while creating new khewat khata!"));
+				}
+			} else {
 				var khewatRes = jmKhewatDetailService.updateKhewat(json, user);
 				if (!"1".equals(khewatRes.get("statusCode"))) {
 					return ResponseEntity.badRequest()
 							.body(Json.serialize("Something went wrong while creating new khewat khata!"));
 				}
-				
 			}
 
 			String  khewatId=json.path("mutation").path("khewat_id").asText();
-				List<Map<String, Object>> khasraData= jmKhasraDetailService.getDataByKhewatId(khewatId);
-				for(Map<String, Object> kh:khasraData){
-
-			var mutRes= jmMutationDetailService.getMutationByKhasra(json,kh.get("khasra_id").toString());
-			if (!"1".equals(mutRes.get("statusCode"))) {
-				return ResponseEntity.badRequest()
-						.body(Json.serialize("Something went wrong while creating new khewat khata!"));
+			List<Map<String, Object>> khasraData= jmKhasraDetailService.getDataByKhewatId(khewatId);
+			for(Map<String, Object> kh:khasraData){
+				var mutRes= jmMutationDetailService.getMutationByKhasra(json,kh.get("khasra_id").toString());
+				if (!"1".equals(mutRes.get("statusCode"))) {
+					return ResponseEntity.badRequest()
+							.body(Json.serialize("Something went wrong while creating new khewat khata!"));
+				}
 			}
-		        }
-			
 
 			var backlogMutationInsertion = jmMutationDetailService.insertInheritanceMutation(json, user);
 			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
 				return ResponseEntity.badRequest()
 						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
 			}
-
 			return ResponseEntity.ok(Json.serialize(null));
-		} catch (
-
-		Exception ex) {
+		} catch (Exception ex) {
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}
