@@ -1,6 +1,9 @@
 package org.bisag.JKRevenue.controllers;
 
+import java.math.BigDecimal;
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,8 +14,11 @@ import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
+import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
+import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.services.ActionHistoryService;
+import org.bisag.JKRevenue.services.BacklogMutationService;
 import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JkSoilTypService;
@@ -38,6 +44,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -87,6 +95,10 @@ public class ApiController {
 
 	@Autowired
 	ActionHistoryService actionHistoryService;
+
+	@Autowired
+	BacklogMutationService backlogMutationService;
+	
 
 	@PostMapping("/get-all-users")
 	public ResponseEntity<String> getAllUsers(@RequestBody String req) throws Exception {
@@ -194,6 +206,21 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/get-mutation-count")
+	public ResponseEntity<String> getMutationCount(Principal p) throws Exception {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+			// System.out.println("user "+user.getRoles());
+
+			Map<String, Object> res = backlogMutationService.getMutationCount(user);
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			// ex.printStackTrace();
+			// System.out.println(ex);
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
 	@PostMapping("/update-jamabandi")
 	@RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<String> updateJamabandi(@RequestBody String req, Principal p) throws Exception {
@@ -270,14 +297,14 @@ public class ApiController {
 	}
 
 	@PostMapping("/backlog-mutation-entry")
-	@RateLimited(key = "forms", perUser = true, perIp = true)
+	// @RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<String> backlogMutationEntry(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			System.out.println("JSON: " + json);
+			//System.out.println("JSON: " + json);
 
-			// Step 1: Create new khewat khata record
+			//Step 1: Create new khewat khata record
 			var khataRes = jmKhewatKhataService.insertKhewatKhataRecord(json, user);
 			if (!"1".equals(khataRes.get("statusCode"))) {
 				return ResponseEntity.badRequest()
@@ -285,7 +312,7 @@ public class ApiController {
 			}
 			String khKhataId = khataRes.get("newKhKhataId");
 
-			// Step 2: Create new khasra record
+			// // Step 2: Create new khasra record
 			var khasraRes = jmKhasraDetailService.insertKhasraRecord(json, user, khKhataId);
 			if (!"1".equals(khasraRes.get("statusCode"))) {
 				return ResponseEntity.badRequest()
@@ -293,7 +320,7 @@ public class ApiController {
 			}
 			String khasraId = khasraRes.get("newKhasraId");
 
-			// Step 3: Create new soil record
+			// // // Step 3: Create new soil record
 			var soilRes = jmSoilDetailService.insertSoilRecord(json, user, khasraId);
 			if (!"1".equals(soilRes.get("statusCode"))) {
 				return ResponseEntity.badRequest()
@@ -301,7 +328,7 @@ public class ApiController {
 			}
 			String soilId = soilRes.get("soilId");
 
-			// Step 4: Create new mutation detail record
+			// // Step 4: Create new mutation detail record
 			var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(json, user, khasraId);
 			if (!"1".equals(mutationDtlRes.get("statusCode"))) {
 				return ResponseEntity.badRequest()
@@ -309,7 +336,15 @@ public class ApiController {
 			}
 			String mutDtlId = mutationDtlRes.get("mutDtlId");
 
-			// Step 5: Insert new record in Backlog Mutation
+			// Step 6: update owner_str
+			var khewatRes = jmKhewatDetailService.updateOwnerInKhewat(json, user);
+			if (!"1".equals(khewatRes.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while creating new mutation detail!"));
+			}
+			//String mutDtlId = mutationDtlRes.get("mutDtlId");
+
+			// Step 6: Insert new record in Backlog Mutation
 			var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user, khKhataId,
 					khasraId, soilId, mutDtlId);
 			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
@@ -317,7 +352,7 @@ public class ApiController {
 						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
 			}
 
-			return ResponseEntity.ok(Json.serialize(backlogMutationInsertion));
+			return ResponseEntity.ok(Json.serialize(null));
 		} catch (
 
 		Exception ex) {
@@ -542,7 +577,7 @@ public class ApiController {
 	public ResponseEntity<String> getMaxKhata(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			 System.out.println("JSON: " + jsonData);
+			// System.out.println("JSON: " + jsonData);
 			Long khata = jmKhewatKhataService.getMaxKhata(jsonData.asLong());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
@@ -570,8 +605,22 @@ public class ApiController {
 		try {
 			
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			 System.out.println("khasra: " + jsonData.get("khasraId").asText());
+			// System.out.println("khasra: " + jsonData.get("khasraId").asText());
 			List<Map<String, Object>> khata = jkSoilTypService.getSoilKhasraId(jsonData.get("khasraId").asText());
+			return ResponseEntity.ok(Json.serialize(khata));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+			@PostMapping("/get-khasra-by-khasra-id")
+	public ResponseEntity<String> getKhasraKhasraId(@RequestBody String d) throws Exception {
+		try {
+			
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			 System.out.println("khasra: " + jsonData.get("khasraId").asText());
+			JmKhasraDetail khata = jmKhasraDetailService.getKhasraKhasraId(jsonData.get("khasraId").asText());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
 			ex.printStackTrace();

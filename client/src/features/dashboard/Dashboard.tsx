@@ -73,7 +73,7 @@ async function getJamabandi({
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data));
-  console.log('DATA', parsed);
+  //console.log('DATA', parsed);
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -123,13 +123,13 @@ function groupByKhasraAndKhata(
 
   const pushKhewatTotals = (khewatNo: any) => {
     const normalized = normalizeArea(khewatTotals.kanal, khewatTotals.marla);
-    // result.push({
-    //   isKhewatTotalRow: true,
-    //   khewat_no: khewatNo,
-    //   totalKanal: normalized.kanal,
-    //   totalMarla: normalized.marla,
-    //   fullRow: true,
-    // });
+    result.push({
+      isKhewatTotalRow: true,
+    //  khewat_no: khewatNo,
+      totalKanal: normalized.kanal,
+      totalMarla: normalized.marla,
+      fullRow: true,
+    });
 
     // update bubble in the dashboard if setter provided
     if (setKhewatBubble) {

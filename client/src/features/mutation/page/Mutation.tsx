@@ -99,8 +99,8 @@ const Mutation = () => {
     const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village
 
     const [openDialog, setOpenDialog] = useState(false); // for backlog mutation entry form
-const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
-// const [openAddDialog, setOpenAddDialog] = useState(false);
+    const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
+    // const [openAddDialog, setOpenAddDialog] = useState(false);
 
     const [selectedData, setSelectedData] = useState({
         district: "",
@@ -203,6 +203,9 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
             const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
+
+                jamabandiCount();
+                fetchDistricts();
                 // console.log(result)
                 if (result.roles[0].name == "ROLE_PATWARI") {
                     const districtId = result.districtId?.toString() || "";
@@ -231,7 +234,7 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
 
     const jamabandiCount = async () => {
         try {
-            const response = await axiosPrivate.post("/api/v1/get-jamabandi-count");
+            const response = await axiosPrivate.post("/api/v1/get-mutation-count");
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
                 // console.log(result)
@@ -270,9 +273,8 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
 
     // For server-side
     useEffect(() => {
-        jamabandiCount();
         fetchLoggedInUser();
-        fetchDistricts();
+        
         if (selectedVillage) {
             fetchMutationData();
         }
@@ -306,7 +308,7 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
                                         Total Mutations
                                     </CardTitle>
                                     <div className="bg-pink-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 p-2 rounded-full">
-                                        <DollarSign/>
+                                        <DollarSign />
                                     </div>
                                 </CardHeader>
                                 <CardContent>
@@ -316,7 +318,7 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
                                 </CardContent>
                             </Card>
 
-                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                            {/* <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
                                     Mutation Types
@@ -362,7 +364,7 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
                                         {counts?.rejected_count}
                                     </div>
                                 </CardContent>
-                            </Card>
+                            </Card> */}
 
                         </div>
 
@@ -474,8 +476,8 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
                                                     menuPlacement="auto"
                                                 />
 
-                                              
-                                                 {isPatwari && selectedVillage && (
+
+                                                {isPatwari && selectedVillage && (
                                                     <Dialog open={openInheritanceDialog} onOpenChange={setOpenInheritanceDialog}>
                                                         <DialogTrigger asChild>
                                                             <Button variant="default">Inheritance Mutation</Button>
@@ -499,7 +501,7 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
                                                     </Dialog>
                                                 )}
 
-                                                  {/* Add Mutation button + dialog */}
+                                                {/* Add Mutation button + dialog */}
                                                 {isPatwari && selectedVillage && (
                                                     <Dialog open={openDialog} onOpenChange={setOpenDialog}>
                                                         <DialogTrigger asChild>
@@ -553,7 +555,7 @@ const [openInheritanceDialog, setOpenInheritanceDialog] = useState(false);
                                                     onPaginationChange={({ pageIndex, pageSize }) => {
                                                         setPageIndex(pageIndex);
                                                         setPageSize(pageSize);
-                                                    } } isLoading={false}                                                />
+                                                    }} isLoading={false} />
                                             )}
                                         </div>
 
