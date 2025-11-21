@@ -389,7 +389,7 @@ export default function BacklogMutationForm({
     value: string
   ) => {
 
-
+  //  editOwners.map((e)=>e.kanal)
    // console.log(calcSoilTypesByOwner)
 
     //restrict the inputs beyond the area of selected soils
@@ -416,7 +416,7 @@ export default function BacklogMutationForm({
       const n = Number(value);
       if (n > 19) value = "19";
     }
-
+// restrict marabba foot to max 271
     if (field === "foot") {
       const n = Number(value);
       if (n > 271) value = "271";
@@ -757,6 +757,18 @@ export default function BacklogMutationForm({
   };
 
   const updateSoilArea = (soilId: string, field: "kanal" | "marla" | "marabbaFoot", value: string) => {
+
+      // restrict marla to max 19
+    if (field === "marla") {
+      const n = Number(value);
+      if (n > 19) value = "19";
+    }
+// restrict marabba foot to max 271
+    if (field === "marabbaFoot") {
+      const n = Number(value);
+      if (n > 271) value = "271";
+    }
+
     setNewSoilAreas((prev) =>
       prev.map((s) =>
         s.soilId === soilId ? { ...s, [field]: value } : s
