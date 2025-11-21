@@ -648,7 +648,7 @@ export default function BacklogMutationForm({
         const result = JSON.parse(await d(res.data));
         toast.success(result?.message || "Mutation saved successfully!");
         // optionally call onSuccess
-        // onSuccess?.();
+         onSuccess?.();
       }
     } catch (error: any) {
       console.error("Mutation Save Failed:", error);
