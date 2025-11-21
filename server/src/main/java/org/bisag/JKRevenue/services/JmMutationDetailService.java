@@ -66,11 +66,17 @@ public class JmMutationDetailService {
     }
 
     public Map<String, String> insertBacklogMutation(JsonNode json, User user, String newKhKhataId,
-            String newKhasraId, String soilId, String mutDtlId) {
+            String newKhasraId, Map<String, String> soilRes, String mutDtlId) {
         Map<String, String> mutationMap = new HashMap<>();
 
         String newOwner = json.path("mutation").path("new_owners").asText();
         String remark = "Seller Owners: " + newOwner;
+
+        BigDecimal kanal =new BigDecimal(soilRes.get("finalKanal").toString());
+        BigDecimal marla =new BigDecimal(soilRes.get("finalMarla").toString());
+        BigDecimal marabba=new BigDecimal(soilRes.get("finalMarabba").toString());
+
+      //  System.out.println("kanal  : " + soilRes.get("finalKanal"));
 
         try {
             JsonNode mutationNode = json.path("mutation");
@@ -93,11 +99,12 @@ public class JmMutationDetailService {
                     // .remarks(mutationNode.path("remarks").asText())
                     .remarks(remark)
                     .ownerName(mutationNode.path("owner_name").asText())
-                    .areaKanal(new BigDecimal(mutationNode.path("area_kanal").asText("0")))
-                    .areaMarla(new BigDecimal(mutationNode.path("area_marla").asText("0")))
+                    .areaKanal(kanal)
+                    .areaMarla(marla)
+                    .areaSqftMarabba(marabba)
                     .patwariName(mutationNode.path("patwari_name").asText())
                     .soilType(mutationNode.path("soil_type").asText())
-                    .soilId(soilId)
+                    // .soilId(soilId)
                     .districtId(mutationNode.path("district_id").asLong())
                     .tehsilId(mutationNode.path("tehsil_id").asLong())
                     .villageId(mutationNode.path("village_id").asLong())

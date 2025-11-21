@@ -183,7 +183,6 @@ public class JmKhewatDetailService {
 
         try {
           
-            
             JsonNode khKhataNode = json.path("mutation");
             
             if(!khKhataNode.path("updation_string").asText().equals("Kast_str")){

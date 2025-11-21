@@ -326,7 +326,7 @@ public class ApiController {
 				return ResponseEntity.badRequest()
 						.body(Json.serialize("Something went wrong while creating new soil!"));
 			}
-			String soilId = soilRes.get("soilId");
+			//String soilId = soilRes.get("soilId").toString();
 
 			// // Step 4: Create new mutation detail record
 			var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(json, user, khasraId);
@@ -346,8 +346,7 @@ public class ApiController {
 			//String mutDtlId = mutationDtlRes.get("mutDtlId");
 
 			// Step 6: Insert new record in Backlog Mutation
-			var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user, khKhataId,
-					khasraId, soilId, mutDtlId);
+			var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user, khKhataId,khasraId, soilRes, mutDtlId);
 			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
 				return ResponseEntity.badRequest()
 						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));

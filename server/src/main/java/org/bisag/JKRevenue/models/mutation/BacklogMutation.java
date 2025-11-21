@@ -89,6 +89,9 @@ public class BacklogMutation {
     @Column(name = "area_sqft", precision = 38, scale = 0)
     private BigDecimal areaSqft;
 
+    @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")
+    private BigDecimal areaSqftMarabba = BigDecimal.ZERO;
+
     @Column(name = "patwari_name")
     private String patwariName;
 

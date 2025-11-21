@@ -180,7 +180,7 @@ export default function BacklogMutationForm({
 
       const khasraRes = await axiosPrivate.post("/api/v1/get-khasra-by-khasra-id", await e(param));
       if (khasraRes?.status === 200) {
-        console.log(JSON.parse(await d(khasraRes.data)))
+      //  console.log(JSON.parse(await d(khasraRes.data)))
         const kharsa = JSON.parse(await d(khasraRes.data));
 
         const data = {
@@ -390,25 +390,25 @@ export default function BacklogMutationForm({
   ) => {
 
 
-    console.log(calcSoilTypesByOwner)
+   // console.log(calcSoilTypesByOwner)
 
     //restrict the inputs beyond the area of selected soils
-const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
-    (x) => x.value === soilId
-  );
+// const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
+//     (x) => x.value === soilId
+//   );
   
-  if (soilMeta) {
-    const maxK = Number(soilMeta.area_kanal);
-    const maxM = Number(soilMeta.area_marla);
+//   if (soilMeta) {
+//     const maxK = Number(soilMeta.area_kanal);
+//     const maxM = Number(soilMeta.area_marla);
   
-    if (field === "kanal") {
-      if (Number(value) > maxK) value = maxK.toString();
-    }
+//     if (field === "kanal") {
+//       if (Number(value) > maxK) value = maxK.toString();
+//     }
   
-    if (field === "marla") {
-      if (Number(value) > maxM) value = maxM.toString();
-    }
-  }
+//     if (field === "marla") {
+//       if (Number(value) > maxM) value = maxM.toString();
+//     }
+//   }
    // restriction end         
 
     // restrict marla to max 19
@@ -604,8 +604,8 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
 
       data["mutation_type"] = selectedMutType.no;
       data["mut_type_id"] = selectedMutType.id?.toString() || "NA";
-      data["soil_type"] = selectedSoilType.no;
-      data["soil_type_id"] = selectedSoilType.id?.toString() || "NA";
+   //   data["soil_type"] = selectedSoilType.no;
+    //  data["soil_type_id"] = selectedSoilType.id?.toString() || "NA";
       //  data["soil_wise_deductions"] = soilCalcValuesByOwner || "NA";
 
       //  data["owner_str"] = selectedOwners.map((ow => ow.label)) || "NA";
@@ -643,7 +643,7 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
 
       console.log("Submitting Mutation Data:", data);
 
-       const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+      const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
       if (res?.status === 200) {
         const result = JSON.parse(await d(res.data));
         toast.success(result?.message || "Mutation saved successfully!");
@@ -757,7 +757,6 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
   };
 
   const updateSoilArea = (soilId: string, field: "kanal" | "marla" | "marabbaFoot", value: string) => {
-    console.log(value)
     setNewSoilAreas((prev) =>
       prev.map((s) =>
         s.soilId === soilId ? { ...s, [field]: value } : s
@@ -776,11 +775,7 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
       onSubmit={handleMutationEntrySubmit}
       className="grid grid-cols-1 gap-8 md:grid-cols-2 p-6 bg-white shadow rounded-lg"
     >
-      {/* Hidden IDs */}
-      <Input type="hidden" name="district_id" value={districtId} />
-      <Input type="hidden" name="tehsil_id" value={tehsilId} />
-      <Input type="hidden" name="village_id" value={villageId} />
-  
+
       {/* Entry Date */}
       <div className="md:col-span-2 space-y-1">
         <Label className="font-semibold">Entry Date & Time</Label>
@@ -1342,49 +1337,62 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
         />
       </div>
   
-      {/* Soil Kanal/Marla */}
-      {newSoilAreas.map((soil) => (
-        <React.Fragment key={soil.soilId}>
-          <div className="space-y-1">
-            <Label>{soil.soilName} – Kanal</Label>
-            <Input
-              type="number"
-              value={soil.kanal}
-              className="w-full"
-              onChange={(e) =>
-                updateSoilArea(soil.soilId, "kanal", e.target.value)
-              }
-              required
-            />
-          </div>
-  
-          <div className="space-y-1">
-            <Label>{soil.soilName} – Marla</Label>
-            <Input
-              type="number"
-              value={soil.marla}
-              className="w-full"
-              onChange={(e) =>
-                updateSoilArea(soil.soilId, "marla", e.target.value)
-              }
-              required
-            />
-          </div>
-  
-          <div className="space-y-1">
-            <Label>{soil.soilName} – Sq Ft</Label>
-            <Input
-              type="number"
-              value={soil.marabbaFoot}
-              className="w-full"
-              onChange={(e) =>
-                updateSoilArea(soil.soilId, "marabbaFoot", e.target.value)
-              }
-              required
-            />
-          </div>
-        </React.Fragment>
-      ))}
+  {/* Soil Kanal/Marla */}
+{newSoilAreas.map((soil) => (
+  <div
+    key={soil.soilId}
+    className="col-span-1 md:col-span-2 bg-gray-50 rounded-lg border p-6 shadow-sm space-y-6"
+  >
+    <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+      {soil.soilName} – Area Details
+    </h3>
+
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* Kanal */}
+      <div className="space-y-1">
+        <Label>{soil.soilName} – Kanal</Label>
+        <Input
+          type="number"
+          value={soil.kanal}
+          className="w-full"
+          onChange={(e) =>
+            updateSoilArea(soil.soilId, "kanal", e.target.value)
+          }
+          required
+        />
+      </div>
+
+      {/* Marla */}
+      <div className="space-y-1">
+        <Label>{soil.soilName} – Marla</Label>
+        <Input
+          type="number"
+          value={soil.marla}
+          className="w-full"
+          onChange={(e) =>
+            updateSoilArea(soil.soilId, "marla", e.target.value)
+          }
+          required
+        />
+      </div>
+
+      {/* Sq Ft */}
+      <div className="space-y-1">
+        <Label>{soil.soilName} – Sq Ft</Label>
+        <Input
+          type="number"
+          value={soil.marabbaFoot}
+          className="w-full"
+          onChange={(e) =>
+            updateSoilArea(soil.soilId, "marabbaFoot", e.target.value)
+          }
+          required
+        />
+      </div>
+    </div>
+  </div>
+))}
+
   
       {/* Patwari */}
       <div className="space-y-1">
