@@ -125,7 +125,7 @@ function groupByKhasraAndKhata(
     const normalized = normalizeArea(khewatTotals.kanal, khewatTotals.marla);
     result.push({
       isKhewatTotalRow: true,
-    //  khewat_no: khewatNo,
+      //  khewat_no: khewatNo,
       totalKanal: normalized.kanal,
       totalMarla: normalized.marla,
       fullRow: true,
@@ -504,6 +504,40 @@ const Dashboard = () => {
     }
   };
 
+ const handleDownloadLogs = async () => {
+  try {
+    const response = await axiosPrivate.post("/api/v1/download-logs", null, {
+      responseType: "blob",
+      headers: {
+        Accept: "application/octet-stream", // ensure correct response
+      },
+    });
+
+    // Log raw response to confirm content
+    console.log(response);
+
+    const disposition = response.headers["content-disposition"];
+    const fileNameMatch = disposition && disposition.match(/filename="(.+)"/);
+    const fileName = fileNameMatch ? fileNameMatch[1] : "catalina.out";
+
+    const blob = new Blob([response.data], { type: "application/octet-stream" });
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  } catch (error: any) {
+    console.error("Error downloading logs:", error);
+    if (error.response) console.error("Server response:", error.response);
+    alert("Failed to download logs. Please check the console for details.");
+  }
+};
+
+
   // For server-side
   const [jamabandis, setJamabandis] = useState<Jamabandi[]>([]);
   const [total, setTotal] = useState(0);
@@ -601,7 +635,7 @@ const Dashboard = () => {
 
             {/* Counts Div */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-               <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+              <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
                     Total
@@ -744,6 +778,18 @@ const Dashboard = () => {
                         <div>
                           <h2 className="text-2xl font-bold tracking-tight">Jamabandi</h2>
                           <p className="text-muted-foreground">Manage jamabandi here.</p>
+                          {isMasterAdmin && (
+                            <a  href="#" target="_self">
+                              <button
+                                className="btn table-btn btn-xs mt-1"
+                                style={{ background: "red", color: "white" }}
+                                onClick={handleDownloadLogs}
+                              >
+                                Download Logs
+                              </button>
+                            </a>
+                          )}
+
                         </div>
 
                         {/* Language dropdown visible only on small screens */}

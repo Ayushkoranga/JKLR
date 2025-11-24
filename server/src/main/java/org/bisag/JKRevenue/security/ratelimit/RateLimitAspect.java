@@ -65,9 +65,9 @@ public class RateLimitAspect {
         long windowMillis = unit.toMillis(duration);
         int expireSeconds = (int) (windowMillis / 1000) + 1;
 
-        console.log(
-                "basekey: %s, capacity: %s, duration: %s, unitStr: %s, unit: %s, windowMillis: %s, expireSeconds: %s",
-                baseKey, capacity, duration, unitStr, unit, windowMillis, expireSeconds);
+        // console.log(
+        //         "basekey: %s, capacity: %s, duration: %s, unitStr: %s, unit: %s, windowMillis: %s, expireSeconds: %s",
+        //         baseKey, capacity, duration, unitStr, unit, windowMillis, expireSeconds);
 
         // get request
         ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();

@@ -27,6 +27,8 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import io.micrometer.common.lang.NonNull;
+
 @Service
 public class JmMutationDetailService {
 
@@ -142,6 +144,7 @@ public class JmMutationDetailService {
             String remark = "Original Owner: " + str + "  Inherited To: " + newOwner
                     + "  Mutation Date: " + mutationNode.path("mutation_date").asText();
 
+         
             BacklogMutation backlogMutation = BacklogMutation.builder()
                     .oldKhewatId(mutationNode.path("khewat_id").asText())
                     .oldKhewatNo(jmKhDt.getKhewatNo())
@@ -149,7 +152,7 @@ public class JmMutationDetailService {
                     .oldKhataId(mutationNode.path("khata_id").asText())
                     .mutationNumber(mutationNode.path("mutation_number").asText())
                     .mutationType(mutationNode.path("mutation_type").asText())
-                    // .mutDtlId(mutDtlId)
+                    .mutDtlId(mutationNode.path("mut_type_id").asText())
                     .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
                     .remarks(remark)
                     // .ownerName(mutationNode.path("owner_name").asText())
@@ -158,7 +161,7 @@ public class JmMutationDetailService {
                     .districtId(mutationNode.path("district_id").asLong())
                     .tehsilId(mutationNode.path("tehsil_id").asLong())
                     .villageId(mutationNode.path("village_id").asLong())
-                    .status(MutationStatus.INHERITANCE_SUBMITTED)
+                    .status(MutationStatus.MUTATION_SUBMITTED)
                     .mutationNature("INHERITANCE")
                     .createdById(user.getId())
                     .updatedById(user.getId())
@@ -166,6 +169,9 @@ public class JmMutationDetailService {
                     .build();
 
             jmMutationBacklogRepository.save(backlogMutation);
+
+          //  System.out.println("backlogMutation   "+backlogMutation);
+
 
             mutationMap.put("statusCode", "1");
             mutationMap.put("message", "Backlog Mutation Saved Successfully!");

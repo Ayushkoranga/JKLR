@@ -1,6 +1,10 @@
 package org.bisag.JKRevenue.controllers;
 
+import java.io.FileNotFoundException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,6 +39,11 @@ import org.bisag.JKRevenue.utils.Console;
 import org.bisag.JKRevenue.utils.Json;
 import org.bisag.JKRevenue.utils.TransliterationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -50,6 +59,12 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 @RestController
 @RequestMapping("/api/v1")
 public class ApiController {
+
+	@Value("${spring.profiles.active}")
+	private String activeProfile;
+
+	@Value("${logging.file.name}")
+	private String logFilePath;
 
 	@Autowired
 	Console console;
@@ -178,8 +193,8 @@ public class ApiController {
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			// ex.printStackTrace();
-			System.out.println(ex);
+			 ex.printStackTrace();
+			//System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
@@ -297,7 +312,7 @@ public class ApiController {
 	}
 
 	@PostMapping("/backlog-mutation-entry")
-	// @RateLimited(key = "forms", perUser = true, perIp = true)
+	 @RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<String> backlogMutationEntry(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
@@ -352,7 +367,7 @@ public class ApiController {
 						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
 			}
 
-			return ResponseEntity.ok(Json.serialize(null));
+			return ResponseEntity.ok(Json.serialize(backlogMutationInsertion));
 		} catch (
 
 		Exception ex) {
@@ -361,7 +376,7 @@ public class ApiController {
 	}
 
 	@PostMapping("/inheritance-mutation-entry")
-	//@RateLimited(key = "forms", perUser = true, perIp = true)
+	@RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<String> inheritanceMutationEntry(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
@@ -398,7 +413,7 @@ public class ApiController {
 				return ResponseEntity.badRequest()
 						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
 			}
-			return ResponseEntity.ok(Json.serialize(null));
+			return ResponseEntity.ok(Json.serialize(backlogMutationInsertion));
 		} catch (Exception ex) {
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
@@ -619,7 +634,7 @@ public class ApiController {
 		try {
 			
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			 System.out.println("khasra: " + jsonData.get("khasraId").asText());
+			// System.out.println("khasra: " + jsonData.get("khasraId").asText());
 			JmKhasraDetail khata = jmKhasraDetailService.getKhasraKhasraId(jsonData.get("khasraId").asText());
 			return ResponseEntity.ok(Json.serialize(khata));
 		} catch (Exception ex) {
@@ -628,5 +643,27 @@ public class ApiController {
 		}
 	}
 
+
+	
+	@PostMapping(value = "/download-logs", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+	public ResponseEntity<Resource> downloadFile()
+			throws Exception {
+		String logPath = "dev".equals(activeProfile) ? logFilePath
+				: "/opt/tomcat/logs/catalina.out";
+
+		Path path = Paths.get(logPath);
+
+		if (!Files.exists(path)) {
+			throw new FileNotFoundException("File not found");
+		}
+
+		Resource resource = new FileSystemResource(path.toFile());
+
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"catalina.out\"")
+				.contentLength(resource.contentLength())
+				.contentType(MediaType.APPLICATION_OCTET_STREAM)
+				.body(resource);
+	}
 
 }

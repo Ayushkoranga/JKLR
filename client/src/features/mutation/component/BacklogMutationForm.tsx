@@ -582,6 +582,7 @@ export default function BacklogMutationForm({
     }));
   }
 
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
   // ---------- Submit (includes soil_wise_deductions) ----------
   const handleMutationEntrySubmit = async (ee: React.FormEvent<HTMLFormElement>) => {
@@ -643,6 +644,7 @@ export default function BacklogMutationForm({
 
       console.log("Submitting Mutation Data:", data);
 
+        setIsSubmitted(true); // disable form immediately
       const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
       if (res?.status === 200) {
         const result = JSON.parse(await d(res.data));
@@ -651,6 +653,7 @@ export default function BacklogMutationForm({
          onSuccess?.();
       }
     } catch (error: any) {
+       setIsSubmitted(false);
       console.error("Mutation Save Failed:", error);
       if (error.response?.status === 429) {
         toast.error(error?.response.data || "Too many requests. Try again later.");
@@ -785,8 +788,10 @@ export default function BacklogMutationForm({
   
     <form
       onSubmit={handleMutationEntrySubmit}
-      className="grid grid-cols-1 gap-8 md:grid-cols-2 p-6 bg-white shadow rounded-lg"
+     
     >
+
+          <fieldset disabled={isSubmitted}  className="grid grid-cols-1 gap-8 md:grid-cols-2 p-6 bg-white shadow rounded-lg">
 
       {/* Entry Date */}
       <div className="md:col-span-2 space-y-1">
@@ -1418,6 +1423,7 @@ export default function BacklogMutationForm({
           Save Mutation
         </Button>
       </div>
+</fieldset>
     </form>
   </>
   

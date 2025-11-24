@@ -507,7 +507,7 @@ const Mutation = () => {
                                                         <DialogTrigger asChild>
                                                             <Button variant="default">Transactional Mutation</Button>
                                                         </DialogTrigger>
-                                                        <DialogContent className="sm:max-w-[90vw] max-h-[90vh] overflow-y-auto">
+                                                        <DialogContent className="sm:max-w-[40vw] max-h-[90vh] overflow-y-auto">
                                                             <DialogHeader>
                                                                 <DialogTitle>Transactional Mutation</DialogTitle>
                                                             </DialogHeader>

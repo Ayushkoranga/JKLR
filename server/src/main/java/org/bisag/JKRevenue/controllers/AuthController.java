@@ -772,7 +772,7 @@ public class AuthController {
 				return new MessageResponse("Authenticated user not found.");
 			}
 
-			System.out.println("Request body: " + data);
+		//	System.out.println("Request body: " + data);
 
 			User user = optionalUser.get();
 			// Copy only non-null properties from DTO to entity
@@ -826,7 +826,7 @@ public class AuthController {
 		User user = userRepository.findByUsername("tehsildarjammu1@gmail.com").orElse(null);
 		user.setIsactive(false);
 		userRepository.save(user);
-		System.out.println("user: " + user);
+		//System.out.println("user: " + user);
 		return ResponseEntity.ok("ok");
 	}
 
