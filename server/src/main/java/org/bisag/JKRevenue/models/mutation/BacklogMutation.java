@@ -74,7 +74,7 @@ public class BacklogMutation {
     @Column(name = "mutation_date", nullable = false)
     private LocalDate mutationDate;
 
-    @Column(name = "remarks")
+    @Column(name = "remarks",length = 3000)
     private String remarks;
 
     @Column(name = "owner_name", nullable = false)
@@ -148,7 +148,7 @@ public class BacklogMutation {
     @Column(name = "mutation_nature",length = 100)
     private String mutationNature;
 
-    @Column(name = "new_owners",length = 100)
+    @Column(name = "new_owners",length = 3000)
     private String newOwners;
 
 

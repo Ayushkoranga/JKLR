@@ -393,25 +393,25 @@ export default function BacklogMutationForm({
    // console.log(calcSoilTypesByOwner)
 
     //restrict the inputs beyond the area of selected soils
-// const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
-//     (x) => x.value === soilId
-//   );
+const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
+    (x) => x.value === soilId
+  );
   
-//   if (soilMeta) {
-//     const maxK = Number(soilMeta.area_kanal);
-//     const maxM = Number(soilMeta.area_marla);
+  if (soilMeta) {
+    const maxK = Number(soilMeta.area_kanal);
+    const maxM = Number(soilMeta.area_marla);
   
-//     if (field === "kanal") {
-//       if (Number(value) > maxK) value = maxK.toString();
-//     }
+    if (field === "kanal") {
+      if (Number(value) > maxK) value = maxK.toString();
+    }
   
-//     if (field === "marla") {
-//       if (Number(value) > maxM) value = maxM.toString();
-//     }
-//   }
+    if (field === "marla") {
+      if (Number(value) > maxM) value = maxM.toString();
+    }
+  }
    // restriction end         
 
-    // restrict marla to max 19
+    // restrict marla to max 19 when existing soil marla > 19
     if (field === "marla") {
       const n = Number(value);
       if (n > 19) value = "19";
