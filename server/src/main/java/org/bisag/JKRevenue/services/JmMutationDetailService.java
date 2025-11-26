@@ -74,11 +74,13 @@ public class JmMutationDetailService {
         String newOwner = json.path("mutation").path("new_owners").asText();
         String remark = "Seller Owners: " + newOwner;
 
-        BigDecimal kanal =new BigDecimal(soilRes.get("finalKanal").toString());
-        BigDecimal marla =new BigDecimal(soilRes.get("finalMarla").toString());
-        BigDecimal marabba=new BigDecimal(soilRes.get("finalMarabba").toString());
+        BigDecimal kanal = new BigDecimal(soilRes.get("finalKanal").toString());
+        BigDecimal marla = new BigDecimal(soilRes.get("finalMarla").toString());
+        BigDecimal marabba = new BigDecimal(soilRes.get("finalMarabba").toString());
 
-      //  System.out.println("kanal  : " + soilRes.get("finalKanal"));
+        String updatingString = json.path("mutation").path("updation_string").asText();
+
+        // System.out.println("kanal : " + soilRes.get("finalKanal"));
 
         try {
             JsonNode mutationNode = json.path("mutation");
@@ -111,6 +113,8 @@ public class JmMutationDetailService {
                     .tehsilId(mutationNode.path("tehsil_id").asLong())
                     .villageId(mutationNode.path("village_id").asLong())
                     .status(MutationStatus.MUTATION_SUBMITTED)
+                    .mutationNature("TRANSACTIONAL")
+                    .updateString(updatingString)
                     .createdById(user.getId())
                     .updatedById(user.getId())
                     .isDeleted(false)
@@ -144,7 +148,6 @@ public class JmMutationDetailService {
             String remark = "Original Owner: " + str + "  Inherited To: " + newOwner
                     + "  Mutation Date: " + mutationNode.path("mutation_date").asText();
 
-         
             BacklogMutation backlogMutation = BacklogMutation.builder()
                     .oldKhewatId(mutationNode.path("khewat_id").asText())
                     .oldKhewatNo(jmKhDt.getKhewatNo())
@@ -163,6 +166,7 @@ public class JmMutationDetailService {
                     .villageId(mutationNode.path("village_id").asLong())
                     .status(MutationStatus.MUTATION_SUBMITTED)
                     .mutationNature("INHERITANCE")
+                    .updateString(cultOrOwn)
                     .createdById(user.getId())
                     .updatedById(user.getId())
                     .isDeleted(false)
@@ -170,8 +174,7 @@ public class JmMutationDetailService {
 
             jmMutationBacklogRepository.save(backlogMutation);
 
-          //  System.out.println("backlogMutation   "+backlogMutation);
-
+            // System.out.println("backlogMutation "+backlogMutation);
 
             mutationMap.put("statusCode", "1");
             mutationMap.put("message", "Backlog Mutation Saved Successfully!");

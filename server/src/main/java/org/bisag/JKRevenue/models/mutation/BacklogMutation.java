@@ -151,6 +151,9 @@ public class BacklogMutation {
     @Column(name = "new_owners",length = 3000)
     private String newOwners;
 
+    @Column(name = "update_string",length = 100)
+    private String updateString;
+
 
     @PrePersist
     @PreUpdate

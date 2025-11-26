@@ -76,13 +76,6 @@ export default function BacklogMutationForm({
     return `${a.kanal} Kanal ${a.marla} Marla ${a.foot} Sq Ft`;
   };
 
-
-  const [deductedArea, setDeductedArea] = useState({ kanal: "0", marla: "0", foot: "0" });
-  const [deductedKanal, setDeductedKanal] = useState("0");
-  const [deductedMarla, setDeductedMarla] = useState("0");
-  const [deductedFoot, setDeductedFoot] = useState("0");
-  const [replaceArea, setReplaceArea] = useState("");
-
   const [khasraArea, setKhasraArea] = useState<{ kanal: number, marla: number }>();
 
   // ---------- NEW: soil-wise calculation states ----------
@@ -641,6 +634,10 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
         alert("New soil area should not exceeds the existing khasra area")
         return;
       }
+
+    //  console.log(areaByOwner)
+
+     // areaByOwner
 
       console.log("Submitting Mutation Data:", data);
 
@@ -1361,13 +1358,13 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
     className="col-span-1 md:col-span-2 bg-gray-50 rounded-lg border p-6 shadow-sm space-y-6"
   >
     <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
-      {soil.soilName} – Area Details
+      Soil Type - {soil.soilName}
     </h3>
 
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
       {/* Kanal */}
       <div className="space-y-1">
-        <Label>{soil.soilName} – Kanal</Label>
+        <Label>Kanal</Label>
         <Input
           type="number"
           value={soil.kanal}
@@ -1381,7 +1378,7 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
 
       {/* Marla */}
       <div className="space-y-1">
-        <Label>{soil.soilName} – Marla</Label>
+        <Label>Marla</Label>
         <Input
           type="number"
           value={soil.marla}
@@ -1395,7 +1392,7 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
 
       {/* Sq Ft */}
       <div className="space-y-1">
-        <Label>{soil.soilName} – Sq Ft</Label>
+        <Label>Sq Ft</Label>
         <Input
           type="number"
           value={soil.marabbaFoot}

@@ -37,6 +37,7 @@ public class JmSoilDetailService {
                         JsonNode NewSoilArea = soilNode.path("new_soil_area");
 
                         List<JmSoilDetail> newSoilDet = new ArrayList<>();
+                        JmSoilDetail saveSoilDetail=new JmSoilDetail();
 
                         for (JsonNode newSlDt : NewSoilArea) {
 
@@ -59,14 +60,15 @@ public class JmSoilDetailService {
                                                         .khasraId(khasraId)
                                                         .build();
 
-                                        newSoilDet.add(newSoilAreaData);
+                                           saveSoilDetail  = jmSoilDetailRepository.save(newSoilAreaData);
+                                        // newSoilDet.add(newSoilAreaData);
 
                                 }
                         }
 
                         // System.out.println("newSoilDet "+newSoilDet);
 
-                        List<JmSoilDetail> saveSoilDetail = jmSoilDetailRepository.saveAll(newSoilDet);
+                        // List<JmSoilDetail> saveSoilDetail = jmSoilDetailRepository.saveAll(newSoilDet);
 
                         // BigDecimal kanal = new BigDecimal(soilNode.path("area_kanal").asText("0"));
                         // BigDecimal marla = new BigDecimal(soilNode.path("area_marla").asText("0"));
@@ -93,7 +95,8 @@ public class JmSoilDetailService {
                         BigDecimal finalMarabba = new BigDecimal(0);
 
                     //    Map<String, Object> totalSoilArea = new HashMap<>();
-                        if (saveSoilDetail.size() > 0) {
+                        // if (saveSoilDetail.size() > 0) {
+                        if (saveSoilDetail!=null) {
 
                                 // Recalculate totals
                                 List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
