@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { z, ZodError } from "zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,9 +20,6 @@ interface BacklogMutationFormProps {
     villageId: string;
     onSuccess?: () => void;
 }
-
-
-
 
 export default function BacklogInheritanceMutationForm({
     districtId,
@@ -109,28 +107,49 @@ export default function BacklogInheritanceMutationForm({
     }
 
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
     const handleMutationEntrySubmit = async (
         ee: React.FormEvent<HTMLFormElement>
     ) => {
         ee.preventDefault();
+        setErrors({}); // Clear previous errors
+
         try {
+            // Collect form data
             const formData = new FormData(ee.currentTarget);
-            const requiredFields = ["mutation_number", "mutation_date", "patwari_name"];
+            const mutation_number = formData.get("mutation_number")?.toString() || "";
+            const mutation_date = formData.get("mutation_date")?.toString() || "";
+            const mutation_type = selectedMutType.id?.toString() || "";
+            const patwari_name = formData.get("patwari_name")?.toString() || "";
 
-            for (const field of requiredFields) {
-                let value = formData.get(field)?.toString() || "";
+            // Build Zod validation object
+            const validationData = {
+                khewat_id: selectedKhewat.id?.toString() || "",
+                strTypeSelected: strTypeSelected,
+                owner_str_label: selectedOwners?.label || "",
+                kast_str_label: selectedCultivators?.label || "",
+                khata_id: selectedKhata.id?.toString() || "",
+                mutation_number,
+                mutation_date,
+                mutation_type,
+                patwari_name,
+                owners,
+            };
 
-                if (value.trim() === "") {
-                    handleInputChange(field, "");
-                    hasError = true;
-                }
+            // Validate with Zod schema
+            const result = mutationSchema.safeParse(validationData);
+
+            if (!result.success) {
+                const uiErrors = zodErrorToUIErrors(result.error);
+                setErrors(uiErrors);
+                toast.error("Validation failed", {
+                    description: "Please fix the errors before submitting.",
+                });
+                return;
             }
 
-            validations();
-            if (hasError) return;
-
-
+            // All validations passed, prepare data for submission
             formData.append("owner_str", selectedOwners?.label || "");
             formData.append("kast_str", selectedCultivators?.label || "");
             formData.append("khata_id", selectedCultivators?.value || "");
@@ -158,10 +177,9 @@ export default function BacklogInheritanceMutationForm({
                 if (res?.status === 200) {
                     const result = JSON.parse(await d(res.data));
                     toast.success(result?.message);
-
+                    setErrors({}); // Clear errors on success
                     onSuccess?.();
                 }
-                
             } catch (error: any) {
                 setIsSubmitted(false);
                 if (error.response && error.response.status === 429) {
@@ -172,11 +190,218 @@ export default function BacklogInheritanceMutationForm({
                     });
                 }
             }
-             
         } catch (err: any) {
             toast.error("Something went wrong!");
         }
     };
+
+    // ---------- ownerSchema ----------
+    const ownerSchema = z.object({
+    name: z.string()
+        .trim()
+        .min(1, "Please enter owner name")
+        .regex(/^[\p{L}\s]+$/u, "Owner name can't be empty and must contain letters only"),
+
+    relation: z.enum(["S/o", "D/o", "W/o", "Others"]),
+
+    otherRelation: z.string()
+        .trim()
+        .optional(),
+
+    parentage: z.string()
+        .trim()
+        .min(1, "Please enter parentage")
+        .regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
+
+    address: z.string()
+        .trim()
+        .min(1, "Please enter address"),
+
+    share: z.string()
+        .trim()
+        .min(1, "Please enter share")
+        .regex(/^\d+\/\d+$/, "Share can't be empty and must follow format like 1/2"),
+    })
+    .superRefine((o, ctx) => {
+    if (o.relation === "Others" && (!o.otherRelation || o.otherRelation === "")) {
+        ctx.addIssue({
+        path: ["otherRelation"],
+        code: z.ZodIssueCode.custom,
+        message: "Please enter owner relation",
+        });
+    }
+    });
+
+
+    // ---------- mutationSchema (no future-date check) ----------
+    // Base schema without refinements
+    const mutationBaseSchema = z.object({
+    khewat_id: z.string().min(1, "Please select Khewat number"),
+    strTypeSelected: z.enum(["Owner_str", "Kast_str"]),
+
+    owner_str_label: z.string().optional().transform((s) => (s ? s.trim() : "")),
+    khata_id: z.string().optional().transform((s) => (s ? s.trim() : "")),
+    kast_str_label: z.string().optional().transform((s) => (s ? s.trim() : "")),
+
+    mutation_number: z.string()
+    .trim()
+    .min(1, "Please enter mutation number")
+    .regex(/^[A-Za-z0-9]+$/, "Mutation number can't be empty and must contain letters and digits only"),
+    mutation_date: z.string().min(1, "Please enter mutation date").trim(),
+    mutation_type: z.string().min(1, "Please select mutation type").trim(),
+
+    patwari_name: z.string()
+                   .trim()
+                   .min(1, "Please enter patwari name")
+                   .regex(/^[\p{L}\s]+$/u, "Patwari name can't be empty and must contain letters only"),
+
+    owners: z.array(ownerSchema).min(1, "Please add at least one owner"),
+    });
+
+    const mutationSchema = mutationBaseSchema.superRefine((data, ctx) => {
+        if (data.strTypeSelected === "Owner_str") {
+            if (!data.owner_str_label) {
+            ctx.addIssue({
+                path: ["owner_str_label"],
+                code: z.ZodIssueCode.custom,
+                message: "Please select owner name",
+            });
+            }
+        }
+
+        if (data.strTypeSelected === "Kast_str") {
+            if (!data.khata_id) {
+            ctx.addIssue({
+                path: ["khata_id"],
+                code: z.ZodIssueCode.custom,
+                message: "Please select khata number",
+            });
+            }
+            if (!data.kast_str_label) {
+            ctx.addIssue({
+                path: ["kast_str_label"],
+                code: z.ZodIssueCode.custom,
+                message: "Please select cultivator",
+            });
+            }
+        }
+        });
+    
+    const mutationPartialSchema = mutationBaseSchema.partial();
+
+    // reuse your keyMap and zodErrorToUIErrors (ensure they exist inside component scope)
+    const keyMap: { [k: string]: string } = {
+    khewat_id: "khewat_number",
+    owner_str_label: "owner_name",
+    khata_id: "khata_number",
+    kast_str_label: "cultivator_name",
+    mutation_number: "mutation_number",
+    mutation_date: "mutation_date",
+    mutation_type: "mutation_type",
+    patwari_name: "patwari_name",
+    };
+
+    // Convert ZodError to UI errors (safe & defensive)
+    function zodErrorToUIErrors(err: ZodError) {
+    const uiErrors: { [key: string]: string } = {};
+    for (const issue of err.errors) {
+        const path = issue.path;
+        if (!path || path.length === 0) continue;
+        if (path[0] === "owners" && typeof path[1] === "number") {
+        const idx = path[1] as number;
+        const field = String(path[2] ?? "");
+        uiErrors[`owner_${idx}_${field}`] = issue.message;
+        continue;
+        }
+        const uiKey = keyMap[String(path[0])] ?? String(path.join("_"));
+        uiErrors[uiKey] = issue.message;
+    }
+    return uiErrors;
+    }
+
+
+    
+    function validateFieldLive(fieldName: string, value: any, extra?: any) {
+    const partial: any = { [fieldName]: value ?? "" };
+
+    // include contextual fields for conditional refinements if provided
+    if (extra?.strTypeSelected) partial.strTypeSelected = extra.strTypeSelected;
+    if (extra?.khewat_id) partial.khewat_id = extra.khewat_id;
+    if (extra?.khata_id) partial.khata_id = extra.khata_id;
+    if (extra?.owner_str_label) partial.owner_str_label = extra.owner_str_label;
+    if (extra?.kast_str_label) partial.kast_str_label = extra.kast_str_label;
+
+    // clear existing error for this field key
+    const uiKey = keyMap[String(fieldName)] ?? String(fieldName);
+    setErrors(prev => {
+        const clone = { ...prev };
+        delete clone[uiKey];
+        return clone;
+    });
+
+    const res = mutationPartialSchema.safeParse(partial);
+    if (!res.success) {
+        const uiErrors = zodErrorToUIErrors(res.error);
+        setErrors(prev => ({ ...prev, ...uiErrors }));
+    }
+    }
+
+
+    function validateOwnerFieldLive(index: number, field: string, value: any) {
+    const orig = owners[index];
+    if (!orig) return;
+
+    const candidate = { ...orig, [field]: value };
+
+    // clear previous specific owner_<index>_<field> error immediately
+    setErrors(prev => {
+        const filtered = Object.fromEntries(
+        Object.entries(prev).filter(([k]) => (k !== `owner_${index}_${field}`))
+        );
+        return filtered as { [k: string]: string };
+    });
+
+    const res = ownerSchema.safeParse(candidate);
+    if (!res.success) {
+        const ownerUI: { [k: string]: string } = {};
+        for (const issue of res.error.errors) {
+        const fld = String(issue.path[0] ?? "");
+        ownerUI[`owner_${index}_${fld}`] = issue.message;
+        }
+        setErrors(prev => ({ ...prev, ...ownerUI }));
+    }
+    }
+
+
+    // Validate all owners at once (use on submit or when removing owners)
+    function validateOwnersArray(list?: typeof owners) {
+    const arr = list ?? owners;
+
+    // clear owner_* errors
+    setErrors((prev) => {
+        const filtered = Object.fromEntries(Object.entries(prev).filter(([k]) => !k.startsWith("owner_")));
+        return filtered as { [k: string]: string };
+    });
+
+    const allOwnerErrors: { [k: string]: string } = {};
+    arr.forEach((owner, idx) => {
+        const res = ownerSchema.safeParse(owner);
+        if (!res.success) {
+        for (const issue of res.error.errors) {
+            const field = String(issue.path[0] ?? "");
+            allOwnerErrors[`owner_${idx}_${field}`] = issue.message;
+        }
+        }
+    });
+
+    if (Object.keys(allOwnerErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...allOwnerErrors }));
+    }
+    }   
+
+
+    // validations end here 
+
 
     const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
     const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string } | null>(null);
@@ -236,130 +461,54 @@ export default function BacklogInheritanceMutationForm({
         { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
     ]);
 
+    // const addNewOwner = () => {
+    //     setOwners([
+    //         ...owners,
+    //         { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
+    //     ]);
+    // };
+
     const addNewOwner = () => {
-        setOwners([
-            ...owners,
-            { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" },
-        ]);
+    setOwners(prev => {
+        const next = [...prev, { name: "", relation: "S/o", otherRelation: "", parentage: "", address: "", share: "" }];
+        // Clear owner errors (optional)
+        setErrors(prevErr => {
+        const filtered = Object.fromEntries(Object.entries(prevErr).filter(([k]) => !k.startsWith("owner_")));
+        return filtered as { [k: string]: string };
+        });
+        return next;
+    });
     };
+
+    const removeOwner = (index: number) => {
+    if (owners.length === 1) {
+        alert("At least one owner required");
+        return;
+    }
+    const next = owners.filter((_, i) => i !== index);
+    setOwners(next);
+    // clear owner_* errors and revalidate next list
+    setErrors(prev => {
+        const filtered = Object.fromEntries(Object.entries(prev).filter(([k]) => !k.startsWith("owner_")));
+        return filtered as { [k: string]: string };
+    });
+    validateOwnersArray(next);
+    };
+
 
     // const handleChange = (index:any, field:any, value:any) => {
     //     const updatedOwners = [...owners];
     //     updatedOwners[index][field] = value;
     //     setOwners(updatedOwners);
-
-
     // };
 
-    const handleChange = (index: any, field: any, value: any) => {
-        const updatedOwners = [...owners];
-        updatedOwners[index][field] = value;
-        setOwners(updatedOwners);
-
-        // clear the specific owner-field error immediately (matches validateOwners keys)
-        handleInputChange(`owner_${index}_${field}`, value?.toString() || "");
-
-        // if relation was changed away from 'Others', also clear otherRelation error
-        if (field === "relation" && value !== "Others") {
-            handleInputChange(`owner_${index}_otherRelation`, updatedOwners[index].otherRelation || "");
-        }
+    const handleChange = (index: number, field: string, value: any) => {
+        setOwners((prev) => {
+            const next = [...prev];
+            next[index] = { ...next[index], [field]: value };
+            return next;
+        });
     };
-
-    const [errors, setErrors] = useState<{ [key: string]: string }>({});
-
-    const handleInputChange = (fieldName: string, value: string) => {
-        const isEmpty = value.trim() === "";
-        setErrors((prev) => ({
-            ...prev,
-            [fieldName]: isEmpty
-                ? `Please enter ${fieldName.replace("_", " ")}`
-                : ""
-        }));
-    };
-
-    let hasError = false;
-    function validations() {
-        hasError = false;
-
-        if (selectedKhewat.id === "" || selectedKhewat.id === null || selectedKhewat.id === undefined) {
-            handleInputChange("khewat_number", "");
-            hasError = true;
-        }
-        if (strTypeSelected === "Owner_str") {
-            if (!selectedOwners?.label?.trim()) {
-                handleInputChange("owner_name", "");
-                hasError = true;
-            }
-        }
-        if (strTypeSelected === "Kast_str") {
-            if (selectedKhata.id === "" || selectedKhata.id === null || selectedKhata.id === undefined) {
-                handleInputChange("khata_number", "");
-                hasError = true;
-            }
-
-            if (!selectedCultivators || selectedCultivators.value === "" || selectedCultivators.value === null || selectedCultivators.value === undefined) {
-                handleInputChange("cultivator_name", "");
-                hasError = true;
-            }
-        }
-
-        if (selectedMutType.id === "" || selectedMutType.id === null || selectedMutType.id === undefined) {
-            handleInputChange("mutation_type", "");
-            hasError = true;
-        }
-
-        validateOwners();
-    }
-
-    // Accept an optional owners list so callers can validate a transient list (e.g., after removal)
-    function validateOwners(list?: typeof owners) {
-        const listToValidate = list ?? owners;
-        for (let i = 0; i < listToValidate.length; i++) {
-            const o = listToValidate[i];
-
-            if (!o.name || o.name.toString().trim() === "") {
-                handleInputChange(`owner_${i}_name`, "");
-                hasError = true;
-            } else {
-                // update to current value (clears error if present)
-                handleInputChange(`owner_${i}_name`, o.name.toString());
-            }
-
-            if (!o.parentage || o.parentage.toString().trim() === "") {
-                handleInputChange(`owner_${i}_parentage`, "");
-                hasError = true;
-            } else {
-                handleInputChange(`owner_${i}_parentage`, o.parentage.toString());
-            }
-
-            if (!o.address || o.address.toString().trim() === "") {
-                handleInputChange(`owner_${i}_address`, "");
-                hasError = true;
-            } else {
-                handleInputChange(`owner_${i}_address`, o.address.toString());
-            }
-
-            if (!o.share || o.share.toString().trim() === "") {
-                handleInputChange(`owner_${i}_share`, "");
-                hasError = true;
-            } else {
-                handleInputChange(`owner_${i}_share`, o.share.toString());
-            }
-
-            if (o.relation === "Others") {
-                if (!o.otherRelation || o.otherRelation.toString().trim() === "") {
-                    handleInputChange(`owner_${i}_otherRelation`, "");
-                    hasError = true;
-                } else {
-                    handleInputChange(`owner_${i}_otherRelation`, o.otherRelation.toString());
-                }
-            } else {
-                // ensure otherRelation error is cleared when not 'Others'
-                handleInputChange(`owner_${i}_otherRelation`, o.otherRelation || "");
-            }
-        }
-    }
-
 
 
     const getOwnerString = () => {
@@ -416,47 +565,11 @@ export default function BacklogInheritanceMutationForm({
     //     setOwners((prev) => prev.filter((_, i) => i !== index));
     // };
 
-
-    const prettyOwnerMessage = (key: string) => {
-        const m = key.match(/^owner_\d+_(.+)$/);
-        if (!m) return errors[key] || "";
-        const field = m[1];
-        const map: Record<string, string> = {
-            name: "owner name",
-            parentage: "parentage",
-            address: "address",
-            share: "share",
-            otherRelation: "relation",
-        };
-        return `Please enter ${map[field] ?? field.replace(/_/g, " ")}`;
-    };
-
-    const removeOwner = (index: number) => {
-        if (owners.length === 1) return alert("At least one owner is required!");
-        // build the next owners array (transient, before state updates)
-        const next = owners.filter((_, i) => i !== index);
-        // update state
-        setOwners(next);
-
-        // clear previous owner_* errors so stale messages don't remain
-        setErrors((prev) => {
-            const filtered = Object.fromEntries(
-                Object.entries(prev).filter(([k]) => !k.startsWith("owner_"))
-            );
-            return filtered as { [key: string]: string };
-        });
-        validateOwners(next);
-    };
-
     return (
         <>
             <FullScreenLoader />
-            <form
-                onSubmit={handleMutationEntrySubmit}  
-            >
-
+            <form onSubmit={handleMutationEntrySubmit}>
                 <fieldset disabled={isSubmitted} className="p-4 space-y-6">
-
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b pb-4">
                         <h1 className="text-2xl font-semibold">
                             Inheritance Mutation
@@ -468,7 +581,6 @@ export default function BacklogInheritanceMutationForm({
                         <h2 className="text-lg font-medium border-l-4 border-blue-600 pl-3">
                             Entry Information
                         </h2>
-
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="md:col-span-2">
                                 <Label className="block text-sm font-semibold">
@@ -505,15 +617,15 @@ export default function BacklogInheritanceMutationForm({
                                         fetchKhataByKhewat(option.value.toString());
                                         setSelectedKhata({ id: '', no: '' });
                                         setSelectedCultivators(null);
-                                        handleInputChange("khewat_number", option.value.toString());
+                                        validateFieldLive("khewat_id", option.value.toString());
                                     }}
                                     placeholder="Select Khewat Number"
                                     className="mt-2 w-full text-sm"
                                     classNamePrefix="react-select"
                                     menuPlacement="auto"
                                 />
-                                {errors.khewat_number && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.khewat_number}</p>
+                                {errors["khewat_number"] && (
+                                    <p className="text-red-600 text-sm mt-1">{errors["khewat_number"]}</p>
                                 )}
                             </div>
                         </div>
@@ -524,13 +636,14 @@ export default function BacklogInheritanceMutationForm({
                         <h2 className="text-lg font-medium border-l-4 border-blue-600 pl-3">
                             Append new owner string to:
                         </h2>
-
                         <div className="rounded-md border border-gray-200  p-5">
                             <RadioGroup
                                 value={strTypeSelected}
-                                onValueChange={setStrTypeSelected}
-                                className="flex flex-col sm:flex-row sm:items-center sm:space-x-8 space-y-3 sm:space-y-0"
-                            >
+                                onValueChange={(val) => {
+                                    setStrTypeSelected(val);
+                                    validateFieldLive("strTypeSelected", val);
+                                }}
+                                className="flex flex-col sm:flex-row sm:items-center sm:space-x-8 space-y-3 sm:space-y-0">
                                 <div className="flex items-center space-x-2">
                                     <RadioGroupItem value="Owner_str" id="Owner_str" required />
                                     <Label htmlFor="Owner_str" className="font-medium">
@@ -546,7 +659,6 @@ export default function BacklogInheritanceMutationForm({
                                 </div>
                             </RadioGroup>
                         </div>
-
                         {/* Conditional Fields */}
                         {strTypeSelected === 'Kast_str' && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -573,18 +685,17 @@ export default function BacklogInheritanceMutationForm({
                                                 khata: option.value.toString(),
                                                 khasra: '',
                                             }));
-                                            handleInputChange("khata_number", option.value.toString())
+                                            validateFieldLive("khata_id", option.value.toString(), { strTypeSelected });
                                         }}
                                         placeholder="Select Khata Number"
                                         className="mt-2 w-full text-sm"
                                         classNamePrefix="react-select"
                                         menuPlacement="auto"
                                     />
-                                    {errors.khata_number && (
-                                        <p className="text-red-500 text-sm mt-1">{errors.khata_number}</p>
+                                    {errors["khata_number"] && (    
+                                        <p className="text-red-600 text-sm mt-1">{errors["khata_number"]}</p>
                                     )}
                                 </div>
-
                                 <div>
                                     <Label className="block text-sm font-semibold">
                                         Cultivator Name
@@ -594,19 +705,18 @@ export default function BacklogInheritanceMutationForm({
                                         value={selectedCultivators}
                                         onChange={(opt) => {
                                             setSelectedCultivators(opt);
-                                            handleInputChange("cultivator_name", opt?.label || "");
+                                            validateFieldLive("kast_str_label", opt?.label || "", { strTypeSelected });
                                         }}
                                         placeholder="Select cultivators..."
                                         className="mt-2 text-sm"
                                         classNamePrefix="react-select"
                                     />
-                                    {errors.cultivator_name && (
-                                        <p className="text-red-500 text-sm mt-1">{errors.cultivator_name}</p>
+                                    {errors["cultivator_name"] && (
+                                        <p className="text-red-600 text-sm mt-1">{errors["cultivator_name"]}</p>
                                     )}
                                 </div>
                             </div>
                         )}
-
                         {strTypeSelected === 'Owner_str' && (
                             <div>
                                 <Label className="block text-sm font-semibold ">
@@ -617,14 +727,14 @@ export default function BacklogInheritanceMutationForm({
                                     value={selectedOwners}
                                     onChange={(opt) => {
                                         setSelectedOwners(opt);
-                                        handleInputChange("owner_name", opt?.label || "");
+                                        validateFieldLive("owner_str_label", opt?.label || "", { strTypeSelected });
                                     }}
                                     placeholder="Select owners..."
                                     className="mt-2 text-sm"
                                     classNamePrefix="react-select"
                                 />
-                                {errors.owner_name && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.owner_name}</p>
+                                {errors["owner_name"] && (
+                                    <p className="text-red-600 text-sm mt-1">{errors["owner_name"]}</p>
                                 )}
                             </div>
                         )}
@@ -643,14 +753,13 @@ export default function BacklogInheritanceMutationForm({
                                 <Input
                                     id="txtmutationnumber"
                                     name="mutation_number"
-                                    // className="mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                                    className={`mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500
-                                    ${errors.mutation_number ? "border-red-500" : ""}`
-                                    }
-                                    onChange={(e) => handleInputChange("mutation_number", e.target.value)}
+                                    className={`mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500`}
+                                    onChange={(e) => {
+                                        validateFieldLive("mutation_number", e.target.value);
+                                    }}
                                 />
-                                {errors.mutation_number && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.mutation_number}</p>
+                                {errors["mutation_number"] && (
+                                    <p className="text-red-600 text-sm mt-1">{errors["mutation_number"]}</p>
                                 )}
                             </div>
                             <div>
@@ -660,14 +769,14 @@ export default function BacklogInheritanceMutationForm({
                                 <Input
                                     type="date"
                                     name="mutation_date"
-                                    onChange={(e) => handleInputChange("mutation_date", e.target.value)}
                                     max={new Date().toISOString().slice(0, 10)}
-                                    className={`mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500
-                                    ${errors.mutation_date ? "border-red-500" : ""}`
-                                    }
+                                    className={`mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500`}
+                                    onChange={(e) => {
+                                        validateFieldLive("mutation_date", e.target.value);
+                                    }}
                                 />
-                                {errors.mutation_date && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.mutation_date}</p>
+                                {errors["mutation_date"] && (
+                                    <p className="text-red-600 text-sm mt-1">{errors["mutation_date"]}</p>
                                 )}
                             </div>
                             <div className="md:col-span-2">
@@ -687,15 +796,15 @@ export default function BacklogInheritanceMutationForm({
                                     onChange={(option) => {
                                         if (!option) return;
                                         setSelectedMutType({ id: option.value, no: option.label });
-                                        handleInputChange("mutation_type", option.label);
+                                        validateFieldLive("mutation_type", option.label);
                                     }}
                                     placeholder="Select Mutation Type"
                                     className="mt-2 w-full text-sm"
                                     classNamePrefix="react-select"
                                     menuPlacement="auto"
                                 />
-                                {errors.mutation_type && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.mutation_type}</p>
+                                {errors["mutation_type"] && (
+                                    <p className="text-red-600 text-sm mt-1">{errors["mutation_type"]} </p>
                                 )}
                             </div>
                         </div>
@@ -714,60 +823,81 @@ export default function BacklogInheritanceMutationForm({
                                     <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>New Owner Name</Label>
-                                            <Input value={owner.name} onChange={(e) => handleChange(index, "name", e.target.value)} placeholder="Enter owner's name" className={`mt-1 w-full ${errors['owner_' + index + '_name'] ? 'border-red-500' : ''}`} />
-                                            {errors['owner_' + index + '_name'] && (
-                                                <p className="text-red-500 text-sm mt-1">{prettyOwnerMessage(`owner_${index}_name`)}</p>
+                                            <Input value={owner.name} 
+                                                onChange={(e) => {
+                                                    handleChange(index, "name", e.target.value);
+                                                    validateOwnerFieldLive(index, "name", e.target.value);    
+                                                }}
+                                                placeholder="Enter owner's name" 
+                                            />
+                                            {errors[`owner_${index}_name`] && (
+                                                <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_name`]}</p>
                                             )}
                                         </div>
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Relation (S/o, D/o, W/o, Others)</Label>
-                                            <select value={owner.relation} onChange={(e) => handleChange(index, "relation", e.target.value)} className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none">
+                                            <select value={owner.relation} onChange={(e) => {
+                                                handleChange(index, "relation", e.target.value);
+                                                validateOwnerFieldLive(index, "relation", e.target.value); 
+                                            }} 
+                                            className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none">
                                                 <option value="S/o">S/o</option>
                                                 <option value="D/o">D/o</option>
                                                 <option value="W/o">W/o</option>
                                                 <option value="Others">Others</option>
                                             </select>
+                                            {errors[`owner_${index}_relation`] && (
+                                                <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_relation`]}</p>
+                                            )}
                                         </div>
                                         {owner.relation === "Others" && (
                                             <div className="flex flex-col space-y-1.5">
                                                 <Label>Specify Relation</Label>
                                                 <Input
                                                     value={owner.otherRelation}
-                                                    onChange={(e) => handleChange(index, "otherRelation", e.target.value)}
+                                                    onChange={(e) => {
+                                                        handleChange(index, "otherRelation", e.target.value);
+                                                        validateOwnerFieldLive(index, "otherRelation", e.target.value);
+                                                    }}
                                                     placeholder="Enter relation type"
-                                                    className={`mt-1 w-full ${errors['owner_' + index + '_otherRelation'] ? 'border-red-500' : ''}`}
                                                 />
-                                                {errors['owner_' + index + '_otherRelation'] && (
-                                                    <p className="text-red-500 text-sm mt-1">{prettyOwnerMessage(`owner_${index}_otherRelation`)}</p>
+                                                {errors[`owner_${index}_otherRelation`] && (
+                                                    <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_otherRelation`]}</p>
                                                 )}
                                             </div>
                                         )}
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Parentage</Label>
-                                            <Input value={owner.parentage} onChange={(e) => handleChange(index, "parentage", e.target.value)} placeholder="Enter parentage"
-                                                className={`mt-1 w-full ${errors['owner_' + index + '_parentage'] ? 'border-red-500' : ''}`}
+                                            <Input value={owner.parentage} onChange={(e) => {
+                                                handleChange(index, "parentage", e.target.value);
+                                                validateOwnerFieldLive(index, "parentage", e.target.value);
+                                            }} placeholder="Enter parentage"
                                             />
-                                            {errors['owner_' + index + '_parentage'] && (
-                                                <p className="text-red-500 text-sm mt-1">{prettyOwnerMessage(`owner_${index}_parentage`)}</p>
-                                            )}
+                                            {errors[`owner_${index}_parentage`] && (
+                                                    <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_parentage`]}</p>
+                                                )}
                                         </div>
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Address</Label>
-                                            <Input value={owner.address} onChange={(e) => handleChange(index, "address", e.target.value)} placeholder="Enter address"
-                                                className={`mt-1 w-full ${errors['owner_' + index + '_address'] ? 'border-red-500' : ''}`}
+                                            <Input value={owner.address} onChange={(e) => {
+                                                handleChange(index, "address", e.target.value);
+                                                validateOwnerFieldLive(index, "address", e.target.value);
+                                            }} placeholder="Enter address"
                                             />
-                                            {errors['owner_' + index + '_address'] && (
-                                                <p className="text-red-500 text-sm mt-1">{prettyOwnerMessage(`owner_${index}_address`)}</p>
-                                            )}
+                                            {errors[`owner_${index}_address`] && (
+                                                    <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_address`]}</p>
+                                                )}
                                         </div>
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Share (e.g., 1/1, 1/2)</Label>
-                                            <Input value={owner.share} onChange={(e) => handleChange(index, "share", e.target.value)} placeholder="Enter share (e.g., 1/2)"
-                                                className={`mt-1 w-full ${errors['owner_' + index + '_share'] ? 'border-red-500' : ''}`}
+                                            <Input value={owner.share} onChange={(e) => {
+                                                handleChange(index, "share", e.target.value);
+                                                validateOwnerFieldLive(index, "share", e.target.value);
+                                            }} placeholder="Enter share (e.g., 1/2)"
                                             />
-                                            {errors['owner_' + index + '_share'] && (
-                                                <p className="text-red-500 text-sm mt-1">{prettyOwnerMessage(`owner_${index}_share`)}</p>
-                                            )}
+                                            {errors[`owner_${index}_share`] && (
+                                                    <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_share`]}</p>
+                                                )}
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -778,12 +908,13 @@ export default function BacklogInheritanceMutationForm({
                     <div>
                         <Label>Patwari Name</Label>
                         <Input name="patwari_name" placeholder="Enter Patwari Name"
-                            className={`mt-1 w-full ${errors.mutation_number ? "border-red-500" : ""}`}
-                            onChange={(e) => handleInputChange("patwari_name", e.target.value)}
+                        onChange={(e) => {
+                            validateFieldLive("patwari_name", e.target.value);
+                        }}
                         />
-                        {errors.patwari_name && (
-                            <p className="text-red-500 text-sm mt-1">{errors.patwari_name}</p>
-                        )}
+                    {errors["patwari_name"] && (
+                        <p className="text-red-600 text-sm mt-1">{errors["patwari_name"]}</p>
+                    )}
                     </div>
 
                     {/* Remarks */}
