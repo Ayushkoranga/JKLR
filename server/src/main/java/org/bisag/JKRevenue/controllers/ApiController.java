@@ -401,7 +401,7 @@ public class ApiController {
 			String  khewatId=json.path("mutation").path("khewat_id").asText();
 			List<Map<String, Object>> khasraData= jmKhasraDetailService.getDataByKhewatId(khewatId);
 			for(Map<String, Object> kh:khasraData){
-				var mutRes= jmMutationDetailService.getMutationByKhasra(json,kh.get("khasra_id").toString());
+				var mutRes= jmMutationDetailService.getMutationByKhasra(json,user,kh.get("khasra_id").toString());
 				if (!"1".equals(mutRes.get("statusCode"))) {
 					return ResponseEntity.badRequest()
 							.body(Json.serialize("Something went wrong while creating new khewat khata!"));

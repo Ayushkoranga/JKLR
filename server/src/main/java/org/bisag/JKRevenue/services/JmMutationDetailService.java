@@ -216,7 +216,7 @@ public class JmMutationDetailService {
         return response;
     }
 
-    public Map<String, String> getMutationByKhasra(JsonNode json, String khasraId) {
+    public Map<String, String> getMutationByKhasra(JsonNode json,User user, String khasraId) {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
@@ -225,16 +225,21 @@ public class JmMutationDetailService {
 
             List<JmMutationDetail> jmMutData = jmMutationDetailRepository.findByKhasraId(khasraId);
             // System.out.println("jmKhata "+jmKhata.getKastStr());
-
-            List<JmMutationDetail> newMut = new ArrayList<>();
+           
+            if(jmMutData.size()>0){
+             List<JmMutationDetail> newMut = new ArrayList<>();
             for (JmMutationDetail jmMut : jmMutData) {
                 jmMut.setMutType(khasraNode.path("mut_type_id").asText());
                 jmMut.setMutNo(khasraNode.path("mutation_number").asText());
                 newMut.add(jmMut);
             }
+             jmMutationDetailRepository.saveAll(newMut);
+            }else{
+                insertMutationDtlRecord(json,user,khasraId);
+            }
+           
 
             // System.out.println("newMut "+newMut);
-            jmMutationDetailRepository.saveAll(newMut);
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("message", "Khata Created Successfully!");
 
