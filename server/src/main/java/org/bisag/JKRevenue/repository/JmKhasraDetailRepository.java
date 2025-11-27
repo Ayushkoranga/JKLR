@@ -232,9 +232,9 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         boolean checkKhasraInVillage(BigDecimal villageId, String khasraNo);
 
         @Query(value = """
-                        SELECT khasra_id FROM jm_khasra_detail WHERE khewat_id =:khewatId
+                       SELECT khasra_id FROM jm_khasra_detail WHERE khewat_id =:khewatId and (:khataId = '' or kh_khata_id=:khataId)
                         """, nativeQuery = true)
-        List<Map<String, Object>> getDataByKhewatId(String khewatId);
+        List<Map<String, Object>> getDataByKhewatId(String khewatId,String khataId);
 
         @Query(value = """
                         SELECT MAX(NULLIF(split_part(khasra_no, '/', 1), '')::numeric) AS max_khasra

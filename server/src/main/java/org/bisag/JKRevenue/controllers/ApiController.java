@@ -399,7 +399,9 @@ public class ApiController {
 			}
 
 			String  khewatId=json.path("mutation").path("khewat_id").asText();
-			List<Map<String, Object>> khasraData= jmKhasraDetailService.getDataByKhewatId(khewatId);
+			String  khataId=json.path("mutation").path("khata_id").asText();
+			//System.out.println("khataId  "+khataId);
+			List<Map<String, Object>> khasraData= jmKhasraDetailService.getDataByKhewatId(khewatId,khataId);
 			for(Map<String, Object> kh:khasraData){
 				var mutRes= jmMutationDetailService.getMutationByKhasra(json,user,kh.get("khasra_id").toString());
 				if (!"1".equals(mutRes.get("statusCode"))) {

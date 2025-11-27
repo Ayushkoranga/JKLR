@@ -26,7 +26,7 @@ export default function OuterFooter() {
     setVisitorCount(count);
   }, []);
 
-  const lastUpdated = "November 08, 2025";
+  const lastUpdated = "November 27, 2025";
   const buildVersion = "0.0.9 D";
 
   return (

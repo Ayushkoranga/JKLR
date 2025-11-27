@@ -705,9 +705,9 @@ public class JmKhasraDetailService {
         return khasraMap;
     }
 
-    public List<Map<String, Object>> getDataByKhewatId(String khewatId) {
+    public List<Map<String, Object>> getDataByKhewatId(String khewatId,String KhataId) {
         try {
-            List<Map<String, Object>> khasraDtls = jmKhasraDetailRepository.getDataByKhewatId(khewatId);
+            List<Map<String, Object>> khasraDtls = jmKhasraDetailRepository.getDataByKhewatId(khewatId,KhataId);
             return khasraDtls;
         } catch (Exception ex) {
             ex.printStackTrace();
