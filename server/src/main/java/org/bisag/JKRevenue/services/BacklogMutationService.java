@@ -9,6 +9,7 @@ import java.util.Set;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
+import org.bisag.JKRevenue.models.mutation.BacklogMutation;
 import org.bisag.JKRevenue.repository.BacklogMutationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,5 +43,15 @@ public class BacklogMutationService {
             throw new RuntimeException("Error getting data");
         }
     }
+
+   public BacklogMutation getMutationById(Long mutationId) {
+    try {
+          
+            BacklogMutation jamabandiCount = backlogMutationRepository.findById(mutationId).get();
+            return jamabandiCount;
+        } catch (Exception ex) {
+            throw new RuntimeException("Error getting data");
+        }
+   }
 
 }

@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
+import org.bisag.JKRevenue.models.mutation.BacklogMutation;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
@@ -178,17 +179,45 @@ public class JmKhewatDetailService {
     }
 
 
-     public Map<String, String> updateOwnerInKhewat(JsonNode json, User user) {
+    //  public Map<String, String> updateOwnerInKhewat(JsonNode json, User user) {
+    //     Map<String, String> khKhataMap = new HashMap<>();
+
+    //     try {
+          
+    //         JsonNode khKhataNode = json.path("mutation");
+            
+    //         if(!khKhataNode.path("updation_string").asText().equals("Kast_str")){
+    //         JmKhewatDetail khewatData= findByKhewatId(khKhataNode.path("old_khewat_id").asText());
+    //      //  System.out.println("owegKastStr  "+egKastStr);
+    //        khewatData.setOwnerStr(khKhataNode.path("updated_owner_str").asText());
+    //        khewatData.setUpdateDate(LocalDateTime.now());
+    //        khewatData.setUpdateBy(user.getId().toString());
+    //        jmKhewatDetailRepository.save(khewatData);
+
+    //         khKhataMap.put("statusCode", "1");
+    //         khKhataMap.put("khewat_no", khewatData.getKhewatNo());
+    //         khKhataMap.put("message", "Khata Created Successfully!");
+    //         }
+
+    //     } catch (Exception ex) {
+    //         ex.printStackTrace();
+    //         throw new RuntimeException("Error saving khewat khata: " + ex.getMessage(), ex);
+    //     }
+
+    //     return khKhataMap;
+    // }
+
+
+     public Map<String, String> updateOwnerInKhewat(BacklogMutation mutation, User user) {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
           
-            JsonNode khKhataNode = json.path("mutation");
             
-            if(!khKhataNode.path("updation_string").asText().equals("Kast_str")){
-            JmKhewatDetail khewatData= findByKhewatId(khKhataNode.path("old_khewat_id").asText());
+            if(!mutation.getUpdateString().equals("Kast_str")){
+            JmKhewatDetail khewatData= findByKhewatId(mutation.getOldKhewatId());
          //  System.out.println("owegKastStr  "+egKastStr);
-           khewatData.setOwnerStr(khKhataNode.path("updated_owner_str").asText());
+           khewatData.setOwnerStr(mutation.getUpdatedOwnerStr());
            khewatData.setUpdateDate(LocalDateTime.now());
            khewatData.setUpdateBy(user.getId().toString());
            jmKhewatDetailRepository.save(khewatData);

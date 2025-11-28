@@ -617,6 +617,7 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
       data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerStr, replacedOwnerStr);
 
       // const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
+      data["individual_deductions"] = soilCalcValuesByOwner;
       data["consolidate_deductions"] = newConsolidateSoilArea;
       data["updation_string"] = strTypeSelected;
       data["new_soil_area"] = newSoilAreas
@@ -635,20 +636,20 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
         return;
       }
 
-    //  console.log(areaByOwner)
+    //  console.log(soilCalcValuesByOwner)
 
      // areaByOwner
 
       console.log("Submitting Mutation Data:", data);
 
-        setIsSubmitted(true); // disable form immediately
-      const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-      if (res?.status === 200) {
-        const result = JSON.parse(await d(res.data));
-        toast.success(result?.message || "Mutation saved successfully!");
-        // optionally call onSuccess
-         onSuccess?.();
-      }
+       // setIsSubmitted(true); // disable form immediately
+      // const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+      // if (res?.status === 200) {
+      //   const result = JSON.parse(await d(res.data));
+      //   toast.success(result?.message || "Mutation saved successfully!");
+      //   // optionally call onSuccess
+      //   // onSuccess?.();
+      // }
     } catch (error: any) {
        setIsSubmitted(false);
       console.error("Mutation Save Failed:", error);

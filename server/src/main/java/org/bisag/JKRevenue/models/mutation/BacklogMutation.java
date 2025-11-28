@@ -77,8 +77,8 @@ public class BacklogMutation {
     @Column(name = "remarks",columnDefinition = "text")
     private String remarks;
 
-    @Column(name = "owner_name", nullable = false)
-    private String ownerName;
+    @Column(name = "updated_owner_str", nullable = false)
+    private String updatedOwnerStr;
 
     @Column(name = "area_kanal", precision = 38, scale = 0)
     private BigDecimal areaKanal;
@@ -145,6 +145,9 @@ public class BacklogMutation {
     //  @Column(name = "kast_str", nullable = false)
     // private String kastStr;
 
+    @Column(name = "updated_kast_str", nullable = false)
+    private String updatedKastStr;
+
     @Column(name = "mutation_nature",length = 100)
     private String mutationNature;
 
@@ -174,7 +177,8 @@ public class BacklogMutation {
         if (mutationType == null || mutationType.trim().isEmpty()) mutationType = "NA";
         if (mutDtlId == null || mutDtlId.trim().isEmpty()) mutDtlId = "NA";
         if (remarks == null || remarks.trim().isEmpty()) remarks = "NA";
-        if (ownerName == null || ownerName.trim().isEmpty()) ownerName = "NA";
+        if (updatedOwnerStr == null || updatedOwnerStr.trim().isEmpty()) updatedOwnerStr = "NA";
+        if (updatedKastStr == null || updatedKastStr.trim().isEmpty()) updatedKastStr = "NA";
         if (patwariName == null || patwariName.trim().isEmpty()) patwariName = "NA";
         if (soilType == null || soilType.trim().isEmpty()) soilType = "NA";
         if (soilId == null || soilId.trim().isEmpty()) soilId = "NA"; // ✅ Add this line

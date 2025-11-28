@@ -25,6 +25,8 @@ import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
+import org.bisag.JKRevenue.models.mutation.BacklogMutation;
+import org.bisag.JKRevenue.models.mutation.MutationSoilDetail;
 import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
 import org.bisag.JKRevenue.repository.JkMutationRepository;
 import org.bisag.JKRevenue.repository.JkSoilTypRepository;
@@ -33,6 +35,7 @@ import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
 import org.bisag.JKRevenue.repository.JmMutationDetailRepository;
 import org.bisag.JKRevenue.repository.JmSoilDetailRepository;
+import org.bisag.JKRevenue.repository.MutationSoilDetailRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.utils.TransliterationUtil;
 import org.json.JSONArray;
@@ -98,6 +101,9 @@ public class JmKhasraDetailService {
 
     @Autowired
     UserRepository userRepository;
+
+     @Autowired
+    MutationSoilDetailRepository mutationSoilDetailRepository;
 
     // public Map<String, Object> getJamabandi(JsonNode json, User user) {
     // Map<String, Object> response = new HashMap<>();
@@ -644,52 +650,135 @@ public class JmKhasraDetailService {
         }
     }
 
-    public Map<String, String> insertKhasraRecord(JsonNode json, User user, String newKhKahataID) {
+    // public Map<String, String> insertKhasraRecord(JsonNode json, User user,
+    // String newKhKahataID) {
+    // Map<String, String> khasraMap = new HashMap<>();
+
+    // try {
+    // JsonNode khasraNode = json.path("mutation");
+
+    // String khewatPeriod =
+    // jmKhewatDetailRepository.findKhewatPeriodByKhewatIdAndVillageId(
+    // khasraNode.path("old_khewat_id").asText(),
+    // new
+    // BigDecimal(khasraNode.path("village_id").asText("0"))).get(0).getKhewatPeriod();
+
+    // String newOwner = khasraNode.path("new_owners").asText();
+    // String remark = "Seller Owners: " + newOwner;
+
+    // JmKhasraDetail jmKhasraDetail = JmKhasraDetail.builder()
+    // .khewatId(khasraNode.path("old_khewat_id").asText())
+    // .khKhataId(newKhKahataID)
+    // .khasraNo(khasraNode.path("new_khasra_no").asText())
+    // .oldKhasraNo(khasraNode.path("old_khasra_no").asText())
+    // .areaKanal(new BigDecimal(khasraNode.path("area_kanal").asText("0")))
+    // .areaMarla(new BigDecimal(khasraNode.path("area_marla").asText("0")))
+    // .createBy(user.getId().toString())
+    // .updateBy(user.getId().toString())
+    // .khewatPeriod(khewatPeriod)
+    // .khasraRemark(remark)
+    // .villageId(new BigDecimal(khasraNode.path("village_id").asText("0")))
+    // .status("MUTATION_SUBMITTED")
+    // .build();
+
+    // jmKhasraDetailRepository.save(jmKhasraDetail);
+
+    // // update old khasra
+    // // Optional<JmKhasraDetail> origKhasra =
+    // jmKhasraDetailRepository.findById(khasraNode.path("old_khasra_id").asText());
+
+    // // BigDecimal remainingKanal = new
+    // BigDecimal(khasraNode.path("remaining_kanal").asText());
+    // // BigDecimal remainingMarla = new
+    // BigDecimal(khasraNode.path("remaining_marla").asText());
+
+    // // String first = khasraNode.path("new_khasra_no").asText().split("/")[0];
+    // // String newKhasra = String.valueOf(Integer.parseInt(first) + 1);
+    // // String updatedKhasra = newKhasra.trim() + "/" +
+    // khasraNode.path("old_khasra_no").asText().trim();
+
+    // // origKhasra.get().setKhasraNo(updatedKhasra);
+    // // origKhasra.get().setAreaKanal(remainingKanal);
+    // // origKhasra.get().setAreaMarla(remainingMarla);
+    // // origKhasra.get().setUpdateDate(Calendar.getInstance().getTime());
+    // // origKhasra.get().setUpdateBy(user.getId().toString());
+    // // jmKhasraDetailRepository.save(origKhasra.get());
+
+    // // System.out.println("origKhasra "+origKhasra);
+    // khasraMap.put("message", "Khasra Created Successfully!");
+    // khasraMap.put("newKhKhataId", newKhKahataID);
+    // khasraMap.put("newKhasraId", jmKhasraDetail.getKhasraId());
+    // khasraMap.put("statusCode", "1");
+
+    // } catch (Exception ex) {
+    // ex.printStackTrace();
+    // throw new RuntimeException("Error saving khasra: " + ex.getMessage(), ex);
+    // }
+
+    // return khasraMap;
+    // }
+
+    public Map<String, String> insertKhasraRecord(BacklogMutation mutation, User user, String newKhKahataID) {
         Map<String, String> khasraMap = new HashMap<>();
 
         try {
-            JsonNode khasraNode = json.path("mutation");
+            // JsonNode khasraNode = json.path("mutation");
+
+            String khewatId = mutation.getOldKhewatId();
+            Long villId = mutation.getVillageId();
 
             String khewatPeriod = jmKhewatDetailRepository.findKhewatPeriodByKhewatIdAndVillageId(
-                    khasraNode.path("old_khewat_id").asText(),
-                    new BigDecimal(khasraNode.path("village_id").asText("0"))).get(0).getKhewatPeriod();
+                    khewatId,
+                    new BigDecimal(villId)).get(0).getKhewatPeriod();
 
-            String newOwner = khasraNode.path("new_owners").asText();
+            String newOwner = mutation.getNewOwners();
             String remark = "Seller Owners: " + newOwner;
 
+            // List<MutationSoilDetail> mutSilDet=mutationSoilDetailRepository.findByMutationId(mutation.getId());
+
+            // List<JmSoilDetail> newSoilDet = new ArrayList<>();
+            // for (MutationSoilDetail newSlDt : mutSilDet) {
+
+            //     if (newSlDt!=null) {
+            //         BigDecimal newKanal = newSlDt.getAreaKanal();
+            //         BigDecimal newMarla = newSlDt.getAreaMarla();
+            //         BigDecimal newMarabba = newSlDt.getAreaSqftMarabba();
+
+            //         BigDecimal newTotalSqFt = newKanal.multiply(new BigDecimal("20"))
+            //                 .add(newMarla)
+            //                 .multiply(new BigDecimal("272"));
+
+            //         JmSoilDetail newSoilAreaData = JmSoilDetail.builder()
+            //                 .soilTypId(newSlDt.getSoilTypId())
+            //                 .areaKanal(newKanal)
+            //                 .areaMarla(newMarla)
+            //                 .areaSqft(newTotalSqFt)
+            //                 .areaSqftMarabba(newMarabba)
+            //                 .villId(new BigDecimal(villId))
+            //                 .build();
+
+            //          jmSoilDetailRepository.save(newSoilAreaData);
+            //         //newSoilDet.add(newSoilAreaData);
+
+            //     }
+            // }
+
             JmKhasraDetail jmKhasraDetail = JmKhasraDetail.builder()
-                    .khewatId(khasraNode.path("old_khewat_id").asText())
+                    .khewatId(khewatId)
                     .khKhataId(newKhKahataID)
-                    .khasraNo(khasraNode.path("new_khasra_no").asText())
-                    .oldKhasraNo(khasraNode.path("old_khasra_no").asText())
-                    .areaKanal(new BigDecimal(khasraNode.path("area_kanal").asText("0")))
-                    .areaMarla(new BigDecimal(khasraNode.path("area_marla").asText("0")))
+                    .khasraNo(mutation.getNewKhasraNo())
+                    .oldKhasraNo(mutation.getOldKhasraNo())
+                  // .areaKanal(new BigDecimal(khasraNode.path("area_kanal").asText("0")))
+                   //.areaMarla(new BigDecimal(khasraNode.path("area_marla").asText("0")))
                     .createBy(user.getId().toString())
                     .updateBy(user.getId().toString())
                     .khewatPeriod(khewatPeriod)
                     .khasraRemark(remark)
-                    .villageId(new BigDecimal(khasraNode.path("village_id").asText("0")))
+                    .villageId(new BigDecimal(villId))
                     .status("MUTATION_SUBMITTED")
                     .build();
 
             jmKhasraDetailRepository.save(jmKhasraDetail);
-
-            // update old khasra
-            // Optional<JmKhasraDetail> origKhasra = jmKhasraDetailRepository.findById(khasraNode.path("old_khasra_id").asText());
-
-            // BigDecimal remainingKanal = new BigDecimal(khasraNode.path("remaining_kanal").asText());
-            // BigDecimal remainingMarla = new BigDecimal(khasraNode.path("remaining_marla").asText());
-
-            // String first = khasraNode.path("new_khasra_no").asText().split("/")[0];
-            // String newKhasra = String.valueOf(Integer.parseInt(first) + 1);
-            // String updatedKhasra = newKhasra.trim() + "/" + khasraNode.path("old_khasra_no").asText().trim();
-
-            // origKhasra.get().setKhasraNo(updatedKhasra);
-            // origKhasra.get().setAreaKanal(remainingKanal);
-            // origKhasra.get().setAreaMarla(remainingMarla);
-            // origKhasra.get().setUpdateDate(Calendar.getInstance().getTime());
-            // origKhasra.get().setUpdateBy(user.getId().toString());
-            // jmKhasraDetailRepository.save(origKhasra.get());
 
             // System.out.println("origKhasra "+origKhasra);
             khasraMap.put("message", "Khasra Created Successfully!");
@@ -705,9 +794,9 @@ public class JmKhasraDetailService {
         return khasraMap;
     }
 
-    public List<Map<String, Object>> getDataByKhewatId(String khewatId,String KhataId) {
+    public List<Map<String, Object>> getDataByKhewatId(String khewatId, String KhataId) {
         try {
-            List<Map<String, Object>> khasraDtls = jmKhasraDetailRepository.getDataByKhewatId(khewatId,KhataId);
+            List<Map<String, Object>> khasraDtls = jmKhasraDetailRepository.getDataByKhewatId(khewatId, KhataId);
             return khasraDtls;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -725,9 +814,9 @@ public class JmKhasraDetailService {
         }
     }
 
-       public JmKhasraDetail getKhasraKhasraId(String khasraId) {
+    public JmKhasraDetail getKhasraKhasraId(String khasraId) {
         try {
-           JmKhasraDetail data = jmKhasraDetailRepository.findByKhasraId(khasraId);
+            JmKhasraDetail data = jmKhasraDetailRepository.findByKhasraId(khasraId);
             return data;
         } catch (Exception ex) {
             ex.printStackTrace();
