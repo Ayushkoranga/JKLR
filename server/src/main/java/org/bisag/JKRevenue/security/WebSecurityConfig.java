@@ -4,6 +4,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import javax.sql.DataSource;
+
 import org.bisag.JKRevenue.repository.AuditLogRepository;
 import org.bisag.JKRevenue.security.filter.AuditFilter;
 import org.bisag.JKRevenue.security.jwt.AuthEntryPointJwt;
@@ -97,15 +99,16 @@ public class WebSecurityConfig {
   }
 
   @Bean
-  SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+  SecurityFilterChain filterChain(HttpSecurity http, DataSource dataSource) throws Exception {
 
+    System.out.println("DataSource injected: " + dataSource);
     http.csrf(csrf -> csrf.disable())
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/api/dashboard/**","/api/profile/**","/api/user/upload-profile-image", "/api/v1/**")
-            .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN", "DISTRICT_ADMIN", "TEHSILDAR","NAIB_TEHSILDAR", "PATWARI")
+            .requestMatchers("/api/dashboard/**", "/api/profile/**", "/api/user/upload-profile-image", "/api/v1/**")
+            .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN", "DISTRICT_ADMIN", "TEHSILDAR", "NAIB_TEHSILDAR", "PATWARI")
             .requestMatchers("/api/user/**").hasRole("USER")
             .requestMatchers("/api/admin/**").hasAnyAuthority("SUPER_ADMIN", "ADMIN")
             .requestMatchers("/api/tehsildar/**").hasRole("TEHSILDAR")
@@ -115,32 +118,31 @@ public class WebSecurityConfig {
 
     http.authenticationProvider(authenticationProvider());
     http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
-    // http.addFilterBefore(new AuditFilter(auditRepository), UsernamePasswordAuthenticationFilter.class);
+    // http.addFilterBefore(new AuditFilter(auditRepository),
+    // UsernamePasswordAuthenticationFilter.class);
     http.addFilterAfter(new AuditFilter(auditRepository), AuthTokenFilter.class);
 
-  http.headers(headers -> headers
-    //  Content-Security-Policy (new syntax)
-    .contentSecurityPolicy(csp -> csp
-        .policyDirectives("default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
-    )
+    http.headers(headers -> headers
+        // Content-Security-Policy (new syntax)
+        .contentSecurityPolicy(csp -> csp
+            .policyDirectives(
+                "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"))
 
-    // ✅ Prevent framing/clickjacking
-    .frameOptions(frame -> frame.deny())
+        // ✅ Prevent framing/clickjacking
+        .frameOptions(frame -> frame.deny())
 
-    // ✅ Enforce HTTPS
-    .httpStrictTransportSecurity(hsts -> hsts
-        .includeSubDomains(true)
-        .maxAgeInSeconds(31536000)
-    )
+        // ✅ Enforce HTTPS
+        .httpStrictTransportSecurity(hsts -> hsts
+            .includeSubDomains(true)
+            .maxAgeInSeconds(31536000))
 
-    // ✅ Add custom modern headers
-    .addHeaderWriter((request, response) -> {
-        response.addHeader("Cross-Origin-Embedder-Policy", "require-corp");
-        response.addHeader("Cross-Origin-Resource-Policy", "same-origin");
-        response.addHeader("Cross-Origin-Opener-Policy", "same-origin");
-        response.addHeader("Permissions-Policy","geolocation=(), microphone=(), camera=(), fullscreen=()");
-    })
-    );
+        // ✅ Add custom modern headers
+        .addHeaderWriter((request, response) -> {
+          response.addHeader("Cross-Origin-Embedder-Policy", "require-corp");
+          response.addHeader("Cross-Origin-Resource-Policy", "same-origin");
+          response.addHeader("Cross-Origin-Opener-Policy", "same-origin");
+          response.addHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=(), fullscreen=()");
+        }));
 
     return http.build();
   }
