@@ -605,8 +605,8 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
       //  data["owner_str"] = selectedOwners.map((ow => ow.label)) || "NA";
       // data["kast_str"] = selectedCultivators?.label || "NA";
       data["updated_kast_str"] = getUpdatedCultivatorString(originalKastString);
-
       data["new_owners"] = getOwnerString();
+      data["mutation_nature"]="TRANSACTIONAL";
 
       const originalOwnerStr = originalOwnerString;
       //   const oldOwnerStr = editOwners.map((e) => e.name);
@@ -615,6 +615,7 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
       //  console.log("orig :", originalOwnerStr, "  old  ", oldOwnerStr, "  new  ", replacedOwnerStr)
       //  console.log("replacedOwnerStr  ", replacedOwnerStr)
       data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerStr, replacedOwnerStr);
+      data["new_owner_objects"]=JSON.stringify(owners);
 
       // const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
       data["individual_deductions"] = soilCalcValuesByOwner;
@@ -648,7 +649,7 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
       //   const result = JSON.parse(await d(res.data));
       //   toast.success(result?.message || "Mutation saved successfully!");
       //   // optionally call onSuccess
-      //   // onSuccess?.();
+      //    onSuccess?.();
       // }
     } catch (error: any) {
        setIsSubmitted(false);

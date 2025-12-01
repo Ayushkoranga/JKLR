@@ -68,6 +68,9 @@ public class BacklogMutation {
     @Column(name = "mutation_type", nullable = false)
     private String mutationType;
 
+    @Column(name = "mutation_type_id", length = 10)
+    private String mutationTypeId;
+
     @Column(name = "mutdtl_id", nullable = false, length = 20)
     private String mutDtlId;
 
@@ -77,7 +80,7 @@ public class BacklogMutation {
     @Column(name = "remarks",columnDefinition = "text")
     private String remarks;
 
-    @Column(name = "updated_owner_str", nullable = false)
+    @Column(name = "updated_owner_str", nullable = false,columnDefinition = "text")
     private String updatedOwnerStr;
 
     @Column(name = "area_kanal", precision = 38, scale = 0)
@@ -139,13 +142,13 @@ public class BacklogMutation {
     // @Column(name = "date_of_mutation", nullable = false, updatable = false)
     // private LocalDateTime dateOfMutation;
 
-    @Column(name = "owner_str", nullable = false)
-    private String ownerStr;
+    @Column(name = "owner_selected_str", nullable = false,length = 3000)
+    private String ownerSelectedStr;
 
-    //  @Column(name = "kast_str", nullable = false)
-    // private String kastStr;
+     @Column(name = "kast_selected_str", nullable = false,length = 3000)
+    private String kastSelectedStr;
 
-    @Column(name = "updated_kast_str", nullable = false)
+    @Column(name = "updated_kast_str", nullable = false ,columnDefinition = "text")
     private String updatedKastStr;
 
     @Column(name = "mutation_nature",length = 100)
@@ -182,7 +185,8 @@ public class BacklogMutation {
         if (patwariName == null || patwariName.trim().isEmpty()) patwariName = "NA";
         if (soilType == null || soilType.trim().isEmpty()) soilType = "NA";
         if (soilId == null || soilId.trim().isEmpty()) soilId = "NA"; // ✅ Add this line
-        if (ownerStr == null || ownerStr.trim().isEmpty()) ownerStr = "NA";
+        if (ownerSelectedStr == null || ownerSelectedStr.trim().isEmpty()) ownerSelectedStr = "NA";
+        if (kastSelectedStr == null || kastSelectedStr.trim().isEmpty()) kastSelectedStr = "NA";
         if (mutationNature == null || mutationNature.trim().isEmpty()) mutationNature = "NA";
         if (newOwners == null || newOwners.trim().isEmpty()) newOwners = "NA";
     }

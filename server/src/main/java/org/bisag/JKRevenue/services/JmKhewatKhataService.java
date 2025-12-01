@@ -364,7 +364,7 @@ public class JmKhewatKhataService {
             List<Map<String, Object>> modified = processTransliteration(data, convertTo, transrev);
 
         //    System.out.println(modified.get(0).get("kast_str"));
-            String newOwner = khKhataNode.path("newOwnerString").asText();
+            String newOwner = khKhataNode.path("new_owners").asText();
             String egKastStr = modified.get(0).get("kast_str").toString() + ", " + newOwner;
             String remark = "Original Owner: " + khKhataNode.path("kast_str").asText() + "  Inherited To: " + newOwner
                     + "  Mutation Date: " + khKhataNode.path("mutation_date").asText();

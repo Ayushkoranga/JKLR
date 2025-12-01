@@ -156,7 +156,7 @@ public class JmKhewatDetailService {
           List<Map<String,Object>> modified = processTransliteration(data, convertTo, transrev);
 
          //  System.out.println(modified.get(0).get("owner_str"));
-           String newOwner=khKhataNode.path("newOwnerString").asText();
+           String newOwner=khKhataNode.path("new_owners").asText();
            String egKastStr=modified.get(0).get("owner_str").toString()+", "+newOwner;
            
          //  System.out.println("owegKastStr  "+egKastStr);

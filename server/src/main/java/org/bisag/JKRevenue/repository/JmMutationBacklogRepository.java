@@ -28,7 +28,7 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
                 bkmut.mutation_type,
                 bkmut.mutation_date,
                 bkmut.remarks,
-                bkmut.owner_name,
+                bkmut.updated_owner_str,
                 bkmut.area_kanal,
                 bkmut.area_marla,
                 bkmut.patwari_name,

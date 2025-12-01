@@ -4,6 +4,8 @@ import { DataTableColumnHeader } from "./data-table-column-header";
 
 import JamabandiActions from "./jamabandiDetail";
 import HighlightedWords from "./hightlited-word";
+import BacklogMutationForm from "../mutation/component/BacklogMutationForm";
+import InsertJamabandi from "../mutation/component/InsertJamabandi";
 
 export type Jamabandi = {
   id: string;
@@ -771,4 +773,16 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
       <DataTableColumnHeader column={column} title="Soil Type" />
     ),
   },
+
+
+  {
+    id: "actions",
+    header: () => <div className="font-medium">Action</div>,
+    cell: ({ row }) => (
+      <InsertJamabandi mutationId={row.original.id}/>
+    ),
+
+  }
+
+
 ];
