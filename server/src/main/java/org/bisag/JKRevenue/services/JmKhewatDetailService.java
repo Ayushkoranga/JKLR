@@ -183,30 +183,31 @@ public class JmKhewatDetailService {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
-            String convertTo = "ur_in";
-            boolean transrev = true;
-            List<Map<String,Object>> data=new ArrayList<>();
-            Map<String,Object> data2=new HashMap<>();
+            // String convertTo = "ur_in";
+            // boolean transrev = true;
+            // List<Map<String,Object>> data=new ArrayList<>();
+            // Map<String,Object> data2=new HashMap<>();
 
             JmKhewatDetail khewatData= findByKhewatId(mutation.getOldKhewatId());
             //  System.out.println("jmKhata  "+jmKhata.getKastStr());
         
           
-           data2.put("owner_str", khewatData.getOwnerStr());
-           data.add(data2);
+        //    data2.put("owner_str", khewatData.getOwnerStr());
+        //    data.add(data2);
 
-          List<Map<String,Object>> modified = processTransliteration(data, convertTo, transrev);
+        //   List<Map<String,Object>> modified = processTransliteration(data, convertTo, transrev);
 
-         //  System.out.println(modified.get(0).get("owner_str"));
-           String newOwner=mutation.getNewOwners();
-           String egKastStr=modified.get(0).get("owner_str").toString()+", "+newOwner;
+        //  //  System.out.println(modified.get(0).get("owner_str"));
+        //    String newOwner=mutation.getNewOwners();
+        //    String egKastStr=modified.get(0).get("owner_str").toString()+", "+newOwner;
            
          //  System.out.println("owegKastStr  "+egKastStr);
-           khewatData.setOwnerStr(egKastStr);
-
-           String remark="Original Owner: " +mutation.getOwnerSelectedStr()+"  Inherited To: "+newOwner+"  Mutation Date: "+mutation.getMutationDate();
-           khewatData.setKhewatRemark(remark);
-            jmKhewatDetailRepository.save(khewatData);
+        //    khewatData.setOwnerStr(egKastStr);
+              khewatData.setOwnerStr(mutation.getUpdatedOwnerStr());
+         //  String remark="Original Owner: " +mutation.getOwnerSelectedStr()+"  Inherited To: "+newOwner+"  Mutation Date: "+mutation.getMutationDate();
+        //    khewatData.setKhewatRemark(remark);
+        khewatData.setKhewatRemark(mutation.getRemarks());
+        jmKhewatDetailRepository.save(khewatData);
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("khewat_no", khewatData.getKhewatNo());

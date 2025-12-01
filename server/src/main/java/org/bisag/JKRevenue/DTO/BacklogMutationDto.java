@@ -38,4 +38,5 @@ public class BacklogMutationDto {
     private BigDecimal areaMarla;
     private String patwariName;
     private String soilType;
+    private String status;
 }

@@ -389,26 +389,28 @@ public class JmKhewatKhataService {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
-            String convertTo = "ur_in";
-            boolean transrev = true;
-            List<Map<String, Object>> data = new ArrayList<>();
-            Map<String, Object> data2 = new HashMap<>();
+           // String convertTo = "ur_in";
+           // boolean transrev = true;
+         //   List<Map<String, Object>> data = new ArrayList<>();
+          //  Map<String, Object> data2 = new HashMap<>();
 
            
             JmKhewatKhata jmKhata = findByKhKhataId(mutation.getOldKhataId());
-            data2.put("kast_str", jmKhata.getKastStr());
-            data.add(data2);
+         //   data2.put("kast_str", jmKhata.getKastStr());
+         //   data.add(data2);
 
-            List<Map<String, Object>> modified = processTransliteration(data, convertTo, transrev);
+           // List<Map<String, Object>> modified = processTransliteration(data, convertTo, transrev);
 
         //    System.out.println(modified.get(0).get("kast_str"));
-            String newOwner = mutation.getNewOwners();
-            String egKastStr = modified.get(0).get("kast_str").toString() + ", " + newOwner;
-            String remark = "Original Owner: " + mutation.getKastSelectedStr() + "  Inherited To: " + newOwner
-                    + "  Mutation Date: " + mutation.getMutationDate();
+          //  String newOwner = mutation.getNewOwners();
+           // String egKastStr = modified.get(0).get("kast_str").toString() + ", " + newOwner;
+         //   String remark = "Original Owner: " + mutation.getKastSelectedStr() + "  Inherited To: " + newOwner
+           //         + "  Mutation Date: " + mutation.getMutationDate();
             // System.out.println("egKastStr "+egKastStr);
-            jmKhata.setKastStr(egKastStr);
-            jmKhata.setKhataRemarks(remark);
+            // jmKhata.setKastStr(egKastStr);
+            // jmKhata.setKhataRemarks(remark);
+            jmKhata.setKastStr(mutation.getUpdatedKastStr());
+            jmKhata.setKhataRemarks(mutation.getRemarks());
             jmKhewatKhataRepository.save(jmKhata);
 
             khKhataMap.put("statusCode", "1");

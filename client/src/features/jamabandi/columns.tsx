@@ -645,7 +645,8 @@ export type BacklogMutation = {
   areaKanal: number,
   areaMarla: number,
   patwariName: string,
-  soilType: string
+  soilType: string,
+  status:string
 };
 
 export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
@@ -655,24 +656,24 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
       <DataTableColumnHeader column={column} title="ID" />
     ),
   },
-  {
-    accessorKey: "districtName",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="District" />
-    ),
-  },
-  {
-    accessorKey: "tehsilName",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Tehsil" />
-    ),
-  },
-  {
-    accessorKey: "villageName",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Village" />
-    ),
-  },
+  // {
+  //   accessorKey: "districtName",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="District" />
+  //   ),
+  // },
+  // {
+  //   accessorKey: "tehsilName",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Tehsil" />
+  //   ),
+  // },
+  // {
+  //   accessorKey: "villageName",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Village" />
+  //   ),
+  // },
   {
     accessorKey: "oldKhewatNo",
     header: ({ column }) => (
@@ -773,6 +774,38 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
       <DataTableColumnHeader column={column} title="Soil Type" />
     ),
   },
+
+ 
+          {
+            accessorKey: "status",
+            header: "Status",
+            cell: ({ row }) => {
+              const status = row.original.status;
+            //  console.log(status)
+              if (!status) return "";
+              const rowStatus = status.toUpperCase();
+              switch (rowStatus) {
+                case "MUTATION_APPROVED":
+                  return "Approved";
+                case "MUTATION_EDITED":
+                  return "Edited";
+                case "MUTATION_SUBMITTED":
+                  return "Pending";
+                case "MUTATION_VERIFIED":
+                  return "Verified";
+                case "MUTATION_RESUBMITTED":
+                  return "Re-submitted";
+                case "MUTATION_REJECTED":
+                  return "Rejected";
+                case "MUTATION_CLARIFICATION_REQUIRED":
+                  return "Sent For Clarification";
+                case "MUTATION_UNDER_VERIFICATION":
+                  return "Verification Pending";
+                default:
+                  return "";
+              }
+            }
+          },
 
 
   {

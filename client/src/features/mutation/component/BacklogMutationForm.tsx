@@ -643,14 +643,14 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
 
       console.log("Submitting Mutation Data:", data);
 
-       // setIsSubmitted(true); // disable form immediately
-      // const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-      // if (res?.status === 200) {
-      //   const result = JSON.parse(await d(res.data));
-      //   toast.success(result?.message || "Mutation saved successfully!");
-      //   // optionally call onSuccess
-      //    onSuccess?.();
-      // }
+       setIsSubmitted(true); // disable form immediately
+      const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+      if (res?.status === 200) {
+        const result = JSON.parse(await d(res.data));
+        toast.success(result?.message || "Mutation saved successfully!");
+        // optionally call onSuccess
+         onSuccess?.();
+      }
     } catch (error: any) {
        setIsSubmitted(false);
       console.error("Mutation Save Failed:", error);
