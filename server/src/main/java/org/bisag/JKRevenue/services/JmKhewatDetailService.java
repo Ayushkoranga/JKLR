@@ -135,7 +135,51 @@ public class JmKhewatDetailService {
 
    
 
-     public Map<String, String> updateKhewat(JsonNode json, User user) {
+    //  public Map<String, String> updateKhewat(JsonNode json, User user) {
+    //     Map<String, String> khKhataMap = new HashMap<>();
+
+    //     try {
+    //         String convertTo = "ur_in";
+    //         boolean transrev = true;
+    //         List<Map<String,Object>> data=new ArrayList<>();
+    //         Map<String,Object> data2=new HashMap<>();
+
+    //         JsonNode khKhataNode = json.path("mutation");
+
+    //         JmKhewatDetail khewatData= findByKhewatId(khKhataNode.path("khewat_id").asText());
+    //         //  System.out.println("jmKhata  "+jmKhata.getKastStr());
+        
+          
+    //        data2.put("owner_str", khewatData.getOwnerStr());
+    //        data.add(data2);
+
+    //       List<Map<String,Object>> modified = processTransliteration(data, convertTo, transrev);
+
+    //      //  System.out.println(modified.get(0).get("owner_str"));
+    //        String newOwner=khKhataNode.path("new_owners").asText();
+    //        String egKastStr=modified.get(0).get("owner_str").toString()+", "+newOwner;
+           
+    //      //  System.out.println("owegKastStr  "+egKastStr);
+    //        khewatData.setOwnerStr(egKastStr);
+
+    //        String remark="Original Owner: " +khKhataNode.path("owner_str").asText()+"  Inherited To: "+newOwner+"  Mutation Date: "+khKhataNode.path("mutation_date").asText();
+    //        khewatData.setKhewatRemark(remark);
+    //         jmKhewatDetailRepository.save(khewatData);
+
+    //         khKhataMap.put("statusCode", "1");
+    //         khKhataMap.put("khewat_no", khewatData.getKhewatNo());
+    //         khKhataMap.put("message", "Khata Created Successfully!");
+
+    //     } catch (Exception ex) {
+    //         ex.printStackTrace();
+    //         throw new RuntimeException("Error saving khewat khata: " + ex.getMessage(), ex);
+    //     }
+
+    //     return khKhataMap;
+    // }
+
+
+     public Map<String, String> updateKhewat(BacklogMutation mutation, User user) {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
@@ -144,9 +188,7 @@ public class JmKhewatDetailService {
             List<Map<String,Object>> data=new ArrayList<>();
             Map<String,Object> data2=new HashMap<>();
 
-            JsonNode khKhataNode = json.path("mutation");
-
-            JmKhewatDetail khewatData= findByKhewatId(khKhataNode.path("khewat_id").asText());
+            JmKhewatDetail khewatData= findByKhewatId(mutation.getOldKhewatId());
             //  System.out.println("jmKhata  "+jmKhata.getKastStr());
         
           
@@ -156,13 +198,13 @@ public class JmKhewatDetailService {
           List<Map<String,Object>> modified = processTransliteration(data, convertTo, transrev);
 
          //  System.out.println(modified.get(0).get("owner_str"));
-           String newOwner=khKhataNode.path("new_owners").asText();
+           String newOwner=mutation.getNewOwners();
            String egKastStr=modified.get(0).get("owner_str").toString()+", "+newOwner;
            
          //  System.out.println("owegKastStr  "+egKastStr);
            khewatData.setOwnerStr(egKastStr);
 
-           String remark="Original Owner: " +khKhataNode.path("owner_str").asText()+"  Inherited To: "+newOwner+"  Mutation Date: "+khKhataNode.path("mutation_date").asText();
+           String remark="Original Owner: " +mutation.getOwnerSelectedStr()+"  Inherited To: "+newOwner+"  Mutation Date: "+mutation.getMutationDate();
            khewatData.setKhewatRemark(remark);
             jmKhewatDetailRepository.save(khewatData);
 
@@ -177,6 +219,7 @@ public class JmKhewatDetailService {
 
         return khKhataMap;
     }
+
 
 
     //  public Map<String, String> updateOwnerInKhewat(JsonNode json, User user) {

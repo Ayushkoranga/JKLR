@@ -425,12 +425,45 @@ public class JmMutationDetailService {
         return response;
     }
 
-    public Map<String, String> getMutationByKhasra(JsonNode json, User user, String khasraId) {
+    // public Map<String, String> getMutationByKhasra(JsonNode json, User user, String khasraId) {
+    //     Map<String, String> khKhataMap = new HashMap<>();
+
+    //     try {
+
+    //         JsonNode khasraNode = json.path("mutation");
+
+    //         List<JmMutationDetail> jmMutData = jmMutationDetailRepository.findByKhasraId(khasraId);
+    //         // System.out.println("jmKhata "+jmKhata.getKastStr());
+
+    //         if (jmMutData.size() > 0) {
+    //             List<JmMutationDetail> newMut = new ArrayList<>();
+    //             for (JmMutationDetail jmMut : jmMutData) {
+    //                 jmMut.setMutType(khasraNode.path("mut_type_id").asText());
+    //                 jmMut.setMutNo(khasraNode.path("mutation_number").asText());
+    //                 newMut.add(jmMut);
+    //             }
+    //             jmMutationDetailRepository.saveAll(newMut);
+    //         } else {
+    //              insertMutationDtlRecord(json, user, khasraId);
+    //         }
+
+    //         // System.out.println("newMut "+newMut);
+    //         khKhataMap.put("statusCode", "1");
+    //         khKhataMap.put("message", "Khata Created Successfully!");
+
+    //     } catch (Exception ex) {
+    //         ex.printStackTrace();
+    //         throw new RuntimeException("Error saving khewat khata: " + ex.getMessage(), ex);
+    //     }
+
+    //     return khKhataMap;
+    // }
+
+     public Map<String, String> getMutationByKhasra(BacklogMutation mutation, User user, String khasraId) {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
 
-            JsonNode khasraNode = json.path("mutation");
 
             List<JmMutationDetail> jmMutData = jmMutationDetailRepository.findByKhasraId(khasraId);
             // System.out.println("jmKhata "+jmKhata.getKastStr());
@@ -438,13 +471,13 @@ public class JmMutationDetailService {
             if (jmMutData.size() > 0) {
                 List<JmMutationDetail> newMut = new ArrayList<>();
                 for (JmMutationDetail jmMut : jmMutData) {
-                    jmMut.setMutType(khasraNode.path("mut_type_id").asText());
-                    jmMut.setMutNo(khasraNode.path("mutation_number").asText());
+                    jmMut.setMutType(mutation.getMutationTypeId());
+                    jmMut.setMutNo(mutation.getMutationNature());
                     newMut.add(jmMut);
                 }
                 jmMutationDetailRepository.saveAll(newMut);
             } else {
-                // insertMutationDtlRecord(json, user, khasraId);
+                 insertMutationDtlRecord(mutation, user, khasraId);
             }
 
             // System.out.println("newMut "+newMut);
