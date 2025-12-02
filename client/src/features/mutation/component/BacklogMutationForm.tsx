@@ -169,7 +169,7 @@ export default function BacklogMutationForm({
       const param = { khasraId: khasra.id };
       const soilRes = await axiosPrivate.post("/api/v1/get-soil-by-khasra-id", await e(param));
       if (soilRes?.status === 200) {
-        // console.log(JSON.parse(await d(soilRes.data)))
+       //  console.log(JSON.parse(await d(soilRes.data)))
         setSoilType(JSON.parse(await d(soilRes.data)));
         setCalcSoilTypesByOwner({});
       }
@@ -234,10 +234,14 @@ export default function BacklogMutationForm({
         no:result?.mutData.oldKhewatNo
       }
 
+     // fetchKhataByKhewat(result?.mutData.oldKhewatId);
+
       const khataObj={
         id:result?.mutData.oldKhataId,
         no:result?.mutData.oldKhataNo
       }
+
+      fetchKhasraByKhata(result?.mutData.oldKhataId,result?.mutData.oldKhataNo);
 
       const khasraObj={
         id:result?.mutData.oldKhasraId,
@@ -311,8 +315,6 @@ export default function BacklogMutationForm({
       })
    
      
-  
-
      // console.log("grouped  ",editOwners)
       setCalcSoilTypesByOwner(grouped);
 
@@ -323,6 +325,23 @@ export default function BacklogMutationForm({
       setSelectedOwners(selOwnerarr);
       setOwners(result.newOwner)
       setNewSoilAreas(result.mutSoilDet)
+
+      const mutTypeObj={
+        id:result?.mutData.mutationTypeId,
+        no:result?.mutData.mutationType
+      }
+      setSelectedMutType(mutTypeObj)
+
+      setMutationNumber(result?.mutData?.mutationNumber || "");
+// setMutationDate(result?.mutData?.mutationDate || "");
+
+if (result?.mutData?.mutationDate) {
+  const [year, month, day] = result.mutData.mutationDate;
+  const formattedDate = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  setMutationDate(formattedDate);
+}
+setPatwariName(result?.mutData?.patwariName)
+
       }
     } catch (error) {
       console.error("Failed to fetch Tehsil:", error);
@@ -909,7 +928,11 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
     );
   };
 
+  const [mutationNumber, setMutationNumber] = useState("");
+  const [mutationDate, setMutationDate] = useState("");
+  const [patwariName, setPatwariName] = useState("");
 
+  
 
   // ---------- UI ----------
   return (
@@ -1457,13 +1480,22 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
   
       <div className="space-y-1">
         <Label>Mutation Number</Label>
-        <Input name="mutation_number" required />
-      </div>
+        <Input
+    name="mutation_number"
+    required
+    value={mutationNumber}
+    onChange={(e) => setMutationNumber(e.target.value)}
+  />      </div>
   
       <div className="space-y-1">
         <Label>Mutation Date</Label>
-        <Input type="date" name="mutation_date" required />
-      </div>
+        <Input
+    type="date"
+    name="mutation_date"
+    required
+    value={mutationDate}
+    onChange={(e) => setMutationDate(e.target.value)}
+  />      </div>
   
       {/* Soil Type */}
       <div className="space-y-1">
@@ -1545,7 +1577,14 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
       {/* Patwari */}
       <div className="space-y-1">
         <Label>Patwari Name</Label>
-        <Input name="patwari_name" placeholder="Enter Patwari Name" required />
+        {/* <Input name="patwari_name" placeholder="Enter Patwari Name" required /> */}
+        <Input
+    type="text"
+    name="patwari_name"
+    required
+    value={patwariName}
+    onChange={(e) => setPatwariName(e.target.value)}
+  />  
       </div>
   
       {/* Submit Button */}
