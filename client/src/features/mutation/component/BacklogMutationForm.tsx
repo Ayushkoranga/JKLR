@@ -18,6 +18,7 @@ interface BacklogMutationFormProps {
   districtId: string;
   tehsilId: string;
   villageId: string;
+  mutationId?:number;
   onSuccess?: () => void;
 }
 
@@ -25,13 +26,14 @@ export default function BacklogMutationForm({
   districtId,
   tehsilId,
   villageId,
+  mutationId,
   onSuccess,
 }: BacklogMutationFormProps) {
   // Types
   type Khewats = { khewatno: string; khewatid: string };
   type Khatas = { khatano: string; khataid: string };
   type Khasras = { khasrano: string; khasraid: string };
-  type SoilTypes = { soil_id: string; soil_name_e: string; soil_name_u: string, soildetid: string, area_kanal: number, area_marla: number };
+  type SoilTypes = { soil_id: string; soil_name_e: string; soil_name_u: string, soildetid: string, area_kanal: number, area_marla: number,area_marabba:number };
   type MutationTypes = { mut_id: number; mut_type_e: string; mut_type_u: string };
 
   // States (existing)
@@ -85,6 +87,7 @@ export default function BacklogMutationForm({
     label: string;
     area_kanal: string;
     area_marla: string;
+    area_marabba: string;
   };
   const [calcSoilTypes, setCalcSoilTypes] = useState<SoilOption[]>([]);
 
@@ -218,7 +221,120 @@ export default function BacklogMutationForm({
     }
   };
 
+    const mutationData = async () => {
+    try {
+      const param = { mutationId: mutationId };
+      const response = await axiosPrivate.post("/api/v1/get-backlog-mutation-by-mutation-id", await e(param));
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+      console.log("mutResult ",result)
+   
+      const khewatObj={
+        id:result?.mutData.oldKhewatId,
+        no:result?.mutData.oldKhewatNo
+      }
+
+      const khataObj={
+        id:result?.mutData.oldKhataId,
+        no:result?.mutData.oldKhataNo
+      }
+
+      const khasraObj={
+        id:result?.mutData.oldKhasraId,
+        no:result?.mutData.oldKhasraNo
+      }
+
+      const selOwnerarr=[];
+      const grouped: Record<string, SoilOption[]> = {};
+    //  const dedSoilCal=
+
+      result?.dedSoilArea?.map((ow)=>{
+          const selOwners={
+        label:ow.deductionFromOwner,
+        value:ow.deductionFromOwner
+      }
+      selOwnerarr.push(selOwners)
+
+        const owner = ow.deductionFromOwner?.trim() || "Unknown Owner";
+
+        //for selected soil type for option
+        const soil: SoilOption = {
+          value: ow.soilTypeId,
+          label: ow.soilTypeName,
+          area_kanal:  ow.areaKanal,
+          area_marla: ow.areaMarla,
+          area_marabba: ow.areaSqftMarabba,
+        };
+
+        const parsedNow = handleOwnerChange([selOwners]);
+
+     //   console.log("parsedNow  ",parsedNow)
+       
+
+        // for selected soil type calculation
+         const dedSoil: dedSoilType = {
+          ownerId: owner,
+          soilId: ow.soilTypeId,
+          ded_kanal:  ow.areaKanal,
+          ded_marla: ow.areaMarla,
+          ded_foot: ow.areaSqftMarabba,
+        };
+
+        setSoilCalcValuesByOwner([dedSoil])
+
+
+      const totalK = parseFloat(parsedNow[0].kanal || "0");
+      const totalM = parseFloat(parsedNow[0].marla || "0");
+      const totalF = parseFloat(parsedNow[0].marabba || "0");
+
+     // const ownerFinal = editOwners.find(x => x.name === owner);
+      const dedK = parseFloat(dedSoil?.ded_kanal || "0");
+      const dedM = parseFloat(dedSoil?.ded_marla || "0");
+      const dedF = parseFloat(dedSoil?.ded_foot || "0");
+
+      const kanalDiff = (totalK - dedK).toFixed(2);
+      const marlaDiff = (totalM - dedM).toFixed(2);
+      const footDiff =  (totalF - dedF).toFixed(2);
+ 
+      setAreaByOwner(prevArea => ({
+        ...prevArea,
+        [owner]: {
+          kanal: kanalDiff,
+          marla: marlaDiff,
+          foot:  footDiff
+        }
+      }));
+
+       if (!grouped[owner]) grouped[owner] = [];
+        grouped[owner].push(soil);
+
+      })
+   
+     
+  
+
+     // console.log("grouped  ",editOwners)
+      setCalcSoilTypesByOwner(grouped);
+
+      setSelectedKhasra(khasraObj);
+      setSelectedKhata(khataObj);
+      setSelectedKhewat(khewatObj);
+      setStrTypeSelected(result?.mutData.updateString)
+      setSelectedOwners(selOwnerarr);
+      setOwners(result.newOwner)
+      setNewSoilAreas(result.mutSoilDet)
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
   useEffect(() => {
+
+    if(!!mutationId){
+      mutationData();
+    }
+  //  console.log(mutationId)
     fetchKhewatByVillage();
     fetchOptions();
     fetchMaxKhataAndKhasra();
@@ -334,23 +450,40 @@ export default function BacklogMutationForm({
 
   const [strTypeSelected, setStrTypeSelected] = useState("");
 
-  const handleOwnerChange = (owners: { label: string; value: string }[]) => {
-    const parsed = owners.map((o) => {
-      const parsedOwner = OwnerShareParser(o.label)[0];
+//   const handleOwnerChange = (owners: { label: string; value: string }[]) => {
+//   const  parsed = owners.map((o) => {
+//       const parsedOwner = OwnerShareParser(o.label)[0];
 
-      return {
-        name: parsedOwner.name,
-        kanal: parsedOwner.kanal,
-        marla: parsedOwner.marla,
-        marabba: parsedOwner.marabba,
-        foot: parsedOwner.foot,
-        share: parsedOwner.share,
-      };
-    });
+//       return {
+//         name: parsedOwner.name,
+//         kanal: parsedOwner.kanal,
+//         marla: parsedOwner.marla,
+//         marabba: parsedOwner.marabba,
+//         foot: parsedOwner.foot,
+//         share: parsedOwner.share,
+//       };
+//     });
 
-    // console.log("parsed ", parsed)
-    setEditOwners(parsed);
-  };
+//     // console.log("parsed ", parsed)
+//     setEditOwners(parsed);
+//   };
+
+const handleOwnerChange = (owners: { label: string; value: string }[]) => {
+  const parsed = owners.map((o) => {
+    const parsedOwner = OwnerShareParser(o.label)[0];
+    return {
+      name: parsedOwner.name,
+      kanal: parsedOwner.kanal,
+      marla: parsedOwner.marla,
+      marabba: parsedOwner.marabba,
+      foot: parsedOwner.foot,
+      share: parsedOwner.share,
+    };
+  });
+
+  setEditOwners(parsed);
+  return parsed; // immediate return if needed elsewhere
+};
 
 
   const [owners, setOwners] = useState([
@@ -703,18 +836,16 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
     // You can fetch data, update other state, etc.
   };
 
-  const [calcSoilTypesByOwner, setCalcSoilTypesByOwner] = useState<
-    Record<string, SoilOption[]>
-  >({});
+  const [calcSoilTypesByOwner, setCalcSoilTypesByOwner] = useState<Record<string, SoilOption[]>>({});
 
-  const [soilCalcValuesByOwner, setSoilCalcValuesByOwner] = useState<{
+  type dedSoilType={
     ownerId: string;
     soilId: string;
     ded_kanal: string;
     ded_marla: string;
     ded_foot: string;
-  }[]>([]);
-
+  }
+  const [soilCalcValuesByOwner, setSoilCalcValuesByOwner] = useState<dedSoilType[]>([]);
 
   // Instead of single selected soil, now store an array
   const [selectedSoilTypes, setSelectedSoilTypes] = useState<
@@ -1035,6 +1166,7 @@ const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
                     label: sl.soil_name_e,
                     area_kanal: sl.area_kanal.toString(),
                     area_marla: sl.area_marla.toString(),
+                    area_marabba: sl.area_marabba.toString(),
                   }))}
                   value={soilList}
                   onChange={(options) =>

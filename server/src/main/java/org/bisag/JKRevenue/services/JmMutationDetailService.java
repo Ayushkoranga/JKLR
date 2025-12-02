@@ -253,7 +253,7 @@ public class JmMutationDetailService {
                             .multiply(new BigDecimal("272"));
 
                     MutationSoilDetail newSoilAreaData = MutationSoilDetail.builder()
-                            .soilTypId(newSlDt.path("soilId").asText())
+                            .soilTypeId(newSlDt.path("soilId").asText())
                             .areaKanal(newKanal)
                             .areaMarla(newMarla)
                             .areaSqft(newTotalSqFt)
@@ -288,7 +288,7 @@ public class JmMutationDetailService {
                             .multiply(new BigDecimal("272"));
 
                     DeductedSoilArea dedSoilAreaData = DeductedSoilArea.builder()
-                            .jmDetailSoilId(indDeduct.path("soilId").asText())
+                            .jmSoilDetailId(indDeduct.path("soilId").asText())
                             .areaKanal(dedKanal)
                             .areaMarla(dedMarla)
                             .areaSqft(dedTotalSqFt)

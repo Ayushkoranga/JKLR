@@ -24,7 +24,9 @@ public class DeductedSoilArea {
     private Long soilId;
 
     @Column(length = 100)
-    private String jmDetailSoilId;
+    private String jmSoilDetailId;
+    private String soilTypeId;
+    private String soilTypeName;
     private BigDecimal areaKanal;
     private BigDecimal areaMarla;
     private BigDecimal villId;

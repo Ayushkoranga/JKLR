@@ -24,7 +24,7 @@ public class MutationSoilDetail {
     private Long soilId;
 
     @Column(length = 100)
-    private String soilTypId;
+    private String soilTypeId;
     private BigDecimal areaKanal;
     private BigDecimal areaMarla;
     private BigDecimal villId;

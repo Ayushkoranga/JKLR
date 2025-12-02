@@ -790,7 +790,7 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
                 case "MUTATION_EDITED":
                   return "Edited";
                 case "MUTATION_SUBMITTED":
-                  return "Pending";
+                  return "Mutation Submitted";
                 case "MUTATION_VERIFIED":
                   return "Verified";
                 case "MUTATION_RESUBMITTED":
@@ -812,7 +812,13 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
     id: "actions",
     header: () => <div className="font-medium">Action</div>,
     cell: ({ row }) => (
-      <InsertJamabandi mutationId={row.original.id}/>
+      <InsertJamabandi
+       mutationId={row.original.id}
+       districtId={row.original.districtID.toString()}
+       tehsilId={row.original.tehsilID.toString()}
+       villageId={row.original.villageID.toString()}
+       
+       />
     ),
 
   }

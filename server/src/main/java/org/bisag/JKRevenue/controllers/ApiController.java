@@ -790,4 +790,19 @@ public class ApiController {
 				.body(resource);
 	}
 
+
+	@PostMapping("/get-backlog-mutation-by-mutation-id")
+	public ResponseEntity<String> getBacklogMutationById(@RequestBody String d) throws Exception {
+		try {
+			
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("khasra: " + jsonData.get("khasraId").asText());
+			Map<String,Object> data = backlogMutationService.getBacklogMutationById(jsonData.get("mutationId").asLong());
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
 }

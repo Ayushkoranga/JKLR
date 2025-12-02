@@ -258,7 +258,7 @@ public class JmSoilDetailService {
                             .multiply(new BigDecimal("272"));
 
                     JmSoilDetail newSoilAreaData = JmSoilDetail.builder()
-                            .soilTypId(newSlDt.getSoilTypId())
+                            .soilTypId(newSlDt.getSoilTypeId())
                             .areaKanal(newKanal)
                             .areaMarla(newMarla)
                             .areaSqft(newTotalSqFt)
@@ -334,7 +334,7 @@ public class JmSoilDetailService {
 
                                         for (DeductedSoilArea slDt : dedSoilArea) {
 
-                                                Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.getJmDetailSoilId());
+                                                Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.getJmSoilDetailId());
                                                 if (jmSoilDet.isPresent()) {
                                                         BigDecimal dKanal = slDt.getAreaKanal();
                                                         BigDecimal dMarla = slDt.getAreaMarla();
