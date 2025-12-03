@@ -399,6 +399,29 @@ public class ApiController {
 		}
 	}
 
+		@PostMapping("/edit-backlog-mutation")
+	//  @RateLimited(key = "forms", perUser = true, perIp = true)
+	public ResponseEntity<String> editBacklogMutation(@RequestBody String req, Principal p) throws Exception {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+		//	System.out.println("JSON: " + json);
+
+			// Step 1: Insert new record in Backlog Mutation
+			var backlogMutationInsertion = backlogMutationService.editMutation(json, user);
+			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
+				return ResponseEntity.badRequest()
+						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
+			}
+
+			return ResponseEntity.ok(Json.serialize(null));
+		} catch (
+
+		Exception ex) {
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
 	 @PostMapping("/insert-jamabandi")
 	 @RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<String> insertJamabandi(@RequestBody String req, Principal p) throws Exception {

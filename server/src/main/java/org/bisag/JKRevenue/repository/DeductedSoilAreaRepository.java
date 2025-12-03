@@ -9,4 +9,6 @@ public interface DeductedSoilAreaRepository extends JpaRepository<DeductedSoilAr
 
     List<DeductedSoilArea> findByMutationId(Long mutationId);
 
+    void deleteByMutationId(Long id);
+
 }

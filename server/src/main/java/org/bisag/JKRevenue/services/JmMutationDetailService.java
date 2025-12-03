@@ -17,12 +17,15 @@ import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
 import org.bisag.JKRevenue.models.mutation.DeductedSoilArea;
+import org.bisag.JKRevenue.models.mutation.MutationCultivators;
 import org.bisag.JKRevenue.models.mutation.MutationSoilDetail;
 import org.bisag.JKRevenue.models.mutation.NewOwners;
 import org.bisag.JKRevenue.repository.DeductedSoilAreaRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmMutationBacklogRepository;
 import org.bisag.JKRevenue.repository.JmMutationDetailRepository;
+import org.bisag.JKRevenue.repository.JmSoilDetailRepository;
+import org.bisag.JKRevenue.repository.MutationCultivatorsRepository;
 import org.bisag.JKRevenue.repository.MutationSoilDetailRepository;
 import org.bisag.JKRevenue.repository.NewOwnersRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +60,12 @@ public class JmMutationDetailService {
 
     @Autowired
     NewOwnersRepository newOwnersRepository;
+
+    @Autowired
+    JmSoilDetailRepository jmSoilDetailRepository;
+
+    @Autowired
+    MutationCultivatorsRepository mutationCultivatorsRepository;
 
     // public Map<String, String> insertMutationDtlRecord(JsonNode json, User user,
     // String khasraId) {
@@ -180,6 +189,8 @@ public class JmMutationDetailService {
     // return mutationMap;
     // }
 
+
+    // original save method
     public Map<String, String> insertBacklogMutation(JsonNode json, User user) {
         Map<String, String> mutationMap = new HashMap<>();
 
@@ -287,6 +298,8 @@ public class JmMutationDetailService {
                             .add(dedMarla)
                             .multiply(new BigDecimal("272"));
 
+                    JmSoilDetail jmSoil=jmSoilDetailRepository.findBySoilId(indDeduct.path("soilId").asText());
+                            
                     DeductedSoilArea dedSoilAreaData = DeductedSoilArea.builder()
                             .jmSoilDetailId(indDeduct.path("soilId").asText())
                             .areaKanal(dedKanal)
@@ -294,6 +307,8 @@ public class JmMutationDetailService {
                             .areaSqft(dedTotalSqFt)
                             .areaSqftMarabba(dedMarabba)
                             .deductionFromOwner(dedFromOwner)
+                            .soilTypeId(indDeduct.path("soil_type_id").asText())
+                            .soilTypeName(indDeduct.path("soil_type_name").asText())
                             .villId(new BigDecimal(mutationNode.path("village_id").asText("0")))
                             .mutationId(jmMutDet.getId())
                             .build();
@@ -328,6 +343,22 @@ public class JmMutationDetailService {
             }
             newOwnersRepository.saveAll(newOwnersArray);
 
+             JsonNode mutCultivatorsObjectsJson = json.path("mutation").path("cultivators_object");
+                System.out.println("mutCultivatorsObjectsJson "+ mutCultivatorsObjectsJson);
+         //   JsonNode mutCultivatorsObjectsList = mapper.readValue(mutCultivatorsObjectsJson, new TypeReference<JsonNode>() {});
+
+            List<MutationCultivators> culArr=new ArrayList<>();
+            for(JsonNode cul:mutCultivatorsObjectsJson){
+                MutationCultivators muCu=new MutationCultivators();
+                muCu.setMutationId(jmMutDet.getId());
+                muCu.setName(cul.path("name").asText());
+                muCu.setShare(cul.path("share").asText());
+
+                culArr.add(muCu);
+            }
+
+                System.out.println("culArr "+culArr);
+            mutationCultivatorsRepository.saveAll(culArr);
            // System.out.println("ownList  " + newOwnersArray);
 
             mutationMap.put("statusCode", "1");

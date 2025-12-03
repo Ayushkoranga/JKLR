@@ -12,9 +12,14 @@ public interface MutationSoilDetailRepository extends JpaRepository<MutationSoil
     List<MutationSoilDetail> findByMutationId(Long mutationId);
 
     @Query(value="""
-            select soil_type_id as "soilId", area_marla as "marla", area_kanal as "kanal", area_sqft_marabba as "marabbaFoot" from mutation_soil_detail where mutation_id=:mutationId
+            select msd.soil_type_id as "soilId", msd.area_marla as "marla", msd.area_kanal as "kanal", msd.area_sqft_marabba as "marabbaFoot" , jkst.soil_name_e as "soilName"
+ from mutation_soil_detail msd
+ inner join jk_soil_typ jkst on msd.soil_type_id=jkst.soil_id
+ where msd.mutation_id=:mutationId
             """,
         nativeQuery = true)
     List<Map<String,Object>> findMutationByMutationId(Long mutationId);
+
+    void deleteByMutationId(Long id);
 
 }

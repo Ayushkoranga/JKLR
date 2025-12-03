@@ -17,4 +17,6 @@ public interface NewOwnersRepository extends JpaRepository<NewOwners,Long>{
         nativeQuery = true)
     List<Map<String, Object>> findNewOwnersByMutationId(Long mutationId);
 
+    void deleteByMutationId(Long id);
+
 }
