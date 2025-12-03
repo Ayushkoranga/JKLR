@@ -47,6 +47,8 @@ const roleRoutes = [
     routes: [
       { path: "", element: <Dashboard /> },
       { path: "users", element: <UsersData /> },
+      { path: "mutation", element: <Mutation /> },
+
     ],
   },
   {
@@ -55,18 +57,25 @@ const roleRoutes = [
     routes: [
       { path: "", element: <Dashboard /> },
       { path: "users", element: <UsersData /> },
+      { path: "mutation", element: <Mutation /> },
+
     ],
   },
   {
     role: ROLES.TEHSILDAR,
     basePath: "tehsildar",
-    routes: [{ path: "", element: <Dashboard /> }],
+    routes: [{ path: "", element: <Dashboard /> },
+      { path: "mutation", element: <Mutation /> },
+
+    ],
 
   },
   {
     role: ROLES.NAIB_TEHSILDAR,
     basePath: "naibTehsildar",
-    routes: [{ path: "", element: <Dashboard /> }],
+    routes: [{ path: "", element: <Dashboard /> },
+      { path: "mutation", element: <Mutation /> },
+    ],
   },
   {
     role: ROLES.PATWARI,

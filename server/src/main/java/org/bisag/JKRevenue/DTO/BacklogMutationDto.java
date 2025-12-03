@@ -39,4 +39,5 @@ public class BacklogMutationDto {
     private String patwariName;
     private String soilType;
     private String status;
+    private String officerRemark;
 }

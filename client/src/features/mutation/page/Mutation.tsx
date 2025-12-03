@@ -112,6 +112,8 @@ const Mutation = () => {
     const roles = auth?.roles ?? [];
     const isPatwari = roles.includes("ROLE_PATWARI");
     const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
+    const isTehsildar = roles.includes("ROLE_TEHSILDAR");
+    const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
 
     const [counts, setCounts] = useState({
         total_count: 0,
@@ -204,28 +206,55 @@ const Mutation = () => {
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
 
+                const districtId = result.districtId?.toString() || "";
+                const tehsilId = result.tehsilId?.toString() || "";
+                const villId = result.villageId?.toString() || "";
+                
                 jamabandiCount();
                 fetchDistricts();
                 // console.log(result)
-                if (result.roles[0].name == "ROLE_PATWARI") {
-                    const districtId = result.districtId?.toString() || "";
-                    const tehsilId = result.tehsilId?.toString() || "";
-                    const villId = result.villageId?.toString() || "";
+                // if (result.roles[0].name !== "ROLE_SUPER_ADMIN" || result.roles[0].name !== "ROLE_DISTRICT_ADMIN" ) {
+                  
 
-                    setSelectedData((prev) => ({
+                //     setSelectedData((prev) => ({
+                //         ...prev,
+                //         village: villId,
+                //     }));
+
+                //     setSelectedDistrict(districtId);
+                //     setSelectedTehsils(tehsilId);
+                //     setSelectedVillages(villId);
+                //     fetchDistricts();
+                //     fetchTehsil(districtId);
+                //     fetchVillages(tehsilId);
+                // } else if (isMasterAdmin) {
+                //     fetchDistricts();
+                // }
+
+                if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
+                    result.roles[0].name.includes(role))) {
+          
+                    setSelectedDistrict(districtId);
+                    setSelectedTehsils(tehsilId);
+                    fetchTehsil(districtId);
+                    fetchVillages(tehsilId);
+                    //  fetchKhewatByVillage(villId)
+                  } else if (result.roles[0].name == "ROLE_PATWARI") {
+          
+          
+                          setSelectedData((prev) => ({
                         ...prev,
                         village: villId,
                     }));
-
                     setSelectedDistrict(districtId);
                     setSelectedTehsils(tehsilId);
                     setSelectedVillages(villId);
-                    fetchDistricts();
+          
                     fetchTehsil(districtId);
                     fetchVillages(tehsilId);
-                } else if (isMasterAdmin) {
-                    fetchDistricts();
-                }
+                   // fetchKhewatByVillage(villId)
+          
+                  }
             }
         } catch (error) {
             console.error("Failed to fetch User:", error);
@@ -405,7 +434,7 @@ const Mutation = () => {
                                                         setSelectedDistrict(option.value.toString());
                                                         if (isMasterAdmin) { fetchTehsil(option.value.toString()) }
                                                     }}
-                                                    isDisabled={isPatwari}
+                                                    isDisabled={isPatwari || isNaibTehsildar || isTehsildar}
                                                     placeholder="Select District"
                                                     className="w-full sm:w-48 text-sm"
                                                     classNamePrefix="react-select"
@@ -433,7 +462,7 @@ const Mutation = () => {
                                                         setSelectedVillages("");
                                                         fetchVillages(option.value.toString());
                                                     }}
-                                                    isDisabled={isPatwari}
+                                                    isDisabled={isPatwari || isNaibTehsildar || isTehsildar}
                                                     placeholder="Select Tehsil"
                                                     className="w-full sm:w-48 text-sm"
                                                     classNamePrefix="react-select"
@@ -446,9 +475,7 @@ const Mutation = () => {
                                                     value={
                                                         selectedVillage
                                                             ? (() => {
-                                                                const vill = villages.find(
-                                                                    (t) => t.villId.toString() === selectedVillage
-                                                                );
+                                                                const vill = villages.find((t) => t.villId.toString() === selectedVillage);
                                                                 return vill
                                                                     ? { value: vill.villId, label: `${vill.villNameE} / ${vill.villNameU}` }
                                                                     : null;

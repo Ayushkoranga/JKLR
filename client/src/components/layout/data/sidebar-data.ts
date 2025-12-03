@@ -90,17 +90,19 @@ export function getSidebarData(): SidebarData {
       icon: IconLayoutDashboard,
     },
 
+    {
+      title: 'Mutation',
+      url: urls.mutation,
+      icon: IconDatabasePlus,
+    },
+
     ...(isMasterAdmin ? [
       {
         title: 'Create Users',
         url: urls.users,
         icon: IconUsers,
       },
-      {
-        title: 'Mutation',
-        url: urls.mutation,
-        icon: IconDatabasePlus,
-      },
+      
       {
         title: 'Tasks',
         url: urls.tasks,
@@ -153,15 +155,15 @@ export function getSidebarData(): SidebarData {
       ]
       : []),
 
-    ...(isPatwari
-      ? [
-        {
-          title: 'Mutation',
-          url: urls.mutation,
-          icon: IconDatabasePlus,
-        },
-      ]
-      : []),
+    // ...(isPatwari
+    //   ? [
+    //     {
+    //       title: 'Mutation',
+    //       url: urls.mutation,
+    //       icon: IconDatabasePlus,
+    //     },
+    //   ]
+    //   : []),
   ]
 
   return {

@@ -33,7 +33,8 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
                 bkmut.area_marla,
                 bkmut.patwari_name,             
                 COALESCE(string_agg(DISTINCT soiltyp.soil_name_e::text, ', '), '') AS soil_type ,    -- ✅ optional: soil names
-                bkmut.status
+                bkmut.status,
+                bkmut.officer_remark
             FROM jm_backlog_mutation bkmut
             LEFT JOIN jk_district jkd ON bkmut.district_id = jkd.dist_id
             LEFT JOIN jk_tehsil jkt ON bkmut.tehsil_id = jkt.teh_id

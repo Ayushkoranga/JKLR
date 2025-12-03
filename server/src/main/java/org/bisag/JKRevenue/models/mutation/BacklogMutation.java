@@ -80,6 +80,9 @@ public class BacklogMutation {
     @Column(name = "remarks",columnDefinition = "text")
     private String remarks;
 
+    @Column(name = "officer_remark",columnDefinition = "text")
+    private String officerRemarks;
+
     @Column(name = "updated_owner_str", nullable = false,columnDefinition = "text")
     private String updatedOwnerStr;
 

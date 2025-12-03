@@ -4,7 +4,6 @@ import { DataTableColumnHeader } from "./data-table-column-header";
 
 import JamabandiActions from "./jamabandiDetail";
 import HighlightedWords from "./hightlited-word";
-import BacklogMutationForm from "../mutation/component/BacklogMutationForm";
 import InsertJamabandi from "../mutation/component/InsertJamabandi";
 
 export type Jamabandi = {
@@ -646,7 +645,8 @@ export type BacklogMutation = {
   areaMarla: number,
   patwariName: string,
   soilType: string,
-  status:string
+  status:string,
+  officerRemark:string
 };
 
 export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
@@ -741,7 +741,7 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
   {
     accessorKey: "remarks",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Remarks" />
+      <DataTableColumnHeader column={column} title="Soil Remark" />
     ),
   },
   // {
@@ -775,7 +775,13 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
     ),
   },
 
- 
+  {
+    accessorKey: "officerRemark",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Officer Remark" />
+    ),
+  },
+
           {
             accessorKey: "status",
             header: "Status",
@@ -812,11 +818,14 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
     id: "actions",
     header: () => <div className="font-medium">Action</div>,
     cell: ({ row }) => (
+      
       <InsertJamabandi
        mutationId={row.original.id}
        districtId={row.original.districtID.toString()}
        tehsilId={row.original.tehsilID.toString()}
        villageId={row.original.villageID.toString()}
+       status={row.original.status}
+       
        
        />
     ),

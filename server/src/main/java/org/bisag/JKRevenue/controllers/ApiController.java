@@ -391,7 +391,7 @@ public class ApiController {
 						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
 			}
 
-			return ResponseEntity.ok(Json.serialize(null));
+			return ResponseEntity.ok(Json.serialize(backlogMutationInsertion));
 		} catch (
 
 		Exception ex) {
@@ -405,16 +405,22 @@ public class ApiController {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-		//	System.out.println("JSON: " + json);
+			//System.out.println("JSON: " + json);
 
 			// Step 1: Insert new record in Backlog Mutation
-			var backlogMutationInsertion = backlogMutationService.editMutation(json, user);
-			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
+			var backlogMutationUpdation = backlogMutationService.editMutation(json, user);
+			if (!"1".equals(backlogMutationUpdation.get("statusCode"))) {
 				return ResponseEntity.badRequest()
-						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
+						.body(Json.serialize("Something went wrong while updating backlog mutation!"));
 			}
 
-			return ResponseEntity.ok(Json.serialize(null));
+			if("MUTATION_APPROVED".equals(json.path("mutation").path("status").asText())){
+
+			//	System.out.println("mut  "+json.path("mutation").path("mutation_id").asLong());
+				insertJamabandi(json.path("mutation").path("mutation_id").asLong(),p);
+			}
+
+			return ResponseEntity.ok(Json.serialize(backlogMutationUpdation));
 		} catch (
 
 		Exception ex) {
@@ -422,13 +428,13 @@ public class ApiController {
 		}
 	}
 
-	 @PostMapping("/insert-jamabandi")
-	 @RateLimited(key = "forms", perUser = true, perIp = true)
-	public ResponseEntity<String> insertJamabandi(@RequestBody String req, Principal p) throws Exception {
+	// @PostMapping("/insert-jamabandi")
+	// @RateLimited(key = "forms", perUser = true, perIp = true)
+	public ResponseEntity<String> insertJamabandi(Long mutationId, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
-			JsonNode json = Json.deserialize(JsonNode.class, req);
-			//System.out.println("JSON: " + json);
+			//JsonNode json = Json.deserialize(JsonNode.class, req);
+		//	System.out.println("JSON: " + mutationId);
 
 			// // Step 1: Insert new record in Backlog Mutation
 			// var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user);
@@ -438,7 +444,7 @@ public class ApiController {
 			// }
 
 			//Step 2: Create new khewat khata record
-	     	BacklogMutation mutData = backlogMutationService.getMutationById(Long.parseLong(json.get("mutationId").toString()));
+	     	BacklogMutation mutData = backlogMutationService.getMutationById(mutationId);
 
 			if(mutData.getMutationNature().equals("TRANSACTIONAL")){
 

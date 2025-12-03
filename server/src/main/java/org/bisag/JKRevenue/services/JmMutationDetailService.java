@@ -206,6 +206,8 @@ public class JmMutationDetailService {
             JsonNode NewSoilArea = mutationNode.path("new_soil_area");
 
             String mutNature =mutationNode.path("mutation_nature").asText();
+            String officerRemark=mutationNode.path("officer_remark").asText();
+
 
             JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findByKhewatId(mutationNode.path("old_khewat_id").asText());
 
@@ -229,6 +231,7 @@ public class JmMutationDetailService {
                     .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
                     // .remarks(mutationNode.path("remarks").asText())
                     .remarks(remark)
+                    .officerRemarks(officerRemark)
                     .updatedOwnerStr(mutationNode.path("updated_owner_str").asText())
                     .updatedKastStr(mutationNode.path("updated_kast_str").asText())
                     // .areaKanal(kanal)
@@ -241,7 +244,7 @@ public class JmMutationDetailService {
                     .districtId(mutationNode.path("district_id").asLong())
                     .tehsilId(mutationNode.path("tehsil_id").asLong())
                     .villageId(mutationNode.path("village_id").asLong())
-                    .status(MutationStatus.MUTATION_SUBMITTED)
+                    .status(MutationStatus.valueOf(mutationNode.path("status").asText()))
                     .mutationNature(mutNature)
                     .updateString(updatingString)
                     .createdById(user.getId())
@@ -436,11 +439,9 @@ public class JmMutationDetailService {
             Long villId = json.get("selectedData").get("village").asLong();
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
-            PageRequest pageable = PageRequest.of(page, size,
-                    Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+            PageRequest pageable = PageRequest.of(page, size,Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
-            Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,
-                    pageable);
+            Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,pageable);
 
             response.put("draw", draw);
             response.put("data", result.getContent());

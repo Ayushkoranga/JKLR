@@ -6,6 +6,8 @@ ORDER BY jkd.dist_name_e, jkt.teh_name_e, jkv.vill_name_e
 
 
 ALTER TABLE jm_soil_detail ALTER COLUMN soil_typ_id TYPE VARCHAR(100)
+ALTER TABLE jm_backlog_mutation DROP CONSTRAINT jm_backlog_mutation_status_check;
+
 
 SELECT 
     column_name,

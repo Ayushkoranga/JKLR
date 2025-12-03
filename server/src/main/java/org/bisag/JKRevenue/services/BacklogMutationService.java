@@ -14,6 +14,7 @@ import java.util.Set;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
+import org.bisag.JKRevenue.models.enums.MutationStatus;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
 import org.bisag.JKRevenue.models.mutation.DeductedSoilArea;
 import org.bisag.JKRevenue.models.mutation.MutationCultivators;
@@ -26,6 +27,7 @@ import org.bisag.JKRevenue.repository.MutationSoilDetailRepository;
 import org.bisag.JKRevenue.repository.NewOwnersRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -107,13 +109,15 @@ public class BacklogMutationService {
     }
 
 
-
+@Transactional
 public Map<String, String> editMutation(JsonNode json, User user) {
     Map<String, String> mutationMap = new HashMap<>();
 
     try {
         Long mutationId = json.path("mutation").path("mutation_id").asLong();
         Optional<BacklogMutation> existingOpt = backlogMutationRepository.findById(mutationId);
+
+        String status=json.path("mutation").path("status").asText();
 
         if (existingOpt.isEmpty()) {
             mutationMap.put("statusCode", "0");
@@ -124,9 +128,23 @@ public Map<String, String> editMutation(JsonNode json, User user) {
         BacklogMutation existing = existingOpt.get();
         JsonNode mutationNode = json.path("mutation");
 
+        String officerRemark=mutationNode.path("officer_remark").asText();
+
+       
+        if(!"MUTATION_SUBMITTED".equals(status)){
+            System.out.println("status  "+status);
+            existing.setOfficerRemarks(officerRemark);
+            existing.setStatus(MutationStatus.valueOf(status));
+            existing.setUpdatedById(user.getId());
+            existing.setUpdatedOn(LocalDateTime.now());
+            mutationMap.put("statusCode", "1");
+            mutationMap.put("message", "Mutation Updated");
+            return mutationMap;
+        }
+
         String mutNature = mutationNode.path("mutation_nature").asText();
         String newOwner = mutationNode.path("new_owners").asText();
-        String remark = "Updated Owners: " + newOwner;
+        String remark = "Seller Owners: " + newOwner;
 
         // Update core fields
         existing.setOwnerSelectedStr(mutationNode.path("owner_selected_str").asText());
@@ -156,6 +174,7 @@ public Map<String, String> editMutation(JsonNode json, User user) {
 
         backlogMutationRepository.save(existing);
 
+        System.out.println("existing.getId()  "+existing.getId());
         // --- Delete existing child records before re-inserting ---
         mutationSoilDetailRepository.deleteByMutationId(existing.getId());
         deductedSoilAreaRepository.deleteByMutationId(existing.getId());
