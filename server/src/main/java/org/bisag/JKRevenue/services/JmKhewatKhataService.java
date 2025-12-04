@@ -20,6 +20,7 @@ import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
+import org.bisag.JKRevenue.repository.BacklogMutationRepository;
 import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
@@ -55,6 +56,9 @@ public class JmKhewatKhataService {
 
     @Autowired
     JamabandiHistoryRepository jamabandiHistoryRepository;
+
+    @Autowired
+    BacklogMutationRepository backlogMutationRepository;
 
     public JmKhewatKhata findByKhKhataId(String khataId) {
         try {
@@ -425,10 +429,17 @@ public class JmKhewatKhataService {
         return khKhataMap;
     }
 
-    public Long getMaxKhata(long asLong) {
+    public Long getMaxKhata(Long villId) {
         try {
-            Long khataDtls = jmKhewatKhataRepository.getMaxKhata(asLong);
-            return khataDtls;
+            Long maxKhata=0L;
+            Long khataDtls = backlogMutationRepository.getMaxKhata(villId);
+            if(khataDtls!=null){
+               maxKhata= khataDtls;
+            }else{
+              maxKhata = jmKhewatKhataRepository.getMaxKhata(villId);
+            }
+           
+            return maxKhata;
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new RuntimeException("Error getting Khata");

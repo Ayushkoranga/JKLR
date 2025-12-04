@@ -13,12 +13,19 @@ import { d, e } from "@/components/utils/crypto";
 import ReactSelect from "react-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import FullScreenLoader from "@/components/loader/FullScreenLoader";
+import type { AuthType } from "@/context/AuthProvider";
+import useAuth from "@/hooks/useAuth";
 
 interface BacklogMutationFormProps {
     districtId: string;
     tehsilId: string;
     villageId: string;
+    // NEW for Edit mode
+    // mode?: "add" | "edit";
+    // initialData?: any;
+    mutationRecord?: any
     onSuccess?: () => void;
+
 }
 
 export default function BacklogInheritanceMutationForm({
@@ -26,7 +33,16 @@ export default function BacklogInheritanceMutationForm({
     tehsilId,
     villageId,
     onSuccess,
+    // mode = "add",
+    // initialData = null,
+    mutationRecord
 }: BacklogMutationFormProps) {
+
+  const { auth } = useAuth() as { auth: AuthType };
+  const roles = auth?.roles ?? [];
+  const isTehsildar = roles.includes("ROLE_TEHSILDAR");
+  const isPatwari = roles.includes("ROLE_PATWARI");
+  const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
 
     type Khewats = {
         khewatno: string;
@@ -56,6 +72,9 @@ export default function BacklogInheritanceMutationForm({
         id: string | number;
         no: string;
     }>({ id: "", no: "" });
+
+    const [mutationStatus, setMutationStatus] = useState("")
+    
 
     // Khewat API
     const fetchKhewatByVillage = async () => {
@@ -91,6 +110,9 @@ export default function BacklogInheritanceMutationForm({
     };
 
     useEffect(() => {
+    //     if(!isPatwari)
+    //   setIsSubmitted(true)
+    
         fetchKhewatByVillage();
         fetchOptions();
     }, []);
@@ -123,6 +145,9 @@ export default function BacklogInheritanceMutationForm({
             const mutation_type = selectedMutType.id?.toString() || "";
             const patwari_name = formData.get("patwari_name")?.toString() || "";
 
+          //  const action = mutationRecord !== "" ? "UPDATE" : "SAVE";
+          //  console.log("Button Action =>", action);
+
             // Build Zod validation object
             const validationData = {
                 khewat_id: selectedKhewat.id?.toString() || "",
@@ -150,8 +175,8 @@ export default function BacklogInheritanceMutationForm({
             }
 
             // All validations passed, prepare data for submission
-            formData.append("owner_selected_str", strTypeSelected=="Owner_str" ? selectedOwners?.label || "":"");
-            formData.append("kast_selected_str", strTypeSelected=="Kast_str" ? selectedCultivators?.label || "":"");
+            formData.append("owner_selected_str", strTypeSelected == "Owner_str" ? selectedOwners?.label || "" : "");
+            formData.append("kast_selected_str", strTypeSelected == "Kast_str" ? selectedCultivators?.label || "" : "");
             formData.append("old_khata_id", selectedCultivators?.value || "");
             formData.append("old_khata_no", selectedKhata?.no || "");
             const newOwnerString = getOwnerString();
@@ -160,31 +185,66 @@ export default function BacklogInheritanceMutationForm({
 
             const data = Object.fromEntries(formData.entries());
             data["old_khewat_id"] = selectedKhewat.id.toString();
+            data["old_khewat_no"] = selectedKhewat.no;
             data["mutation_type"] = selectedMutType.no;
             data["mut_type_id"] = selectedMutType.id.toString();
 
             data["district_id"] = districtId;
             data["tehsil_id"] = tehsilId;
             data["village_id"] = villageId;
-            data["updated_owner_str"] = strTypeSelected=="Owner_str" ? originalOwnerString + "," + newOwnerString:"";
-            data["updated_kast_str"] =strTypeSelected=="Kast_str" ? originalKastString+","+newOwnerString:"";
-            data["new_owner_objects"]=JSON.stringify(owners);
-            data["mutation_nature"]="INHERITANCE";
+            data["updated_owner_str"] = strTypeSelected == "Owner_str" ? originalOwnerString + "," + newOwnerString : "";
+            data["updated_kast_str"] = strTypeSelected == "Kast_str" ? originalKastString + "," + newOwnerString : "";
+            data["new_owner_objects"] = JSON.stringify(owners);
+            data["mutation_nature"] = "INHERITANCE";
+
+            const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
+            const action = submitter?.value; // e.g. MUTATION_APPROVED
+
+            data["status"] = action;
+
+            if (mutationRecord !== "") {
+                data["mutation_id"] = mutationRecord?.id;
+                
+            }
+          //  data["btn_action"] = action;
 
             console.log("data", data)
             //setIsSubmitted(true); // disable form immediately
 
             try {
-                const res = await axiosPrivate.post(
-                    "/api/v1/backlog-mutation-entry",
-                    await e({ mutation: data })
-                );
-                if (res?.status === 200) {
-                    const result = JSON.parse(await d(res.data));
-                    toast.success(result?.message);
-                    setErrors({}); // Clear errors on success
-                    onSuccess?.();
-                }
+                // const res = await axiosPrivate.post(
+                //     "/api/v1/backlog-mutation-entry",
+                //     await e({ mutation: data })
+                // );
+                // if (res?.status === 200) {
+                //     const result = JSON.parse(await d(res.data));
+                //     toast.success(result?.message);
+                //     setErrors({}); // Clear errors on success
+                //     onSuccess?.();
+                // }
+                      setIsSubmitted(true); // disable form immediately
+                      if (action == "MUTATION_SUBMITTED") {
+                        const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+                        if (res?.status === 200) {
+                          const result = JSON.parse(await d(res.data));
+                          toast.success(result?.message || "Mutation saved successfully!");
+                          // optionally call onSuccess
+                          onSuccess?.();
+                        }
+                      } else {
+                
+                        const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
+                        if (res?.status === 200) {
+                          const result = JSON.parse(await d(res.data));
+                          toast.success(result?.message || "Mutation updated successfully!");
+                
+                          // Reload after 2 seconds (2000 milliseconds)
+                          setTimeout(() => {
+                            window.location.reload();
+                          }, 1000);
+                        }
+                
+                      }
             } catch (error: any) {
                 setIsSubmitted(false);
                 if (error.response && error.response.status === 429) {
@@ -213,7 +273,7 @@ export default function BacklogInheritanceMutationForm({
             .trim()
             .optional(),
 
-        parentage: z.string()
+        parentage: z.coerce.string()
             .trim()
             .min(1, "Please enter parentage")
             .regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
@@ -407,7 +467,6 @@ export default function BacklogInheritanceMutationForm({
 
     // validations end here 
 
-
     const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
     const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string } | null>(null);
     const [cultivatorOptions, setCultivatorOptions] = useState<{ label: string; value: string }[]>([]);
@@ -415,58 +474,66 @@ export default function BacklogInheritanceMutationForm({
     const [originalOwnerString, setOriginalOwnerString] = useState("");
     const [originalKastString, setOriginalKastString] = useState("");
 
-
-
-    const handleKhewatChange = async (khewatId: string | number) => {
+    const handleKhewatChange = async (khewatId: string | number, preselectOwner?: string | null) => {
         try {
-            const param = {
-                villageId: villageId,
-                khewatId: khewatId,
-            };
+            const param = { villageId, khewatId };
             const response = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
-                setOriginalOwnerString(result[0].owner_str)
-                const parsedOptions = result[0].owner_str
+                const ownerStr = result[0]?.owner_str ?? "";
+                setOriginalOwnerString(ownerStr);
+
+                const parsedOptions = ownerStr
                     .split(",")
                     .map((item: any) => item.trim())
                     .filter((item: any) => item !== "")
                     .map((item: any) => ({ label: item, value: item }));
+
                 setOwnerOptions(parsedOptions);
-                setSelectedOwners(null);
+
+                if (preselectOwner) {
+                    const found = parsedOptions.find((o: { label: string; }) => o.label === preselectOwner);
+                    setSelectedOwners(found ?? { label: preselectOwner, value: preselectOwner });
+                } else {
+                    setSelectedOwners(null);
+                }
             }
         } catch (error) {
-            console.error("Failed to fetch Tehsil:", error);
+            console.error("Failed to fetch khewat data:", error);
         }
     };
 
-    const handleKhataChange = async (khataId: string | number) => {
+    const handleKhataChange = async (khataId: string | number, preselectCultivator?: string | null) => {
         try {
-            const param = {
-                villageId: villageId,
-                khataId: khataId,
-            };
+            const param = { villageId, khataId };
             const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
             if (response2?.status === 200) {
                 const result2 = JSON.parse(await d(response2.data));
-                setOriginalKastString(result2[0].kast_str)
+                const kastStr = result2[0]?.kast_str ?? "";
+                setOriginalKastString(kastStr);
+
                 const parsedOptions = result2.flatMap((item: any) => {
                     return item.kast_str
                         .split(",")
                         .map((name: any) => name.trim())
                         .filter((name: any) => name !== "")
-                        .map((name: any) => ({
-                            label: name,
-                            value: item.kh_khata_id,
-                        }));
+                        .map((name: any) => ({ label: name, value: item.kh_khata_id }));
                 });
+
                 setCultivatorOptions(parsedOptions);
-                setSelectedCultivators(null);
+
+                if (preselectCultivator) {
+                    const found = parsedOptions.find((o: { label: string; }) => o.label === preselectCultivator);
+                    setSelectedCultivators(found ?? { label: preselectCultivator, value: preselectCultivator });
+                } else {
+                    setSelectedCultivators(null);
+                }
             }
         } catch (error) {
-            console.error("Failed to fetch Tehsil:", error);
+            console.error("Failed to fetch khata data:", error);
         }
     };
+
 
     const [owners, setOwners] = useState([
         { name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" },
@@ -505,13 +572,6 @@ export default function BacklogInheritanceMutationForm({
         });
         validateOwnersArray(next);
     };
-
-
-    // const handleChange = (index:any, field:any, value:any) => {
-    //     const updatedOwners = [...owners];
-    //     updatedOwners[index][field] = value;
-    //     setOwners(updatedOwners);
-    // };
 
     const handleChange = (index: number, field: string, value: any) => {
         setOwners((prev) => {
@@ -570,6 +630,127 @@ export default function BacklogInheritanceMutationForm({
             console.error("Failed to fetch Tehsil:", error);
         }
     };
+
+    //edit starts here 
+
+    const [mutationNo, setMutationNo] = useState<string>("");
+    const [mutationDate, setMutationDate] = useState<string>("");
+    const [patwariName, setPatwariName] = useState<string>("");
+
+    // Convert "dd-MM-yyyy HH:mm:ss" → "yyyy-MM-dd"
+    const formatDate = (value: string | null | undefined): string => {
+        if (!value) return "";
+        const [datePart] = value.split(" ");
+        if (!datePart) return "";
+        const [day, month, year] = datePart.split("-");
+        if (!day || !month || !year) return "";
+        return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+    };
+
+    const fetchOwnerData = async (mutationId: any) => {
+        try {
+            const param = { mutationId: mutationId };
+            const response = await axiosPrivate.post(
+                "/api/v1/get-backlog-mutation-by-mutation-id",
+                await e(param)
+            );
+
+            if (response?.status === 200) {
+                const result = JSON.parse(await d(response.data));
+                setOwners(result.newOwner)
+            }
+        } catch (error) {
+            console.error("Failed to fetch mutation data:", error);
+        }
+    };
+
+    useEffect(() => {
+        // console.log("mutId  ",mutationRecord)
+        if (mutationRecord === "") return;
+
+        setMutationNo(mutationRecord?.mutationNo ?? mutationRecord?.mutation_number ?? "");
+
+        fetchOwnerData(mutationRecord?.id);
+
+        setMutationDate(
+            formatDate(mutationRecord?.mutationDate ?? mutationRecord?.mutation_date ?? "")
+        );
+        setPatwariName(mutationRecord?.patwariName ?? mutationRecord?.patwari_name ?? "");
+        setMutationStatus(mutationRecord?.status)
+
+
+        if (mutType.length > 0) {
+            const label =
+                mutationRecord?.mutationType ??
+                (mutationRecord as any).mutation_type ??
+                "";
+
+            if (label) {
+                const match = mutType.find(mt => mt.mut_type_e === label);
+                if (match) {
+                    setSelectedMutType({
+                        id: match.mut_id,
+                        no: match.mut_type_e,
+                    });
+                }
+            }
+        }
+
+        const isKast = mutationRecord.updateString === "Kast_str";
+        setStrTypeSelected(isKast ? "Kast_str" : "Owner_str");
+
+        //   console.log(mutationRecord)
+        //alert(mutationRecord.oldKhewatId+" - "+mutationRecord.oldKhewatNo+" - "+mutationRecord.ownerSelectedStr)
+
+        if (mutationRecord.oldKhewatId && mutationRecord.oldKhewatNo) {
+            setSelectedKhewat({
+                id: mutationRecord.oldKhewatId,
+                no: mutationRecord.oldKhewatNo,
+            });
+
+            handleKhewatChange(
+                mutationRecord.oldKhewatId.toString(),
+                mutationRecord.ownerSelectedStr ?? null
+            );
+            fetchKhataByKhewat(mutationRecord.oldKhewatId.toString());
+        }
+
+        if (isKast && mutationRecord.oldKhataId && mutationRecord.oldKhataNo) {
+            setSelectedKhata({
+                id: mutationRecord.oldKhataId,
+                no: mutationRecord.oldKhataNo,
+            });
+
+            handleKhataChange(
+                mutationRecord.oldKhataId.toString(),
+                mutationRecord.kastSelectedStr ?? null
+            );
+        }
+    }, [mutationRecord, mutType]);
+
+    const [initialPrefillDone, setInitialPrefillDone] = useState(false);
+
+    useEffect(() => {
+        if (!mutationRecord || initialPrefillDone) return;
+
+        if (strTypeSelected === "Owner_str" && ownerOptions.length > 0) {
+            setSelectedOwners({
+                label: mutationRecord.ownerSelectedStr,
+                value: mutationRecord.ownerSelectedStr,
+            });
+            setInitialPrefillDone(true);
+        }
+
+        if (strTypeSelected === "Kast_str" && cultivatorOptions.length > 0) {
+            setSelectedCultivators({
+                label: mutationRecord.kastSelectedStr,
+                value: mutationRecord.kastSelectedStr,
+            });
+            setInitialPrefillDone(true);
+        }
+
+    }, [ownerOptions, cultivatorOptions, strTypeSelected, mutationRecord]);
+
 
     // const removeOwner = (index: any) => {
     //     if (owners.length === 1) return alert("At least one owner is required!");
@@ -689,8 +870,11 @@ export default function BacklogInheritanceMutationForm({
                                         }
                                         onChange={(option) => {
                                             if (!option) return;
-                                            handleKhataChange(option.value);
+
                                             setSelectedKhata({ id: option.value, no: option.label });
+                                            setSelectedCultivators(null);
+                                            setOriginalKastString("");
+                                            handleKhataChange(option.value);
                                             setSelectedData((prev) => ({
                                                 ...prev,
                                                 khata: option.value.toString(),
@@ -765,7 +949,9 @@ export default function BacklogInheritanceMutationForm({
                                     id="txtmutationnumber"
                                     name="mutation_number"
                                     className={`mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500`}
+                                    value={mutationNo}
                                     onChange={(e) => {
+                                        setMutationNo(e.target.value);
                                         validateFieldLive("mutation_number", e.target.value);
                                     }}
                                 />
@@ -782,7 +968,9 @@ export default function BacklogInheritanceMutationForm({
                                     name="mutation_date"
                                     max={new Date().toISOString().slice(0, 10)}
                                     className={`mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500`}
+                                    value={mutationDate}
                                     onChange={(e) => {
+                                        setMutationDate(e.target.value);
                                         validateFieldLive("mutation_date", e.target.value);
                                     }}
                                 />
@@ -918,8 +1106,9 @@ export default function BacklogInheritanceMutationForm({
                     </section>
                     <div>
                         <Label>Patwari Name</Label>
-                        <Input name="patwari_name" placeholder="Enter Patwari Name"
+                        <Input name="patwari_name" placeholder="Enter Patwari Name" value={patwariName}
                             onChange={(e) => {
+                                setPatwariName(e.target.value);
                                 validateFieldLive("patwari_name", e.target.value);
                             }}
                         />
@@ -934,12 +1123,77 @@ export default function BacklogInheritanceMutationForm({
                     <Textarea name="remarks" className="mt-1 w-full" />
                 </div> */}
 
-                    <div className="col-span-1 md:col-span-2 flex justify-center">
+                    {/* <div className="col-span-1 md:col-span-2 flex justify-center">
                         <Button type="submit" className="w-full sm:w-auto">
-                            Save Mutation
+                            {mutationRecord !== "" ? "Update Mutation" : "Save Mutation"}
                         </Button>
-                    </div>
+                    </div> */}
                 </fieldset>
+
+                  {/* Remark */}
+                          <div className="col-span-2">
+                            <label >Remark</label>
+                            <Textarea
+                              name="officer_remark"
+                              placeholder="Enter Remark"
+                              required
+                            />
+                          </div>
+                
+                           {/* Action Buttons */}
+                          <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
+                            {isTehsildar && mutationStatus == "MUTATION_VERIFIED" &&
+                              <div>
+                                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_APPROVED"}>
+                                  Approve
+                                </Button>
+                                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_REJECTED"}>
+                                  Reject
+                                </Button>
+                              </div>
+                            }
+                            {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_EDITED") &&
+                              <div>
+                                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
+                                  Verify
+                                </Button>
+                                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_CLARIFICATION_REQUIRED"}>
+                                  Seek Clarification
+                                </Button>
+                              </div>
+                            }
+                
+                            {isPatwari && (
+                              <>
+                                {(mutationStatus === "") && (
+                
+                                  <div>
+                
+                                    <Button
+                                      className="mx-2"
+                                      type="submit"
+                                      value={"MUTATION_SUBMITTED"}
+                                      name="but_val"
+                                    >
+                                      Submit
+                                    </Button>
+                                  </div>
+                                )}
+                
+                                {mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" && (
+                                  <div>
+                                    <Button
+                                      type="submit"
+                                      value={"MUTATION_EDITED"}
+                                      name="but_val"
+                                    >
+                                      Resubmit
+                                    </Button>
+                                  </div>
+                                )}
+                              </>
+                            )}
+                          </div>
             </form>
         </>
     );

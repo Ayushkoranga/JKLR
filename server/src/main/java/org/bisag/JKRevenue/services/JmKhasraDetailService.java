@@ -27,6 +27,7 @@ import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
 import org.bisag.JKRevenue.models.mutation.MutationSoilDetail;
+import org.bisag.JKRevenue.repository.BacklogMutationRepository;
 import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
 import org.bisag.JKRevenue.repository.JkMutationRepository;
 import org.bisag.JKRevenue.repository.JkSoilTypRepository;
@@ -104,6 +105,9 @@ public class JmKhasraDetailService {
 
      @Autowired
     MutationSoilDetailRepository mutationSoilDetailRepository;
+
+    @Autowired
+    BacklogMutationRepository backlogMutationRepository;
 
     // public Map<String, Object> getJamabandi(JsonNode json, User user) {
     // Map<String, Object> response = new HashMap<>();
@@ -806,8 +810,17 @@ public class JmKhasraDetailService {
 
     public Long getMaxKhasra(Long villId) {
         try {
-            Long khasraDtls = jmKhasraDetailRepository.getMaxKhasra(villId);
-            return khasraDtls;
+           
+            Long maxKhasra=0L;
+            Long mutDet= backlogMutationRepository.getMaxKhasra(villId);
+            System.out.println("mutDet "+mutDet);
+            if(mutDet!=null){
+             maxKhasra=mutDet;
+            }else{
+               maxKhasra=jmKhasraDetailRepository.getMaxKhasra(villId);
+            }
+
+            return maxKhasra;
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new RuntimeException("Error getting Khasra");

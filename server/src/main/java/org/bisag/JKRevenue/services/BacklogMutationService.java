@@ -131,8 +131,8 @@ public Map<String, String> editMutation(JsonNode json, User user) {
         String officerRemark=mutationNode.path("officer_remark").asText();
 
        
-        if(!"MUTATION_SUBMITTED".equals(status)){
-            System.out.println("status  "+status);
+        if(!"MUTATION_SUBMITTED".equals(status) && !"MUTATION_EDITED".equals(status)){
+        //    System.out.println("status  "+status);
             existing.setOfficerRemarks(officerRemark);
             existing.setStatus(MutationStatus.valueOf(status));
             existing.setUpdatedById(user.getId());
@@ -162,6 +162,8 @@ public Map<String, String> editMutation(JsonNode json, User user) {
         existing.setMutationTypeId(mutationNode.path("mut_type_id").asText());
         existing.setMutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()));
         existing.setRemarks(remark);
+        existing.setOfficerRemarks(officerRemark);
+        existing.setStatus(MutationStatus.valueOf(status));
         existing.setUpdatedOwnerStr(mutationNode.path("updated_owner_str").asText());
         existing.setUpdatedKastStr(mutationNode.path("updated_kast_str").asText());
         existing.setNewOwners(newOwner);
@@ -174,7 +176,7 @@ public Map<String, String> editMutation(JsonNode json, User user) {
 
         backlogMutationRepository.save(existing);
 
-        System.out.println("existing.getId()  "+existing.getId());
+       // System.out.println("existing.getId()  "+existing.getId());
         // --- Delete existing child records before re-inserting ---
         mutationSoilDetailRepository.deleteByMutationId(existing.getId());
         deductedSoilAreaRepository.deleteByMutationId(existing.getId());

@@ -1,5 +1,5 @@
 import { Main } from "@/components/layout/main";
-import { Sun, CloudSun, Moon, RefreshCw, ChartArea, BookText, DollarSign } from "lucide-react";
+import { Sun, CloudSun, Moon, RefreshCw, ChartArea, BookText, DollarSign, FileText, Check, X, Info, User2, PenBox, Send, BookAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import useAuth from "@/hooks/useAuth";
@@ -61,7 +61,7 @@ async function getBackLogMutationEntry({
 
     const res = await axiosPrivate.post(`/api/v1/get-backlog-mutation`, await e(params));
     const parsed = JSON.parse(await d(res.data));
-    // console.log('DATA: ', parsed);
+     console.log('DATA: ', parsed);
     return {
         data: parsed.data,
         total: parsed.recordsTotal,
@@ -114,13 +114,17 @@ const Mutation = () => {
     const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
     const isTehsildar = roles.includes("ROLE_TEHSILDAR");
     const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
-
+ 
     const [counts, setCounts] = useState({
-        total_count: 0,
-        approved_count: 0,
-        rejected_count: 0,
-        updated_count: 0,
-    });
+    total_count: 0,
+    approved_count: 0,
+    rejected_count: 0,
+    submitted_count: 0,
+    verified_count: 0,
+    edited_count: 0,
+    resubmitted_count: 0,
+    clarificationrequired_count: 0
+     });
 
     const getGreetingWithName = (name?: string) => {
         const hour = new Date().getHours();
@@ -209,12 +213,12 @@ const Mutation = () => {
                 const districtId = result.districtId?.toString() || "";
                 const tehsilId = result.tehsilId?.toString() || "";
                 const villId = result.villageId?.toString() || "";
-                
+
                 jamabandiCount();
                 fetchDistricts();
                 // console.log(result)
                 // if (result.roles[0].name !== "ROLE_SUPER_ADMIN" || result.roles[0].name !== "ROLE_DISTRICT_ADMIN" ) {
-                  
+
 
                 //     setSelectedData((prev) => ({
                 //         ...prev,
@@ -233,28 +237,28 @@ const Mutation = () => {
 
                 if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
                     result.roles[0].name.includes(role))) {
-          
+
                     setSelectedDistrict(districtId);
                     setSelectedTehsils(tehsilId);
                     fetchTehsil(districtId);
                     fetchVillages(tehsilId);
                     //  fetchKhewatByVillage(villId)
-                  } else if (result.roles[0].name == "ROLE_PATWARI") {
-          
-          
-                          setSelectedData((prev) => ({
+                } else if (result.roles[0].name == "ROLE_PATWARI") {
+
+
+                    setSelectedData((prev) => ({
                         ...prev,
                         village: villId,
                     }));
                     setSelectedDistrict(districtId);
                     setSelectedTehsils(tehsilId);
                     setSelectedVillages(villId);
-          
+
                     fetchTehsil(districtId);
                     fetchVillages(tehsilId);
-                   // fetchKhewatByVillage(villId)
-          
-                  }
+                    // fetchKhewatByVillage(villId)
+
+                }
             }
         } catch (error) {
             console.error("Failed to fetch User:", error);
@@ -303,7 +307,7 @@ const Mutation = () => {
     // For server-side
     useEffect(() => {
         fetchLoggedInUser();
-        
+
         if (selectedVillage) {
             fetchMutationData();
         }
@@ -329,15 +333,15 @@ const Mutation = () => {
 
                     <TabsContent value="overview" className="space-y-4">
 
+                        {/* Counts Div */}
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
                             <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                        Total Mutations
+                                        Total
                                     </CardTitle>
                                     <div className="bg-pink-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 p-2 rounded-full">
-                                        <DollarSign />
+                                        <FileText />
                                     </div>
                                 </CardHeader>
                                 <CardContent>
@@ -347,13 +351,13 @@ const Mutation = () => {
                                 </CardContent>
                             </Card>
 
-                            {/* <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                    Mutation Types
+                                        Approved
                                     </CardTitle>
-                                    <div className="bg-sky-100 dark:bg-gray-800 text-sky-600 dark:text-sky-400 p-2 rounded-full">
-                                    <BookText />
+                                    <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
+                                        <Check />
                                     </div>
                                 </CardHeader>
                                 <CardContent>
@@ -363,29 +367,14 @@ const Mutation = () => {
                                 </CardContent>
                             </Card>
 
+
                             <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                    Total Area (Kanal/Marla)
+                                        Rejected
                                     </CardTitle>
-                                    <div className="bg-violet-100 dark:bg-gray-800 text-violet-600 dark:text-violet-400 p-2 rounded-full">
-                                    <ChartArea />
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        {counts?.updated_count}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            
-                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                    Most Recent Mutation
-                                    </CardTitle>
-                                    <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
-                                    <RefreshCw />
+                                    <div className="bg-red-100 dark:bg-gray-800 text-red-600 dark:text-red-400 p-2 rounded-full">
+                                        <X />
                                     </div>
                                 </CardHeader>
                                 <CardContent>
@@ -393,8 +382,87 @@ const Mutation = () => {
                                         {counts?.rejected_count}
                                     </div>
                                 </CardContent>
-                            </Card> */}
+                            </Card>
 
+                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                        Pending
+                                    </CardTitle>
+                                    <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
+                                        <Info />
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                        {counts?.submitted_count}
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                        Verified
+                                    </CardTitle>
+                                    <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
+                                        <User2 />
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                        {counts?.verified_count}
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                        Edited/Submitted
+                                    </CardTitle>
+                                    <div className="bg-blue-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400 p-2 rounded-full">
+                                        <PenBox />
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                        {counts?.edited_count}
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                        Re-Submitted
+                                    </CardTitle>
+                                    <div className="bg-sky-100 dark:bg-gray-800 text-sky-600 dark:text-sky-400 p-2 rounded-full">
+                                        <Send />
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                        {counts?.resubmitted_count}
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                        Sent For Clarification
+                                    </CardTitle>
+                                    <div className="bg-violet-100 dark:bg-gray-800 text-violet-600 dark:text-violet-400 p-2 rounded-full">
+                                        <BookAlert />
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                        {counts?.clarificationrequired_count}
+                                    </div>
+                                </CardContent>
+                            </Card>
                         </div>
 
 
@@ -432,7 +500,8 @@ const Mutation = () => {
                                                     onChange={(option) => {
                                                         if (!option) return;
                                                         setSelectedDistrict(option.value.toString());
-                                                        if (isMasterAdmin) { fetchTehsil(option.value.toString()) }
+                                                        // if (isMasterAdmin) { fetchTehsil(option.value.toString()) }
+                                                        fetchTehsil(option.value.toString())
                                                     }}
                                                     isDisabled={isPatwari || isNaibTehsildar || isTehsildar}
                                                     placeholder="Select District"
@@ -517,6 +586,7 @@ const Mutation = () => {
                                                                 districtId={selectedDistrict}
                                                                 tehsilId={selectedTehsils}
                                                                 villageId={selectedVillage}
+                                                                mutationRecord={""}
                                                                 onSuccess={() => {
                                                                     setTimeout(() => {
                                                                         setOpenInheritanceDialog(false);

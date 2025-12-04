@@ -34,10 +34,24 @@ public class BacklogMutationDto {
     private Date mutationDate;
     private String remarks;
     private String ownerName;
-    private BigDecimal areaKanal;
-    private BigDecimal areaMarla;
     private String patwariName;
     private String soilType;
+    private String areaKanal;
+    private String areaMarla;
+    private String areaSqftMarabba;
     private String status;
     private String officerRemark;
+    private String mutationNature;
+
+    private String updateString;
+    private String kastSelectedStr;
+    private String ownerSelectedStr;
+    private String oldKhewatId;
+    private String newKhewatNo;
+    private String newKhewatId;
+    private String oldKhataId;
+    private String newKhataId;
+    private String oldKhasraId;
+    private String newKhasraId;
+
 }

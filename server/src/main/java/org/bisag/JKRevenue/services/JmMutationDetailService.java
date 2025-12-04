@@ -209,10 +209,11 @@ public class JmMutationDetailService {
             String officerRemark=mutationNode.path("officer_remark").asText();
 
 
-            JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findByKhewatId(mutationNode.path("old_khewat_id").asText());
+       //     JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findByKhewatId(mutationNode.path("old_khewat_id").asText());
 
             BacklogMutation backlogMutation = BacklogMutation.builder()
-                    .oldKhewatNo(mutNature=="TRANSACTIONAL" ? mutationNode.path("old_khewat_no").asText():jmKhDt.getKhewatNo())
+                  //  .oldKhewatNo(mutNature=="TRANSACTIONAL" ? mutationNode.path("old_khewat_no").asText():jmKhDt.getKhewatNo())
+                    .oldKhewatNo(mutationNode.path("old_khewat_no").asText())
                     .ownerSelectedStr(mutationNode.path("owner_selected_str").asText())
                     .kastSelectedStr(mutationNode.path("kast_selected_str").asText())
                     .oldKhewatId(mutationNode.path("old_khewat_id").asText())
@@ -347,7 +348,7 @@ public class JmMutationDetailService {
             newOwnersRepository.saveAll(newOwnersArray);
 
              JsonNode mutCultivatorsObjectsJson = json.path("mutation").path("cultivators_object");
-                System.out.println("mutCultivatorsObjectsJson "+ mutCultivatorsObjectsJson);
+              //  System.out.println("mutCultivatorsObjectsJson "+ mutCultivatorsObjectsJson);
          //   JsonNode mutCultivatorsObjectsList = mapper.readValue(mutCultivatorsObjectsJson, new TypeReference<JsonNode>() {});
 
             List<MutationCultivators> culArr=new ArrayList<>();
@@ -360,7 +361,7 @@ public class JmMutationDetailService {
                 culArr.add(muCu);
             }
 
-                System.out.println("culArr "+culArr);
+             //   System.out.println("culArr "+culArr);
             mutationCultivatorsRepository.saveAll(culArr);
            // System.out.println("ownList  " + newOwnersArray);
 
@@ -443,6 +444,7 @@ public class JmMutationDetailService {
 
             Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,pageable);
 
+         //   System.out.println("result  "+result.getContent());
             response.put("draw", draw);
             response.put("data", result.getContent());
             response.put("recordsTotal", result.getTotalElements());

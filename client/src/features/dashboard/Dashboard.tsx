@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Main } from "@/components/layout/main";
-import { Sun, CloudSun, Moon, DollarSign, Check, X, Info, User2, PenBox, Send, BookAlert } from "lucide-react";
+import { Sun, CloudSun, Moon, DollarSign, Check, X, Info, User2, PenBox, Send, BookAlert, FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageDropdownButton } from "@/components/LanguageDropdownButton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -641,7 +641,7 @@ const Dashboard = () => {
                     Total
                   </CardTitle>
                   <div className="bg-pink-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 p-2 rounded-full">
-                    <DollarSign />
+                    <FileText  />
                   </div>
                 </CardHeader>
                 <CardContent>

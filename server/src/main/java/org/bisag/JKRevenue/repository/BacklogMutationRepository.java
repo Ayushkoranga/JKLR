@@ -11,9 +11,31 @@ public interface BacklogMutationRepository extends JpaRepository<BacklogMutation
 
       @Query(value = """
                         SELECT
-                        COUNT(*) AS total_count
+                        COUNT(*) AS total_count,
+                        COUNT(CASE WHEN status = 'MUTATION_VERIFIED' THEN 1 END) AS Verified_count,
+                        COUNT(CASE WHEN status = 'MUTATION_APPROVED' THEN 1 END) AS Approved_count,
+                        COUNT(CASE WHEN status = 'MUTATION_REJECTED' THEN 1 END) AS Rejected_count,
+                        COUNT(CASE WHEN status IN ('MUTATION_EDITED','JAMABANDI_UNDER_VERIFICATION') THEN 1 END) AS Edited_count,
+                        COUNT(CASE WHEN status = 'MUTATION_SUBMITTED' THEN 1 END) AS Submitted_count,
+                        COUNT(CASE WHEN status = 'MUTATION_RESUBMITTED' THEN 1 END) AS Resubmitted_count,
+                        COUNT(CASE WHEN status = 'MUTATION_CLARIFICATION_REQUIRED' THEN 1 END) AS Clarificationrequired_count
+
                         FROM jm_backlog_mutation where (:villages is null or village_id in (:villages))
                     """, nativeQuery = true)
     Map<String, Object> getMutationCount(List<Long> villages);
+
+       @Query(value = """
+                        SELECT MAX(NULLIF(split_part(new_khasra_no, '/', 1), '')::numeric) AS max_khasra
+                        FROM jm_backlog_mutation
+                        WHERE village_id =:villId and  new_khasra_no!='NA';
+                                        """, nativeQuery = true)
+        Long getMaxKhasra(Long villId);
+
+       @Query(value = """
+            SELECT MAX(NULLIF(split_part(new_khata_no, '/', 1), '')::numeric) AS max_khata
+            FROM jm_backlog_mutation 
+            WHERE village_id =:villageId and  new_khata_no!='NA'
+                          """, nativeQuery = true)
+    Long getMaxKhata(long villageId);
 
 }

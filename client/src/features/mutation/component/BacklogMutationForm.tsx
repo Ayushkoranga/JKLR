@@ -33,10 +33,10 @@ export default function BacklogMutationForm({
 }: BacklogMutationFormProps) {
 
   const { auth } = useAuth() as { auth: AuthType };
-    const roles = auth?.roles ?? [];
-    const isTehsildar = roles.includes("ROLE_TEHSILDAR");
-    const isPatwari = roles.includes("ROLE_PATWARI");
-    const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
+  const roles = auth?.roles ?? [];
+  const isTehsildar = roles.includes("ROLE_TEHSILDAR");
+  const isPatwari = roles.includes("ROLE_PATWARI");
+  const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
   // Types
   type Khewats = { khewatno: string; khewatid: string };
   type Khatas = { khatano: string; khataid: string };
@@ -256,7 +256,7 @@ export default function BacklogMutationForm({
           no: result?.mutData.oldKhataNo
         }
 
-      await handleKhataChange(result?.mutData.oldKhataId)
+        await handleKhataChange(result?.mutData.oldKhataId)
 
         // fetchKhasraByKhata(result?.mutData.oldKhataId,result?.mutData.oldKhataNo);
 
@@ -331,25 +331,25 @@ export default function BacklogMutationForm({
 
           setReplaceAreaByOwner(prev => {
             const exists = prev.some(item => item.old === parsed.name);
-    
+
             const updatedItem = {
               old: parsed.name,
               new: replaceAreaInOwnerString(parsed.name, parseFloat(kanalDiff), parseFloat(marlaDiff), parseFloat(footDiff))
             };
-    
+
             return exists
               ? prev.map(item => (item.old === parsed.name ? updatedItem : item))
               : [...prev, updatedItem];
           });
         });
-        
+
 
         setSelectedOwners(selOwnerarr);
         setCalcSoilTypesByOwner(grouped);
         setSoilCalcValuesByOwner(dedSoils);
 
         setNewConsolidateSoilArea(consolidateSoilWise(dedSoils));
-       // getUpdatedCultivatorString(originalKastString);
+        // getUpdatedCultivatorString(originalKastString);
 
         // console.log("grouped  ",editOwners)
         setCalcSoilTypesByOwner(grouped);
@@ -401,6 +401,9 @@ export default function BacklogMutationForm({
   };
 
   useEffect(() => {
+
+    if(!isPatwari)
+      setIsSubmitted(true)
 
     if (!!mutationId) {
       mutationData();
@@ -786,6 +789,8 @@ export default function BacklogMutationForm({
   }
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isButtonClicked , setIsButtonClicked] = useState(false);
+
 
   // ---------- Submit (includes soil_wise_deductions) ----------
   const handleMutationEntrySubmit = async (ee: React.FormEvent<HTMLFormElement>) => {
@@ -794,8 +799,8 @@ export default function BacklogMutationForm({
       const formData = new FormData(ee.currentTarget);
       const data: any = Object.fromEntries(formData.entries());
 
-      
-// Attach dropdown + computed fields manually
+
+      // Attach dropdown + computed fields manually
       data["district_id"] = districtId;
       data["tehsil_id"] = tehsilId;
       data["village_id"] = villageId;
@@ -819,11 +824,11 @@ export default function BacklogMutationForm({
       data["new_owners"] = getOwnerString();
       data["mutation_nature"] = "TRANSACTIONAL";
 
-    //  const originalOwnerStr = originalOwnerString;
+      //  const originalOwnerStr = originalOwnerString;
       //   const oldOwnerStr = editOwners.map((e) => e.name);
-     // const replacedOwnerStr = replaceAreaByOwner;
+      // const replacedOwnerStr = replaceAreaByOwner;
 
-      console.log("replaceAreaByOwner ",replaceAreaByOwner)
+      console.log("replaceAreaByOwner ", replaceAreaByOwner)
       //  console.log("orig :", originalOwnerStr, "  old  ", oldOwnerStr, "  new  ", replacedOwnerStr)
       //  console.log("replacedOwnerStr  ", replacedOwnerStr)
       data["updated_owner_str"] = replaceOwnerSubstring(originalOwnerString, replaceAreaByOwner);
@@ -858,37 +863,38 @@ export default function BacklogMutationForm({
 
       const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
       const action = submitter?.value; // e.g. MUTATION_APPROVED
-     
-      data["status"]=action;
+
+      data["status"] = action;
 
 
-       console.log("action  ",action)
+    //  console.log("action  ", action)
 
-         setIsSubmitted(true); // disable form immediately
-       if(action=="MUTATION_SUBMITTED"){
-      const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-      if (res?.status === 200) {
-        const result = JSON.parse(await d(res.data));
-        toast.success(result?.message || "Mutation saved successfully!");
-        // optionally call onSuccess
-        onSuccess?.();
+      setIsSubmitted(true); // disable form immediately
+      setIsButtonClicked(true); //disable button 
+      if (action == "MUTATION_SUBMITTED") {
+        const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+        if (res?.status === 200) {
+          const result = JSON.parse(await d(res.data));
+          toast.success(result?.message || "Mutation saved successfully!");
+          // optionally call onSuccess
+          onSuccess?.();
+        }
+      } else {
+
+        const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
+        if (res?.status === 200) {
+          const result = JSON.parse(await d(res.data));
+          toast.success(result?.message || "Mutation updated successfully!");
+
+          // Reload after 2 seconds (2000 milliseconds)
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        }
+
       }
-       }else{
 
-      const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
-      if (res?.status === 200) {
-        const result = JSON.parse(await d(res.data));
-        toast.success(result?.message || "Mutation updated successfully!");
-      
-        // Reload after 2 seconds (2000 milliseconds)
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
-      }
-      
-       }
 
-     
     } catch (error: any) {
       setIsSubmitted(false);
       console.error("Mutation Save Failed:", error);
@@ -1679,10 +1685,6 @@ export default function BacklogMutationForm({
             </div>
           ))}
 
-
-         
-
-
           {/* Patwari */}
           <div className="space-y-1">
             <Label>Patwari Name</Label>
@@ -1696,81 +1698,76 @@ export default function BacklogMutationForm({
             />
           </div>
 
-            {/* Remark */}
-            <div className="col-span-2">
-                                    <label >Remark</label>
-                                    <Textarea
-                                        name="officer_remark"
-                                        placeholder="Enter Remark"
-                                        required
-                                    />
-                                </div>
-
-
-          {/* Submit Button */}
-          {/* <div className="md:col-span-2 flex justify-center">
-            <Button type="submit" className="px-6 py-2 text-lg">
-              {mutationId ? "Update Mutation" : "Save Mutation"}
-            </Button>
-          </div> */}
-
-  {/* Action Buttons */}
-  <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
-                                    {isTehsildar && mutationStatus=="MUTATION_VERIFIED" &&
-                                        <div>
-                                            <Button type="submit" variant="outline" name="but_val" value={"MUTATION_APPROVED"}>
-                                                Approve
-                                            </Button>
-                                            <Button type="submit" variant="outline" name="but_val" value={"MUTATION_REJECTED"}>
-                                                Reject
-                                            </Button>
-                                        </div>
-                                    }
-                                    {isNaibTehsildar &&  (mutationStatus=="MUTATION_SUBMITTED" || mutationStatus=="MUTATION_EDITED") &&
-                                        <div>
-                                            <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
-                                                Verify
-                                            </Button>
-                                            <Button type="submit" variant="outline" name="but_val" value={"MUTATION_CLARIFICATION_REQUIRED"}>
-                                                Seek Clarification
-                                            </Button>
-                                        </div>
-                                    }
-
-                                    {isPatwari && (
-                                        <>
-                                            {(mutationStatus === "") && (
-
-                                                <div>
-                                                  
-                                                    <Button
-                                                    className="mx-2"
-                                                        type="submit"
-                                                        value={"MUTATION_SUBMITTED"}
-                                                        name="but_val"
-                                                    >
-                                                        Submit
-                                                    </Button>
-                                                </div>
-                                           )}
-
-                                            {mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" && (
-                                                <div>
-                                                    <Button
-                                                        type="submit"
-                                                        value={"MUTATION_EDITED"} 
-                                                        name="but_val"
-                                                    >
-                                                        Resubmit
-                                                    </Button>
-                                                </div>
-                                            )}
-                                        </>
-                                    )}
-
-                                </div>
-          
         </fieldset>
+
+        <fieldset disabled={isButtonClicked}>
+
+           {/* Remark */}
+          <div className="col-span-2">
+            <label >Remark</label>
+            <Textarea
+              name="officer_remark"
+              placeholder="Enter Remark"
+              required
+            />
+          </div>
+
+           {/* Action Buttons */}
+          <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
+            {isTehsildar && mutationStatus == "MUTATION_VERIFIED" &&
+              <div>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_APPROVED"}>
+                  Approve
+                </Button>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_REJECTED"}>
+                  Reject
+                </Button>
+              </div>
+            }
+            {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_EDITED") &&
+              <div>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
+                  Verify
+                </Button>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_CLARIFICATION_REQUIRED"}>
+                  Seek Clarification
+                </Button>
+              </div>
+            }
+
+            {isPatwari && (
+              <>
+                {(mutationStatus === "") && (
+
+                  <div>
+
+                    <Button
+                      className="mx-2"
+                      type="submit"
+                      value={"MUTATION_SUBMITTED"}
+                      name="but_val"
+                    >
+                      Submit
+                    </Button>
+                  </div>
+                )}
+
+                {mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" && (
+                  <div>
+                    <Button
+                      type="submit"
+                      value={"MUTATION_EDITED"}
+                      name="but_val"
+                    >
+                      Resubmit
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
+
+          </div>
+          </fieldset>
       </form>
     </>
 
