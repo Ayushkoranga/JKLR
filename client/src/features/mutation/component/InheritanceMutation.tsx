@@ -298,7 +298,7 @@ export default function BacklogInheritanceMutationForm({
         });
 
 
-    // ---------- mutationSchema (no future-date check) ----------
+    // ---------- mutationSchema () ----------
     // Base schema without refinements
     const mutationBaseSchema = z.object({
         khewat_id: z.string().min(1, "Please select Khewat number"),
@@ -810,6 +810,7 @@ export default function BacklogInheritanceMutationForm({
                                         setSelectedKhata({ id: '', no: '' });
                                         setSelectedCultivators(null);
                                         validateFieldLive("khewat_id", option.value.toString());
+
                                     }}
                                     placeholder="Select Khewat Number"
                                     className="mt-2 w-full text-sm"
@@ -1067,10 +1068,12 @@ export default function BacklogInheritanceMutationForm({
                                         )}
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Parentage</Label>
-                                            <Input value={owner.parentage} onChange={(e) => {
+                                            <Input value={owner.parentage} 
+                                                onChange={(e) => {
                                                 handleChange(index, "parentage", e.target.value);
                                                 validateOwnerFieldLive(index, "parentage", e.target.value);
-                                            }} placeholder="Enter parentage"
+                                            }} 
+                                            placeholder="Enter parentage"
                                             />
                                             {errors[`owner_${index}_parentage`] && (
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_parentage`]}</p>
@@ -1078,10 +1081,12 @@ export default function BacklogInheritanceMutationForm({
                                         </div>
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Address</Label>
-                                            <Input value={owner.address} onChange={(e) => {
+                                            <Input value={owner.address} 
+                                            onChange={(e) => {
                                                 handleChange(index, "address", e.target.value);
                                                 validateOwnerFieldLive(index, "address", e.target.value);
-                                            }} placeholder="Enter address"
+                                            }} 
+                                            placeholder="Enter address"
                                             />
                                             {errors[`owner_${index}_address`] && (
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_address`]}</p>
@@ -1089,7 +1094,8 @@ export default function BacklogInheritanceMutationForm({
                                         </div>
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Share (e.g., 1/1, 1/2)</Label>
-                                            <Input value={owner.share} onChange={(e) => {
+                                            <Input value={owner.share} 
+                                            onChange={(e) => {
                                                 handleChange(index, "share", e.target.value);
                                                 validateOwnerFieldLive(index, "share", e.target.value);
                                             }} placeholder="Enter share (e.g., 1/2)"
