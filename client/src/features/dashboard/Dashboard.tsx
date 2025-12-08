@@ -246,7 +246,7 @@ const Dashboard = () => {
   const [selectedTehsils, setSelectedTehsils] = useState<string>(""); // chosen tehsil
 
   const [villages, setVillages] = useState<village[]>([]);
-  const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village
+  const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village 
 
   const [khewat, setKhewat] = useState<Khewats[]>([]);
   const [selectedKhewat, setSelectedKhewat] = useState<{
@@ -278,6 +278,7 @@ const Dashboard = () => {
     lang: selectedLanguage,
   });
 
+  const [mutKhewat, setMutKhewat] = useState<string>(""); // chosen village 
 
 
   const { auth } = useAuth() as { auth: AuthType };
@@ -550,7 +551,6 @@ const Dashboard = () => {
   const [isLoading, setIsLoading] = useState(false); // Track loading state for the table
 
 
-
   // For server-side
   useEffect(() => {
     fetchLoggedInUser();
@@ -568,6 +568,7 @@ const Dashboard = () => {
         selectedData,
       }).then((res) => {
         const processed = groupByKhasraAndKhata(res.data, setKhewatBubble);
+        console.log("processed",processed)
         setJamabandis(processed);
         setTotal(res.total);
       }).catch((error) => {
@@ -578,22 +579,6 @@ const Dashboard = () => {
     }
   }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage, selectedLanguage, selectedKhewat, selectedKhata, selectedKhasra]);
 
-  // const filteredData = async (countValue: string) => {
-  //   setFilterStatus(countValue);
-  //   getJamabandi({
-  //     pageIndex,
-  //     pageSize,
-  //     sorting,
-  //     filters,
-  //     globalFilter,
-  //     filterStatus,
-  //     selectedData,
-  //   }).then((res) => {
-  //     setJamabandis(addSummaryRows(res.data));
-  //     setTotal(res.total);
-  //   });
-
-  // }
 
   return (
     <section>
@@ -1035,6 +1020,9 @@ const Dashboard = () => {
                             setSelectedData={setSelectedData}
                           />
                         </div>
+                        {/* <div>
+                          <Label> The selected khewat is under mutation. </Label>
+                        </div> */}
                       </div>
                     </div>
 

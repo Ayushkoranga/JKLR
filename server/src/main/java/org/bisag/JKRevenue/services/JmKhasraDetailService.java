@@ -17,6 +17,7 @@ import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
+import org.bisag.JKRevenue.models.enums.JamabandiStatus;
 import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
 import org.bisag.JKRevenue.models.jamabandi.JkMutation;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
@@ -369,6 +370,7 @@ public class JmKhasraDetailService {
                 jmKhewat.setOwnerStr(firstHistory.get(0).getOwner_str());
                 jmKhewat.setTarafPattiNm(firstHistory.get(0).getTaraf_patti_nm());
                 jmKhewat.setKhewatRemark(remark);
+                jmKhewat.setStatus("");
 
                 // rollback Khata
                 jmKhata.setKhataNo(firstHistory.get(0).getKhata_no());
@@ -443,6 +445,8 @@ public class JmKhasraDetailService {
                 jmKhewat.setOwnerStr(jamabandi.path("ownerStr").asText());
                 jmKhewat.setTarafPattiNm(jamabandi.path("patti").asText());
                 jmKhewat.setKhewatRemark(remark);
+                String khewatStatus=status!="JAMABANDI_APPROVED" ? String.valueOf(JamabandiStatus.JAMABANDI_UNDER_PROCESS) : "";  
+                jmKhewat.setStatus(khewatStatus);
 
                 if (!jmKhata.getKhataNo().trim().equals(jamabandi.path("khataNo").asText().trim())) {
                     boolean isKhataExist = jmKhewatKhataRepository.checkKhataInVillage(jmKhata.getVillageId(),

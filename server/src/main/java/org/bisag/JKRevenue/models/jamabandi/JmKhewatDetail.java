@@ -11,6 +11,8 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import org.bisag.JKRevenue.models.enums.JamabandiStatus;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -87,5 +89,7 @@ public class JmKhewatDetail {
 
     @Column(name = "isshamlat", precision = 38, scale = 0)
     private BigDecimal isshamlat;
+
+    private String status;
 
 }

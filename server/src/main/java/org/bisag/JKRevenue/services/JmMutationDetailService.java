@@ -209,7 +209,10 @@ public class JmMutationDetailService {
             String officerRemark=mutationNode.path("officer_remark").asText();
 
 
-       //     JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findByKhewatId(mutationNode.path("old_khewat_id").asText());
+            JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findById(mutationNode.path("old_khewat_id").asText()).get();
+            //  JmKhewatDetail jmKhewtObj = jmKhewatDetailRepository.findById(existing.getOldKhewatId()).get();
+            jmKhDt.setStatus(String.valueOf(MutationStatus.MUTATION_UNDER_PROCESS));
+         
 
             BacklogMutation backlogMutation = BacklogMutation.builder()
                   //  .oldKhewatNo(mutNature=="TRANSACTIONAL" ? mutationNode.path("old_khewat_no").asText():jmKhDt.getKhewatNo())
