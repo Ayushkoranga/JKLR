@@ -838,6 +838,15 @@ export default function BacklogMutationForm({
       const formData = new FormData(ee.currentTarget);
       const data: any = Object.fromEntries(formData.entries());
 
+      const owner_str_label =
+      (strTypeSelected === "Owner_str" || strTypeSelected === "Both")
+        ? selectedOwners.map((o) => o.label).join(", ")
+        : "";
+
+    const kast_str_label =
+      (strTypeSelected === "Kast_str" || strTypeSelected === "Both")
+        ? (selectedCultivators?.label || "")
+        : "";
 
       // for validation 
       // Build Zod validation object
@@ -861,19 +870,28 @@ export default function BacklogMutationForm({
         // 🔹 Patwari
         patwari_name: patwariName,
         owners,
+        strTypeSelected,
+        owner_str_label,
+        kast_str_label,
       };
 
-        // Validate with Zod schema
-        const result = mutationSchema.safeParse(validationData);
+      // Validate with Zod schema
+      const result = mutationSchema.safeParse(validationData);
 
-        if (!result.success) {
-            const uiErrors = zodErrorToUIErrors(result.error);
-            setErrors(uiErrors);
-            toast.error("Validation failed", {
-                description: "Please fix the errors before submitting.",
-            });
-            return;
-        }
+      if (!result.success) {
+          const uiErrors = zodErrorToUIErrors(result.error);
+          setErrors(uiErrors);
+          toast.error("Validation failed", {
+              description: "Please fix the errors before submitting.",
+          });
+          return;
+      }
+
+      // 🔍 Extra business validation: owner-wise soil deductions
+      const ownerSoilOk = validateOwnerSoilDeductions();
+      if (!ownerSoilOk) {
+        return; // stop submit if owner/soil validation failed
+      }
 
       // Attach dropdown + computed fields manually
       data["district_id"] = districtId;
@@ -1144,7 +1162,7 @@ export default function BacklogMutationForm({
 
     const mutationBaseSchema = z.object({
           khewat_id: z.string().min(1, "Please select Khewat number"),
-          strTypeSelected: z.enum(["Owner_str", "Kast_str"]),
+          strTypeSelected: z.enum(["Owner_str", "Kast_str", "Both"]),
   
           owner_str_label: z.string().optional().transform((s) => (s ? s.trim() : "")),
           khata_id: z.string()
@@ -1180,7 +1198,7 @@ export default function BacklogMutationForm({
       });
 
       const mutationSchema = mutationBaseSchema.superRefine((data, ctx) => {
-          if (data.strTypeSelected === "Owner_str") {
+          if (data.strTypeSelected === "Owner_str" || data.strTypeSelected === "Both") {
               if (!data.owner_str_label) {
                   ctx.addIssue({
                       path: ["owner_str_label"],
@@ -1190,22 +1208,22 @@ export default function BacklogMutationForm({
               }
           }
   
-          if (data.strTypeSelected === "Kast_str") {
-              if (!data.khata_id) {
-                  ctx.addIssue({
-                      path: ["khata_id"],
-                      code: z.ZodIssueCode.custom,
-                      message: "Please select khata number",
-                  });
-              }
-              if (!data.kast_str_label) {
-                  ctx.addIssue({
-                      path: ["kast_str_label"],
-                      code: z.ZodIssueCode.custom,
-                      message: "Please select cultivator",
-                  });
-              }
-          }
+          // if (data.strTypeSelected === "Kast_str") {
+          //     if (!data.khata_id) {
+          //         ctx.addIssue({
+          //             path: ["khata_id"],
+          //             code: z.ZodIssueCode.custom,
+          //             message: "Please select khata number",
+          //         });
+          //     }
+          //     if (!data.kast_str_label) {
+          //         ctx.addIssue({
+          //             path: ["kast_str_label"],
+          //             code: z.ZodIssueCode.custom,
+          //             message: "Please select cultivator",
+          //         });
+          //     }
+          // }
       });
 
       const mutationPartialSchema = mutationBaseSchema.partial();
@@ -1224,6 +1242,9 @@ export default function BacklogMutationForm({
           new_khata_no: "new_khata_no",
           new_khasra_no: "new_khasra_no",
           soil_types: "soil_types",
+
+          strTypeSelected: "update_in",
+
       };
 
       function validateFieldLive(fieldName: string, value: any, extra?: any) {
@@ -1320,6 +1341,96 @@ export default function BacklogMutationForm({
             setErrors((prev) => ({ ...prev, ...allOwnerErrors }));
         }
     }
+
+
+    // 🔍 Extra validation: owner-wise SOIL deductions
+    const validateOwnerSoilDeductions = (): boolean => {
+      // Only when Owner side is being updated
+      if (!(strTypeSelected === "Owner_str" || strTypeSelected === "Both")) {
+        return true;
+      }
+
+      if (selectedOwners.length === 0) {
+        return true;
+      }
+
+      // Clear previous sale_owner_* errors
+      setErrors((prev) => {
+        const clone: { [k: string]: string } = {};
+        Object.entries(prev).forEach(([key, value]) => {
+          if (!key.startsWith("sale_owner_")) clone[key] = value;
+        });
+        return clone;
+      });
+
+      const newErrors: { [k: string]: string } = {};
+
+      selectedOwners.forEach((owner, index) => {
+        const ownerId = owner.value;
+
+        // 1️⃣ Prefilled base area for this owner
+        // IMPORTANT: editOwners[idx] corresponds to selectedOwners[idx]
+        const base = editOwners[index];
+        const ownerK = parseFloat(base?.kanal ?? "0") || 0;
+        const ownerM = parseFloat(base?.marla ?? "0") || 0;
+        const ownerF = parseFloat(base?.marabba ?? "0") || 0;
+
+        // 2️⃣ All SOIL deductions for this owner
+        const ownerSoils = soilCalcValuesByOwner.filter(
+          (s) => s.ownerId === ownerId
+        );
+
+        const totalK = ownerSoils.reduce(
+          (sum, s) => sum + (parseFloat(s.ded_kanal || "0") || 0),
+          0
+        );
+        const totalM = ownerSoils.reduce(
+          (sum, s) => sum + (parseFloat(s.ded_marla || "0") || 0),
+          0
+        );
+        const totalF = ownerSoils.reduce(
+          (sum, s) => sum + (parseFloat(s.ded_foot || "0") || 0),
+          0
+        );
+
+        // 3️⃣ Must enter something > 0 in at least one of Kanal/Marla/Ft
+        const totalSum = totalK + totalM + totalF;
+        if (ownerSoils.length === 0 || totalSum <= 0) {
+          newErrors[`sale_owner_${index}_area`] =
+            `Please enter soil-wise deduction (Kanal / Marla / Sq Ft) for ${owner.label}. ` +
+            `All three values cannot be zero.`;
+          return;
+        }
+
+        // 4️⃣ Deduction must not exceed original area (compare in sq ft)
+        const originalSq = toSqFt(ownerK, ownerM, ownerF);
+        const dedSq = toSqFt(totalK, totalM, totalF);
+
+        if (dedSq > originalSq) {
+          newErrors[`sale_owner_${index}_area`] =
+            `Total soil deduction for ${owner.label} cannot be more than their original area ` +
+            `(${ownerK} Kanal, ${ownerM} Marla, ${ownerF} Sq Ft).`;
+          return;
+        }
+
+        // 5️⃣ (Extra guard) Dimension-wise: each total cannot exceed prefilled
+        if (totalK > ownerK || totalM > ownerM || totalF > ownerF) {
+          newErrors[`sale_owner_${index}_area`] =
+            `For ${owner.label}, total deducted Kanal/Marla/Sq Ft must not exceed the prefilled values.`;
+        }
+      });
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...newErrors }));
+        toast.error("Soil deduction validation failed", {
+          description: "Please check owner-wise soil deduction values.",
+        });
+        return false;
+      }
+
+      return true;
+    };
+
       
 
   // ---------- UI ----------
@@ -1470,6 +1581,9 @@ export default function BacklogMutationForm({
                   <Label htmlFor="Both">Both</Label>
                 </div>
               </RadioGroup>
+              {errors["update_in"] && (
+                <p className="text-red-600 text-sm mt-1">{errors["update_in"]}</p>
+              )}
             </div>
           </section>
 
@@ -1486,7 +1600,6 @@ export default function BacklogMutationForm({
 
                   setSelectedOwners([...newOwners]);
                   handleOwnerChange([...newOwners]);
-
                   setSoilCalcValuesByOwner((prev) =>
                     prev.filter((item) =>
                       newOwners.some((o) => o.value === item.ownerId)
@@ -1514,12 +1627,19 @@ export default function BacklogMutationForm({
                       newOwners.some((o) => o.value === item.old)
                     )
                   );
+                   const ownerLabel = newOwners.map((o) => o.label).join(", ");
+                   validateFieldLive("owner_str_label", ownerLabel, {
+                      strTypeSelected,
+                   });
                 }}
                 placeholder="Select owners..."
                 className="react-select-container"
                 classNamePrefix="react-select"
                 isDisabled={isFieldsDisabled}
               />
+              {errors["owner_name"] && (
+                <p className="text-red-600 text-sm mt-1"> {errors["owner_name"]} </p>
+              )}
             </div>
           )}
 
@@ -1688,6 +1808,12 @@ export default function BacklogMutationForm({
                     );
                   })}
 
+                  {/* Per-owner soil deduction error goes here */}
+                    {errors[`sale_owner_${ownerIndex}_area`] && (
+                      <p className="text-red-600 text-sm mt-2">
+                        {errors[`sale_owner_${ownerIndex}_area`]}
+                      </p>
+                    )}
                   {/* Final computed areas */}
                   <div className="space-y-2">
                     <h4 className="text-blue-600 font-semibold">New Area (Urdu)</h4>
