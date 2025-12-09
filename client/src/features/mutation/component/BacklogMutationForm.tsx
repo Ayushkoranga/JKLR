@@ -1160,9 +1160,16 @@ export default function BacklogMutationForm({
               }
           });
 
+    const updateTypeSchema = z.enum(["Owner_str", "Kast_str", "Both"]);
     const mutationBaseSchema = z.object({
           khewat_id: z.string().min(1, "Please select Khewat number"),
-          strTypeSelected: z.enum(["Owner_str", "Kast_str", "Both"]),
+          //strTypeSelected: z.enum(["Owner_str", "Kast_str", "Both"]),
+          
+          strTypeSelected: updateTypeSchema
+            .or(z.literal(""))
+            .refine((val) => val !== "", {
+              message: "Please select where to update (Owner / Cultivator / Both)",
+            }),
   
           owner_str_label: z.string().optional().transform((s) => (s ? s.trim() : "")),
           khata_id: z.string()
