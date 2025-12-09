@@ -37,6 +37,7 @@ public interface JamabandiSummaryDto {
     String getSoilJson();
     String getMutJson();
     String getKhewat_remark();
+    String getKhewat_status();
 
    // private String soil_typ_id;
 
