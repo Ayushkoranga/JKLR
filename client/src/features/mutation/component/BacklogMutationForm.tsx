@@ -843,7 +843,7 @@ export default function BacklogMutationForm({
         ? selectedOwners.map((o) => o.label).join(", ")
         : "";
 
-    const kast_str_label =
+      const kast_str_label =
       (strTypeSelected === "Kast_str" || strTypeSelected === "Both")
         ? (selectedCultivators?.label || "")
         : "";
@@ -891,6 +891,11 @@ export default function BacklogMutationForm({
       const ownerSoilOk = validateOwnerSoilDeductions();
       if (!ownerSoilOk) {
         return; // stop submit if owner/soil validation failed
+      }
+
+      const cultivatorOk = validateCultivatorShares();
+      if (!cultivatorOk) {
+        return; // stop submit if cultivator validation failed
       }
 
       // Attach dropdown + computed fields manually
@@ -1160,6 +1165,57 @@ export default function BacklogMutationForm({
               }
           });
 
+    const cultivatorSchema = z.object({
+      name: z.string().trim().min(1),
+      share: z.string()
+        .trim()
+        .min(1, "Please enter cultivator share")
+        .regex(/^\d+\/\d+$/, "Cultivator share can't be empty and must follow format(eg: 2/3)"),
+    });
+
+
+    const validateCultivatorShares = (): boolean => {
+    if (!(strTypeSelected === "Kast_str" || strTypeSelected === "Both")) {
+      return true;
+    }
+    if (editCultivators.length === 0) return true;
+
+    // clear old errors for cultivator shares
+    setErrors(prev => {
+      const clone: { [k: string]: string } = {};
+      for (const [key, val] of Object.entries(prev)) {
+        if (!key.startsWith("cultivator_")) clone[key] = val;
+      }
+      return clone;
+    });
+
+    const newErrors: { [k: string]: string } = {};
+
+    editCultivators.forEach((c, index) => {
+    const res = cultivatorSchema.safeParse(c);
+
+    if (!res.success) {
+      for (const issue of res.error.errors) {
+        if (issue.path[0] === "share") {
+          newErrors[`cultivator_${index}_share`] = issue.message;
+        }
+      }
+    }
+  });
+
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(prev => ({ ...prev, ...newErrors }));
+      toast.error("Validation failed", {
+        description: "Please fix cultivator shares before submitting.",
+      });
+      return false;
+    }
+
+    return true;
+  };
+
+
     const updateTypeSchema = z.enum(["Owner_str", "Kast_str", "Both"]);
     const mutationBaseSchema = z.object({
           khewat_id: z.string().min(1, "Please select Khewat number"),
@@ -1172,9 +1228,9 @@ export default function BacklogMutationForm({
             }),
   
           owner_str_label: z.string().optional().transform((s) => (s ? s.trim() : "")),
-          khata_id: z.string()
-                     .trim()
-                     .min(1, "Please select Khata number"),
+                khata_id: z.string()
+                            .trim()
+                            .min(1, "Please select Khata number"),
 
           khasra_id: z.string()
                       .trim()
@@ -1182,9 +1238,9 @@ export default function BacklogMutationForm({
           kast_str_label: z.string().optional().transform((s) => (s ? s.trim() : "")),
   
           mutation_number: z.string()
-              .trim()
-              .min(1, "Please enter mutation number")
-              .regex(/^[A-Za-z0-9]+$/, "Mutation number can't be empty and must contain letters and digits only"),
+                            .trim()
+                            .min(1, "Please enter mutation number")
+                            .regex(/^[A-Za-z0-9]+$/, "Mutation number can't be empty and must contain letters and digits only"),
           mutation_date: z.string().min(1, "Please enter mutation date").trim(),
           mutation_type: z.string().min(1, "Please select mutation type").trim(),
            new_khata_no: z.string()
@@ -1214,23 +1270,7 @@ export default function BacklogMutationForm({
                   });
               }
           }
-  
-          // if (data.strTypeSelected === "Kast_str") {
-          //     if (!data.khata_id) {
-          //         ctx.addIssue({
-          //             path: ["khata_id"],
-          //             code: z.ZodIssueCode.custom,
-          //             message: "Please select khata number",
-          //         });
-          //     }
-          //     if (!data.kast_str_label) {
-          //         ctx.addIssue({
-          //             path: ["kast_str_label"],
-          //             code: z.ZodIssueCode.custom,
-          //             message: "Please select cultivator",
-          //         });
-          //     }
-          // }
+          
       });
 
       const mutationPartialSchema = mutationBaseSchema.partial();
@@ -1437,6 +1477,9 @@ export default function BacklogMutationForm({
 
       return true;
     };
+
+
+
 
       
 
@@ -1866,6 +1909,9 @@ export default function BacklogMutationForm({
                           handleInputChange(index, "share", e.target.value)
                         }
                       />
+                      {errors[`cultivator_${index}_share`] && (
+                        <p className="text-red-600 text-sm mt-1"> {errors[`cultivator_${index}_share`]} </p>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -2074,6 +2120,7 @@ export default function BacklogMutationForm({
             <Input
               type="date"
               name="mutation_date"
+              max={new Date().toISOString().slice(0, 10)}
               value={mutationDate}
               onChange={(e) => {
                 const value = e.target.value;
@@ -2168,6 +2215,7 @@ export default function BacklogMutationForm({
                   />
                 </div>
               </div>
+              
             </div>
           ))}
 
