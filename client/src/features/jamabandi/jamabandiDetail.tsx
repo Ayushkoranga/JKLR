@@ -42,7 +42,7 @@ type Clarifications = {
 // ---- Optimized Component
 const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
-    console.log("record ",record)
+  //  console.log("record ",record)
 
     const [open, setOpen] = useState(false);
     const [historyId, setHistoryId] = useState<string | null>(null);
@@ -58,9 +58,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [khewatId, setKhewatId] = useState("");
     const [khasraId, setkhasraId] = useState("");
     const [khataId, setkhataId] = useState("");
-    const [khewatStatus, setkhewatStatus] = useState("");
-    //setkhewatStatus(record[0].khewat_status)
-
+   
     const [mutationDetails, setMutationDetails] = useState<MutationDetails[]>([]);
 
     const [khewatNo, setKhewatNo] = useState("");
@@ -154,7 +152,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
     // useEffect(() => {
 
-
+ 
     // }, []);
 
     // ---- Handlers
@@ -171,9 +169,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             } else {
                 setHistoryId(record.id);
             }
-
-          //  console.log("ssss ",khewatStatus)
-
         },
         [fetchDetail, record.id]
     );
@@ -353,8 +348,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                             (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED"].includes(record.status)) ||
                             (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION"].includes(record.status)) ||
                             (isTehsildar && ["JAMABANDI_VERIFIED"].includes(record.status))
-                        ) && (
-                            // ) && khewatStatus!=="MUTATION_UNDER_PROCESS" && (
+                        // ) && (
+                             ) && record.khewat_status!=="MUTATION_UNDER_PROCESS" && (
                                 <DropdownMenuItem onClick={() => handleOpen("Details")}>
                                     View Detail/Edit
                                 </DropdownMenuItem>

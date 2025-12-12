@@ -95,7 +95,8 @@ function normalizeArea(kanal: number, marla: number) {
 
 function groupByKhasraAndKhata(
   data: any[],
-  setKhewatBubble?: (val: { no: string; kanal: number; marla: number } | null) => void
+  setKhewatBubble?: (val: { no: string; kanal: number; marla: number } | null) => void,
+  // setIskhewatUnderProcess?: (val: boolean) => void
 ) {
   const result: any[] = [];
   const seenOwners = new Set<string>();
@@ -147,7 +148,17 @@ function groupByKhasraAndKhata(
   };
 
   data.forEach((row, index) => {
+    // console.log("khewat status  ",row.khewat_status)
     // remember current khewat
+    // if(row.khewat_status === "MUTATION_UNDER_PROCESS"){
+    //   console.log("khewat status  ",row.khewat_status)
+    //    setIskhewatUnderProcess(true);
+    // }
+    // if (row.khewat_status === "MUTATION_UNDER_PROCESS") {
+    //   setIskhewatUnderProcess?.(true);
+    // } else {
+    //   setIskhewatUnderProcess?.(false);
+    // }
     currentKhewatNo = row.khewat_no;
 
     // parse & normalize row area
@@ -238,6 +249,8 @@ const Dashboard = () => {
   };
 
   const [khewatBubble, setKhewatBubble] = useState<{ no: string; kanal: number, marla: number } | null>(null);
+  const [iskhewatUnderProcess, setIskhewatUnderProcess] = useState(false);
+
 
   const [districts, setDistricts] = useState<District[]>([]); // list from API
   const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
@@ -505,38 +518,38 @@ const Dashboard = () => {
     }
   };
 
- const handleDownloadLogs = async () => {
-  try {
-    const response = await axiosPrivate.post("/api/v1/download-logs", null, {
-      responseType: "blob",
-      headers: {
-        Accept: "application/octet-stream", // ensure correct response
-      },
-    });
+  const handleDownloadLogs = async () => {
+    try {
+      const response = await axiosPrivate.post("/api/v1/download-logs", null, {
+        responseType: "blob",
+        headers: {
+          Accept: "application/octet-stream", // ensure correct response
+        },
+      });
 
-    // Log raw response to confirm content
-    console.log(response);
+      // Log raw response to confirm content
+      console.log(response);
 
-    const disposition = response.headers["content-disposition"];
-    const fileNameMatch = disposition && disposition.match(/filename="(.+)"/);
-    const fileName = fileNameMatch ? fileNameMatch[1] : "catalina.out";
+      const disposition = response.headers["content-disposition"];
+      const fileNameMatch = disposition && disposition.match(/filename="(.+)"/);
+      const fileName = fileNameMatch ? fileNameMatch[1] : "catalina.out";
 
-    const blob = new Blob([response.data], { type: "application/octet-stream" });
-    const url = window.URL.createObjectURL(blob);
+      const blob = new Blob([response.data], { type: "application/octet-stream" });
+      const url = window.URL.createObjectURL(blob);
 
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
-  } catch (error: any) {
-    console.error("Error downloading logs:", error);
-    if (error.response) console.error("Server response:", error.response);
-    alert("Failed to download logs. Please check the console for details.");
-  }
-};
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error: any) {
+      console.error("Error downloading logs:", error);
+      if (error.response) console.error("Server response:", error.response);
+      alert("Failed to download logs. Please check the console for details.");
+    }
+  };
 
 
   // For server-side
@@ -568,7 +581,7 @@ const Dashboard = () => {
         selectedData,
       }).then((res) => {
         const processed = groupByKhasraAndKhata(res.data, setKhewatBubble);
-        console.log("processed",processed)
+        console.log("processed", processed)
         setJamabandis(processed);
         setTotal(res.total);
       }).catch((error) => {
@@ -626,7 +639,7 @@ const Dashboard = () => {
                     Total
                   </CardTitle>
                   <div className="bg-pink-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 p-2 rounded-full">
-                    <FileText  />
+                    <FileText />
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -764,7 +777,7 @@ const Dashboard = () => {
                           <h2 className="text-2xl font-bold tracking-tight">Jamabandi</h2>
                           <p className="text-muted-foreground">Manage jamabandi here.</p>
                           {isMasterAdmin && (
-                            <a  href="#" target="_self">
+                            <a href="#" target="_self">
                               <button
                                 className="btn table-btn btn-xs mt-1"
                                 style={{ background: "red", color: "white" }}
@@ -1020,6 +1033,12 @@ const Dashboard = () => {
                             setSelectedData={setSelectedData}
                           />
                         </div>
+
+                        {iskhewatUnderProcess &&
+                          <div>
+                            <Label>The selected khewat is under mutation </Label>
+                          </div>
+                        }
                         {/* <div>
                           <Label> The selected khewat is under mutation. </Label>
                         </div> */}
