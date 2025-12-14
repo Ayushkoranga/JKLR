@@ -20,6 +20,8 @@ public class MutationCultivators {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private String share;
+    private String originalShare;
+    private String editedShare;
+    private boolean isEdited;
     private Long mutationId;
 }

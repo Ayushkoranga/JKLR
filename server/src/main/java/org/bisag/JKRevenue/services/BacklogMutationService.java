@@ -99,8 +99,7 @@ public class BacklogMutationService {
             List<Map<String, Object>> newOwner = newOwnersRepository.findNewOwnersByMutationId(mutationId);
             List<Map<String, Object>> mutSoilDet = mutationSoilDetailRepository.findMutationByMutationId(mutationId);
             List<DeductedSoilArea> dedSoilArea = deductedSoilAreaRepository.findByMutationId(mutationId);
-            List<Map<String, Object>> cultivators = mutationCultivatorsRepository
-                    .findCultivatorsByMutationId(mutationId);
+            List<Map<String, Object>> cultivators = mutationCultivatorsRepository.findCultivatorsByMutationId(mutationId);
 
             mutationRecord.put("mutData", mutData);
             mutationRecord.put("newOwner", newOwner);
@@ -237,6 +236,7 @@ public class BacklogMutationService {
                     BigDecimal dedMarla = new BigDecimal(indDeduct.path("ded_marla").asText("0"));
                     BigDecimal dedMarabba = new BigDecimal(indDeduct.path("ded_foot").asText("0"));
                     String dedFromOwner = indDeduct.path("ownerId").asText();
+                    String afterDedFromOwner = indDeduct.path("deductedStr").asText();
 
                     BigDecimal dedTotalSqFt = dedKanal.multiply(new BigDecimal("20"))
                             .add(dedMarla)
@@ -249,6 +249,7 @@ public class BacklogMutationService {
                             .areaSqft(dedTotalSqFt)
                             .areaSqftMarabba(dedMarabba)
                             .deductionFromOwner(dedFromOwner)
+                            .afterDeductionFromOwner(afterDedFromOwner)
                             .soilTypeId(indDeduct.path("soil_type_id").asText())
                             .soilTypeName(indDeduct.path("soil_type_name").asText())
                             .villId(new BigDecimal(mutationNode.path("village_id").asText("0")))
@@ -273,7 +274,7 @@ public class BacklogMutationService {
                 newOwn.setName(ownList.path("name").asText());
                 newOwn.setAddress(ownList.path("address").asText());
                 newOwn.setOtherRelation(ownList.path("other_relation").asText());
-                newOwn.setParentAge(Long.parseLong(ownList.path("parentage").asText()));
+                newOwn.setParentAge(ownList.path("parentage").asText());
                 newOwn.setRelation(ownList.path("relation").asText());
                 newOwn.setShare(ownList.path("share").asText());
                 newOwn.setMutationId(existing.getId());
@@ -290,7 +291,9 @@ public class BacklogMutationService {
                 MutationCultivators muCu = new MutationCultivators();
                 muCu.setMutationId(existing.getId());
                 muCu.setName(cul.path("name").asText());
-                muCu.setShare(cul.path("share").asText());
+                muCu.setOriginalShare(cul.path("originalShare").asText().trim());
+                muCu.setEditedShare(cul.path("editedShare").asText().trim());
+                muCu.setEdited(cul.path("isEdited").asBoolean());
                 culArr.add(muCu);
             }
 

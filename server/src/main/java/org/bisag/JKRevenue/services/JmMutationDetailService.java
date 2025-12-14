@@ -300,6 +300,7 @@ public class JmMutationDetailService {
                     BigDecimal dedMarabba = new BigDecimal(indDeduct.path("ded_foot").asText("0"));
 
                     String dedFromOwner = indDeduct.path("ownerId").asText();
+                    String afterDedFromOwner = indDeduct.path("deductedStr").asText();
 
                     BigDecimal dedTotalSqFt = dedKanal.multiply(new BigDecimal("20"))
                             .add(dedMarla)
@@ -314,6 +315,7 @@ public class JmMutationDetailService {
                             .areaSqft(dedTotalSqFt)
                             .areaSqftMarabba(dedMarabba)
                             .deductionFromOwner(dedFromOwner)
+                            .afterDeductionFromOwner(afterDedFromOwner)
                             .soilTypeId(indDeduct.path("soil_type_id").asText())
                             .soilTypeName(indDeduct.path("soil_type_name").asText())
                             .villId(new BigDecimal(mutationNode.path("village_id").asText("0")))
@@ -340,7 +342,7 @@ public class JmMutationDetailService {
                 newOwn.setName(ownList.path("name").asText());
                 newOwn.setAddress(ownList.path("address").asText());
                 newOwn.setOtherRelation(ownList.path("other_relation").asText());
-                newOwn.setParentAge(Long.parseLong(ownList.path("parentage").asText()));
+                newOwn.setParentAge(ownList.path("parentage").asText());
                 newOwn.setRelation(ownList.path("relation").asText());
                 newOwn.setShare(ownList.path("share").asText());
                 newOwn.setMutationId(jmMutDet.getId());
@@ -358,9 +360,10 @@ public class JmMutationDetailService {
             for(JsonNode cul:mutCultivatorsObjectsJson){
                 MutationCultivators muCu=new MutationCultivators();
                 muCu.setMutationId(jmMutDet.getId());
-                muCu.setName(cul.path("name").asText());
-                muCu.setShare(cul.path("share").asText());
-
+                muCu.setName(cul.path("name").asText().trim());
+                muCu.setOriginalShare(cul.path("originalShare").asText().trim());
+                muCu.setEditedShare(cul.path("editedShare").asText().trim());
+                muCu.setEdited(cul.path("isEdited").asBoolean());
                 culArr.add(muCu);
             }
 

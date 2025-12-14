@@ -486,7 +486,7 @@ public class ApiController {
 
 			}else{
 
-				// save when mutation nature is TRANSACTIONAL
+				// save when mutation nature is INHERITANCE
 			String  updatingString= mutData.getUpdateString();
 			boolean isCultivator=updatingString.equals("Owner_str") ? false :true;
 			if(isCultivator){
@@ -506,6 +506,7 @@ public class ApiController {
 			String  khewatId=mutData.getOldKhewatId();
 			String  khataId=mutData.getOldKhataId();
 			//System.out.println("khataId  "+khataId);
+			//Update mutation
 			List<Map<String, Object>> khasraData= jmKhasraDetailService.getDataByKhewatId(khewatId,khataId);
 			for(Map<String, Object> kh:khasraData){
 				var mutRes= jmMutationDetailService.getMutationByKhasra(mutData,user,kh.get("khasra_id").toString());

@@ -34,6 +34,9 @@ public class DeductedSoilArea {
     @Column(columnDefinition = "text")
     private String deductionFromOwner;
 
+    @Column(columnDefinition = "text")
+    private String afterDeductionFromOwner;
+
     @Column(precision = 38, scale = 0)
     private BigDecimal areaSqft = BigDecimal.ZERO;
 

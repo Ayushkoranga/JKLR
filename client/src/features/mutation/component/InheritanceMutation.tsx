@@ -155,6 +155,7 @@ export default function BacklogInheritanceMutationForm({
                 owner_str_label: selectedOwners?.label || "",
                 kast_str_label: selectedCultivators?.label || "",
                 khata_id: selectedKhata.id?.toString() || "",
+                officer_remark: officerRemark || "",
                 mutation_number,
                 mutation_date,
                 mutation_type,
@@ -275,17 +276,30 @@ export default function BacklogInheritanceMutationForm({
 
         parentage: z.coerce.string()
             .trim()
-            .min(1, "Please enter parentage")
-            .regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
+            .min(1, "Please enter parentage"),
+            //.regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
 
         address: z.string()
             .trim()
             .min(1, "Please enter address"),
 
+        // share: z.string()
+        //     .trim()
+        //     .min(1, "Please enter share")
+        //     .regex(/^\d+\/\d+$/, "Share can't be empty and must follow format like 1/2"),
         share: z.string()
-            .trim()
-            .min(1, "Please enter share")
-            .regex(/^\d+\/\d+$/, "Share can't be empty and must follow format like 1/2"),
+                  .trim()
+                  .min(1, "Please enter share (e.g., 1/2)")               
+                  .regex(/^\d+\/\d+$/, "Share must be in format(eg. 1/2)")
+                  .refine((val) => {
+                    if (val === "" || !/^\d+\/\d+$/.test(val)) return true;
+                    const [numStr, denStr] = val.split("/");
+                    const num = Number(numStr);
+                    const den = Number(denStr);
+                    return num >= 1 && den >= 1 && den <= 99 && num <= den;
+                  }, {
+                    message: "Invalid share entered"
+                  })
     })
         .superRefine((o, ctx) => {
             if (o.relation === "Others" && (!o.other_relation || o.other_relation === "")) {
@@ -298,7 +312,7 @@ export default function BacklogInheritanceMutationForm({
         });
 
 
-    // ---------- mutationSchema (no future-date check) ----------
+    // ---------- mutationSchema () ----------
     // Base schema without refinements
     const mutationBaseSchema = z.object({
         khewat_id: z.string().min(1, "Please select Khewat number"),
@@ -311,7 +325,7 @@ export default function BacklogInheritanceMutationForm({
         mutation_number: z.string()
             .trim()
             .min(1, "Please enter mutation number")
-            .regex(/^[A-Za-z0-9]+$/, "Mutation number can't be empty and must contain letters and digits only"),
+            .regex(/^\d+$/, "Mutation number can't be empty and must contain digits only"),
         mutation_date: z.string().min(1, "Please enter mutation date").trim(),
         mutation_type: z.string().min(1, "Please select mutation type").trim(),
 
@@ -319,6 +333,8 @@ export default function BacklogInheritanceMutationForm({
             .trim()
             .min(1, "Please enter patwari name")
             .regex(/^[\p{L}\s]+$/u, "Patwari name can't be empty and must contain letters only"),
+
+        officer_remark: z.string().trim().min(1, "Please enter remark"),
 
         owners: z.array(ownerSchema).min(1, "Please add at least one owner"),
     });
@@ -364,6 +380,7 @@ export default function BacklogInheritanceMutationForm({
         mutation_date: "mutation_date",
         mutation_type: "mutation_type",
         patwari_name: "patwari_name",
+        officer_remark: "officer_remark",
     };
 
     // Convert ZodError to UI errors (safe & defensive)
@@ -466,6 +483,89 @@ export default function BacklogInheritanceMutationForm({
 
 
     // validations end here 
+
+
+    // key disabled function
+    const restrictInputKeys = (
+        e: React.KeyboardEvent<HTMLInputElement>,
+            type: "number" | "text-with-symbols" | "share" | "name" | "custom"
+          ) => {
+            const key = e.key;
+            const input = e.currentTarget;
+            const value = input.value;
+            const cursorPos = input.selectionStart || 0;
+    
+            // Always allow navigation & editing keys
+            const navKeys = ["Backspace", "Delete", "Tab", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
+            if (navKeys.includes(key)) return;
+            if ((e.ctrlKey || e.metaKey) && ["a", "c", "v", "x"].includes(key.toLowerCase())) return;
+    
+            switch (type) {
+              case "number":
+                if (!/[0-9]/.test(key)) e.preventDefault();
+                break;
+    
+              case "text-with-symbols":
+                if (!/[a-zA-Z0-9 ]/.test(key) && !["/", "_", "-", ",", ".", "'"].includes(key)) {
+                  e.preventDefault();
+                }
+                break;
+    
+              case "name":
+                if (!/[a-zA-Z\s]/.test(key)) e.preventDefault();
+                break;
+    
+              case "share": {
+                if (!/[0-9/]/.test(key)) {
+                  e.preventDefault();
+                  return;
+                }
+    
+                // 1. Block "/" at the very beginning
+                if (key === "/" && cursorPos === 0) {
+                  e.preventDefault();
+                  return;
+                }
+    
+                // 2. Block second "/"
+                if (key === "/" && value.includes("/")) {
+                  e.preventDefault();
+                  return;
+                }
+    
+                // Simulate what the input will look like after this key
+                const newValue = value.slice(0, cursorPos) + key + value.slice(cursorPos);
+                const parts = newValue.split("/");
+    
+                // 3. Block leading zero in numerator (only if it would become "0X...")
+                if (parts[0] && parts[0].startsWith("0") && parts[0].length > 1 && key >= "0" && key <= "9") {
+                  e.preventDefault();
+                  return;
+                }
+    
+                // 4. Block leading zero in denominator (only after / exists)
+                if (parts.length === 2 && parts[1].startsWith("0") && parts[1].length > 1 && key >= "0" && key <= "9") {
+                  e.preventDefault();
+                  return;
+                }
+    
+                // 5. Block denominator > 99
+                if (parts.length === 2 && parts[1] && key >= "0" && key <= "9") {
+                  const den = parseInt(parts[1], 10);
+                  if (den > 99) {
+                    e.preventDefault();
+                    return;
+                  }
+                }
+    
+                break;
+              }
+    
+              default:
+                break;
+            }
+          };
+    
 
     const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
     const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string } | null>(null);
@@ -636,6 +736,7 @@ export default function BacklogInheritanceMutationForm({
     const [mutationNo, setMutationNo] = useState<string>("");
     const [mutationDate, setMutationDate] = useState<string>("");
     const [patwariName, setPatwariName] = useState<string>("");
+    const [officerRemark, setOfficerRemark] = useState<string>("");
 
     // Convert "dd-MM-yyyy HH:mm:ss" → "yyyy-MM-dd"
     const formatDate = (value: string | null | undefined): string => {
@@ -810,6 +911,7 @@ export default function BacklogInheritanceMutationForm({
                                         setSelectedKhata({ id: '', no: '' });
                                         setSelectedCultivators(null);
                                         validateFieldLive("khewat_id", option.value.toString());
+
                                     }}
                                     placeholder="Select Khewat Number"
                                     className="mt-2 w-full text-sm"
@@ -948,12 +1050,15 @@ export default function BacklogInheritanceMutationForm({
                                 <Input
                                     id="txtmutationnumber"
                                     name="mutation_number"
+                                    maxLength={4}
+                                    placeholder="Enter Mutation Number"
                                     className={`mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500`}
                                     value={mutationNo}
                                     onChange={(e) => {
                                         setMutationNo(e.target.value);
                                         validateFieldLive("mutation_number", e.target.value);
                                     }}
+                                    onKeyDown={(e) => restrictInputKeys(e, "number")}
                                 />
                                 {errors["mutation_number"] && (
                                     <p className="text-red-600 text-sm mt-1">{errors["mutation_number"]}</p>
@@ -1027,6 +1132,7 @@ export default function BacklogInheritanceMutationForm({
                                                     handleChange(index, "name", e.target.value);
                                                     validateOwnerFieldLive(index, "name", e.target.value);
                                                 }}
+                                                onKeyDown={(e) => restrictInputKeys(e, "name")}
                                                 placeholder="Enter owner's name"
                                             />
                                             {errors[`owner_${index}_name`] && (
@@ -1058,6 +1164,7 @@ export default function BacklogInheritanceMutationForm({
                                                         handleChange(index, "other_relation", e.target.value);
                                                         validateOwnerFieldLive(index, "other_relation", e.target.value);
                                                     }}
+                                                    onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
                                                     placeholder="Enter relation type"
                                                 />
                                                 {errors[`owner_${index}other_relation`] && (
@@ -1067,10 +1174,13 @@ export default function BacklogInheritanceMutationForm({
                                         )}
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Parentage</Label>
-                                            <Input value={owner.parentage} onChange={(e) => {
+                                            <Input value={owner.parentage} 
+                                                onChange={(e) => {
                                                 handleChange(index, "parentage", e.target.value);
                                                 validateOwnerFieldLive(index, "parentage", e.target.value);
-                                            }} placeholder="Enter parentage"
+                                            }} 
+                                            onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
+                                            placeholder="Enter parentage"
                                             />
                                             {errors[`owner_${index}_parentage`] && (
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_parentage`]}</p>
@@ -1078,10 +1188,13 @@ export default function BacklogInheritanceMutationForm({
                                         </div>
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Address</Label>
-                                            <Input value={owner.address} onChange={(e) => {
+                                            <Input value={owner.address} 
+                                            onChange={(e) => {
                                                 handleChange(index, "address", e.target.value);
                                                 validateOwnerFieldLive(index, "address", e.target.value);
-                                            }} placeholder="Enter address"
+                                            }} 
+                                            placeholder="Enter address"
+                                            onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
                                             />
                                             {errors[`owner_${index}_address`] && (
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_address`]}</p>
@@ -1089,10 +1202,12 @@ export default function BacklogInheritanceMutationForm({
                                         </div>
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Share (e.g., 1/1, 1/2)</Label>
-                                            <Input value={owner.share} onChange={(e) => {
+                                            <Input value={owner.share} 
+                                            onChange={(e) => {
                                                 handleChange(index, "share", e.target.value);
                                                 validateOwnerFieldLive(index, "share", e.target.value);
                                             }} placeholder="Enter share (e.g., 1/2)"
+                                            onKeyDown={(e) => restrictInputKeys(e, "share")}
                                             />
                                             {errors[`owner_${index}_share`] && (
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_share`]}</p>
@@ -1111,6 +1226,7 @@ export default function BacklogInheritanceMutationForm({
                                 setPatwariName(e.target.value);
                                 validateFieldLive("patwari_name", e.target.value);
                             }}
+                            onKeyDown={(e) => restrictInputKeys(e, "name")}
                         />
                         {errors["patwari_name"] && (
                             <p className="text-red-600 text-sm mt-1">{errors["patwari_name"]}</p>
@@ -1134,10 +1250,18 @@ export default function BacklogInheritanceMutationForm({
                           <div className="col-span-2">
                             <label >Remark</label>
                             <Textarea
-                              name="officer_remark"
-                              placeholder="Enter Remark"
-                              required
-                            />
+                                name="officer_remark"
+                                placeholder="Enter Remark"
+                                value={officerRemark}
+                                onChange={(e) => {
+                                    const val = e.target.value;
+                                    setOfficerRemark(val);
+                                    validateFieldLive("officer_remark", val);
+                                }}
+                                />
+                                {errors["officer_remark"] && (
+                                <p className="text-red-600 text-sm mt-1">{errors["officer_remark"]}</p>
+                                )}
                           </div>
                 
                            {/* Action Buttons */}
@@ -1166,9 +1290,7 @@ export default function BacklogInheritanceMutationForm({
                             {isPatwari && (
                               <>
                                 {(mutationStatus === "") && (
-                
                                   <div>
-                
                                     <Button
                                       className="mx-2"
                                       type="submit"

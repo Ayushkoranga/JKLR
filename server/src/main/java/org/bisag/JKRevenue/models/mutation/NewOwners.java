@@ -21,7 +21,7 @@ public class NewOwners {
     private Long id;
     private String name;
     private String relation;
-    private Long parentAge;
+    private String parentAge;
     private String address;
     private String share;
     private String otherRelation;

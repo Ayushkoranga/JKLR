@@ -3,8 +3,11 @@ package org.bisag.JKRevenue.services;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.models.User;
@@ -183,30 +186,29 @@ public class JmKhewatDetailService {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
-            // String convertTo = "ur_in";
-            // boolean transrev = true;
-            // List<Map<String,Object>> data=new ArrayList<>();
-            // Map<String,Object> data2=new HashMap<>();
+            String convertTo = "ur_in";
+            boolean transrev = true;
+            List<Map<String,Object>> data=new ArrayList<>();
+            Map<String,Object> data2=new HashMap<>();
 
             JmKhewatDetail khewatData= findByKhewatId(mutation.getOldKhewatId());
             //  System.out.println("jmKhata  "+jmKhata.getKastStr());
-        
           
-        //    data2.put("owner_str", khewatData.getOwnerStr());
-        //    data.add(data2);
+           data2.put("owner_str", khewatData.getOwnerStr());
+           data.add(data2);
 
-        //   List<Map<String,Object>> modified = processTransliteration(data, convertTo, transrev);
+          List<Map<String,Object>> modified = processTransliteration(data, convertTo, transrev);
 
-        //  //  System.out.println(modified.get(0).get("owner_str"));
-        //    String newOwner=mutation.getNewOwners();
-        //    String egKastStr=modified.get(0).get("owner_str").toString()+", "+newOwner;
+         //  System.out.println(modified.get(0).get("owner_str"));
+           String newOwner=mutation.getNewOwners();
+           String egKastStr=modified.get(0).get("owner_str").toString()+", "+newOwner;
            
-         //  System.out.println("owegKastStr  "+egKastStr);
-        //    khewatData.setOwnerStr(egKastStr);
-              khewatData.setOwnerStr(mutation.getUpdatedOwnerStr());
-         //  String remark="Original Owner: " +mutation.getOwnerSelectedStr()+"  Inherited To: "+newOwner+"  Mutation Date: "+mutation.getMutationDate();
-        //    khewatData.setKhewatRemark(remark);
-        khewatData.setKhewatRemark(mutation.getRemarks());
+      //    System.out.println("owegKastStr  "+egKastStr);
+           khewatData.setOwnerStr(egKastStr);
+            //  khewatData.setOwnerStr(mutation.getUpdatedOwnerStr());
+          String remark="Original Owner: " +mutation.getOwnerSelectedStr()+"  Inherited To: "+newOwner+"  Mutation Date: "+mutation.getMutationDate();
+           khewatData.setKhewatRemark(remark);
+        //khewatData.setKhewatRemark(mutation.getRemarks());
         jmKhewatDetailRepository.save(khewatData);
 
             khKhataMap.put("statusCode", "1");
@@ -256,12 +258,25 @@ public class JmKhewatDetailService {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
-          
-            
+
+            String convertTo = "ur_in";
+            boolean transrev = true;
+            List<Map<String,Object>> data=new ArrayList<>();
+            Map<String,Object> data2=new HashMap<>();
+ 
             if(!mutation.getUpdateString().equals("Kast_str")){
             JmKhewatDetail khewatData= findByKhewatId(mutation.getOldKhewatId());
-         //  System.out.println("owegKastStr  "+egKastStr);
-           khewatData.setOwnerStr(mutation.getUpdatedOwnerStr());
+
+            data2.put("owner_str", khewatData.getOwnerStr());
+            data.add(data2);
+
+          List<Map<String,Object>> modified = processTransliteration(data, convertTo, transrev);
+
+        //  System.out.println("modified "+modified.get(0).get("owner_str").toString());
+         // System.out.println("updatedOwer "+mutation.getUpdatedOwnerStr());
+           String updatedOwnerStr=updateOwnerDetails(modified.get(0).get("owner_str").toString(),mutation.getUpdatedOwnerStr());
+           //System.out.println("updatedOwnerStr  "+updatedOwnerStr);
+           khewatData.setOwnerStr(updatedOwnerStr);
            khewatData.setUpdateDate(LocalDateTime.now());
            khewatData.setUpdateBy(user.getId().toString());
            jmKhewatDetailRepository.save(khewatData);
@@ -279,8 +294,58 @@ public class JmKhewatDetailService {
         return khKhataMap;
     }
 
+    public static String updateOwnerDetails(String original, String edited) {
+        // Normalize both strings: convert "marala" → "marla"
+        original = normalizeMarla(original);
+        edited = normalizeMarla(edited);
 
+        Map<String, String> editedMap = parseLandMeasurements(edited);
+        String updatedText = original;
 
+        for (Map.Entry<String, String> entry : editedMap.entrySet()) {
+            String name = entry.getKey();
+            String newMeasure = entry.getValue();
+
+            // Match name + numeric land pattern
+            Pattern p = Pattern.compile(
+                "(" + Pattern.quote(name) + "\\s+)(\\d+\\s*kanal\\s*\\d+\\s*marla\\s*\\d+\\s*marabba\\s*foot)",
+                Pattern.CASE_INSENSITIVE
+            );
+
+            Matcher m = p.matcher(updatedText);
+            StringBuffer sb = new StringBuffer();
+
+            while (m.find()) {
+                m.appendReplacement(sb, m.group(1) + newMeasure);
+            }
+            m.appendTail(sb);
+            updatedText = sb.toString();
+        }
+
+        return updatedText;
+    }
+
+    private static Map<String, String> parseLandMeasurements(String input) {
+        Map<String, String> map = new LinkedHashMap<>();
+
+        Pattern pattern = Pattern.compile(
+            "([a-zA-Z ]+?)\\s+(\\d+\\s*kanal\\s*\\d+\\s*marla\\s*\\d+\\s*marabba\\s*foot)",
+            Pattern.CASE_INSENSITIVE
+        );
+
+        Matcher matcher = pattern.matcher(input);
+        while (matcher.find()) {
+            String name = matcher.group(1).trim().toLowerCase();
+            String measure = matcher.group(2).trim();
+            map.put(name, measure);
+        }
+        return map;
+    }
+
+    private static String normalizeMarla(String text) {
+        // Replace all forms of "marala" (case-insensitive) with "marla"
+        return text.replaceAll("(?i)marala", "marla");
+    }
 
     // public List<KhewatDto> getPaginatedJamabandi(JsonNode json) {
 
