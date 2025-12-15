@@ -151,6 +151,8 @@ public class User {
 			this.locale = Locale.EN;
 		}
 
+		this.email = this.email.trim().toLowerCase();
+
 		this.maskedEmail = this.maskedEmail != null ? this.maskedEmail : this.email.trim().toLowerCase();
 
 		this.creatorId = this.creatorId != null ? this.creatorId : 0L;

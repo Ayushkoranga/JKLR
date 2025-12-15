@@ -1,0 +1,53 @@
+package org.bisag.JKRevenue.repository;
+
+import org.bisag.JKRevenue.models.TempUser;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+@Repository
+public interface TempUserRepository extends JpaRepository<TempUser, Integer> {
+
+    @Modifying
+    @Transactional
+    @Query(value = """
+            UPDATE temp_users tu
+            SET
+                district  = vdtv.dist_name_e,
+                tehsil    = vdtv.teh_name_e,
+                village   = vdtv.vill_name_e,
+                dist_id   = vdtv.dist_id,
+                teh_id    = vdtv.teh_id,
+                vill_id   = vdtv.vill_id,
+                validated = TRUE,
+                role = CASE
+                          WHEN LOWER(tu.role) = 'maker'   THEN 'PATWARI'
+                          WHEN LOWER(tu.role) = 'checker' THEN 'NAIB_TEHSILDAR'
+                          WHEN LOWER(tu.role) = 'approver' THEN 'TEHSILDAR'
+                          ELSE tu.role
+                       END,
+                role_id = CASE
+                             WHEN LOWER(tu.role) = 'maker'   THEN 6
+                             WHEN LOWER(tu.role) = 'checker' THEN 5
+                             WHEN LOWER(tu.role) = 'approver' THEN 4
+                             ELSE tu.role_id
+                          END
+            FROM (
+                SELECT DISTINCT
+                    dist_id,
+                    dist_name_e,
+                    teh_id,
+                    teh_name_e,
+                    vill_id,
+                    vill_name_e
+                FROM vw_jk_district_tehsil_village
+            ) vdtv
+            WHERE tu.district ILIKE vdtv.dist_name_e
+              AND tu.village  ILIKE vdtv.vill_name_e
+            """, nativeQuery = true)
+    int updateFromMaster();
+
+}

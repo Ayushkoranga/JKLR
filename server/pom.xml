@@ -24,6 +24,7 @@
 		<json.version>20250517</json.version>
 		<httpclient.version>4.5.14</httpclient.version>
 		<apache.tika.version>3.2.2</apache.tika.version>
+		<apache.poi.version>5.2.5</apache.poi.version>
 	</properties>
 
 	<dependencies>
@@ -124,6 +125,11 @@
 			<groupId>org.apache.tika</groupId>
 			<artifactId>tika-core</artifactId>
 			<version>${apache.tika.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi-ooxml</artifactId>
+			<version>${apache.poi.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.httpcomponents</groupId>

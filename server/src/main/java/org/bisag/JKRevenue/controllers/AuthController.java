@@ -44,6 +44,7 @@ import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.security.services.UserDetailsImpl;
 import org.bisag.JKRevenue.services.RedisService;
 import org.bisag.JKRevenue.services.RefreshTokenService;
+import org.bisag.JKRevenue.services.UploadExcelService;
 import org.bisag.JKRevenue.services.UserService;
 import org.bisag.JKRevenue.utils.CaptchaUtil;
 import org.bisag.JKRevenue.utils.FileUtil;
@@ -73,6 +74,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -132,6 +134,9 @@ public class AuthController {
 
 	@Autowired
 	private TokenBlacklistRepository tokenBlacklistRepository;
+
+	@Autowired
+	private UploadExcelService uploadExcelService;
 
 	@PostMapping("/signin")
 	@RateLimited(key = "auth", perUser = false, perIp = true)
@@ -834,6 +839,12 @@ public class AuthController {
 		} catch (Exception ex) {
 			return -1;
 		}
+	}
+
+	@PostMapping("/upload-excel")
+	public ResponseEntity<String> uploadExcel(@RequestParam("file") MultipartFile file) {
+		uploadExcelService.processExcel(file);
+		return ResponseEntity.ok("Excel uploaded and users validated successfully");
 	}
 
 }
