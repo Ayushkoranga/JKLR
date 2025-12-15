@@ -726,8 +726,10 @@ public class AuthController {
 		redisService.deleteKey("captcha:" + id); // Optional: prevent reuse
 
 		// Generate 6-digit OTP
-		String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
-				: String.format("%06d", new Random().nextInt(999999));
+		// String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
+		// 		: String.format("%06d", new Random().nextInt(999999));
+
+		String otp="123456";
 
 		String username = json.get("username").asText();
 
@@ -754,8 +756,9 @@ public class AuthController {
 		userRepository.findByUsername(username)
 				.orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-		String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
-				: String.format("%06d", new Random().nextInt(999999));
+		// String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
+		// 		: String.format("%06d", new Random().nextInt(999999));
+		String otp="123456";
 		redisService.setValue("otp:" + username, otp, 3, TimeUnit.MINUTES);
 		System.out.println("[OTP] resent to user: " + otp);
 

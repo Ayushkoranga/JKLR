@@ -47,7 +47,7 @@ public class TransliterationUtil {
     }
 
     private OkHttpClient getClient() {
-        return "staging".equalsIgnoreCase(activeProfile) ? proxyHttpClient : httpClient;
+        return "dev".equalsIgnoreCase(activeProfile) ? httpClient :proxyHttpClient;
     }
 
 
@@ -55,7 +55,7 @@ public class TransliterationUtil {
         // System.out.println("inside api call...");
         try {
 
-             OkHttpClient client = getClient();
+            OkHttpClient client = getClient();
             Object iText = data.get("data");
 
             // System.out.println("iTEXT: " + iText);
