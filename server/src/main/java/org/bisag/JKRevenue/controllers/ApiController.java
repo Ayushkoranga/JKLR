@@ -500,14 +500,17 @@ public class ApiController {
 
 				// save when mutation nature is INHERITANCE
 				String updatingString = mutData.getUpdateString();
-				boolean isCultivator = updatingString.equals("Owner_str") ? false : true;
-				if (isCultivator) {
+				// boolean isCultivator = updatingString.equals("Owner_str") ? false : true;
+				// if (isCultivator) {
+				if(updatingString.equals("Kast_str") || updatingString.equals("Both")){
 					var khataRes = jmKhewatKhataService.updateKhata(mutData, user);
 					if (!"1".equals(khataRes.get("statusCode"))) {
 						return ResponseEntity.badRequest()
 								.body(Json.serialize("Something went wrong while creating new khewat khata!"));
 					}
-				} else {
+				}
+				
+				if(updatingString.equals("Owner_str") || updatingString.equals("Both")) {
 					var khewatRes = jmKhewatDetailService.updateKhewat(mutData, user);
 					if (!"1".equals(khewatRes.get("statusCode"))) {
 						return ResponseEntity.badRequest()
@@ -728,8 +731,7 @@ public class ApiController {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			// System.out.println("JSON: " + jsonData.get("khewatId").asText());
-			List<Map<String, Object>> data = jmKhewatDetailService
-					.getKhewatdataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
+			List<Map<String, Object>> data = jmKhewatDetailService.getKhewatdataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();

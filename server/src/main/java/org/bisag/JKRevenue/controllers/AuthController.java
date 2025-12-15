@@ -190,7 +190,10 @@ public class AuthController {
 						user.getMobile(),
 						URLEncoder.encode(crypto.encrypt(user.getProfileimage()), "UTF-8"),
 						roles,
-						refreshToken.getToken())));
+						refreshToken.getToken(),
+						userDetails.isDashboardVisible()
+					
+					)));
 	}
 
 	@PostMapping("/signup")
@@ -665,7 +668,10 @@ public class AuthController {
 				user.getRoles().stream()
 						.map(role -> role.getName().name())
 						.collect(Collectors.toList()),
-				token.getToken())));
+				token.getToken(),
+				user.isDashboardVisible()
+			
+			)));
 	}
 
 	@GetMapping(value = "/captcha", produces = MediaType.IMAGE_PNG_VALUE)

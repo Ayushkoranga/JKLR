@@ -38,11 +38,11 @@ export default function BacklogInheritanceMutationForm({
     mutationRecord
 }: BacklogMutationFormProps) {
 
-  const { auth } = useAuth() as { auth: AuthType };
-  const roles = auth?.roles ?? [];
-  const isTehsildar = roles.includes("ROLE_TEHSILDAR");
-  const isPatwari = roles.includes("ROLE_PATWARI");
-  const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
+    const { auth } = useAuth() as { auth: AuthType };
+    const roles = auth?.roles ?? [];
+    const isTehsildar = roles.includes("ROLE_TEHSILDAR");
+    const isPatwari = roles.includes("ROLE_PATWARI");
+    const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
 
     type Khewats = {
         khewatno: string;
@@ -74,7 +74,7 @@ export default function BacklogInheritanceMutationForm({
     }>({ id: "", no: "" });
 
     const [mutationStatus, setMutationStatus] = useState("")
-    
+
 
     // Khewat API
     const fetchKhewatByVillage = async () => {
@@ -110,9 +110,9 @@ export default function BacklogInheritanceMutationForm({
     };
 
     useEffect(() => {
-    //     if(!isPatwari)
-    //   setIsSubmitted(true)
-    
+        //     if(!isPatwari)
+        //   setIsSubmitted(true)
+
         fetchKhewatByVillage();
         fetchOptions();
     }, []);
@@ -145,8 +145,8 @@ export default function BacklogInheritanceMutationForm({
             const mutation_type = selectedMutType.id?.toString() || "";
             const patwari_name = formData.get("patwari_name")?.toString() || "";
 
-          //  const action = mutationRecord !== "" ? "UPDATE" : "SAVE";
-          //  console.log("Button Action =>", action);
+            //  const action = mutationRecord !== "" ? "UPDATE" : "SAVE";
+            //  console.log("Button Action =>", action);
 
             // Build Zod validation object
             const validationData = {
@@ -176,8 +176,8 @@ export default function BacklogInheritanceMutationForm({
             }
 
             // All validations passed, prepare data for submission
-            formData.append("owner_selected_str", strTypeSelected == "Owner_str" ? selectedOwners?.label || "" : "");
-            formData.append("kast_selected_str", strTypeSelected == "Kast_str" ? selectedCultivators?.label || "" : "");
+            formData.append("owner_selected_str", ['Owner_str', 'Both'].includes(strTypeSelected) ? selectedOwners?.label || "" : "");
+            formData.append("kast_selected_str", ['Kast_str', 'Both'].includes(strTypeSelected) ? selectedCultivators?.label || "" : "");
             formData.append("old_khata_id", selectedCultivators?.value || "");
             formData.append("old_khata_no", selectedKhata?.no || "");
             const newOwnerString = getOwnerString();
@@ -193,8 +193,8 @@ export default function BacklogInheritanceMutationForm({
             data["district_id"] = districtId;
             data["tehsil_id"] = tehsilId;
             data["village_id"] = villageId;
-            data["updated_owner_str"] = strTypeSelected == "Owner_str" ? originalOwnerString + "," + newOwnerString : "";
-            data["updated_kast_str"] = strTypeSelected == "Kast_str" ? originalKastString + "," + newOwnerString : "";
+            data["updated_owner_str"] = ['Owner_str', 'Both'].includes(strTypeSelected) ? originalOwnerString + "," + newOwnerString : "";
+            data["updated_kast_str"] = ['Kast_str', 'Both'].includes(strTypeSelected) ? originalKastString + "," + newOwnerString : "";
             data["new_owner_objects"] = JSON.stringify(owners);
             data["mutation_nature"] = "INHERITANCE";
 
@@ -205,9 +205,9 @@ export default function BacklogInheritanceMutationForm({
 
             if (mutationRecord !== "") {
                 data["mutation_id"] = mutationRecord?.id;
-                
+
             }
-          //  data["btn_action"] = action;
+            //  data["btn_action"] = action;
 
             console.log("data", data)
             //setIsSubmitted(true); // disable form immediately
@@ -223,29 +223,29 @@ export default function BacklogInheritanceMutationForm({
                 //     setErrors({}); // Clear errors on success
                 //     onSuccess?.();
                 // }
-                      setIsSubmitted(true); // disable form immediately
-                      if (action == "MUTATION_SUBMITTED") {
-                        const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-                        if (res?.status === 200) {
-                          const result = JSON.parse(await d(res.data));
-                          toast.success(result?.message || "Mutation saved successfully!");
-                          // optionally call onSuccess
-                          onSuccess?.();
-                        }
-                      } else {
-                
-                        const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
-                        if (res?.status === 200) {
-                          const result = JSON.parse(await d(res.data));
-                          toast.success(result?.message || "Mutation updated successfully!");
-                
-                          // Reload after 2 seconds (2000 milliseconds)
-                          setTimeout(() => {
+                setIsSubmitted(true); // disable form immediately
+                if (action == "MUTATION_SUBMITTED") {
+                    const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+                    if (res?.status === 200) {
+                        const result = JSON.parse(await d(res.data));
+                        toast.success(result?.message || "Mutation saved successfully!");
+                        // optionally call onSuccess
+                        onSuccess?.();
+                    }
+                } else {
+
+                    const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
+                    if (res?.status === 200) {
+                        const result = JSON.parse(await d(res.data));
+                        toast.success(result?.message || "Mutation updated successfully!");
+
+                        // Reload after 2 seconds (2000 milliseconds)
+                        setTimeout(() => {
                             window.location.reload();
-                          }, 1000);
-                        }
-                
-                      }
+                        }, 1000);
+                    }
+
+                }
             } catch (error: any) {
                 setIsSubmitted(false);
                 if (error.response && error.response.status === 429) {
@@ -277,7 +277,7 @@ export default function BacklogInheritanceMutationForm({
         parentage: z.coerce.string()
             .trim()
             .min(1, "Please enter parentage"),
-            //.regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
+        //.regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
 
         address: z.string()
             .trim()
@@ -288,18 +288,18 @@ export default function BacklogInheritanceMutationForm({
         //     .min(1, "Please enter share")
         //     .regex(/^\d+\/\d+$/, "Share can't be empty and must follow format like 1/2"),
         share: z.string()
-                  .trim()
-                  .min(1, "Please enter share (e.g., 1/2)")               
-                  .regex(/^\d+\/\d+$/, "Share must be in format(eg. 1/2)")
-                  .refine((val) => {
-                    if (val === "" || !/^\d+\/\d+$/.test(val)) return true;
-                    const [numStr, denStr] = val.split("/");
-                    const num = Number(numStr);
-                    const den = Number(denStr);
-                    return num >= 1 && den >= 1 && den <= 99 && num <= den;
-                  }, {
-                    message: "Invalid share entered"
-                  })
+            .trim()
+            .min(1, "Please enter share (e.g., 1/2)")
+            .regex(/^\d+\/\d+$/, "Share must be in format(eg. 1/2)")
+            .refine((val) => {
+                if (val === "" || !/^\d+\/\d+$/.test(val)) return true;
+                const [numStr, denStr] = val.split("/");
+                const num = Number(numStr);
+                const den = Number(denStr);
+                return num >= 1 && den >= 1 && den <= 99 && num <= den;
+            }, {
+                message: "Invalid share entered"
+            })
     })
         .superRefine((o, ctx) => {
             if (o.relation === "Others" && (!o.other_relation || o.other_relation === "")) {
@@ -316,7 +316,7 @@ export default function BacklogInheritanceMutationForm({
     // Base schema without refinements
     const mutationBaseSchema = z.object({
         khewat_id: z.string().min(1, "Please select Khewat number"),
-        strTypeSelected: z.enum(["Owner_str", "Kast_str"]),
+        strTypeSelected: z.enum(["Owner_str", "Kast_str", "Both"]),
 
         owner_str_label: z.string().optional().transform((s) => (s ? s.trim() : "")),
         khata_id: z.string().optional().transform((s) => (s ? s.trim() : "")),
@@ -340,7 +340,7 @@ export default function BacklogInheritanceMutationForm({
     });
 
     const mutationSchema = mutationBaseSchema.superRefine((data, ctx) => {
-        if (data.strTypeSelected === "Owner_str") {
+        if (['Owner_str', 'Both'].includes(data.strTypeSelected)) {
             if (!data.owner_str_label) {
                 ctx.addIssue({
                     path: ["owner_str_label"],
@@ -350,7 +350,7 @@ export default function BacklogInheritanceMutationForm({
             }
         }
 
-        if (data.strTypeSelected === "Kast_str") {
+        if (['Kast_str', 'Both'].includes(data.strTypeSelected)) {
             if (!data.khata_id) {
                 ctx.addIssue({
                     path: ["khata_id"],
@@ -488,84 +488,84 @@ export default function BacklogInheritanceMutationForm({
     // key disabled function
     const restrictInputKeys = (
         e: React.KeyboardEvent<HTMLInputElement>,
-            type: "number" | "text-with-symbols" | "share" | "name" | "custom"
-          ) => {
-            const key = e.key;
-            const input = e.currentTarget;
-            const value = input.value;
-            const cursorPos = input.selectionStart || 0;
-    
-            // Always allow navigation & editing keys
-            const navKeys = ["Backspace", "Delete", "Tab", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
-            if (navKeys.includes(key)) return;
-            if ((e.ctrlKey || e.metaKey) && ["a", "c", "v", "x"].includes(key.toLowerCase())) return;
-    
-            switch (type) {
-              case "number":
+        type: "number" | "text-with-symbols" | "share" | "name" | "custom"
+    ) => {
+        const key = e.key;
+        const input = e.currentTarget;
+        const value = input.value;
+        const cursorPos = input.selectionStart || 0;
+
+        // Always allow navigation & editing keys
+        const navKeys = ["Backspace", "Delete", "Tab", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
+        if (navKeys.includes(key)) return;
+        if ((e.ctrlKey || e.metaKey) && ["a", "c", "v", "x"].includes(key.toLowerCase())) return;
+
+        switch (type) {
+            case "number":
                 if (!/[0-9]/.test(key)) e.preventDefault();
                 break;
-    
-              case "text-with-symbols":
+
+            case "text-with-symbols":
                 if (!/[a-zA-Z0-9 ]/.test(key) && !["/", "_", "-", ",", ".", "'"].includes(key)) {
-                  e.preventDefault();
+                    e.preventDefault();
                 }
                 break;
-    
-              case "name":
+
+            case "name":
                 if (!/[a-zA-Z\s]/.test(key)) e.preventDefault();
                 break;
-    
-              case "share": {
+
+            case "share": {
                 if (!/[0-9/]/.test(key)) {
-                  e.preventDefault();
-                  return;
+                    e.preventDefault();
+                    return;
                 }
-    
+
                 // 1. Block "/" at the very beginning
                 if (key === "/" && cursorPos === 0) {
-                  e.preventDefault();
-                  return;
+                    e.preventDefault();
+                    return;
                 }
-    
+
                 // 2. Block second "/"
                 if (key === "/" && value.includes("/")) {
-                  e.preventDefault();
-                  return;
+                    e.preventDefault();
+                    return;
                 }
-    
+
                 // Simulate what the input will look like after this key
                 const newValue = value.slice(0, cursorPos) + key + value.slice(cursorPos);
                 const parts = newValue.split("/");
-    
+
                 // 3. Block leading zero in numerator (only if it would become "0X...")
                 if (parts[0] && parts[0].startsWith("0") && parts[0].length > 1 && key >= "0" && key <= "9") {
-                  e.preventDefault();
-                  return;
-                }
-    
-                // 4. Block leading zero in denominator (only after / exists)
-                if (parts.length === 2 && parts[1].startsWith("0") && parts[1].length > 1 && key >= "0" && key <= "9") {
-                  e.preventDefault();
-                  return;
-                }
-    
-                // 5. Block denominator > 99
-                if (parts.length === 2 && parts[1] && key >= "0" && key <= "9") {
-                  const den = parseInt(parts[1], 10);
-                  if (den > 99) {
                     e.preventDefault();
                     return;
-                  }
                 }
-    
-                break;
-              }
-    
-              default:
+
+                // 4. Block leading zero in denominator (only after / exists)
+                if (parts.length === 2 && parts[1].startsWith("0") && parts[1].length > 1 && key >= "0" && key <= "9") {
+                    e.preventDefault();
+                    return;
+                }
+
+                // 5. Block denominator > 99
+                if (parts.length === 2 && parts[1] && key >= "0" && key <= "9") {
+                    const den = parseInt(parts[1], 10);
+                    if (den > 99) {
+                        e.preventDefault();
+                        return;
+                    }
+                }
+
                 break;
             }
-          };
-    
+
+            default:
+                break;
+        }
+    };
+
 
     const [ownerOptions, setOwnerOptions] = useState<{ label: string; value: string }[]>([]);
     const [selectedOwners, setSelectedOwners] = useState<{ label: string; value: string } | null>(null);
@@ -573,6 +573,8 @@ export default function BacklogInheritanceMutationForm({
     const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string } | null>(null);
     const [originalOwnerString, setOriginalOwnerString] = useState("");
     const [originalKastString, setOriginalKastString] = useState("");
+    const [iskhewatUnderProcess, setIskhewatUnderProcess] = useState(false);
+
 
     const handleKhewatChange = async (khewatId: string | number, preselectOwner?: string | null) => {
         try {
@@ -580,9 +582,14 @@ export default function BacklogInheritanceMutationForm({
             const response = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
+                if (result[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
+                    setIskhewatUnderProcess(true)
+                } else {
+                    setIskhewatUnderProcess(false)
+                }
                 const ownerStr = result[0]?.owner_str ?? "";
                 setOriginalOwnerString(ownerStr);
-
+                //  console.log("result ",result)
                 const parsedOptions = ownerStr
                     .split(",")
                     .map((item: any) => item.trim())
@@ -797,8 +804,13 @@ export default function BacklogInheritanceMutationForm({
             }
         }
 
-        const isKast = mutationRecord.updateString === "Kast_str";
-        setStrTypeSelected(isKast ? "Kast_str" : "Owner_str");
+        // const isKast = mutationRecord.updateString === "Kast_str";
+        // setStrTypeSelected(isKast ? "Kast_str" : "Owner_str");
+
+        const validTypes = ["Kast_str", "Owner_str", "Both"];
+        if (validTypes.includes(mutationRecord.updateString)) {
+            setStrTypeSelected(mutationRecord.updateString);
+        }
 
         //   console.log(mutationRecord)
         //alert(mutationRecord.oldKhewatId+" - "+mutationRecord.oldKhewatNo+" - "+mutationRecord.ownerSelectedStr)
@@ -816,7 +828,7 @@ export default function BacklogInheritanceMutationForm({
             fetchKhataByKhewat(mutationRecord.oldKhewatId.toString());
         }
 
-        if (isKast && mutationRecord.oldKhataId && mutationRecord.oldKhataNo) {
+        if (['Kast_str','Both'].includes(mutationRecord.updateString) && mutationRecord.oldKhataId && mutationRecord.oldKhataNo) {
             setSelectedKhata({
                 id: mutationRecord.oldKhataId,
                 no: mutationRecord.oldKhataNo,
@@ -834,7 +846,7 @@ export default function BacklogInheritanceMutationForm({
     useEffect(() => {
         if (!mutationRecord || initialPrefillDone) return;
 
-        if (strTypeSelected === "Owner_str" && ownerOptions.length > 0) {
+        if ( ['Owner_str', 'Both'].includes(strTypeSelected) && ownerOptions.length > 0) {
             setSelectedOwners({
                 label: mutationRecord.ownerSelectedStr,
                 value: mutationRecord.ownerSelectedStr,
@@ -842,7 +854,7 @@ export default function BacklogInheritanceMutationForm({
             setInitialPrefillDone(true);
         }
 
-        if (strTypeSelected === "Kast_str" && cultivatorOptions.length > 0) {
+        if (['Kast_str', 'Both'].includes(strTypeSelected) && cultivatorOptions.length > 0) {
             setSelectedCultivators({
                 label: mutationRecord.kastSelectedStr,
                 value: mutationRecord.kastSelectedStr,
@@ -918,6 +930,14 @@ export default function BacklogInheritanceMutationForm({
                                     classNamePrefix="react-select"
                                     menuPlacement="auto"
                                 />
+
+                                {iskhewatUnderProcess && (
+                                    <div className="w-full flex justify-center">
+                                        <Label className="text-red-600 text-sm mt-1">
+                                            The selected khewat record is under modification.
+                                        </Label>
+                                    </div>
+                                )}
                                 {errors["khewat_number"] && (
                                     <p className="text-red-600 text-sm mt-1">{errors["khewat_number"]}</p>
                                 )}
@@ -951,10 +971,15 @@ export default function BacklogInheritanceMutationForm({
                                         Kast_str
                                     </Label>
                                 </div>
+
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="Both" id="Both" />
+                                    <Label htmlFor="Both">Both</Label>
+                                </div>
                             </RadioGroup>
                         </div>
                         {/* Conditional Fields */}
-                        {strTypeSelected === 'Kast_str' && (
+                        {(strTypeSelected === "Kast_str" || strTypeSelected === "Both") && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <Label className="block text-sm font-semibold">
@@ -1014,7 +1039,7 @@ export default function BacklogInheritanceMutationForm({
                                 </div>
                             </div>
                         )}
-                        {strTypeSelected === 'Owner_str' && (
+                        {(strTypeSelected === "Owner_str" || strTypeSelected === "Both") && (
                             <div>
                                 <Label className="block text-sm font-semibold ">
                                     Owner Name
@@ -1174,13 +1199,13 @@ export default function BacklogInheritanceMutationForm({
                                         )}
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Parentage</Label>
-                                            <Input value={owner.parentage} 
+                                            <Input value={owner.parentage}
                                                 onChange={(e) => {
-                                                handleChange(index, "parentage", e.target.value);
-                                                validateOwnerFieldLive(index, "parentage", e.target.value);
-                                            }} 
-                                            onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
-                                            placeholder="Enter parentage"
+                                                    handleChange(index, "parentage", e.target.value);
+                                                    validateOwnerFieldLive(index, "parentage", e.target.value);
+                                                }}
+                                                onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
+                                                placeholder="Enter parentage"
                                             />
                                             {errors[`owner_${index}_parentage`] && (
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_parentage`]}</p>
@@ -1188,13 +1213,13 @@ export default function BacklogInheritanceMutationForm({
                                         </div>
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Address</Label>
-                                            <Input value={owner.address} 
-                                            onChange={(e) => {
-                                                handleChange(index, "address", e.target.value);
-                                                validateOwnerFieldLive(index, "address", e.target.value);
-                                            }} 
-                                            placeholder="Enter address"
-                                            onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
+                                            <Input value={owner.address}
+                                                onChange={(e) => {
+                                                    handleChange(index, "address", e.target.value);
+                                                    validateOwnerFieldLive(index, "address", e.target.value);
+                                                }}
+                                                placeholder="Enter address"
+                                                onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
                                             />
                                             {errors[`owner_${index}_address`] && (
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_address`]}</p>
@@ -1202,12 +1227,12 @@ export default function BacklogInheritanceMutationForm({
                                         </div>
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Share (e.g., 1/1, 1/2)</Label>
-                                            <Input value={owner.share} 
-                                            onChange={(e) => {
-                                                handleChange(index, "share", e.target.value);
-                                                validateOwnerFieldLive(index, "share", e.target.value);
-                                            }} placeholder="Enter share (e.g., 1/2)"
-                                            onKeyDown={(e) => restrictInputKeys(e, "share")}
+                                            <Input value={owner.share}
+                                                onChange={(e) => {
+                                                    handleChange(index, "share", e.target.value);
+                                                    validateOwnerFieldLive(index, "share", e.target.value);
+                                                }} placeholder="Enter share (e.g., 1/2)"
+                                                onKeyDown={(e) => restrictInputKeys(e, "share")}
                                             />
                                             {errors[`owner_${index}_share`] && (
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_share`]}</p>
@@ -1246,76 +1271,78 @@ export default function BacklogInheritanceMutationForm({
                     </div> */}
                 </fieldset>
 
-                  {/* Remark */}
-                          <div className="col-span-2">
-                            <label >Remark</label>
-                            <Textarea
-                                name="officer_remark"
-                                placeholder="Enter Remark"
-                                value={officerRemark}
-                                onChange={(e) => {
-                                    const val = e.target.value;
-                                    setOfficerRemark(val);
-                                    validateFieldLive("officer_remark", val);
-                                }}
-                                />
-                                {errors["officer_remark"] && (
-                                <p className="text-red-600 text-sm mt-1">{errors["officer_remark"]}</p>
-                                )}
-                          </div>
-                
-                           {/* Action Buttons */}
-                          <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
-                            {isTehsildar && mutationStatus == "MUTATION_VERIFIED" &&
-                              <div>
+                {/* Remark */}
+                <div className="col-span-2">
+                    <label >Remark</label>
+                    <Textarea
+                        name="officer_remark"
+                        placeholder="Enter Remark"
+                        value={officerRemark}
+                        onChange={(e) => {
+                            const val = e.target.value;
+                            setOfficerRemark(val);
+                            validateFieldLive("officer_remark", val);
+                        }}
+                    />
+                    {errors["officer_remark"] && (
+                        <p className="text-red-600 text-sm mt-1">{errors["officer_remark"]}</p>
+                    )}
+                </div>
+
+                {/* Action Buttons */}
+                {!iskhewatUnderProcess &&
+                    <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
+                        {isTehsildar && mutationStatus == "MUTATION_VERIFIED" &&
+                            <div>
                                 <Button type="submit" variant="outline" name="but_val" value={"MUTATION_APPROVED"}>
-                                  Approve
+                                    Approve
                                 </Button>
                                 <Button type="submit" variant="outline" name="but_val" value={"MUTATION_REJECTED"}>
-                                  Reject
+                                    Reject
                                 </Button>
-                              </div>
-                            }
-                            {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_EDITED") &&
-                              <div>
+                            </div>
+                        }
+                        {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_EDITED") &&
+                            <div>
                                 <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
-                                  Verify
+                                    Verify
                                 </Button>
                                 <Button type="submit" variant="outline" name="but_val" value={"MUTATION_CLARIFICATION_REQUIRED"}>
-                                  Seek Clarification
+                                    Seek Clarification
                                 </Button>
-                              </div>
-                            }
-                
-                            {isPatwari && (
-                              <>
+                            </div>
+                        }
+
+                        {isPatwari && (
+                            <>
                                 {(mutationStatus === "") && (
-                                  <div>
-                                    <Button
-                                      className="mx-2"
-                                      type="submit"
-                                      value={"MUTATION_SUBMITTED"}
-                                      name="but_val"
-                                    >
-                                      Submit
-                                    </Button>
-                                  </div>
+                                    <div>
+                                        <Button
+                                            className="mx-2"
+                                            type="submit"
+                                            value={"MUTATION_SUBMITTED"}
+                                            name="but_val"
+                                        >
+                                            Submit
+                                        </Button>
+                                    </div>
                                 )}
-                
+
                                 {mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" && (
-                                  <div>
-                                    <Button
-                                      type="submit"
-                                      value={"MUTATION_EDITED"}
-                                      name="but_val"
-                                    >
-                                      Resubmit
-                                    </Button>
-                                  </div>
+                                    <div>
+                                        <Button
+                                            type="submit"
+                                            value={"MUTATION_EDITED"}
+                                            name="but_val"
+                                        >
+                                            Resubmit
+                                        </Button>
+                                    </div>
                                 )}
-                              </>
-                            )}
-                          </div>
+                            </>
+                        )}
+                    </div>
+                }
             </form>
         </>
     );
