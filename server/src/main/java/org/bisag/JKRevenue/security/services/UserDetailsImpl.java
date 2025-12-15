@@ -31,8 +31,10 @@ public class UserDetailsImpl implements UserDetails {
 
   private Collection<? extends GrantedAuthority> authorities;
 
+  private boolean isDashboardVisible;
+
   public UserDetailsImpl(Long id, String username, String email, String maskedEmail, UUID uuid, String password,
-      Collection<? extends GrantedAuthority> authorities) {
+      Collection<? extends GrantedAuthority> authorities,boolean isDashboardVisible) {
     this.id = id;
     this.username = username;
     this.email = email;
@@ -40,6 +42,7 @@ public class UserDetailsImpl implements UserDetails {
     this.uuid = uuid;
     this.password = password;
     this.authorities = authorities;
+    this.isDashboardVisible=isDashboardVisible;
   }
 
   public static UserDetailsImpl build(User user) {
@@ -54,8 +57,17 @@ public class UserDetailsImpl implements UserDetails {
         user.getMaskedEmail(),
         user.getUuid(),
         user.getPassword(),
-        authorities);
+        authorities,
+        user.isDashboardVisible());
   }
+
+  public boolean isDashboardVisible() {
+    return isDashboardVisible;
+  }
+
+  // public void setDashboardVisible(boolean isDashboardVisible) {
+  //   this.isDashboardVisible = isDashboardVisible;
+  // }
 
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {

@@ -13,7 +13,7 @@ const useRefreshToken = () => {
     });
 
     const response = JSON.parse(await d(res.data));
-
+console.log("response  ",response)
     setAuth((prev: any) => {
       return {
         ...prev,
@@ -26,6 +26,7 @@ const useRefreshToken = () => {
         name: response?.name,
         mobile: response?.mobile,
         profileImage: response?.profileImage,
+        isDashboardVisible:response?.dashboardVisible
       };
     });
     setupAxiosPrivate(response.accessToken);

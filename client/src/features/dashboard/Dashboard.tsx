@@ -96,7 +96,7 @@ function normalizeArea(kanal: number, marla: number) {
 function groupByKhasraAndKhata(
   data: any[],
   setKhewatBubble?: (val: { no: string; kanal: number; marla: number } | null) => void,
-  // setIskhewatUnderProcess?: (val: boolean) => void
+  setIskhewatUnderProcess?: (val: boolean) => void
 ) {
   const result: any[] = [];
   const seenOwners = new Set<string>();
@@ -159,6 +159,11 @@ function groupByKhasraAndKhata(
     // } else {
     //   setIskhewatUnderProcess?.(false);
     // }
+    if (row.khewat_status === "MUTATION_UNDER_PROCESS") {
+      console.log("mutttttt")
+      setTimeout(() => setIskhewatUnderProcess(true), 100);
+    }
+
     currentKhewatNo = row.khewat_no;
 
     // parse & normalize row area
@@ -570,6 +575,7 @@ const Dashboard = () => {
     if (selectedKhewat.id) {
       setIsLoading(true);
       setKhewatBubble(null); // reset bubble before fetch (optional)
+      setIskhewatUnderProcess(false)
 
       getJamabandi({
         pageIndex,
@@ -580,7 +586,7 @@ const Dashboard = () => {
         filterStatus,
         selectedData,
       }).then((res) => {
-        const processed = groupByKhasraAndKhata(res.data, setKhewatBubble);
+        const processed = groupByKhasraAndKhata(res.data, setKhewatBubble, setIskhewatUnderProcess);
         console.log("processed", processed)
         setJamabandis(processed);
         setTotal(res.total);
@@ -1026,22 +1032,22 @@ const Dashboard = () => {
                         </div>
 
                         {/* Language dropdown visible only on md and up */}
-                        <div className="hidden md:block self-start">
+                        {/* <div className="hidden md:block self-start">
                           <LanguageDropdownButton
                             selectedLanguage={selectedLanguage}
                             setSelectedLanguage={setSelectedLanguage}
                             setSelectedData={setSelectedData}
                           />
-                        </div>
-
-                        {iskhewatUnderProcess &&
-                          <div>
-                            <Label>The selected khewat is under mutation </Label>
-                          </div>
-                        }
-                        {/* <div>
-                          <Label> The selected khewat is under mutation. </Label>
                         </div> */}
+
+                        {iskhewatUnderProcess && (
+                          <div className="w-full flex justify-center">
+                            <Label className="text-red-500">
+                              The selected khewat is under mutation
+                            </Label>
+                          </div>
+                        )}
+
                       </div>
                     </div>
 

@@ -47,7 +47,7 @@ public class TransliterationUtil {
     }
 
     private OkHttpClient getClient() {
-        return "staging".equalsIgnoreCase(activeProfile) ? proxyHttpClient : httpClient;
+        return "dev".equalsIgnoreCase(activeProfile) ? httpClient :proxyHttpClient;
     }
 
 
@@ -55,7 +55,7 @@ public class TransliterationUtil {
         // System.out.println("inside api call...");
         try {
 
-             OkHttpClient client = getClient();
+            OkHttpClient client = getClient();
             Object iText = data.get("data");
 
             // System.out.println("iTEXT: " + iText);
@@ -117,35 +117,79 @@ public class TransliterationUtil {
     }
 
 
+    // public Map<String, Object> transliterationText(String iText, String locale, boolean transRev) {
+    //     try {
+    //         OkHttpClient client = getClient();
+
+    //         String url = HttpUrl.parse(transliterationTextUrl).newBuilder()
+    //                 .addQueryParameter("IText", iText)
+    //                 .addQueryParameter("Locale", locale)
+    //                 .addQueryParameter("Transliteration", "ADDRESS")
+    //                 .addQueryParameter("TransRev", String.valueOf(transRev))
+    //                 .build()
+    //                 .toString();
+
+    //         Request request = new Request.Builder()
+    //                 .url(url)
+    //                 .get()
+    //                 .addHeader("Content-Type", "application/json; charset=utf-8")
+    //                 .build();
+
+    //         try (Response response = client.newCall(request).execute()) {
+    //             if (!response.isSuccessful()) {
+    //                 return Map.of("error", "Request failed with status " + response.code());
+    //             }
+
+    //             return Map.of("afterData", response.body().string());
+    //         }
+
+    //     } catch (Exception e) {
+    //         e.printStackTrace();
+    //         return Map.of("error", e.getMessage());
+    //     }
+    // }
+
+
     public Map<String, Object> transliterationText(String iText, String locale, boolean transRev) {
         try {
             OkHttpClient client = getClient();
-
-            String url = HttpUrl.parse(transliterationTextUrl).newBuilder()
-                    .addQueryParameter("IText", iText)
-                    .addQueryParameter("Locale", locale)
-                    .addQueryParameter("Transliteration", "ADDRESS")
-                    .addQueryParameter("TransRev", String.valueOf(transRev))
-                    .build()
-                    .toString();
-
+    
+            Map<String, Object> requestBodyMap = new HashMap<>();
+            requestBodyMap.put("IText", iText);
+            requestBodyMap.put("Locale", locale);
+            requestBodyMap.put("Transliteration", "NAME");
+            requestBodyMap.put("TransRev", transRev);
+    
+            String jsonRequestBody = objectMapper.writeValueAsString(requestBodyMap);
+    
+            RequestBody requestBody = RequestBody.create(
+                    jsonRequestBody,
+                    MediaType.parse("application/json; charset=utf-8")
+            );
+    
             Request request = new Request.Builder()
-                    .url(url)
-                    .get()
+                    .url(transliterationTextUrl)
+                    .post(requestBody)
                     .addHeader("Content-Type", "application/json; charset=utf-8")
                     .build();
-
+    
             try (Response response = client.newCall(request).execute()) {
                 if (!response.isSuccessful()) {
+                    System.out.println("HTTP Status: " + response.code());
+                    System.out.println("Response Body: " + response.body().string());
                     return Map.of("error", "Request failed with status " + response.code());
                 }
-
-                return Map.of("afterData", response.body().string());
+    
+                  String responseBody = response.body().string();
+                    
+                    return Map.of("afterData", responseBody);
+               
             }
-
+    
         } catch (Exception e) {
             e.printStackTrace();
             return Map.of("error", e.getMessage());
         }
     }
+    
 }

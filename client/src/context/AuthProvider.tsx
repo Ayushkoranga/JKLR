@@ -11,6 +11,7 @@ export type AuthType = {
   name?: string;
   mobile?: string;
   profileImage?: string;
+  isDashboardVisible?:boolean;
 };
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {

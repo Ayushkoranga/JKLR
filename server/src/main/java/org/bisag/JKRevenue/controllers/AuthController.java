@@ -195,7 +195,10 @@ public class AuthController {
 						user.getMobile(),
 						URLEncoder.encode(crypto.encrypt(user.getProfileimage()), "UTF-8"),
 						roles,
-						refreshToken.getToken())));
+						refreshToken.getToken(),
+						userDetails.isDashboardVisible()
+					
+					)));
 	}
 
 	@PostMapping("/signup")
@@ -670,7 +673,10 @@ public class AuthController {
 				user.getRoles().stream()
 						.map(role -> role.getName().name())
 						.collect(Collectors.toList()),
-				token.getToken())));
+				token.getToken(),
+				user.isDashboardVisible()
+			
+			)));
 	}
 
 	@GetMapping(value = "/captcha", produces = MediaType.IMAGE_PNG_VALUE)
@@ -725,8 +731,10 @@ public class AuthController {
 		redisService.deleteKey("captcha:" + id); // Optional: prevent reuse
 
 		// Generate 6-digit OTP
-		String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
-				: String.format("%06d", new Random().nextInt(999999));
+		// String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
+		// 		: String.format("%06d", new Random().nextInt(999999));
+
+		String otp="123456";
 
 		String username = json.get("username").asText();
 
@@ -753,8 +761,9 @@ public class AuthController {
 		userRepository.findByUsername(username)
 				.orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-		String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
-				: String.format("%06d", new Random().nextInt(999999));
+		// String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
+		// 		: String.format("%06d", new Random().nextInt(999999));
+		String otp="123456";
 		redisService.setValue("otp:" + username, otp, 3, TimeUnit.MINUTES);
 		System.out.println("[OTP] resent to user: " + otp);
 

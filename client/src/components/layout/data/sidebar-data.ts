@@ -39,7 +39,10 @@ export function getSidebarData(): SidebarData {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const { auth } = useAuth() as { auth: AuthType }
   const roles = auth?.roles ?? []
+  const isAllowed = auth?.isDashboardVisible
   const hasRole = (role: string) => roles.includes(role)
+
+//  console.log("auth  ",auth)
 
   const dashboardUrl =
     roles.find((role) => roleDashboardMap[role])
@@ -90,11 +93,13 @@ export function getSidebarData(): SidebarData {
       icon: IconLayoutDashboard,
     },
 
+     ...(isAllowed ? [
     {
       title: 'Mutation',
       url: urls.mutation,
       icon: IconDatabasePlus,
-    },
+    }
+  ]:[]),
 
     ...(isMasterAdmin ? [
       {
