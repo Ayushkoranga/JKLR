@@ -44,20 +44,39 @@ public class UploadExcelService {
                 if (row == null)
                     continue;
 
-                TempUser u = new TempUser();
-                u.setFirstname(get(row, 0));
-                u.setMiddlename(get(row, 1));
-                u.setLastname(get(row, 2));
-                u.setPassword(get(row, 3));
-                u.setMobile(get(row, 4));
-                u.setEmail(get(row, 5));
-                u.setUsername(get(row, 6));
-                u.setDistrict(get(row, 7));
-                u.setTehsil(get(row, 8));
-                u.setVillage(get(row, 9));
-                u.setRole(get(row, 10));
+                try {
+                    TempUser u = new TempUser();
+                    u.setFirstname(get(row, 0));
+                    u.setMiddlename(get(row, 1));
+                    u.setLastname(get(row, 2));
+                    u.setPassword(get(row, 3));
+                    u.setMobile(get(row, 4));
+                    u.setEmail(get(row, 5));
+                    u.setUsername(get(row, 6));
+                    u.setDistrict(get(row, 7));
 
-                list.add(u);
+                    String distIdVal = get(row, 8);
+                    u.setDistId(Long.parseLong(distIdVal));
+
+                    u.setTehsil(get(row, 9));
+                    String tehIdVal = get(row, 10);
+                    u.setTehId(Long.parseLong(tehIdVal));
+
+                    u.setVillage(get(row, 11));
+                    String villIdVal = get(row, 12);
+                    u.setVillId(Long.parseLong(villIdVal));
+
+                    u.setRole(get(row, 13));
+                    list.add(u);
+
+                } catch (NumberFormatException e) {
+                    System.out.println("Number format error at Excel row: " + (i + 1));
+                    System.out.println("username: " + get(row, 6));
+                    System.out.println("DistId: " + get(row, 8));
+                    System.out.println("TehId: " + get(row, 10));
+                    System.out.println("VillId: " + get(row, 12));
+                    throw e;
+                }
             }
         } catch (Exception e) {
             throw new RuntimeException("Failed to parse Excel", e);

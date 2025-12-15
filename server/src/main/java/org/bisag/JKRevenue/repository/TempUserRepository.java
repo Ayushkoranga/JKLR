@@ -24,15 +24,19 @@ public interface TempUserRepository extends JpaRepository<TempUser, Integer> {
                 vill_id   = vdtv.vill_id,
                 validated = TRUE,
                 role = CASE
-                          WHEN LOWER(tu.role) = 'maker'   THEN 'PATWARI'
-                          WHEN LOWER(tu.role) = 'checker' THEN 'NAIB_TEHSILDAR'
+                          WHEN LOWER(tu.role) = 'superadmin' THEN 'SUPER_ADMIN'
+                          WHEN LOWER(tu.role) = 'districtadmin' THEN 'DISTRICT_ADMIN'
                           WHEN LOWER(tu.role) = 'approver' THEN 'TEHSILDAR'
+                          WHEN LOWER(tu.role) = 'checker' THEN 'NAIB_TEHSILDAR'
+                          WHEN LOWER(tu.role) = 'maker' THEN 'PATWARI'
                           ELSE tu.role
                        END,
                 role_id = CASE
-                             WHEN LOWER(tu.role) = 'maker'   THEN 6
-                             WHEN LOWER(tu.role) = 'checker' THEN 5
+                             WHEN LOWER(tu.role) = 'superadmin' THEN 2
+                             WHEN LOWER(tu.role) = 'districtadmin' THEN 3
                              WHEN LOWER(tu.role) = 'approver' THEN 4
+                             WHEN LOWER(tu.role) = 'checker' THEN 5
+                             WHEN LOWER(tu.role) = 'maker' THEN 6
                              ELSE tu.role_id
                           END
             FROM (
@@ -45,8 +49,9 @@ public interface TempUserRepository extends JpaRepository<TempUser, Integer> {
                     vill_name_e
                 FROM vw_jk_district_tehsil_village
             ) vdtv
-            WHERE tu.district ILIKE vdtv.dist_name_e
-              AND tu.village  ILIKE vdtv.vill_name_e
+            WHERE tu.dist_id = vdtv.dist_id
+               AND tu.teh_id = vdtv.teh_id
+               AND tu.vill_id = vdtv.vill_id
             """, nativeQuery = true)
     int updateFromMaster();
 

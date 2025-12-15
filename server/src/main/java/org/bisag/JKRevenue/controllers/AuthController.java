@@ -15,6 +15,8 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -197,8 +199,8 @@ public class AuthController {
 						roles,
 						refreshToken.getToken(),
 						userDetails.isDashboardVisible()
-					
-					)));
+
+				)));
 	}
 
 	@PostMapping("/signup")
@@ -427,189 +429,195 @@ public class AuthController {
 	public ResponseEntity<?> registerUsers(@RequestBody String request) throws Exception {
 
 		List<SignupRequest> signUpRequests = Json.deserializeList(SignupRequest.class, request);
+		ExecutorService executor = Executors.newFixedThreadPool(150);
 		List<String> errors = new ArrayList<>();
 		List<User> createdUsers = new ArrayList<>();
 
 		for (SignupRequest signUpRequest : signUpRequests) {
-			try {
-				// === Duplicate checks ===
-				if (userRepository.existsByUsername(signUpRequest.getUsername())) {
-					errors.add("Username already in use: " + signUpRequest.getUsername());
-					continue;
-				}
-
-				if (signUpRequest.getRole().contains("DISTRICT_ADMIN") &&
-						userRepository.existsByDistrictId(signUpRequest.getDistrict())) {
-					errors.add("DISTRICT ADMIN already exists for district: " + signUpRequest.getDistrict());
-					continue;
-				}
-
-				if (signUpRequest.getRole().contains("TEHSILDAR")) {
-					// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
-					if (userRepository.existsByDistrictIdAndTehsilId(
-							signUpRequest.getDistrict(), signUpRequest.getTehsil())) {
-						errors.add("A TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
-						continue;
+			executor.submit(() -> {
+				try {
+					// === Duplicate checks ===
+					if (userRepository.existsByUsername(signUpRequest.getUsername())) {
+						errors.add("Username already in use: " + signUpRequest.getUsername());
+						return;
 					}
-				}
 
-				if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
-					// Ensure no user exists with the same district_id and tehsil_id and role for
-					// 'NAIB TEHSILDAR'
-					if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
-							signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_NAIB_TEHSILDAR)) {
-						errors.add("A NAIB TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
-						continue;
+					if (signUpRequest.getRole().contains("DISTRICT_ADMIN") &&
+							userRepository.existsByDistrictId(signUpRequest.getDistrict())) {
+						errors.add("DISTRICT ADMIN already exists for district: " + signUpRequest.getDistrict());
+						return;
 					}
-				}
 
-				if (signUpRequest.getRole().contains("PATWARI") &&
-						userRepository.existsByDistrictIdAndTehsilIdAndVillageId(
-								signUpRequest.getDistrict(),
-								signUpRequest.getTehsil(),
-								signUpRequest.getVillage())) {
-					errors.add("PATWARI already exists for village: " + signUpRequest.getVillage());
-					continue;
-				}
+					if (signUpRequest.getRole().contains("TEHSILDAR")) {
+						// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
+						if (userRepository.existsByDistrictIdAndTehsilId(
+								signUpRequest.getDistrict(), signUpRequest.getTehsil())) {
+							errors.add("A TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
+							return;
+						}
+					}
 
-				// === Create user ===
-				User user = new User();
-				user.setUsername(signUpRequest.getUsername());
-				user.setEmail(signUpRequest.getEmail());
-				user.setMaskedEmail(signUpRequest.getMaskedEmail());
-				user.setFirstname(signUpRequest.getFirstname());
-				user.setLastname(signUpRequest.getLastname());
-				user.setMobile(signUpRequest.getMobile());
-				user.setPassword(encoder.encode(signUpRequest.getPassword()));
+					if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
+						// Ensure no user exists with the same district_id and tehsil_id and role for
+						// 'NAIB TEHSILDAR'
+						if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
+								signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_NAIB_TEHSILDAR)) {
+							errors.add(
+									"A NAIB TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
+							return;
+						}
+					}
 
-				// === Assign roles ===
-				Set<String> strRoles = signUpRequest.getRole();
-				Set<Role> roles = new HashSet<>();
+					if (signUpRequest.getRole().contains("PATWARI") &&
+							userRepository.existsByDistrictIdAndTehsilIdAndVillageId(
+									signUpRequest.getDistrict(),
+									signUpRequest.getTehsil(),
+									signUpRequest.getVillage())) {
+						errors.add("PATWARI already exists for village: " + signUpRequest.getVillage());
+						return;
+					}
 
-				if (strRoles == null || strRoles.isEmpty()) {
-					Role userRole = roleRepository.findByName(ERole.ROLE_USER)
-							.orElseGet(() -> {
-								Role r = new Role();
-								r.setName(ERole.ROLE_USER);
-								return roleRepository.save(r);
-							});
-					roles.add(userRole);
-				} else {
-					for (String role : strRoles) {
-						switch (role) {
-							case "MASTER_ADMIN" -> {
-								Role masterAdminRole = roleRepository.findByName(ERole.ROLE_MASTER_ADMIN)
-										.orElseGet(() -> {
-											Role r = new Role();
-											r.setName(ERole.ROLE_MASTER_ADMIN);
-											return roleRepository.save(r);
-										});
-								roles.add(masterAdminRole);
-							}
-							case "SUPER_ADMIN" -> {
-								Role superAdminRole = roleRepository.findByName(ERole.ROLE_SUPER_ADMIN)
-										.orElseGet(() -> {
-											Role r = new Role();
-											r.setName(ERole.ROLE_SUPER_ADMIN);
-											return roleRepository.save(r);
-										});
-								roles.add(superAdminRole);
-							}
-							case "DISTRICT_ADMIN" -> {
-								Role districtAdminRole = roleRepository.findByName(ERole.ROLE_DISTRICT_ADMIN)
-										.orElseGet(() -> {
-											Role r = new Role();
-											r.setName(ERole.ROLE_DISTRICT_ADMIN);
-											return roleRepository.save(r);
-										});
-								roles.add(districtAdminRole);
-								user.setDistrictId(signUpRequest.getDistrict());
-							}
-							case "TEHSILDAR" -> {
-								Role tehsilRole = roleRepository.findByName(ERole.ROLE_TEHSILDAR)
-										.orElseGet(() -> {
-											Role r = new Role();
-											r.setName(ERole.ROLE_TEHSILDAR);
-											return roleRepository.save(r);
-										});
-								roles.add(tehsilRole);
-								user.setDistrictId(signUpRequest.getDistrict());
-								user.setTehsilId(signUpRequest.getTehsil());
-							}
-							case "NAIB_TEHSILDAR" -> {
-								Role naibTehsilRole = roleRepository.findByName(ERole.ROLE_NAIB_TEHSILDAR)
-										.orElseGet(() -> {
-											Role r = new Role();
-											r.setName(ERole.ROLE_NAIB_TEHSILDAR);
-											return roleRepository.save(r);
-										});
-								roles.add(naibTehsilRole);
-								user.setDistrictId(signUpRequest.getDistrict());
-								user.setTehsilId(signUpRequest.getTehsil());
-							}
-							case "PATWARI" -> {
-								Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)
-										.orElseGet(() -> {
-											Role r = new Role();
-											r.setName(ERole.ROLE_PATWARI);
-											return roleRepository.save(r);
-										});
-								roles.add(patwariRole);
-								user.setDistrictId(signUpRequest.getDistrict());
-								user.setTehsilId(signUpRequest.getTehsil());
-								user.setVillageId(signUpRequest.getVillage());
-							}
-							default -> {
-								Role userRole = roleRepository.findByName(ERole.ROLE_USER)
-										.orElseGet(() -> {
-											Role r = new Role();
-											r.setName(ERole.ROLE_USER);
-											return roleRepository.save(r);
-										});
-								roles.add(userRole);
+					// === Create user ===
+					User user = new User();
+					user.setUsername(signUpRequest.getUsername());
+					user.setEmail(signUpRequest.getEmail());
+					user.setMaskedEmail(signUpRequest.getMaskedEmail());
+					user.setFirstname(signUpRequest.getFirstname());
+					user.setLastname(signUpRequest.getLastname());
+					user.setMobile(signUpRequest.getMobile());
+					user.setPassword(encoder.encode(signUpRequest.getPassword()));
+
+					// === Assign roles ===
+					Set<String> strRoles = signUpRequest.getRole();
+					Set<Role> roles = new HashSet<>();
+
+					if (strRoles == null || strRoles.isEmpty()) {
+						Role userRole = roleRepository.findByName(ERole.ROLE_USER)
+								.orElseGet(() -> {
+									Role r = new Role();
+									r.setName(ERole.ROLE_USER);
+									return roleRepository.save(r);
+								});
+						roles.add(userRole);
+					} else {
+						for (String role : strRoles) {
+							switch (role) {
+								case "MASTER_ADMIN" -> {
+									Role masterAdminRole = roleRepository.findByName(ERole.ROLE_MASTER_ADMIN)
+											.orElseGet(() -> {
+												Role r = new Role();
+												r.setName(ERole.ROLE_MASTER_ADMIN);
+												return roleRepository.save(r);
+											});
+									roles.add(masterAdminRole);
+								}
+								case "SUPER_ADMIN" -> {
+									Role superAdminRole = roleRepository.findByName(ERole.ROLE_SUPER_ADMIN)
+											.orElseGet(() -> {
+												Role r = new Role();
+												r.setName(ERole.ROLE_SUPER_ADMIN);
+												return roleRepository.save(r);
+											});
+									roles.add(superAdminRole);
+								}
+								case "DISTRICT_ADMIN" -> {
+									Role districtAdminRole = roleRepository.findByName(ERole.ROLE_DISTRICT_ADMIN)
+											.orElseGet(() -> {
+												Role r = new Role();
+												r.setName(ERole.ROLE_DISTRICT_ADMIN);
+												return roleRepository.save(r);
+											});
+									roles.add(districtAdminRole);
+									user.setDistrictId(signUpRequest.getDistrict());
+								}
+								case "TEHSILDAR" -> {
+									Role tehsilRole = roleRepository.findByName(ERole.ROLE_TEHSILDAR)
+											.orElseGet(() -> {
+												Role r = new Role();
+												r.setName(ERole.ROLE_TEHSILDAR);
+												return roleRepository.save(r);
+											});
+									roles.add(tehsilRole);
+									user.setDistrictId(signUpRequest.getDistrict());
+									user.setTehsilId(signUpRequest.getTehsil());
+								}
+								case "NAIB_TEHSILDAR" -> {
+									Role naibTehsilRole = roleRepository.findByName(ERole.ROLE_NAIB_TEHSILDAR)
+											.orElseGet(() -> {
+												Role r = new Role();
+												r.setName(ERole.ROLE_NAIB_TEHSILDAR);
+												return roleRepository.save(r);
+											});
+									roles.add(naibTehsilRole);
+									user.setDistrictId(signUpRequest.getDistrict());
+									user.setTehsilId(signUpRequest.getTehsil());
+								}
+								case "PATWARI" -> {
+									Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)
+											.orElseGet(() -> {
+												Role r = new Role();
+												r.setName(ERole.ROLE_PATWARI);
+												return roleRepository.save(r);
+											});
+									roles.add(patwariRole);
+									user.setDistrictId(signUpRequest.getDistrict());
+									user.setTehsilId(signUpRequest.getTehsil());
+									user.setVillageId(signUpRequest.getVillage());
+								}
+								default -> {
+									Role userRole = roleRepository.findByName(ERole.ROLE_USER)
+											.orElseGet(() -> {
+												Role r = new Role();
+												r.setName(ERole.ROLE_USER);
+												return roleRepository.save(r);
+											});
+									roles.add(userRole);
+								}
 							}
 						}
 					}
-				}
 
-				user.setRoles(roles);
+					user.setRoles(roles);
 
-				// === Save user to generate UUID ===
-				user = userRepository.save(user); // Now UUID and ID are populated
+					// === Save user to generate UUID ===
+					user = userRepository.save(user); // Now UUID and ID are populated
 
-				// === Upload default profile image ===
-				ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
-				MultipartFile defaultMultipart = new InputStreamMultipartFile(
-						defaultImage.getInputStream(),
-						"file",
-						"profile.jpg",
-						"image/jpeg");
+					// === Upload default profile image ===
+					ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
+					MultipartFile defaultMultipart = new InputStreamMultipartFile(
+							defaultImage.getInputStream(),
+							"file",
+							"profile.jpg",
+							"image/jpeg");
 
-				Map<String, Object> uploadResult = fileUtil.uploadSecureFile(defaultMultipart, user.getUuid());
+					Map<String, Object> uploadResult = fileUtil.uploadSecureFile(defaultMultipart, user.getUuid());
 
-				if (Boolean.TRUE.equals(uploadResult.get("success"))) {
-					user.setProfileimage((String) uploadResult.get("filePath"));
-					userRepository.save(user);
-					// Attach the uploaded file to each notification
-					if (user.getProfileimage() != null) {
-						Attachment attachment = new Attachment();
-						attachment.setFileName(defaultMultipart.getOriginalFilename());
-						attachment.setFileType(defaultMultipart.getContentType());
-						attachment.setFileSize(defaultMultipart.getSize());
-						attachment.setCreatorId(user.getId());
-						attachment.setReferenceType(AttachmentReferenceType.PROFILE_IMAGE);
-						attachment.setFileUrl(user.getProfileimage());
+					if (Boolean.TRUE.equals(uploadResult.get("success"))) {
+						user.setProfileimage((String) uploadResult.get("filePath"));
+						userRepository.save(user);
+						// Attach the uploaded file to each notification
+						if (user.getProfileimage() != null) {
+							Attachment attachment = new Attachment();
+							attachment.setFileName(defaultMultipart.getOriginalFilename());
+							attachment.setFileType(defaultMultipart.getContentType());
+							attachment.setFileSize(defaultMultipart.getSize());
+							attachment.setCreatorId(user.getId());
+							attachment.setReferenceType(AttachmentReferenceType.PROFILE_IMAGE);
+							attachment.setFileUrl(user.getProfileimage());
 
-						attachmentRepository.save(attachment);
+							attachmentRepository.save(attachment);
+						}
 					}
+
+					createdUsers.add(user);
+
+				} catch (Exception e) {
+					errors.add("Error processing user: " + signUpRequest.getUsername() + " - " + e.getMessage());
 				}
-
-				createdUsers.add(user);
-
-			} catch (Exception e) {
-				errors.add("Error processing user: " + signUpRequest.getUsername() + " - " + e.getMessage());
-			}
+			});
 		}
+
+		executor.shutdown();
 
 		Map<String, Object> response = new HashMap<>();
 		response.put("message", "Bulk user registration completed");
@@ -623,9 +631,9 @@ public class AuthController {
 	@GetMapping("/signout")
 	public ResponseEntity<?> logoutUser(@RequestHeader("Authorization") String authorizationHeader) throws Exception {
 		ResponseCookie cookie = jwtUtils.getCleanJwtCookie();
-		 String token = authorizationHeader.substring(7); // Remove "Bearer " prefix
-		// System.out.println("token  "+authorizationHeader);
-        tokenBlacklistRepository.addTokenToBlacklist(token);
+		String token = authorizationHeader.substring(7); // Remove "Bearer " prefix
+		// System.out.println("token "+authorizationHeader);
+		tokenBlacklistRepository.addTokenToBlacklist(token);
 		return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString())
 				.body(new MessageResponse("You've been signed out!"));
 	}
@@ -675,8 +683,8 @@ public class AuthController {
 						.collect(Collectors.toList()),
 				token.getToken(),
 				user.isDashboardVisible()
-			
-			)));
+
+		)));
 	}
 
 	@GetMapping(value = "/captcha", produces = MediaType.IMAGE_PNG_VALUE)
@@ -731,10 +739,11 @@ public class AuthController {
 		redisService.deleteKey("captcha:" + id); // Optional: prevent reuse
 
 		// Generate 6-digit OTP
-		// String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
-		// 		: String.format("%06d", new Random().nextInt(999999));
+		// String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile))
+		// ? "123456"
+		// : String.format("%06d", new Random().nextInt(999999));
 
-		String otp="123456";
+		String otp = "123456";
 
 		String username = json.get("username").asText();
 
@@ -761,9 +770,10 @@ public class AuthController {
 		userRepository.findByUsername(username)
 				.orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-		// String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile)) ? "123456"
-		// 		: String.format("%06d", new Random().nextInt(999999));
-		String otp="123456";
+		// String otp = ("dev".equals(activeProfile) || "staging".equals(activeProfile))
+		// ? "123456"
+		// : String.format("%06d", new Random().nextInt(999999));
+		String otp = "123456";
 		redisService.setValue("otp:" + username, otp, 3, TimeUnit.MINUTES);
 		System.out.println("[OTP] resent to user: " + otp);
 
@@ -787,7 +797,7 @@ public class AuthController {
 				return new MessageResponse("Authenticated user not found.");
 			}
 
-		//	System.out.println("Request body: " + data);
+			// System.out.println("Request body: " + data);
 
 			User user = optionalUser.get();
 			// Copy only non-null properties from DTO to entity
@@ -852,7 +862,10 @@ public class AuthController {
 
 	@PostMapping("/upload-excel")
 	public ResponseEntity<String> uploadExcel(@RequestParam("file") MultipartFile file) {
-		uploadExcelService.processExcel(file);
+		ExecutorService executor = Executors.newSingleThreadExecutor();
+		executor.submit(() -> {
+			uploadExcelService.processExcel(file);
+		});
 		return ResponseEntity.ok("Excel uploaded and users validated successfully");
 	}
 
