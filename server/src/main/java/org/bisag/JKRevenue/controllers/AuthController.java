@@ -134,6 +134,7 @@ public class AuthController {
 	private TokenBlacklistRepository tokenBlacklistRepository;
 
 	@PostMapping("/signin")
+	@RateLimited(key = "auth", perUser = false, perIp = true)
 	public ResponseEntity<?> authenticateUser(@Valid @RequestBody String encryptedRequest) throws Exception {
 
 		LoginRequest loginRequest = Json.deserialize(LoginRequest.class, encryptedRequest);
@@ -193,7 +194,7 @@ public class AuthController {
 	}
 
 	@PostMapping("/signup")
-	@RateLimited(key = "auth", perUser = true, perIp = true)
+	@RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<?> registerUser(@RequestBody String request) throws Exception {
 
 		SignupRequest signUpRequest = Json.deserialize(SignupRequest.class, request);
@@ -817,17 +818,6 @@ public class AuthController {
 		} catch (Exception ex) {
 			return ResponseEntity.badRequest().body("Unable to decrypt request.");
 		}
-	}
-
-	// @Transactional
-	@GetMapping("/testmap")
-	public ResponseEntity<?> testmap() throws Exception {
-
-		User user = userRepository.findByUsername("tehsildarjammu1@gmail.com").orElse(null);
-		user.setIsactive(false);
-		userRepository.save(user);
-		//System.out.println("user: " + user);
-		return ResponseEntity.ok("ok");
 	}
 
 	@PostMapping("/anyQ")

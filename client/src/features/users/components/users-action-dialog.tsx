@@ -276,7 +276,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
         ...data,
         role: [data.role],
       };
-      const response = await axios.post(
+      const response = await axiosPrivate.post(
         "/api/auth/signup",
         await e(JSON.stringify(formData)),
         {
