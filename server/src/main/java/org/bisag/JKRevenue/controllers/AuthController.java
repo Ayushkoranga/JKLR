@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 
 import javax.imageio.ImageIO;
 
+import org.bisag.JKRevenue.DTO.LineChartPoint;
 import org.bisag.JKRevenue.common.InputStreamMultipartFile;
 import org.bisag.JKRevenue.crypto.Crypto;
 import org.bisag.JKRevenue.models.Attachment;
@@ -867,6 +868,19 @@ public class AuthController {
 			uploadExcelService.processExcel(file);
 		});
 		return ResponseEntity.ok("Excel uploaded and users validated successfully");
+	}
+
+
+	    @GetMapping("/line-views")
+    public List<LineChartPoint> getLineChartData() {
+        return List.of(
+                new LineChartPoint("2024-04-01", 222, 150),
+                new LineChartPoint("2024-04-02", 550, 180),
+                new LineChartPoint("2024-04-03", 108, 180),
+                new LineChartPoint("2024-04-04", 111, 180),
+                new LineChartPoint("2024-04-05", 269, 180)
+        // fetch from DB in real use
+        );
 	}
 
 }

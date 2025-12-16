@@ -107,7 +107,7 @@ public class WebSecurityConfig {
         .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/api/dashboard/**", "/api/profile/**", "/api/user/upload-profile-image", "/api/v1/**")
+            .requestMatchers("/api/dashboard/**", "/api/profile/**", "/api/user/upload-profile-image", "/api/v1/**", "/api/analytics/**")
             .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN", "DISTRICT_ADMIN", "TEHSILDAR", "NAIB_TEHSILDAR", "PATWARI")
             .requestMatchers("/api/user/**").hasRole("USER")
             .requestMatchers("/api/admin/**").hasAnyAuthority("SUPER_ADMIN", "ADMIN")

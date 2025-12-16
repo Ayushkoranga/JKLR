@@ -18,6 +18,7 @@ import Dashboard from "./features/dashboard/Dashboard";
 import Settings from "./features/settings/Settings";
 import Mutation from "@/features/mutation/page/Mutation";
 import FileManager from "./components/FileManager/FileManager";
+import Analytics from "./components/Analytics/Analytics";
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -34,6 +35,7 @@ const roleRoutes = [
     basePath: "masterAdmin",
     routes: [
       { path: "", element: <Dashboard /> },
+      { path: "analytics", element: <Analytics /> },
       { path: "users", element: <UsersData /> },
       { path: "mutation", element: <Mutation /> },
       { path: "tasks", element: <AdminTasks /> },

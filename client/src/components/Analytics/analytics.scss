@@ -1,0 +1,71 @@
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+/* ───────── Bento Items ───────── */
+
+.bento-item {
+  display: flex;
+  flex-direction: column;
+  min-height: 320px; /* consistent tile height */
+}
+
+/* Top row */
+.bar-large {
+  grid-column: span 8;
+}
+
+.pie-group {
+  grid-column: span 4;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+/* Middle */
+.bar-full {
+  grid-column: span 12;
+  min-height: 360px;
+}
+
+/* Bottom */
+.bar-small {
+  grid-column: span 5;
+}
+
+.bar-wide {
+  grid-column: span 7;
+}
+
+/* Force charts to fill tiles */
+.bento-item > * {
+  flex: 1;
+  height: 100%;
+}
+
+/* ───────── Mobile ───────── */
+
+@media (max-width: 768px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bar-large,
+  .pie-group,
+  .bar-full,
+  .bar-small,
+  .bar-wide {
+    grid-column: span 12;
+  }
+
+  .pie-group {
+    grid-template-columns: 1fr;
+  }
+}
+
+.new-tile {
+  grid-column: span 6;
+}

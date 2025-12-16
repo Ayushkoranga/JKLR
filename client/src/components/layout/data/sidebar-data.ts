@@ -42,7 +42,7 @@ export function getSidebarData(): SidebarData {
   const isAllowed = auth?.isDashboardVisible
   const hasRole = (role: string) => roles.includes(role)
 
-//  console.log("auth  ",auth)
+  //  console.log("auth  ",auth)
 
   const dashboardUrl =
     roles.find((role) => roleDashboardMap[role])
@@ -83,6 +83,7 @@ export function getSidebarData(): SidebarData {
     mutation: `${dashboardUrl}/mutation`,
     tasks: `${dashboardUrl}/tasks`,
     chats: `${dashboardUrl}/chats`,
+    analytics: `${dashboardUrl}/analytics`,
   }
 
 
@@ -93,21 +94,28 @@ export function getSidebarData(): SidebarData {
       icon: IconLayoutDashboard,
     },
 
-     ...(isAllowed ? [
-    {
-      title: 'Mutation',
-      url: urls.mutation,
-      icon: IconDatabasePlus,
-    }
-  ]:[]),
+    ...(isAllowed ? [
+      {
+        title: 'Mutation',
+        url: urls.mutation,
+        icon: IconDatabasePlus,
+      }
+    ] : []),
 
     ...(isMasterAdmin ? [
+
+      {
+        title: 'Analytics',
+        url: urls.analytics,
+        icon: IconDatabasePlus,
+      },
+
       {
         title: 'Create Users',
         url: urls.users,
         icon: IconUsers,
       },
-      
+
       {
         title: 'Tasks',
         url: urls.tasks,

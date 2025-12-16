@@ -105,7 +105,8 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                 || path.equals("/gis/")
                 || path.startsWith("/files/")
                 || path.startsWith("/api/v1/createNotification")
-                || path.startsWith("/api/file/v1/");
+                || path.startsWith("/api/file/v1/")
+                || path.startsWith("/api/analytics/");
     }
 
 }
