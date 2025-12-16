@@ -23,14 +23,6 @@ public interface TempUserRepository extends JpaRepository<TempUser, Integer> {
                 teh_id    = vdtv.teh_id,
                 vill_id   = vdtv.vill_id,
                 validated = TRUE,
-                role = CASE
-                          WHEN LOWER(tu.role) = 'superadmin' THEN 'SUPER_ADMIN'
-                          WHEN LOWER(tu.role) = 'districtadmin' THEN 'DISTRICT_ADMIN'
-                          WHEN LOWER(tu.role) = 'approver' THEN 'TEHSILDAR'
-                          WHEN LOWER(tu.role) = 'checker' THEN 'NAIB_TEHSILDAR'
-                          WHEN LOWER(tu.role) = 'maker' THEN 'PATWARI'
-                          ELSE tu.role
-                       END,
                 role_id = CASE
                              WHEN LOWER(tu.role) = 'superadmin' THEN 2
                              WHEN LOWER(tu.role) = 'districtadmin' THEN 3
@@ -38,7 +30,15 @@ public interface TempUserRepository extends JpaRepository<TempUser, Integer> {
                              WHEN LOWER(tu.role) = 'checker' THEN 5
                              WHEN LOWER(tu.role) = 'maker' THEN 6
                              ELSE tu.role_id
-                          END
+                          END,
+                role = CASE
+                          WHEN LOWER(tu.role) = 'superadmin' THEN 'SUPER_ADMIN'
+                          WHEN LOWER(tu.role) = 'districtadmin' THEN 'DISTRICT_ADMIN'
+                          WHEN LOWER(tu.role) = 'approver' THEN 'TEHSILDAR'
+                          WHEN LOWER(tu.role) = 'checker' THEN 'NAIB_TEHSILDAR'
+                          WHEN LOWER(tu.role) = 'maker' THEN 'PATWARI'
+                          ELSE tu.role
+                       END
             FROM (
                 SELECT DISTINCT
                     dist_id,
@@ -49,9 +49,28 @@ public interface TempUserRepository extends JpaRepository<TempUser, Integer> {
                     vill_name_e
                 FROM vw_jk_district_tehsil_village
             ) vdtv
-            WHERE tu.dist_id = vdtv.dist_id
-               AND tu.teh_id = vdtv.teh_id
-               AND tu.vill_id = vdtv.vill_id
+            WHERE
+                (
+                    LOWER(tu.role) = 'maker'
+                    AND tu.dist_id = vdtv.dist_id
+                    AND tu.teh_id  = vdtv.teh_id
+                    AND tu.vill_id = vdtv.vill_id
+                )
+                OR
+                (
+                    LOWER(tu.role) IN ('checker', 'approver')
+                    AND tu.dist_id = vdtv.dist_id
+                    AND tu.teh_id  = vdtv.teh_id
+                )
+                OR
+                (
+                    LOWER(tu.role) = 'districtadmin'
+                    AND tu.dist_id = vdtv.dist_id
+                )
+                OR
+                (
+                    LOWER(tu.role) = 'superadmin'
+                )
             """, nativeQuery = true)
     int updateFromMaster();
 

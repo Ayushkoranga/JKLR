@@ -54,17 +54,11 @@ public class UploadExcelService {
                     u.setEmail(get(row, 5));
                     u.setUsername(get(row, 6));
                     u.setDistrict(get(row, 7));
-
-                    String distIdVal = get(row, 8);
-                    u.setDistId(Long.parseLong(distIdVal));
-
+                    u.setDistId(parseLongOrZero(get(row, 8)));
                     u.setTehsil(get(row, 9));
-                    String tehIdVal = get(row, 10);
-                    u.setTehId(Long.parseLong(tehIdVal));
-
+                    u.setTehId(parseLongOrZero(get(row, 10)));
                     u.setVillage(get(row, 11));
-                    String villIdVal = get(row, 12);
-                    u.setVillId(Long.parseLong(villIdVal));
+                    u.setVillId(parseLongOrZero(get(row, 12)));
 
                     u.setRole(get(row, 13));
                     list.add(u);
@@ -87,6 +81,10 @@ public class UploadExcelService {
     private String get(Row row, int i) {
         Cell cell = row.getCell(i);
         return cell == null ? null : formatter.formatCellValue(cell).trim();
+    }
+
+    private Long parseLongOrZero(String value) {
+        return (value == null || value.trim().isEmpty()) ? 0L : Long.parseLong(value);
     }
 
 }
