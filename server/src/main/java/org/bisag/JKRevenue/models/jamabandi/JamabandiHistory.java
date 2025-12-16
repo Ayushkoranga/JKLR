@@ -65,6 +65,11 @@ public class JamabandiHistory {
     private String remark;
     private Long updatedBy;
    
+    @JsonFormat(
+        shape = JsonFormat.Shape.STRING,
+        pattern = "dd-MM-yyyy HH:mm:ss",
+        timezone = "Asia/Kolkata"
+    )
     private Date updatedDate;
 
     private String old_khata_no;

@@ -62,6 +62,40 @@ function getRemarksForRow(row: Jamabandi) {
 }
 
 
+type ActionItem = {
+  updatedDate: string;
+  updatedBy: string;
+  role: "Maker" | "Checker" | "Approver";
+  village:string;
+  tehsil:string;
+};
+
+function parseActionList(actionList?: string): Record<string, ActionItem | null> {
+  if (!actionList) return { Maker: null, Checker: null, Approver: null };
+
+  try {
+    const list: ActionItem[] = JSON.parse(actionList);
+
+    return {
+      Maker: list.find(i => i.role === "Maker") ?? null,
+      Checker: list.find(i => i.role === "Checker") ?? null,
+      Approver: list.find(i => i.role === "Approver") ?? null,
+    };
+  } catch {
+    return { Maker: null, Checker: null, Approver: null };
+  }
+}
+
+
+function formatDateTime(value?: string) {
+  if (!value) return "";
+
+  return new Date(value).toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
 
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
@@ -611,7 +645,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               const rowStatus = status.toUpperCase();
               switch (rowStatus) {
                 case "JAMABANDI_APPROVED":
-                  return "Approved";
+                  return "Freezed";
                 case "JAMABANDI_EDITED":
                   return "Edited";
                 case "JAMABANDI_SUBMITTED":
@@ -637,6 +671,62 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
       },
     ],
   },
+
+ {
+  header: " ",
+  columns: [
+    {
+      header: "Action Taken By",
+      columns: [
+        {
+          accessorKey: "action_list",
+          header: "",
+          cell: ({ row }) => {
+            const actions = parseActionList(row.original.action_list);
+
+            return (
+              <div className="space-y-1 text-sm leading-tight">
+                {actions.Maker && (
+                  <div>
+                    <span className="font-semibold">Data Entered by:</span>{" "}
+                    {actions.Maker.updatedBy},{" "}
+                    <span className="italic">{actions.Maker.village}</span>,{" "}
+                    <span className="text-muted-foreground">
+                      {formatDateTime(actions.Maker.updatedDate)}
+                    </span>
+                  </div>
+                )}
+
+                {actions.Checker && (
+                  <div>
+                    <span className="font-semibold">Data Verified by:</span>{" "}
+                    {actions.Checker.updatedBy},{" "}
+                    <span className="italic">{actions.Checker.tehsil}</span>,{" "}
+                    <span className="text-muted-foreground">
+                      {formatDateTime(actions.Checker.updatedDate)}
+                    </span>
+                  </div>
+                )}
+
+                {actions.Approver && (
+                  <div>
+                    <span className="font-semibold">Data Approved by:</span>{" "}
+                    {actions.Approver.updatedBy},{" "}
+                    <span className="italic">{actions.Approver.tehsil}</span>,{" "}
+                    <span className="text-muted-foreground">
+                      {formatDateTime(actions.Approver.updatedDate)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          },
+        },
+      ],
+    },
+  ],
+}
+,
 
   {
     header: " ",

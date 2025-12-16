@@ -136,6 +136,9 @@ public class User {
 
 	private boolean isDashboardVisible=false;
 
+	@Column(nullable = true)
+	private String userScope;
+
 	@PrePersist
 	@PreUpdate
 	private void setDefaults() {

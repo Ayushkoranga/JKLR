@@ -10,7 +10,8 @@ SELECT
     COALESCE(jkv.vill_name_e, 'NA') AS village,
     REPLACE(SUBSTRING(r.name FROM 6), '_', ' ') AS role,
     u.createdon,
-    u.updatedon
+    u.updatedon,
+    u.id
 FROM 
     users u
 JOIN 
