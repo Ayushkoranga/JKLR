@@ -47,7 +47,11 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
                 bkmut.old_khata_id,
                 bkmut.new_khata_id,
                 bkmut.old_khasra_id,
-                bkmut.new_khasra_id
+                bkmut.new_khasra_id,
+                bkmut.old_khasra_area_kanal,
+                bkmut.old_khasra_area_marla,
+                COALESCE(SUM(sdetail.area_marla), 0) AS sum_area_marla,
+                COALESCE(SUM(sdetail.area_kanal), 0) AS sum_area_kanal
             FROM jm_backlog_mutation bkmut
             LEFT JOIN jk_district jkd ON bkmut.district_id = jkd.dist_id
             LEFT JOIN jk_tehsil jkt ON bkmut.tehsil_id = jkt.teh_id

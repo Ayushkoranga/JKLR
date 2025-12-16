@@ -73,7 +73,7 @@ async function getJamabandi({
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data));
-  //console.log('DATA', parsed);
+  console.log('DATA', parsed);
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -100,6 +100,7 @@ function groupByKhasraAndKhata(
 ) {
   const result: any[] = [];
   const seenOwners = new Set<string>();
+   const seenKhata = new Set<string>();
   let khataRows: any[] = [];
   let khewatTotals = { kanal: 0, marla: 0 };
   let currentKhewatNo: any = null; // track current khewat for totals
@@ -159,8 +160,8 @@ function groupByKhasraAndKhata(
     // } else {
     //   setIskhewatUnderProcess?.(false);
     // }
-    if (row.khewat_status === "MUTATION_UNDER_PROCESS") {
-      console.log("mutttttt")
+    if (setIskhewatUnderProcess && row.khewat_status === "MUTATION_UNDER_PROCESS") {
+    //  console.log("mutttttt")
       setTimeout(() => setIskhewatUnderProcess(true), 100);
     }
 
@@ -192,6 +193,10 @@ function groupByKhasraAndKhata(
       const showOwner = !seenOwners.has(ownerKey);
       if (showOwner) seenOwners.add(ownerKey);
 
+      const khataKey=row.khata_no;
+      const showKhata=!seenKhata.has(khataKey);
+      if(seenKhata) seenKhata.add(khataKey)
+
       khataRows.push({
         ...row,
         showOwner,
@@ -200,6 +205,8 @@ function groupByKhasraAndKhata(
         ],
         totalKanal: kanal,
         totalMarla: marla,
+        showKhata
+
       });
     }
 

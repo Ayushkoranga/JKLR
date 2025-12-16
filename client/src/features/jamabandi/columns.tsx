@@ -31,12 +31,38 @@ export type Jamabandi = {
   history_kast_str: string;
   showOwner: string;
   khewat_remark: string;
+  khata_remark:string;
+  khasra_remark:string;
   soil_details: [];
-  isKhataTotalRow: string;
+  isKhataTotalRow: boolean;
+  showKhata:string;
   isKhewatTotalRow: string;
   totalMarla: string;
   totalKanal: string
 };
+
+function getRemarksForRow(row: Jamabandi) {
+  const parts: string[] = [];
+
+  if (row.showOwner && row.khewat_remark) {
+    parts.push(row.khewat_remark);
+  }
+
+  
+  if (row.showKhata && row.khata_remark) {
+    parts.push(row.khata_remark);
+  }
+
+  if (row.khasra_remark) {
+    parts.push(row.khasra_remark);
+  }
+
+  // join with separator only between existing items
+  return parts;
+}
+
+
+
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   // {
@@ -60,34 +86,43 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ),
   },
 
-  {
-    header: "١٢", // Top-level group
-    columns: [
-      {
-        header: "Remarks", // Second-level group
-        columns: [
+{
+  header: "١٢",
+  columns: [
+    {
+      header: "Remarks",
+      columns: [
+        {
+          id: "remarks",
+          cell: ({ row }) => {
+            const remarks = getRemarksForRow(row.original);
+            if (remarks.length === 0) return null;
 
-          {
-            accessorKey: "khewat_remark", header: "",
-            cell: ({ row }) => {
-              if (!row.original.showOwner) return null; // show only once per khewat
-              return (
-                <div className="px-2 py-1 text-left align-middle">
+            return (
+              <div className="px-2 py-1 text-left text-sm space-y-1">
+                {remarks.map((text, idx) => (
+                  <div key={idx}>
+                    {/* Remark text */}
+                    <div className="leading-tight">{text}</div>
 
-                  <span>
-                    {row.original.khewat_remark}
-                  </span>
-
-                </div>
-
-              );
-            }
+                    {/* Separator BELOW the remark (except last) */}
+                    {idx < remarks.length - 1 && (
+                      <div className="my-1 font-bold text-gray-700">
+                        ─────────────
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            );
           },
+        },
+      ],
+    },
+  ],
+}
 
-        ],
-      },
-    ],
-  },
+,
 
   {
     header: "١١",
@@ -622,6 +657,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 ];
 
 
+
 // For Backlog Mutation DataTable
 export type BacklogMutation = {
   id: number,
@@ -648,7 +684,13 @@ export type BacklogMutation = {
   soilType: string,
   status: string,
   officerRemark: string,
-  mutationNature: string
+  mutationNature: string,
+  oldKhasraAreaKanal:Number,
+  oldKhasraAreaMarla:Number
+  sumAreaMarla:Number,
+  sumAreaKanal:Number,
+
+
 };
 
 export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [

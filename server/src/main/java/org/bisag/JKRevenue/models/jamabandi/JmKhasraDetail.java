@@ -77,5 +77,7 @@ public class JmKhasraDetail {
 
      @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")
     private BigDecimal areaSqftMarabba = BigDecimal.ZERO;
+
+    private boolean isAreaExceed=false;
 }
   
