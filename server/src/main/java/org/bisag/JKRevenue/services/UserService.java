@@ -275,13 +275,13 @@ public class UserService {
         }
 
         String messageContent = """
-                                <p>Dear User,</p>
+                                <p>Dear %s,</p>
 
                                 <p>Your <strong>One-Time Password (OTP)</strong> for verification is:</p>
 
                                 <h2 style="color: #074557;">%s</h2>
 
-                                <p>This OTP is valid for the next 10 minutes.</p>
+                                <p>This OTP is valid for the next 3 minutes.</p>
 
                                 <p>If you did not request this, please ignore this email.</p>
 
@@ -292,7 +292,11 @@ public class UserService {
         String subject = "Your One-Time Password (OTP) for Verification";
 
         sendMail.sendMail(subject, new InternetAddress[] { new InternetAddress(user.getEmail()) },
-                String.format(messageContent, otp), null);
+                String.format(messageContent, user.getName().toString(), otp), null);
+
+        // System.out.println(user.getEmail());
+        // System.out.println(String.format(messageContent, user.getName().toString(),
+        // otp));
 
         // if user exists in regotp
         // RegOTP regOtp = regOtpRepository.findByContact(username).orElse(null);
