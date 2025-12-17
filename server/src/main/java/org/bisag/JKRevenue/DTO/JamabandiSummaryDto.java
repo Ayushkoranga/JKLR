@@ -2,6 +2,8 @@ package org.bisag.JKRevenue.DTO;
 
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
 public interface JamabandiSummaryDto {
 
    String getId();
@@ -37,7 +39,11 @@ public interface JamabandiSummaryDto {
     String getSoilJson();
     String getMutJson();
     String getKhewat_remark();
+    String getKhata_remark();
+    String getKhasra_remark();
     String getKhewat_status();
+    String getAction_list();
+
 
    // private String soil_typ_id;
 

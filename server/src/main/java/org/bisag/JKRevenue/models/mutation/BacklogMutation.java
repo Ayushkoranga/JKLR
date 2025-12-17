@@ -86,14 +86,14 @@ public class BacklogMutation {
     @Column(name = "updated_owner_str", nullable = false,columnDefinition = "text")
     private String updatedOwnerStr;
 
-    @Column(name = "area_kanal", precision = 38, scale = 0)
-    private BigDecimal areaKanal;
+    @Column(name = "old_khasra_area_kanal", precision = 38, scale = 0)
+    private BigDecimal oldKhasraAreaKanal;
 
-    @Column(name = "area_marla", precision = 38, scale = 2)
-    private BigDecimal areaMarla;
+    @Column(name = "old_khasra_area_marla", precision = 38, scale = 2)
+    private BigDecimal oldKhasraAareaMarla;
 
-    @Column(name = "area_sqft", precision = 38, scale = 0)
-    private BigDecimal areaSqft;
+    @Column(name = "old_khasra_area_sqft", precision = 38, scale = 0)
+    private BigDecimal oldKhasraAareaSqft;
 
     @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")
     private BigDecimal areaSqftMarabba = BigDecimal.ZERO;

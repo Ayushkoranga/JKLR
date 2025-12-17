@@ -209,7 +209,7 @@ export default function BacklogInheritanceMutationForm({
             }
             //  data["btn_action"] = action;
 
-            console.log("data", data)
+          //  console.log("data", data)
             //setIsSubmitted(true); // disable form immediately
 
             try {

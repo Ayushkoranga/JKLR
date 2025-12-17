@@ -88,7 +88,6 @@ export const fetchJamabandi = async ({
     }
 
     const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(body))
-    console.log('res ', res)
     const parsed = JSON.parse(await d(res.data))
 
     return {

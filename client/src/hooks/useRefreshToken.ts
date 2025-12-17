@@ -13,7 +13,6 @@ const useRefreshToken = () => {
     });
 
     const response = JSON.parse(await d(res.data));
-console.log("response  ",response)
     setAuth((prev: any) => {
       return {
         ...prev,

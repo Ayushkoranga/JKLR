@@ -159,6 +159,8 @@ public class BacklogMutationService {
             String newOwner = mutationNode.path("new_owners").asText();
             String remark = "Seller Owners: " + newOwner;
 
+              JsonNode oldKhasraArea=mutationNode.path("old_khasra_area");
+
             // Update core fields
             existing.setOwnerSelectedStr(mutationNode.path("owner_selected_str").asText());
             existing.setKastSelectedStr(mutationNode.path("kast_selected_str").asText());
@@ -175,6 +177,8 @@ public class BacklogMutationService {
             existing.setMutationTypeId(mutationNode.path("mut_type_id").asText());
             existing.setMutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()));
             existing.setRemarks(remark);
+            existing.setOldKhasraAreaKanal(new BigDecimal(oldKhasraArea.path("kanal").asText("0")));
+            existing.setOldKhasraAareaMarla(new BigDecimal(oldKhasraArea.path("marla").asText("0")));
             existing.setOfficerRemarks(officerRemark);
             existing.setStatus(MutationStatus.valueOf(status));
             existing.setUpdatedOwnerStr(mutationNode.path("updated_owner_str").asText());

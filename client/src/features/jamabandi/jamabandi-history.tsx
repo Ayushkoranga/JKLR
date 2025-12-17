@@ -57,7 +57,7 @@ function JamabandiHistory({ khasraId, jamabandiColumns }: JamabandiHistoryProps)
 
     const res = await axiosPrivate.post(`/api/v1/get-history-by-khasra`, await e(params));
     const parsed = JSON.parse(await d(res.data));
-    console.log(parsed)
+  //  console.log(parsed)
     return {
       data: parsed.data,
       total: parsed.recordsTotal,

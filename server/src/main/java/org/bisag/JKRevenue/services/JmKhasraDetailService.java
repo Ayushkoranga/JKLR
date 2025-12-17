@@ -223,7 +223,8 @@ public class JmKhasraDetailService {
         } catch (Exception e) {
             response.put("statusCode", "0");
             response.put("result", response);
-            e.printStackTrace();
+            System.out.println(e);
+           // e.printStackTrace();
         }
         return response;
     }
@@ -333,7 +334,7 @@ public class JmKhasraDetailService {
             // List<JmMutationDetail> khasraMutations =
             // jmMutationDetailRepository.findByKhasraId(khasraId);
 
-            User userData = userRepository.findById(user.getId()).get();
+         //   User userData = userRepository.findById(user.getId()).get();
 
             List<JmMutationDetail> updatedMutations = new ArrayList<>();
             List<String> mutNumbers = new ArrayList<>();
@@ -352,8 +353,7 @@ public class JmKhasraDetailService {
             // Decide if rollback or normal update
             if ("JAMABANDI_REJECTED".equals(status)) {
 
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(),
-                        status, remark, user.getName()));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(),status, remark, user.getName()));
                 // Rollback from first history
                 List<JamabandiHistory> firstHistory = jamabandiHistoryRepository.findFirstEntryByKhasrId(khasraId);
                 JsonNode mutationJson = mapper.readTree(firstHistory.get(0).getMutJson());
@@ -369,7 +369,7 @@ public class JmKhasraDetailService {
                 jmKhewat.setOldKhewatNo(firstHistory.get(0).getOld_khewat_no());
                 jmKhewat.setOwnerStr(firstHistory.get(0).getOwner_str());
                 jmKhewat.setTarafPattiNm(firstHistory.get(0).getTaraf_patti_nm());
-                jmKhewat.setKhewatRemark(remark);
+              //  jmKhewat.setKhewatRemark(remark);
                 jmKhewat.setStatus("");
 
                 // rollback Khata
@@ -444,7 +444,7 @@ public class JmKhasraDetailService {
                 jmKhewat.setKhewatNo(jamabandi.path("khewatNo").asText());
                 jmKhewat.setOwnerStr(jamabandi.path("ownerStr").asText());
                 jmKhewat.setTarafPattiNm(jamabandi.path("patti").asText());
-                jmKhewat.setKhewatRemark(remark);
+              //  jmKhewat.setKhewatRemark(remark);
                 String khewatStatus=status!="JAMABANDI_APPROVED" ? String.valueOf(JamabandiStatus.JAMABANDI_UNDER_PROCESS) : "";  
                 jmKhewat.setStatus(khewatStatus);
 

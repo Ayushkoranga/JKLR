@@ -31,12 +31,72 @@ export type Jamabandi = {
   history_kast_str: string;
   showOwner: string;
   khewat_remark: string;
+  khata_remark:string;
+  khasra_remark:string;
   soil_details: [];
-  isKhataTotalRow: string;
+  isKhataTotalRow: boolean;
+  showKhata:string;
   isKhewatTotalRow: string;
   totalMarla: string;
   totalKanal: string
 };
+
+function getRemarksForRow(row: Jamabandi) {
+  const parts: string[] = [];
+
+  if (row.showOwner && row.khewat_remark) {
+    parts.push(row.khewat_remark);
+  }
+
+  
+  if (row.showKhata && row.khata_remark) {
+    parts.push(row.khata_remark);
+  }
+
+  if (row.khasra_remark) {
+    parts.push(row.khasra_remark);
+  }
+
+  // join with separator only between existing items
+  return parts;
+}
+
+
+type ActionItem = {
+  updatedDate: string;
+  updatedBy: string;
+  role: "Maker" | "Checker" | "Approver";
+  village:string;
+  tehsil:string;
+};
+
+function parseActionList(actionList?: string): Record<string, ActionItem | null> {
+  if (!actionList) return { Maker: null, Checker: null, Approver: null };
+
+  try {
+    const list: ActionItem[] = JSON.parse(actionList);
+
+    return {
+      Maker: list.find(i => i.role === "Maker") ?? null,
+      Checker: list.find(i => i.role === "Checker") ?? null,
+      Approver: list.find(i => i.role === "Approver") ?? null,
+    };
+  } catch {
+    return { Maker: null, Checker: null, Approver: null };
+  }
+}
+
+
+function formatDateTime(value?: string) {
+  if (!value) return "";
+
+  return new Date(value).toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   // {
@@ -60,34 +120,43 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ),
   },
 
-  {
-    header: "١٢", // Top-level group
-    columns: [
-      {
-        header: "Remarks", // Second-level group
-        columns: [
+{
+  header: "١٢",
+  columns: [
+    {
+      header: "Remarks",
+      columns: [
+        {
+          id: "remarks",
+          cell: ({ row }) => {
+            const remarks = getRemarksForRow(row.original);
+            if (remarks.length === 0) return null;
 
-          {
-            accessorKey: "khewat_remark", header: "",
-            cell: ({ row }) => {
-              if (!row.original.showOwner) return null; // show only once per khewat
-              return (
-                <div className="px-2 py-1 text-left align-middle">
+            return (
+              <div className="px-2 py-1 text-left text-sm space-y-1">
+                {remarks.map((text, idx) => (
+                  <div key={idx}>
+                    {/* Remark text */}
+                    <div className="leading-tight">{text}</div>
 
-                  <span>
-                    {row.original.khewat_remark}
-                  </span>
-
-                </div>
-
-              );
-            }
+                    {/* Separator BELOW the remark (except last) */}
+                    {idx < remarks.length - 1 && (
+                      <div className="my-1 font-bold text-gray-700">
+                        ─────────────
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            );
           },
+        },
+      ],
+    },
+  ],
+}
 
-        ],
-      },
-    ],
-  },
+,
 
   {
     header: "١١",
@@ -576,7 +645,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               const rowStatus = status.toUpperCase();
               switch (rowStatus) {
                 case "JAMABANDI_APPROVED":
-                  return "Approved";
+                  return "Freezed";
                 case "JAMABANDI_EDITED":
                   return "Edited";
                 case "JAMABANDI_SUBMITTED":
@@ -603,6 +672,62 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   },
 
+ {
+  header: " ",
+  columns: [
+    {
+      header: "Action Taken By",
+      columns: [
+        {
+          accessorKey: "action_list",
+          header: "",
+          cell: ({ row }) => {
+            const actions = parseActionList(row.original.action_list);
+
+            return (
+              <div className="space-y-1 text-sm leading-tight">
+                {actions.Maker && (
+                  <div>
+                    <span className="font-semibold">Data Entered by:</span>{" "}
+                    {actions.Maker.updatedBy},{" "}
+                    <span className="italic">{actions.Maker.village}</span>,{" "}
+                    <span className="text-muted-foreground">
+                      {formatDateTime(actions.Maker.updatedDate)}
+                    </span>
+                  </div>
+                )}
+
+                {actions.Checker && (
+                  <div>
+                    <span className="font-semibold">Data Verified by:</span>{" "}
+                    {actions.Checker.updatedBy},{" "}
+                    <span className="italic">{actions.Checker.tehsil}</span>,{" "}
+                    <span className="text-muted-foreground">
+                      {formatDateTime(actions.Checker.updatedDate)}
+                    </span>
+                  </div>
+                )}
+
+                {actions.Approver && (
+                  <div>
+                    <span className="font-semibold">Data Approved by:</span>{" "}
+                    {actions.Approver.updatedBy},{" "}
+                    <span className="italic">{actions.Approver.tehsil}</span>,{" "}
+                    <span className="text-muted-foreground">
+                      {formatDateTime(actions.Approver.updatedDate)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          },
+        },
+      ],
+    },
+  ],
+}
+,
+
   {
     header: " ",
     columns: [
@@ -620,6 +745,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   }
 
 ];
+
 
 
 // For Backlog Mutation DataTable
@@ -648,7 +774,13 @@ export type BacklogMutation = {
   soilType: string,
   status: string,
   officerRemark: string,
-  mutationNature: string
+  mutationNature: string,
+  oldKhasraAreaKanal:Number,
+  oldKhasraAreaMarla:Number
+  sumAreaMarla:Number,
+  sumAreaKanal:Number,
+
+
 };
 
 export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [

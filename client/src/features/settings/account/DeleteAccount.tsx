@@ -53,7 +53,7 @@ const DeleteAccount = () => {
     });
 
     const onSubmit = async (data: DeleteAccountFormValues) => {
-        console.log("Form submitted:", data);
+       // console.log("Form submitted:", data);
         // 🔥 Make API call to delete account here
     };
 

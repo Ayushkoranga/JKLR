@@ -15,7 +15,7 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 
@@ -96,10 +96,13 @@ function normalizeArea(kanal: number, marla: number) {
 function groupByKhasraAndKhata(
   data: any[],
   setKhewatBubble?: (val: { no: string; kanal: number; marla: number } | null) => void,
-  setIskhewatUnderProcess?: (val: boolean) => void
+  setIskhewatUnderProcess?: (val: boolean) => void,
+  lastBubbleKhewatRef?: React.RefObject<string | null>
+
 ) {
   const result: any[] = [];
   const seenOwners = new Set<string>();
+   const seenKhata = new Set<string>();
   let khataRows: any[] = [];
   let khewatTotals = { kanal: 0, marla: 0 };
   let currentKhewatNo: any = null; // track current khewat for totals
@@ -122,30 +125,35 @@ function groupByKhasraAndKhata(
     khataRows = [];
   };
 
-  const pushKhewatTotals = (khewatNo: any) => {
+  const pushKhewatTotals = (khewatNo: string) => {
     const normalized = normalizeArea(khewatTotals.kanal, khewatTotals.marla);
+  
     result.push({
       isKhewatTotalRow: true,
-      //  khewat_no: khewatNo,
       totalKanal: normalized.kanal,
       totalMarla: normalized.marla,
       fullRow: true,
     });
-
-    // update bubble in the dashboard if setter provided
-    if (setKhewatBubble) {
-      // slight delay helps avoid render race
-      setTimeout(() => {
-        setKhewatBubble({
-          no: khewatNo,
-          kanal: normalized.kanal,
-          marla: normalized.marla,
-        });
-      }, 100);
+  
+    // ✅ update bubble ONLY if khewat changed
+    if (
+      setKhewatBubble &&
+      lastBubbleKhewatRef &&
+      lastBubbleKhewatRef.current !== khewatNo
+    ) {
+      setKhewatBubble({
+        no: khewatNo,
+        kanal: normalized.kanal,
+        marla: normalized.marla,
+      });
+  
+      lastBubbleKhewatRef.current = khewatNo;
     }
-
+  
     khewatTotals = { kanal: 0, marla: 0 };
   };
+  
+  
 
   data.forEach((row, index) => {
     // console.log("khewat status  ",row.khewat_status)
@@ -159,8 +167,8 @@ function groupByKhasraAndKhata(
     // } else {
     //   setIskhewatUnderProcess?.(false);
     // }
-    if (row.khewat_status === "MUTATION_UNDER_PROCESS") {
-      console.log("mutttttt")
+    if (setIskhewatUnderProcess && row.khewat_status === "MUTATION_UNDER_PROCESS") {
+    //  console.log("mutttttt")
       setTimeout(() => setIskhewatUnderProcess(true), 100);
     }
 
@@ -192,6 +200,10 @@ function groupByKhasraAndKhata(
       const showOwner = !seenOwners.has(ownerKey);
       if (showOwner) seenOwners.add(ownerKey);
 
+      const khataKey=row.khata_no;
+      const showKhata=!seenKhata.has(khataKey);
+      if(seenKhata) seenKhata.add(khataKey)
+
       khataRows.push({
         ...row,
         showOwner,
@@ -200,6 +212,8 @@ function groupByKhasraAndKhata(
         ],
         totalKanal: kanal,
         totalMarla: marla,
+        showKhata
+
       });
     }
 
@@ -533,7 +547,7 @@ const Dashboard = () => {
       });
 
       // Log raw response to confirm content
-      console.log(response);
+      //console.log(response);
 
       const disposition = response.headers["content-disposition"];
       const fileNameMatch = disposition && disposition.match(/filename="(.+)"/);
@@ -568,13 +582,14 @@ const Dashboard = () => {
   const [filterStatus, setFilterStatus] = useState("");
   const [isLoading, setIsLoading] = useState(false); // Track loading state for the table
 
+  const lastBubbleKhewatRef = useRef<string | null>(null);
 
   // For server-side
   useEffect(() => {
     fetchLoggedInUser();
     if (selectedKhewat.id) {
       setIsLoading(true);
-      setKhewatBubble(null); // reset bubble before fetch (optional)
+   //   setKhewatBubble(null); // reset bubble before fetch (optional)
       setIskhewatUnderProcess(false)
 
       getJamabandi({
@@ -586,8 +601,9 @@ const Dashboard = () => {
         filterStatus,
         selectedData,
       }).then((res) => {
-        const processed = groupByKhasraAndKhata(res.data, setKhewatBubble, setIskhewatUnderProcess);
-        console.log("processed", processed)
+
+        const processed = groupByKhasraAndKhata(res.data, setKhewatBubble, setIskhewatUnderProcess,lastBubbleKhewatRef);
+       // console.log("processed", processed)
         setJamabandis(processed);
         setTotal(res.total);
       }).catch((error) => {
@@ -597,7 +613,6 @@ const Dashboard = () => {
       });
     }
   }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage, selectedLanguage, selectedKhewat, selectedKhata, selectedKhasra]);
-
 
   return (
     <section>

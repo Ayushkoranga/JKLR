@@ -53,5 +53,9 @@ public class BacklogMutationDto {
     private String newKhataId;
     private String oldKhasraId;
     private String newKhasraId;
+    private BigDecimal oldKhasraAreaKanal;
+    private BigDecimal oldKhasraAreaMarla;
+    private BigDecimal sumAreaMarla;
+    private BigDecimal sumAreaKanal;
 
 }

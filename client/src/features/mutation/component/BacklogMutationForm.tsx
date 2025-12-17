@@ -15,7 +15,7 @@ import FullScreenLoader from "@/components/loader/FullScreenLoader";
 import { captureRejectionSymbol } from "events";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
-import { z, ZodError } from "zod";
+import { boolean, z, ZodError } from "zod";
 
 interface BacklogMutationFormProps {
   districtId: string;
@@ -253,7 +253,7 @@ export default function BacklogMutationForm({
       const response = await axiosPrivate.post("/api/v1/get-backlog-mutation-by-mutation-id", await e(param));
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-        console.log("mutResult ", result)
+       // console.log("mutResult ", result)
 
         const khewatObj = {
           id: result?.mutData.oldKhewatId,
@@ -631,6 +631,7 @@ export default function BacklogMutationForm({
   }[]>([]);
 
   const [replaceAreaByOwner, setReplaceAreaByOwner] = useState<{ old: string; new: string }[]>([]);
+  const [isAreNegetive, setIsAreaNegetaive] = useState(false);
 
   const handleAreaInputChange = (
     ownerId: string,
@@ -646,22 +647,22 @@ export default function BacklogMutationForm({
     // console.log(calcSoilTypesByOwner)
 
     //restrict the inputs beyond the area of selected soils
-    const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
-      (x) => x.value === soilId
-    );
+    // const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
+    //   (x) => x.value === soilId
+    // );
 
-    if (soilMeta) {
-      const maxK = Number(soilMeta.area_kanal);
-      const maxM = Number(soilMeta.area_marla);
+    // if (soilMeta) {
+    //   const maxK = Number(soilMeta.area_kanal);
+    //   const maxM = Number(soilMeta.area_marla);
 
-      if (field === "kanal") {
-        if (Number(value) > maxK) value = maxK.toString();
-      }
+    //   if (field === "kanal") {
+    //     if (Number(value) > maxK) value = maxK.toString();
+    //   }
 
-      if (field === "marla") {
-        if (Number(value) > maxM) value = maxM.toString();
-      }
-    }
+    //   if (field === "marla") {
+    //     if (Number(value) > maxM) value = maxM.toString();
+    //   }
+    // }
     // restriction end         
 
     // restrict marla to max 19 when existing soil marla > 19
@@ -722,6 +723,13 @@ export default function BacklogMutationForm({
       const kanalDiff = (ownerK - totalK).toFixed(2);
       const marlaDiff = (ownerM - totalM).toFixed(2);
       const footDiff = (ownerF - totalF).toFixed(2);
+
+      const hasNegative = Number(kanalDiff) < 0 || Number(marlaDiff) < 0 || Number(footDiff) < 0;
+      if (hasNegative) {
+        setIsAreaNegetaive(hasNegative)
+      } else {
+        setIsAreaNegetaive(false)
+      }
 
       setAreaByOwner(prevArea => ({
         ...prevArea,
@@ -965,6 +973,7 @@ export default function BacklogMutationForm({
       data["consolidate_deductions"] = newConsolidateSoilArea;
       data["updation_string"] = strTypeSelected;
       data["new_soil_area"] = newSoilAreas;
+      data["old_khasra_area"] = khasraArea;
       // data["cultivators_object"] = editCultivators;
       data["cultivators_object"] = getModifiedCultivators();
 
@@ -977,11 +986,11 @@ export default function BacklogMutationForm({
         totalNewMarla += Number(c.marla) || 0;
       })
 
-      if ((totalNewkanal > Number(khasraArea?.kanal)) || (totalNewMarla > Number(khasraArea?.marla))) {
+      // if ((totalNewkanal > Number(khasraArea?.kanal)) || (totalNewMarla > Number(khasraArea?.marla))) {
 
-        alert("New soil area should not exceeds the existing khasra area")
-        return;
-      }
+      //   alert("New soil area should not exceeds the existing khasra area")
+      //   return;
+      // }
 
 
 
@@ -995,13 +1004,12 @@ export default function BacklogMutationForm({
 
       // areaByOwner
 
-      console.log("Submitting Mutation Data:", data);
+     // console.log("Submitting Mutation Data:", data);
 
       const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
       const action = submitter?.value; // e.g. MUTATION_APPROVED
 
       data["status"] = action;
-
 
       //  console.log("action  ", action)
 
@@ -1068,7 +1076,6 @@ export default function BacklogMutationForm({
       const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
       if (response2?.status === 200) {
         const result2 = JSON.parse(await d(response2.data));
-        console.log("result2  ", result2)
         setOriginalKastString(result2[0].kast_str)
         const parsedOptions = result2.flatMap((item: any) => {
           const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}
@@ -2079,13 +2086,22 @@ export default function BacklogMutationForm({
                   {/* Final computed areas */}
                   <div className="space-y-2">
                     <h4 className="text-blue-600 font-semibold">New Area (Urdu)</h4>
-                    <p className="p-2 bg-white rounded border">{getUrduArea(owner.value)}</p>
+                    <p
+                      className={`p-2 rounded border ${isAreNegetive ? "bg-red-50 text-red-700 border-red-500" : "bg-white"
+                        }`}
+                    >
+                      {getUrduArea(owner.value)}
+                    </p>
 
                     <h4 className="text-blue-600 font-semibold">New Area (English)</h4>
-                    <p className="p-2 bg-white rounded border">
+                    <p
+                      className={`p-2 rounded border ${isAreNegetive ? "bg-red-50 text-red-700 border-red-500" : "bg-white"
+                        }`}
+                    >
                       {getEnglishArea(owner.value)}
                     </p>
                   </div>
+
                 </div>
               );
             })}

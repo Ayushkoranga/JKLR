@@ -26,6 +26,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                     COALESCE(khewat.taraf_patti_nm, '') AS taraf_patti_nm,
                     COALESCE(khewat.owner_str, '') AS owner_str,
                     COALESCE(khewat.khewat_remark, '') AS khewat_remark,
+                    COALESCE(khasra.khasra_remark, '') AS khasra_remark,
+		    COALESCE(khata.khata_remarks, '') AS khata_remark,
                     COALESCE(khata.khata_no, '') AS khata_no,
                     COALESCE(khata.kast_str, '') AS kast_str,
                     COALESCE(khasra.khasra_no, '') AS khasra_no,
@@ -51,6 +53,34 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                     COALESCE(jmHis.area_kanal::text, '') AS history_area_kanal,
                     COALESCE(jmHis.mutation_type_list, '') AS history_mutation_type_list,
                     COALESCE(jmHis.mutation_no_list, '') AS history_mutation_no_list,
+                     COALESCE(
+            (
+                SELECT json_agg(
+                    json_build_object(
+                        'updatedDate', h.updated_date,
+                        'updatedBy', reg.name,
+                        'role', CASE
+                                  WHEN reg.role = 'PATWARI' THEN 'Maker'
+                                  WHEN reg.role = 'NAIB TEHSILDAR' THEN 'Checker'
+                                  WHEN reg.role = 'TEHSILDAR' THEN 'Approver'
+                                  ELSE 'Unknown'
+                                END,
+	                     'village',reg.village,
+	                     'tehsil',reg.tehsil
+                    )
+                    ORDER BY h.id
+                )
+                FROM jamabandi_history h
+                LEFT JOIN registrations reg ON reg.id = h.updated_by
+                WHERE h.khasra_id = khasra.khasra_id
+                  AND h.status IN (
+                      'JAMABANDI_EDITED',
+                      'JAMABANDI_VERIFIED',
+                      'JAMABANDI_APPROVED'
+                  )
+            ),
+            '[]'::json
+        ) AS action_list,
                     khewat.status as khewat_status
 
                     FROM jm_khasra_detail khasra
