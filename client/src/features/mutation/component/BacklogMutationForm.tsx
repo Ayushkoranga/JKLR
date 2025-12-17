@@ -253,7 +253,7 @@ export default function BacklogMutationForm({
       const response = await axiosPrivate.post("/api/v1/get-backlog-mutation-by-mutation-id", await e(param));
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-        console.log("mutResult ", result)
+       // console.log("mutResult ", result)
 
         const khewatObj = {
           id: result?.mutData.oldKhewatId,
@@ -1004,7 +1004,7 @@ export default function BacklogMutationForm({
 
       // areaByOwner
 
-      console.log("Submitting Mutation Data:", data);
+     // console.log("Submitting Mutation Data:", data);
 
       const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
       const action = submitter?.value; // e.g. MUTATION_APPROVED
@@ -1076,7 +1076,6 @@ export default function BacklogMutationForm({
       const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
       if (response2?.status === 200) {
         const result2 = JSON.parse(await d(response2.data));
-        console.log("result2  ", result2)
         setOriginalKastString(result2[0].kast_str)
         const parsedOptions = result2.flatMap((item: any) => {
           const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}

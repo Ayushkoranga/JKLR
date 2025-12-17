@@ -73,7 +73,7 @@ async function getJamabandi({
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data));
-  console.log('DATA', parsed);
+  //console.log('DATA', parsed);
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -547,7 +547,7 @@ const Dashboard = () => {
       });
 
       // Log raw response to confirm content
-      console.log(response);
+      //console.log(response);
 
       const disposition = response.headers["content-disposition"];
       const fileNameMatch = disposition && disposition.match(/filename="(.+)"/);
@@ -603,7 +603,7 @@ const Dashboard = () => {
       }).then((res) => {
 
         const processed = groupByKhasraAndKhata(res.data, setKhewatBubble, setIskhewatUnderProcess,lastBubbleKhewatRef);
-        console.log("processed", processed)
+       // console.log("processed", processed)
         setJamabandis(processed);
         setTotal(res.total);
       }).catch((error) => {

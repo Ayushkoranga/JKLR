@@ -42,7 +42,7 @@ type Clarifications = {
 // ---- Optimized Component
 const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
-  //  console.log("record ",record)
+    //  console.log("record ",record)
 
     const [open, setOpen] = useState(false);
     const [historyId, setHistoryId] = useState<string | null>(null);
@@ -58,7 +58,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [khewatId, setKhewatId] = useState("");
     const [khasraId, setkhasraId] = useState("");
     const [khataId, setkhataId] = useState("");
-   
+
     const [mutationDetails, setMutationDetails] = useState<MutationDetails[]>([]);
 
     const [khewatNo, setKhewatNo] = useState("");
@@ -101,7 +101,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
 
-             //   console.log(result)
+                //   console.log(result)
 
                 setKhewatNo(result.khewat.khewat_no || "");
                 setKhewatId(result.khewat.khewat_id)
@@ -152,7 +152,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
     // useEffect(() => {
 
- 
+
     // }, []);
 
     // ---- Handlers
@@ -178,6 +178,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         setIsButtonDisabled(true);
     };
 
+    const cleanText = (value: string) =>
+        value.replace(/\s+/g, " ").trim();
+
+
+
+    // "kasht ahad 1/1 hissa dar"
+
+
     const handleSave = useCallback(
         async (action: string) => {
             if (!validateForm()) {
@@ -188,22 +196,22 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 khewatId,
                 khasraId,
                 khataId,
-                khewatNo,
-                khasraNo,
-                khataNo,
+                khewatNo: cleanText(khewatNo),
+                khasraNo: cleanText(khasraNo),
+                khataNo: cleanText(khataNo),
                 // areaKanal,
                 //  areaMarla,
-                ownerStr,
-                kastStr,
-                remark,
+                ownerStr: cleanText(ownerStr),
+                kastStr: cleanText(kastStr),
+                remark: cleanText(remark),
                 selectedSoilType,
                 selectedMutationType,
                 mutationDetails,
                 action,
-                patti
+                patti: cleanText(patti)
             };
 
-            // console.log("payload  ", payload)
+         //   console.log("payload  ", payload)
             try {
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
 
@@ -348,8 +356,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                             (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED"].includes(record.status)) ||
                             (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION"].includes(record.status)) ||
                             (isTehsildar && ["JAMABANDI_VERIFIED"].includes(record.status))
-                        // ) && (
-                             ) && record.khewat_status!=="MUTATION_UNDER_PROCESS" && (
+                            // ) && (
+                        ) && record.khewat_status !== "MUTATION_UNDER_PROCESS" && (
                                 <DropdownMenuItem onClick={() => handleOpen("Details")}>
                                     View Detail/Edit
                                 </DropdownMenuItem>
@@ -478,41 +486,76 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                             <div className="flex flex-col">
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Area (Kanal)</label>
                                                 <Input
-                                                    value={soil.area_kanal.toString()}
+                                                    type="number"
+                                                    min={0}
+                                                    value={soil.area_kanal}
                                                     onChange={(e) => {
-                                                        const value = e.target.value;
+                                                        const raw = e.target.value;
+
                                                         setSelectedSoilType((prev) => {
                                                             const updated = [...prev];
+
+                                                            if (raw === "") {
+                                                                updated[index] = {
+                                                                    ...prev[index],
+                                                                    area_kanal: 0,
+                                                                };
+                                                                return updated;
+                                                            }
+
+                                                            const num = Number(raw);
+                                                            if (Number.isNaN(num)) return prev; // 🚫 block characters
+
                                                             updated[index] = {
                                                                 ...prev[index],
-                                                                area_kanal: value === "" ? 0 : Number(value),
+                                                                area_kanal: num,
                                                             };
+
                                                             return updated;
                                                         });
                                                     }}
                                                     disabled={!isEditable}
                                                     placeholder="Area (Kanal)"
                                                 />
+
                                             </div>
 
                                             <div className="flex flex-col">
                                                 <label className="block text-sm font-medium text-gray-700 mb-1">Area (Marla)</label>
                                                 <Input
-                                                    value={soil.area_marla.toString()}
+                                                    type="number"
+                                                    min={0}
+                                                    max={19}
+                                                    value={soil.area_marla}
                                                     onChange={(e) => {
-                                                        const value = e.target.value;
+                                                        const raw = e.target.value;
+
                                                         setSelectedSoilType((prev) => {
                                                             const updated = [...prev];
+
+                                                            if (raw === "") {
+                                                                updated[index] = {
+                                                                    ...prev[index],
+                                                                    area_marla: 0,
+                                                                };
+                                                                return updated;
+                                                            }
+
+                                                            const num = Number(raw);
+                                                            if (Number.isNaN(num)) return prev;
+
                                                             updated[index] = {
                                                                 ...prev[index],
-                                                                area_marla: value === "" ? 0 : Number(value),
+                                                                area_marla: Math.min(num, 19),
                                                             };
+
                                                             return updated;
                                                         });
                                                     }}
                                                     disabled={!isEditable}
                                                     placeholder="Area (Marla)"
                                                 />
+
                                             </div>
                                         </div>
                                     ))}
@@ -638,7 +681,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                 <div>
                                                     {!isEditable &&
                                                         <Button
-                                                        className="mx-2"
+                                                            className="mx-2"
                                                             type="button"
                                                             onClick={() => handleSave("JAMABANDI_UNDER_VERIFICATION")}
                                                         >
@@ -646,7 +689,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                         </Button>
                                                     }
                                                     <Button
-                                                    className="mx-2"
+                                                        className="mx-2"
                                                         type="button"
                                                         onClick={isEditable ? () => handleSave("JAMABANDI_EDITED") : handleEditClick}
                                                     >
