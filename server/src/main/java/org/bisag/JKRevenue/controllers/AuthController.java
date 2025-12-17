@@ -273,14 +273,24 @@ public class AuthController {
 		user.setUsername(signUpRequest.getUsername());
 		user.setEmail(signUpRequest.getEmail());
 		user.setMaskedEmail(signUpRequest.getMaskedEmail());
-
 		// Newly added fields - 02/05/2025
-		user.setFirstname(signUpRequest.getFirstname());
-		user.setMiddlename(signUpRequest.getMiddlename());
-		user.setLastname(signUpRequest.getLastname());
+		user.setFirstname(
+				Optional.ofNullable(signUpRequest.getFirstname())
+						.map(String::trim)
+						.filter(s -> !s.isBlank())
+						.orElse(null));
+		user.setMiddlename(
+				Optional.ofNullable(signUpRequest.getMiddlename())
+						.map(String::trim)
+						.filter(s -> !s.isBlank())
+						.orElse(null));
+		user.setLastname(
+				Optional.ofNullable(signUpRequest.getLastname())
+						.map(String::trim)
+						.filter(s -> !s.isBlank())
+						.orElse(null));
 		user.setMobile(signUpRequest.getMobile());
 		user.setPassword(encoder.encode(signUpRequest.getPassword()));
-
 		// Newly added Fields - 09/09/2025
 		user.setCreatorId(user.getId());
 
@@ -483,8 +493,21 @@ public class AuthController {
 					user.setUsername(signUpRequest.getUsername());
 					user.setEmail(signUpRequest.getEmail());
 					user.setMaskedEmail(signUpRequest.getMaskedEmail());
-					user.setFirstname(signUpRequest.getFirstname());
-					user.setLastname(signUpRequest.getLastname());
+					user.setFirstname(
+							Optional.ofNullable(signUpRequest.getFirstname())
+									.map(String::trim)
+									.filter(s -> !s.isBlank())
+									.orElse(null));
+					user.setMiddlename(
+							Optional.ofNullable(signUpRequest.getMiddlename())
+									.map(String::trim)
+									.filter(s -> !s.isBlank())
+									.orElse(null));
+					user.setLastname(
+							Optional.ofNullable(signUpRequest.getLastname())
+									.map(String::trim)
+									.filter(s -> !s.isBlank())
+									.orElse(null));
 					user.setMobile(signUpRequest.getMobile());
 					user.setPassword(encoder.encode(signUpRequest.getPassword()));
 
@@ -870,17 +893,16 @@ public class AuthController {
 		return ResponseEntity.ok("Excel uploaded and users validated successfully");
 	}
 
-
-	    @GetMapping("/line-views")
-    public List<LineChartPoint> getLineChartData() {
-        return List.of(
-                new LineChartPoint("2024-04-01", 222, 150),
-                new LineChartPoint("2024-04-02", 550, 180),
-                new LineChartPoint("2024-04-03", 108, 180),
-                new LineChartPoint("2024-04-04", 111, 180),
-                new LineChartPoint("2024-04-05", 269, 180)
-        // fetch from DB in real use
-        );
+	@GetMapping("/line-views")
+	public List<LineChartPoint> getLineChartData() {
+		return List.of(
+				new LineChartPoint("2024-04-01", 222, 150),
+				new LineChartPoint("2024-04-02", 550, 180),
+				new LineChartPoint("2024-04-03", 108, 180),
+				new LineChartPoint("2024-04-04", 111, 180),
+				new LineChartPoint("2024-04-05", 269, 180)
+		// fetch from DB in real use
+		);
 	}
 
 }

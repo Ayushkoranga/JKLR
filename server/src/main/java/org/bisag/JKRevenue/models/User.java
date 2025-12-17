@@ -134,11 +134,11 @@ public class User {
 	@JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
 	private Set<Role> roles = new HashSet<>();
 
-	@Column(nullable = true)
+	@Column(nullable = false)
 	private boolean isDashboardVisible = false;
 
-	@Column(nullable = true)
-	private String userScope;
+	@Column(nullable = false)
+	private String userScope = "";
 
 	@PrePersist
 	@PreUpdate
