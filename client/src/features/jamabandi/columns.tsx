@@ -426,17 +426,18 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 
               return (
                 <div
-                  className="px-2 py-1 text-left align-middle"
-                  style={{ gridRow: `span ${rowSpan}` }}
-                >
-                  {oldValue ? (
-                    // <HighlightedWords oldText={oldValue} newText={currentValue} status={status} />
-                    <HighlightedWords jsonObj={highlightJsonObject} />
-
-                  ) : (
-                    <span >{currentValue}</span>
-                  )}
-                </div>
+                className="px-2 py-1 align-middle text-left whitespace-pre-wrap"
+                dir="ltr"
+                style={{ gridRow: `span ${rowSpan}` }}
+              >
+                {oldValue ? (
+                  // <HighlightedWords oldText={oldValue} newText={currentValue} status={status} />
+                  <HighlightedWords jsonObj={highlightJsonObject} />
+                ) : (
+                  <span>{currentValue}</span>
+                )}
+              </div>
+              
               );
             },
           },
@@ -469,15 +470,25 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               }];
 
               return (
-                <div className="px-2 py-1 text-left align-middle">
-                  {oldValue ? (
-                    <HighlightedWords jsonObj={highlightJsonObject} />
-                  ) : (
-                    <span className={row.original.isSummary ? "font-bold text-blue-600" : ""}>
-                      {currentValue}
-                    </span>
-                  )}
-                </div>
+                <div
+                className="px-2 py-1 align-middle text-left whitespace-pre-wrap"
+                dir="ltr"
+              >
+                {oldValue ? (
+                  <HighlightedWords jsonObj={highlightJsonObject} />
+                ) : (
+                  <span
+                    className={
+                      row.original.isSummary
+                        ? "font-bold text-blue-600"
+                        : "font-normal"
+                    }
+                  >
+                    {currentValue}
+                  </span>
+                )}
+              </div>
+              
               );
             },
           },
@@ -566,7 +577,16 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                     ) : (
                       <span>{currentValue}</span>
                     )} */}
-                    <span>{currentValue}</span>
+                    {currentValue &&
+                    <span className="underline block">{currentValue}</span>
+
+            }
+
+                    {row.original.old_khata_no && (
+                    <span className="text-red-500 block">
+                      {row.original.old_khata_no}
+                    </span>
+                  )}
                   </div>
                 </div>
               );

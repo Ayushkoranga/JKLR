@@ -12,6 +12,7 @@ public interface JamabandiSummaryDto {
     String getTaraf_patti_nm();
     String getOwner_str();
     String getKhata_no();
+    String getOld_khata_no();
     String getKast_str();
     String getKhasra_no();
     String getOld_khasra_no();
