@@ -27,6 +27,7 @@ import CreateAnnouncementDialog from "@/components/notifications/CreateAnnouncem
 import { Label } from "@/components/ui/label";
 import ReactSelect from "react-select";
 import { motion } from "framer-motion";
+import DocumentTitle from "@/components/DocumentTitle";
 
 interface ServerData<T> {
   data: T[];
@@ -102,7 +103,7 @@ function groupByKhasraAndKhata(
 ) {
   const result: any[] = [];
   const seenOwners = new Set<string>();
-   const seenKhata = new Set<string>();
+  const seenKhata = new Set<string>();
   let khataRows: any[] = [];
   let khewatTotals = { kanal: 0, marla: 0 };
   let currentKhewatNo: any = null; // track current khewat for totals
@@ -127,14 +128,14 @@ function groupByKhasraAndKhata(
 
   const pushKhewatTotals = (khewatNo: string) => {
     const normalized = normalizeArea(khewatTotals.kanal, khewatTotals.marla);
-  
+
     result.push({
       isKhewatTotalRow: true,
       totalKanal: normalized.kanal,
       totalMarla: normalized.marla,
       fullRow: true,
     });
-  
+
     // ✅ update bubble ONLY if khewat changed
     if (
       setKhewatBubble &&
@@ -146,14 +147,14 @@ function groupByKhasraAndKhata(
         kanal: normalized.kanal,
         marla: normalized.marla,
       });
-  
+
       lastBubbleKhewatRef.current = khewatNo;
     }
-  
+
     khewatTotals = { kanal: 0, marla: 0 };
   };
-  
-  
+
+
 
   data.forEach((row, index) => {
     // console.log("khewat status  ",row.khewat_status)
@@ -168,7 +169,7 @@ function groupByKhasraAndKhata(
     //   setIskhewatUnderProcess?.(false);
     // }
     if (setIskhewatUnderProcess && row.khewat_status === "MUTATION_UNDER_PROCESS") {
-    //  console.log("mutttttt")
+      //  console.log("mutttttt")
       setTimeout(() => setIskhewatUnderProcess(true), 100);
     }
 
@@ -200,9 +201,9 @@ function groupByKhasraAndKhata(
       const showOwner = !seenOwners.has(ownerKey);
       if (showOwner) seenOwners.add(ownerKey);
 
-      const khataKey=row.khata_no;
-      const showKhata=!seenKhata.has(khataKey);
-      if(seenKhata) seenKhata.add(khataKey)
+      const khataKey = row.khata_no;
+      const showKhata = !seenKhata.has(khataKey);
+      if (seenKhata) seenKhata.add(khataKey)
 
       khataRows.push({
         ...row,
@@ -589,7 +590,7 @@ const Dashboard = () => {
     fetchLoggedInUser();
     if (selectedKhewat.id) {
       setIsLoading(true);
-   //   setKhewatBubble(null); // reset bubble before fetch (optional)
+      //   setKhewatBubble(null); // reset bubble before fetch (optional)
       setIskhewatUnderProcess(false)
 
       getJamabandi({
@@ -602,8 +603,8 @@ const Dashboard = () => {
         selectedData,
       }).then((res) => {
 
-        const processed = groupByKhasraAndKhata(res.data, setKhewatBubble, setIskhewatUnderProcess,lastBubbleKhewatRef);
-       // console.log("processed", processed)
+        const processed = groupByKhasraAndKhata(res.data, setKhewatBubble, setIskhewatUnderProcess, lastBubbleKhewatRef);
+        // console.log("processed", processed)
         setJamabandis(processed);
         setTotal(res.total);
       }).catch((error) => {
@@ -615,27 +616,29 @@ const Dashboard = () => {
   }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage, selectedLanguage, selectedKhewat, selectedKhata, selectedKhasra]);
 
   return (
-    <section>
-      <InnerHeader />
+    <>
+      <DocumentTitle title="Dashboard" />
+      <section>
+        <InnerHeader />
 
-      <Main>
-        <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-2 sm:space-y-0">
-          <h1 className="text-2xl font-bold tracking-tight sm:mb-0">
-            {getGreetingWithName(auth?.name)}
-          </h1>
-          {isMasterAdmin && (
-            <div className="flex justify-center sm:justify-end">
-              <CreateAnnouncementDialog />
-            </div>
-          )}
-        </div>
+        <Main>
+          <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-2 sm:space-y-0">
+            <h1 className="text-2xl font-bold tracking-tight sm:mb-0">
+              {getGreetingWithName(auth?.name)}
+            </h1>
+            {isMasterAdmin && (
+              <div className="flex justify-center sm:justify-end">
+                <CreateAnnouncementDialog />
+              </div>
+            )}
+          </div>
 
-        <Tabs
-          orientation="vertical"
-          defaultValue="overview"
-          className="space-y-4"
-        >
-          {/* <div className="w-full overflow-x-auto pb-2 text-right">
+          <Tabs
+            orientation="vertical"
+            defaultValue="overview"
+            className="space-y-4"
+          >
+            {/* <div className="w-full overflow-x-auto pb-2 text-right">
             <TabsList>
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="analytics" disabled>
@@ -650,404 +653,404 @@ const Dashboard = () => {
             </TabsList>
           </div> */}
 
-          <TabsContent value="overview" className="space-y-4">
+            <TabsContent value="overview" className="space-y-4">
 
-            {/* Counts Div */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Total
-                  </CardTitle>
-                  <div className="bg-pink-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 p-2 rounded-full">
-                    <FileText />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.total_count}
-                  </div>
-                </CardContent>
-              </Card>
+              {/* Counts Div */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Total
+                    </CardTitle>
+                    <div className="bg-pink-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 p-2 rounded-full">
+                      <FileText />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.total_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Approved
-                  </CardTitle>
-                  <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
-                    <Check />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.approved_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Approved
+                    </CardTitle>
+                    <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
+                      <Check />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.approved_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
 
-              <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Rejected
-                  </CardTitle>
-                  <div className="bg-red-100 dark:bg-gray-800 text-red-600 dark:text-red-400 p-2 rounded-full">
-                    <X />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.rejected_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Rejected
+                    </CardTitle>
+                    <div className="bg-red-100 dark:bg-gray-800 text-red-600 dark:text-red-400 p-2 rounded-full">
+                      <X />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.rejected_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Pending
-                  </CardTitle>
-                  <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
-                    <Info />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.submitted_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Pending
+                    </CardTitle>
+                    <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
+                      <Info />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.submitted_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Verified
-                  </CardTitle>
-                  <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
-                    <User2 />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.verified_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Verified
+                    </CardTitle>
+                    <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
+                      <User2 />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.verified_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Edited/Submitted
-                  </CardTitle>
-                  <div className="bg-blue-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400 p-2 rounded-full">
-                    <PenBox />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.edited_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Edited/Submitted
+                    </CardTitle>
+                    <div className="bg-blue-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400 p-2 rounded-full">
+                      <PenBox />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.edited_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Re-Submitted
-                  </CardTitle>
-                  <div className="bg-sky-100 dark:bg-gray-800 text-sky-600 dark:text-sky-400 p-2 rounded-full">
-                    <Send />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.resubmitted_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Re-Submitted
+                    </CardTitle>
+                    <div className="bg-sky-100 dark:bg-gray-800 text-sky-600 dark:text-sky-400 p-2 rounded-full">
+                      <Send />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.resubmitted_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Sent For Clarification
-                  </CardTitle>
-                  <div className="bg-violet-100 dark:bg-gray-800 text-violet-600 dark:text-violet-400 p-2 rounded-full">
-                    <BookAlert />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.clarificationrequired_count}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Sent For Clarification
+                    </CardTitle>
+                    <div className="bg-violet-100 dark:bg-gray-800 text-violet-600 dark:text-violet-400 p-2 rounded-full">
+                      <BookAlert />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.clarificationrequired_count}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
 
-            {/* Main heading & Datatable rendering */}
-            <div className="grid grid-cols-1 gap-4">
-              <Card className="col-span-1 lg:col-span-4">
-                <CardContent className="pl-2">
-                  <Main>
-                    {/* Top Header NEW */}
-                    <div className="mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              {/* Main heading & Datatable rendering */}
+              <div className="grid grid-cols-1 gap-4">
+                <Card className="col-span-1 lg:col-span-4">
+                  <CardContent className="pl-2">
+                    <Main>
+                      {/* Top Header NEW */}
+                      <div className="mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
-                      {/* Heading + Language Dropdown on mobile */}
-                      <div className="flex justify-between items-center w-full md:w-auto">
-                        <div>
-                          <h2 className="text-2xl font-bold tracking-tight">Jamabandi</h2>
-                          <p className="text-muted-foreground">Manage jamabandi here.</p>
-                          {isMasterAdmin && (
-                            <a href="#" target="_self">
-                              <button
-                                className="btn table-btn btn-xs mt-1"
-                                style={{ background: "red", color: "white" }}
-                                onClick={handleDownloadLogs}
-                              >
-                                Download Logs
-                              </button>
-                            </a>
-                          )}
+                        {/* Heading + Language Dropdown on mobile */}
+                        <div className="flex justify-between items-center w-full md:w-auto">
+                          <div>
+                            <h2 className="text-2xl font-bold tracking-tight">Jamabandi</h2>
+                            <p className="text-muted-foreground">Manage jamabandi here.</p>
+                            {isMasterAdmin && (
+                              <a href="#" target="_self">
+                                <button
+                                  className="btn table-btn btn-xs mt-1"
+                                  style={{ background: "red", color: "white" }}
+                                  onClick={handleDownloadLogs}
+                                >
+                                  Download Logs
+                                </button>
+                              </a>
+                            )}
 
+                          </div>
+
+                          {/* Language dropdown visible only on small screens */}
+                          <div className="md:hidden">
+                            <LanguageDropdownButton
+                              selectedLanguage={selectedLanguage}
+                              setSelectedLanguage={setSelectedLanguage}
+                              setSelectedData={setSelectedData}
+                            />
+                          </div>
                         </div>
 
-                        {/* Language dropdown visible only on small screens */}
-                        <div className="md:hidden">
-                          <LanguageDropdownButton
-                            selectedLanguage={selectedLanguage}
-                            setSelectedLanguage={setSelectedLanguage}
-                            setSelectedData={setSelectedData}
-                          />
-                        </div>
-                      </div>
+                        {/* District / Tehsil / Village Selects + Language dropdown on md+ */}
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-center">
 
-                      {/* District / Tehsil / Village Selects + Language dropdown on md+ */}
-                      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-center">
+                          {/* District */}
+                          <Select
+                            value={selectedDistrict}
+                            onValueChange={(value) => {
+                              setSelectedVillages("");
+                              setSelectedTehsils("");
+                              // Reset dependent selections
+                              setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
+                              setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
+                              setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
 
-                        {/* District */}
-                        <Select
-                          value={selectedDistrict}
-                          onValueChange={(value) => {
-                            setSelectedVillages("");
-                            setSelectedTehsils("");
-                            // Reset dependent selections
-                            setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
-                            setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
-                            setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
-
-                            setSelectedData((prev) => ({
-                              ...prev,
-                              village: "",
-                              khewat: "",
-                              khata: "",
-                              khasra: "",
-                            }));
-
-                            setSelectedDistrict(value);
-                            fetchTehsil(value);
-                          }}
-                          disabled={isTehsildar || isPatwari || isNaibTehsildar}
-                        >
-                          <SelectTrigger className="w-full sm:w-48">
-                            <SelectValue placeholder="Select District" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {districts.map((district) => (
-                              <SelectItem
-                                key={district.distId}
-                                value={district.distId.toString()}
-                              >
-                                {district.distNameE} / {district.distNameU}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-
-                        {/* Tehsil */}
-                        <Select
-                          value={selectedTehsils}
-                          onValueChange={(value) => {
-                            setSelectedTehsils(value);
-                            setSelectedVillages("");
-                            // Reset dependent selections
-                            setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
-                            setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
-                            setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
-
-                            setSelectedData((prev) => ({
-                              ...prev,
-                              village: "",
-                              khewat: "",
-                              khata: "",
-                              khasra: "",
-                            }));
-
-                            fetchVillages(value);
-
-                          }}
-                          disabled={isTehsildar || isPatwari || isNaibTehsildar}
-                        >
-                          <SelectTrigger className="w-full sm:w-48">
-                            <SelectValue placeholder="Select Tehsil" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {tehsils.map((teh) => (
-                              <SelectItem
-                                key={teh.tehId}
-                                value={teh.tehId.toString()}
-                              >
-                                {teh.tehNameE} / {teh.tehNameU}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-
-                        {/* Village */}
-                        <Select
-                          value={selectedVillage}
-                          onValueChange={(value) => {
-                            setSelectedVillages(value);
-
-                            // Reset dependent selections
-                            setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
-                            setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
-                            setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
-
-                            setSelectedData((prev) => ({
-                              ...prev,
-                              village: value,
-                              khewat: "",
-                              khata: "",
-                              khasra: "",
-                            }));
-
-                            fetchKhewatByVillage(value);
-
-                            setFilters((oldFilters) => {
-                              const currentFilters = Array.isArray(oldFilters) ? oldFilters : [];
-                              const withoutVillage = currentFilters.filter((f) => f.id !== "village");
-                              return [...withoutVillage, { id: "village", value }];
-                            });
-                          }}
-                          disabled={isPatwari}
-                        >
-                          <SelectTrigger className="w-full sm:w-48">
-                            <SelectValue placeholder="Select Village" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {villages.map((vill) => (
-                              <SelectItem key={vill.villId} value={vill.villId.toString()}>
-                                {vill.villNameE} / {vill.villNameU}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-
-                        {/* Khewat */}
-                        <div>
-                          <Label>Khewat Number</Label>
-                          <ReactSelect
-                            options={khewat.map((kh) => ({
-                              value: kh.khewatid, // ID
-                              label: kh.khewatno, // Khewat No
-                            }))}
-                            value={
-                              selectedKhewat.id
-                                ? {
-                                  value: selectedKhewat.id,
-                                  label: selectedKhewat.no,
-                                }
-                                : null
-                            }
-                            onChange={(option) => {
-                              if (!option) return;
-                              // Store both ID and No (label) in the state
-                              setSelectedKhewat({ id: option.value, no: option.label });
                               setSelectedData((prev) => ({
                                 ...prev,
-                                khewat: option.value.toString(),
+                                village: "",
+                                khewat: "",
                                 khata: "",
-                                khasra: ""
+                                khasra: "",
                               }));
-                              fetchKhataByKhewat(option.value.toString()); // Fetch Khata data based on Khewat ID
-                              setSelectedKhata({ id: "", no: "" }); // Reset Khata selection
-                              setSelectedKhasra({ id: "", no: "" }); // Reset Khasra selection
+
+                              setSelectedDistrict(value);
+                              fetchTehsil(value);
                             }}
-                            placeholder="Select Khewat Number"
-                            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-                            classNamePrefix="react-select"
-                            menuPlacement="auto"
-                          />
-                        </div>
-                        {/* Khata */}
-                        <div>
-                          <Label>Khata Number</Label>
-                          <ReactSelect
-                            options={khata.map((ka) => ({
-                              value: ka.khataid, // ID
-                              label: ka.khatano, // Khata No
-                            }))}
-                            value={
-                              selectedKhata.id
-                                ? {
-                                  value: selectedKhata.id,
-                                  label: selectedKhata.no,
-                                }
-                                : null
-                            }
-                            onChange={(option) => {
-                              if (!option) return;
-                              // Store both ID and No (label) in the state
-                              setSelectedKhata({ id: option.value, no: option.label });
+                            disabled={isTehsildar || isPatwari || isNaibTehsildar}
+                          >
+                            <SelectTrigger className="w-full sm:w-48">
+                              <SelectValue placeholder="Select District" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {districts.map((district) => (
+                                <SelectItem
+                                  key={district.distId}
+                                  value={district.distId.toString()}
+                                >
+                                  {district.distNameE} / {district.distNameU}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+
+                          {/* Tehsil */}
+                          <Select
+                            value={selectedTehsils}
+                            onValueChange={(value) => {
+                              setSelectedTehsils(value);
+                              setSelectedVillages("");
+                              // Reset dependent selections
+                              setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
+                              setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
+                              setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
+
                               setSelectedData((prev) => ({
                                 ...prev,
-                                khata: option.value.toString(),
-                                khasra: ""
+                                village: "",
+                                khewat: "",
+                                khata: "",
+                                khasra: "",
                               }));
-                              fetchKhasraByKhata(option.value.toString()); // Fetch Khasra data based on Khata ID
-                              setSelectedKhasra({ id: "", no: "" }); // Reset Khasra selection
-                            }}
-                            placeholder="Select Khata Number"
-                            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-                            classNamePrefix="react-select"
-                            menuPlacement="auto"
-                          />
-                        </div>
 
-                        {/* Khasra */}
-                        <div>
-                          <Label>Khasra Number</Label>
-                          <ReactSelect
-                            options={khasra.map((ks) => ({
-                              value: ks.khasraid, // ID
-                              label: ks.khasrano, // Khasra No
-                            }))}
-                            value={
-                              selectedKhasra.id
-                                ? {
-                                  value: selectedKhasra.id,
-                                  label: selectedKhasra.no,
-                                }
-                                : null
-                            }
-                            onChange={(option) => {
-                              if (!option) return;
-                              // Store both ID and No (label) in the state
-                              setSelectedKhasra({ id: option.value, no: option.label });
+                              fetchVillages(value);
+
+                            }}
+                            disabled={isTehsildar || isPatwari || isNaibTehsildar}
+                          >
+                            <SelectTrigger className="w-full sm:w-48">
+                              <SelectValue placeholder="Select Tehsil" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {tehsils.map((teh) => (
+                                <SelectItem
+                                  key={teh.tehId}
+                                  value={teh.tehId.toString()}
+                                >
+                                  {teh.tehNameE} / {teh.tehNameU}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+
+                          {/* Village */}
+                          <Select
+                            value={selectedVillage}
+                            onValueChange={(value) => {
+                              setSelectedVillages(value);
+
+                              // Reset dependent selections
+                              setSelectedKhewat({ id: "", no: "" });   // ✅ Reset Khewat
+                              setSelectedKhata({ id: "", no: "" });    // ✅ Reset Khata
+                              setSelectedKhasra({ id: "", no: "" });   // ✅ Reset Khasra
+
                               setSelectedData((prev) => ({
                                 ...prev,
-                                khasra: option.value.toString(),
+                                village: value,
+                                khewat: "",
+                                khata: "",
+                                khasra: "",
                               }));
-                            }}
-                            placeholder="Select Khasra Number"
-                            className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-                            classNamePrefix="react-select"
-                            menuPlacement="auto"
-                          />
-                        </div>
 
-                        {/* Language dropdown visible only on md and up */}
-                        {/* <div className="hidden md:block self-start">
+                              fetchKhewatByVillage(value);
+
+                              setFilters((oldFilters) => {
+                                const currentFilters = Array.isArray(oldFilters) ? oldFilters : [];
+                                const withoutVillage = currentFilters.filter((f) => f.id !== "village");
+                                return [...withoutVillage, { id: "village", value }];
+                              });
+                            }}
+                            disabled={isPatwari}
+                          >
+                            <SelectTrigger className="w-full sm:w-48">
+                              <SelectValue placeholder="Select Village" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {villages.map((vill) => (
+                                <SelectItem key={vill.villId} value={vill.villId.toString()}>
+                                  {vill.villNameE} / {vill.villNameU}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+
+                          {/* Khewat */}
+                          <div>
+                            <Label>Khewat Number</Label>
+                            <ReactSelect
+                              options={khewat.map((kh) => ({
+                                value: kh.khewatid, // ID
+                                label: kh.khewatno, // Khewat No
+                              }))}
+                              value={
+                                selectedKhewat.id
+                                  ? {
+                                    value: selectedKhewat.id,
+                                    label: selectedKhewat.no,
+                                  }
+                                  : null
+                              }
+                              onChange={(option) => {
+                                if (!option) return;
+                                // Store both ID and No (label) in the state
+                                setSelectedKhewat({ id: option.value, no: option.label });
+                                setSelectedData((prev) => ({
+                                  ...prev,
+                                  khewat: option.value.toString(),
+                                  khata: "",
+                                  khasra: ""
+                                }));
+                                fetchKhataByKhewat(option.value.toString()); // Fetch Khata data based on Khewat ID
+                                setSelectedKhata({ id: "", no: "" }); // Reset Khata selection
+                                setSelectedKhasra({ id: "", no: "" }); // Reset Khasra selection
+                              }}
+                              placeholder="Select Khewat Number"
+                              className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                              classNamePrefix="react-select"
+                              menuPlacement="auto"
+                            />
+                          </div>
+                          {/* Khata */}
+                          <div>
+                            <Label>Khata Number</Label>
+                            <ReactSelect
+                              options={khata.map((ka) => ({
+                                value: ka.khataid, // ID
+                                label: ka.khatano, // Khata No
+                              }))}
+                              value={
+                                selectedKhata.id
+                                  ? {
+                                    value: selectedKhata.id,
+                                    label: selectedKhata.no,
+                                  }
+                                  : null
+                              }
+                              onChange={(option) => {
+                                if (!option) return;
+                                // Store both ID and No (label) in the state
+                                setSelectedKhata({ id: option.value, no: option.label });
+                                setSelectedData((prev) => ({
+                                  ...prev,
+                                  khata: option.value.toString(),
+                                  khasra: ""
+                                }));
+                                fetchKhasraByKhata(option.value.toString()); // Fetch Khasra data based on Khata ID
+                                setSelectedKhasra({ id: "", no: "" }); // Reset Khasra selection
+                              }}
+                              placeholder="Select Khata Number"
+                              className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                              classNamePrefix="react-select"
+                              menuPlacement="auto"
+                            />
+                          </div>
+
+                          {/* Khasra */}
+                          <div>
+                            <Label>Khasra Number</Label>
+                            <ReactSelect
+                              options={khasra.map((ks) => ({
+                                value: ks.khasraid, // ID
+                                label: ks.khasrano, // Khasra No
+                              }))}
+                              value={
+                                selectedKhasra.id
+                                  ? {
+                                    value: selectedKhasra.id,
+                                    label: selectedKhasra.no,
+                                  }
+                                  : null
+                              }
+                              onChange={(option) => {
+                                if (!option) return;
+                                // Store both ID and No (label) in the state
+                                setSelectedKhasra({ id: option.value, no: option.label });
+                                setSelectedData((prev) => ({
+                                  ...prev,
+                                  khasra: option.value.toString(),
+                                }));
+                              }}
+                              placeholder="Select Khasra Number"
+                              className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                              classNamePrefix="react-select"
+                              menuPlacement="auto"
+                            />
+                          </div>
+
+                          {/* Language dropdown visible only on md and up */}
+                          {/* <div className="hidden md:block self-start">
                           <LanguageDropdownButton
                             selectedLanguage={selectedLanguage}
                             setSelectedLanguage={setSelectedLanguage}
@@ -1055,92 +1058,93 @@ const Dashboard = () => {
                           />
                         </div> */}
 
-                        {iskhewatUnderProcess && (
-                          <div className="w-full flex justify-center">
-                            <Label className="text-red-500">
-                              The selected khewat is under mutation
-                            </Label>
-                          </div>
-                        )}
+                          {iskhewatUnderProcess && (
+                            <div className="w-full flex justify-center">
+                              <Label className="text-red-500">
+                                The selected khewat is under mutation
+                              </Label>
+                            </div>
+                          )}
 
+                        </div>
                       </div>
-                    </div>
 
 
-                    <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
-                      {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
+                      <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
+                        {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
 
-                      {selectedKhewat.id && (
-                        <DataTable
-                          columns={jamabandiColumns}
-                          data={jamabandis}
-                          pageCount={Math.ceil(total / pageSize)}
-                          totalRows={total}
-                          state={{
-                            sorting,
-                            columnFilters: filters,
-                            globalFilter,
-                          }}
-                          isLoading={isLoading} // Set the loading state here
-                          onSortingChange={setSorting}
-                          onColumnFiltersChange={setFilters}
-                          onGlobalFilterChange={setGlobalFilter}
-                          manualPagination
-                          manualSorting
-                          manualFiltering
-                          pageIndex={pageIndex}
-                          pageSize={pageSize}
-                          onPaginationChange={({ pageIndex, pageSize }) => {
-                            setPageIndex(pageIndex);
-                            setPageSize(pageSize);
-                          }}
-                        />
-                      )}
-                    </div>
+                        {selectedKhewat.id && (
+                          <DataTable
+                            columns={jamabandiColumns}
+                            data={jamabandis}
+                            pageCount={Math.ceil(total / pageSize)}
+                            totalRows={total}
+                            state={{
+                              sorting,
+                              columnFilters: filters,
+                              globalFilter,
+                            }}
+                            isLoading={isLoading} // Set the loading state here
+                            onSortingChange={setSorting}
+                            onColumnFiltersChange={setFilters}
+                            onGlobalFilterChange={setGlobalFilter}
+                            manualPagination
+                            manualSorting
+                            manualFiltering
+                            pageIndex={pageIndex}
+                            pageSize={pageSize}
+                            onPaginationChange={({ pageIndex, pageSize }) => {
+                              setPageIndex(pageIndex);
+                              setPageSize(pageSize);
+                            }}
+                          />
+                        )}
+                      </div>
 
-                    {khewatBubble && (
-                      <motion.div
-                        drag
-                        dragMomentum={false}
-                        whileHover={{ scale: 1.08 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="fixed bottom-6 right-6
+                      {khewatBubble && (
+                        <motion.div
+                          drag
+                          dragMomentum={false}
+                          whileHover={{ scale: 1.08 }}
+                          whileTap={{ scale: 0.95 }}
+                          className="fixed bottom-6 right-6
                backdrop-blur-md bg-gradient-to-r from-indigo-500/90 to-blue-500/90
                text-white px-6 py-4 rounded-2xl shadow-xl z-50
                flex flex-col sm:flex-row items-center gap-2 sm:gap-3
                cursor-move select-none border border-white/20"
-                        style={{
-                          boxShadow: "0 8px 20px rgba(59, 130, 246, 0.4)",
-                        }}
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-sm font-medium">
-                          {khewatBubble.no && (
-                            <span className="text-white/90 font-semibold tracking-wide">
-                              🏡 Khewat&nbsp;
-                              <span className="font-bold text-white">{khewatBubble.no}</span>
-                            </span>
-                          )}
-                          <span className="hidden sm:inline text-white/70">•</span>
-                          <div className="flex items-center gap-2">
-                            <span className="bg-white/20 rounded-full px-3 py-1 text-xs font-semibold">
-                              Marla: <span className="text-white">{khewatBubble.marla.toFixed(2)}</span>
-                            </span>
-                            <span className="bg-white/20 rounded-full px-3 py-1 text-xs font-semibold">
-                              Kanal: <span className="text-white">{khewatBubble.kanal.toFixed(2)}</span>
-                            </span>
+                          style={{
+                            boxShadow: "0 8px 20px rgba(59, 130, 246, 0.4)",
+                          }}
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-sm font-medium">
+                            {khewatBubble.no && (
+                              <span className="text-white/90 font-semibold tracking-wide">
+                                🏡 Khewat&nbsp;
+                                <span className="font-bold text-white">{khewatBubble.no}</span>
+                              </span>
+                            )}
+                            <span className="hidden sm:inline text-white/70">•</span>
+                            <div className="flex items-center gap-2">
+                              <span className="bg-white/20 rounded-full px-3 py-1 text-xs font-semibold">
+                                Marla: <span className="text-white">{khewatBubble.marla.toFixed(2)}</span>
+                              </span>
+                              <span className="bg-white/20 rounded-full px-3 py-1 text-xs font-semibold">
+                                Kanal: <span className="text-white">{khewatBubble.kanal.toFixed(2)}</span>
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                      </motion.div>
-                    )}
+                        </motion.div>
+                      )}
 
-                  </Main>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-        </Tabs>
-      </Main>
-    </section>
+                    </Main>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </Main>
+      </section>
+    </>
   );
 };
 

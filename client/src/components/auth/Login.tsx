@@ -49,7 +49,7 @@ const Login = () => {
   const [user, resetUser, userAttributes] = useInput("user", "");
   const [password, setPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
-  const [check, toggleCheck] = useToggle("persist", false);
+  const [check, toggleCheck] = useToggle("persist", true);
 
   const [captchaId, setCaptchaId] = useState(null);
   const [captchaImage, setCaptchaImage] = useState<string>("");
@@ -135,7 +135,8 @@ const Login = () => {
         withCredentials: true,
       });
       const response = JSON.parse(await d(res.data));
-      setAuth({ user: response.username, accessToken: response.accessToken, roles: response.roles, email: response.email, name: response.name, mobile: response.mobile, profileImage: response.profileImage });
+      setAuth({ user: response.username, accessToken: response.accessToken, roles: response.roles, email: response.email, maskedEmail: response.maskedEmail, name: response.name, mobile: response.mobile });
+      // setAuth({ user: response.username, accessToken: response.accessToken, roles: response.roles, email: response.email, name: response.name, mobile: response.mobile, profileImage: response.profileImage });
       resetUser("");
       setPassword("");
       toast.success("Login successful");
@@ -213,14 +214,68 @@ const Login = () => {
               {step === "captcha" && (
                 <form onSubmit={handleCaptchaSubmit}>
                   {captchaImage && (
-                    <img src={captchaImage} alt="CAPTCHA" className="w-full h-auto rounded mb-2 p-4 bg-line-pattern dark:bg-white" />
+                    <div className="relative group">
+                      <img
+                        src={captchaImage}
+                        alt="CAPTCHA"
+                        className="w-full h-auto rounded mb-2 p-4 bg-line-pattern dark:bg-white"
+                      />
+
+                      {/* Reload Button (modern one you asked for) */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCaptchaInput("");
+                          fetchCaptcha();
+                        }}
+                        aria-label="Reload CAPTCHA"
+                        className="
+            absolute top-3 right-3
+            transition-all duration-200
+            rounded-full p-2
+            bg-white/80 dark:bg-gray-800/80
+            backdrop-blur
+            shadow-md
+            text-gray-600 dark:text-gray-300
+            hover:rotate-180 hover:text-blue-600
+          "
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M4 4v6h6M20 20v-6h-6M5 19a9 9 0 0014-7 9 9 0 00-14-7"
+                          />
+                        </svg>
+                      </button>
+                    </div>
                   )}
 
+                  <input
+                    type="text"
+                    value={captchaInput}
+                    onChange={(e) => setCaptchaInput(e.target.value)}
+                    placeholder="Enter CAPTCHA"
+                    required
+                    className="w-full px-3 py-2 border text-black dark:text-white border-gray-300 rounded-md mb-3"
+                  />
 
-                  <input type="text" value={captchaInput} onChange={(e) => setCaptchaInput(e.target.value)} placeholder="Enter CAPTCHA" required className="w-full px-3 py-2 border text-black dark:text-white border-gray-300 rounded-md mb-3" />
-                  <button type="submit" className="w-full py-2 text-white font-bold rounded-md bg-blue-600 hover:bg-blue-700">Verify CAPTCHA</button>
+                  <button
+                    type="submit"
+                    className="w-full py-2 text-white font-bold rounded-md bg-blue-600 hover:bg-blue-700"
+                  >
+                    Verify CAPTCHA
+                  </button>
                 </form>
               )}
+
 
               {step === "otp" && (
                 <form ref={autoOtpSubmissionRef} onSubmit={handleOtpSubmit} className="w-full">
@@ -267,7 +322,7 @@ const Login = () => {
                 </form>
               )}
 
-
+              {/* 
               <div className="inline-flex items-center mt-3">
                 <label className="relative flex cursor-pointer items-center" htmlFor="check-2">
                   <input type="checkbox"
@@ -281,7 +336,7 @@ const Login = () => {
                   </span>
                 </label>
                 <label className="ml-2 cursor-pointer text-sm text-slate-600" htmlFor="check-2"> Remember Me </label>
-              </div>
+              </div> */}
 
               {/* <p className="mt-4 text-black flex justify-center dark:text-white text-sm">
                 Don&apos;t have an account?

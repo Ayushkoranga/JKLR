@@ -59,13 +59,13 @@ export function NavUser({
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage
+                {/* <AvatarImage
                   src={`${
                     import.meta.env.VITE_APP_API_BASE_URL
                   }/files/load-file-by-path?path=${auth?.profileImage}`}
                   alt={auth?.name}
                   loading="lazy"
-                />
+                /> */}
                 <AvatarFallback className="rounded-lg">
                   <img src={import.meta.env.VITE_BASE.replace(/\/$/, '') + `/male_profile.jpg`} />
                 </AvatarFallback>
@@ -86,12 +86,12 @@ export function NavUser({
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarImage
+                  {/* <AvatarImage
                     src={`${
                       import.meta.env.VITE_APP_API_BASE_URL
                     }/files/load-file-by-path?path=${auth?.profileImage}`}
                     alt={auth?.name}
-                  />
+                  /> */}
                   <AvatarFallback className="rounded-lg">
                     <img src={import.meta.env.VITE_BASE.replace(/\/$/, '') + `/male_profile.jpg`} />
                   </AvatarFallback>

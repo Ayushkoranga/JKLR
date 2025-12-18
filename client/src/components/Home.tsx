@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useRoleRedirect } from "@/hooks/useRoleRedirect";
+import BackgroundVideo from "./BackgroundVideo";
 
 const HeroCarousel = () => {
   const [loginOpen, setLoginOpen] = useState(false);
@@ -27,16 +28,7 @@ const HeroCarousel = () => {
         }`}
     >
       {/* Background Video */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover"
-      >
-        <source src={import.meta.env.VITE_BASE.replace(/\/$/, '') + `/234706_small.mp4`} type="video/mp4" />
-        Your browser does not support the video tag.
-      </video>
+      <BackgroundVideo />
 
       {/* Gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-b via-black/20 to-black/50 dark:from-black/70 dark:via-black/40 dark:to-black/80 pointer-events-none z-10"></div>

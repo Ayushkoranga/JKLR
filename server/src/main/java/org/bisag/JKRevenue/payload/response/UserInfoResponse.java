@@ -14,12 +14,12 @@ public class UserInfoResponse {
 	private String maskedEmail;
 	private String name;
 	private String mobile;
-	private String profileImage;
+	// private String profileImage;
 	private String refreshToken;
 	private List<String> roles;
 	private boolean isDashboardVisible;
 
-	public UserInfoResponse(String accessToken, String username, String email, String maskedEmail, String name, String mobile, String profileImage,
+	public UserInfoResponse(String accessToken, String username, String email, String maskedEmail, String name, String mobile,
 			 List<String> roles, String refreshToken,boolean isDashboardVisible) {
 		this.accessToken = accessToken;
 		this.username = username;
@@ -27,7 +27,7 @@ public class UserInfoResponse {
 		this.maskedEmail = maskedEmail;
 		this.name = name;
 		this.mobile = mobile;
-		this.profileImage = profileImage;
+		// this.profileImage = profileImage;
 		this.roles = roles;
 		this.refreshToken = refreshToken;
 		this.isDashboardVisible=isDashboardVisible;

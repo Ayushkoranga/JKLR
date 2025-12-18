@@ -196,7 +196,7 @@ public class AuthController {
 						userDetails.getMaskedEmail(),
 						name,
 						user.getMobile(),
-						URLEncoder.encode(crypto.encrypt(user.getProfileimage()), "UTF-8"),
+						// URLEncoder.encode(crypto.encrypt(user.getProfileimage()), "UTF-8"),
 						roles,
 						refreshToken.getToken(),
 						userDetails.isDashboardVisible()
@@ -701,7 +701,7 @@ public class AuthController {
 				user.getMaskedEmail(),
 				user.getName(),
 				user.getMobile(),
-				URLEncoder.encode(crypto.encrypt(user.getProfileimage()), "UTF-8"),
+				// URLEncoder.encode(crypto.encrypt(user.getProfileimage()), "UTF-8"),
 				user.getRoles().stream()
 						.map(role -> role.getName().name())
 						.collect(Collectors.toList()),

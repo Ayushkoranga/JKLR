@@ -19,6 +19,7 @@ import Settings from "./features/settings/Settings";
 import Mutation from "@/features/mutation/page/Mutation";
 import FileManager from "./components/FileManager/FileManager";
 import Analytics from "./components/Analytics/Analytics";
+import { RoleRedirectGuard } from "./RoleRedirectGuard";
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -67,7 +68,7 @@ const roleRoutes = [
     role: ROLES.TEHSILDAR,
     basePath: "tehsildar",
     routes: [{ path: "", element: <Dashboard /> },
-      { path: "mutation", element: <Mutation /> },
+    { path: "mutation", element: <Mutation /> },
 
     ],
 
@@ -76,7 +77,7 @@ const roleRoutes = [
     role: ROLES.NAIB_TEHSILDAR,
     basePath: "naibTehsildar",
     routes: [{ path: "", element: <Dashboard /> },
-      { path: "mutation", element: <Mutation /> },
+    { path: "mutation", element: <Mutation /> },
     ],
   },
   {
@@ -96,10 +97,15 @@ function App() {
         <Route path="/" element={<Layout />}>
           <Route element={<PersistLogin />}>
             {/* Public routes */}
-            <Route element={<OuterLayout />}>
+            <Route
+              element={
+                <RoleRedirectGuard>
+                  <OuterLayout />
+                </RoleRedirectGuard>
+              }
+            >
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
             </Route>
 
             {/* Protected routes inside Sidebar */}

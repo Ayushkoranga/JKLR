@@ -10,7 +10,7 @@ export type AuthType = {
   maskedEmail?: string;
   name?: string;
   mobile?: string;
-  profileImage?: string;
+  // profileImage?: string;
   isDashboardVisible?:boolean;
 };
 
