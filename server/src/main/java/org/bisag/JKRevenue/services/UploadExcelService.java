@@ -39,6 +39,7 @@ public class UploadExcelService {
         try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
             Sheet sheet = workbook.getSheetAt(0);
 
+            System.out.println("Upload Excel Processing started :: Sheet name: " + sheet.getSheetName());
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
                 if (row == null)
@@ -49,7 +50,7 @@ public class UploadExcelService {
                     u.setFirstname(get(row, 0));
                     u.setMiddlename(get(row, 1));
                     u.setLastname(get(row, 2));
-                    u.setPassword(get(row, 3));
+                    u.setPassword("Revenue@123");
                     u.setMobile(get(row, 4));
                     u.setEmail(get(row, 5));
                     u.setUsername(get(row, 6));
@@ -59,7 +60,6 @@ public class UploadExcelService {
                     u.setTehId(parseLongOrZero(get(row, 10)));
                     u.setVillage(get(row, 11));
                     u.setVillId(parseLongOrZero(get(row, 12)));
-
                     u.setRole(get(row, 13));
                     list.add(u);
 
@@ -72,7 +72,9 @@ public class UploadExcelService {
                     throw e;
                 }
             }
+            System.out.println("Upload Excel Processing completed :: Sheet name: " + sheet.getSheetName());
         } catch (Exception e) {
+            System.out.println("Upload Excel Processing failed");
             throw new RuntimeException("Failed to parse Excel", e);
         }
         return list;
@@ -84,7 +86,7 @@ public class UploadExcelService {
     }
 
     private Long parseLongOrZero(String value) {
-        return (value == null || value.trim().isEmpty()) ? 0L : Long.parseLong(value);
+        return (value == null || value.trim().isEmpty() || value.trim().equals("#N/A")) ? 0L : Long.parseLong(value);
     }
 
 }
