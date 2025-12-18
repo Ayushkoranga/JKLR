@@ -221,7 +221,7 @@ public class JmKhewatKhataService {
             data2.put("kast_str", origKhata.getKastStr());
             data.add(data2);
 
-            List<Map<String, Object>> modified = processTransliteration(data, convertTo, transrev);
+            List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo, transrev);
 
             String updatedKastStr= updateShares(modified.get(0).get("kast_str").toString(),mutation.getUpdatedKastStr());
            // System.out.println("updatedKastStr "+updatedKastStr);
@@ -296,7 +296,7 @@ public class JmKhewatKhataService {
             List<Map<String, Object>> map = objectMapper.convertValue(kastList2,
                     new TypeReference<List<Map<String, Object>>>() {
                     });
-            modified = processTransliteration(map, convertTo, transrev);
+            modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
             return modified;
         } catch (Exception ex) {
@@ -305,55 +305,7 @@ public class JmKhewatKhataService {
         }
     }
 
-    private List<Map<String, Object>> processTransliteration(List<Map<String, Object>> rows, String convertTo,
-            boolean transrev) {
-
-        return rows.stream()
-                .map(row -> {
-                    Map<String, Object> map = objectMapper.convertValue(row, new TypeReference<Map<String, Object>>() {
-                    });
-
-                    String owner = map.get("owner_str") == null ? "" : map.get("owner_str").toString();
-                    String cultivator = map.get("kast_str") == null ? "" : map.get("kast_str").toString();
-                    String hisOwner = map.get("history_owner_str") == null ? ""
-                            : map.get("history_owner_str").toString();
-                    String hisCultivator = map.get("history_kast_str") == null ? ""
-                            : map.get("history_kast_str").toString();
-                    String patti = map.get("taraf_patti_nm") == null ? ""
-                            : map.get("taraf_patti_nm").toString();
-
-                    // Transliterate each field safely
-                    map.put("owner_str", getSafeTransliteration(owner, convertTo, transrev));
-                    map.put("kast_str", getSafeTransliteration(cultivator, convertTo, transrev));
-                    map.put("history_owner_str", getSafeTransliteration(hisOwner, convertTo, transrev));
-                    map.put("history_kast_str", getSafeTransliteration(hisCultivator, convertTo, transrev));
-                    map.put("taraf_patti_nm", getSafeTransliteration(patti, convertTo, transrev));
-
-                    return map;
-                })
-                .collect(Collectors.toList());
-    }
-
-    private String getSafeTransliteration(String text, String lang, boolean transrev) {
-        if (text == null || text.isBlank()) {
-            return text;
-        }
-        try {
-            Map<String, Object> result = transliterationUtil.transliterationText(text, lang, transrev);
-            String afterData = result.get("afterData") == null ? text : result.get("afterData").toString();
-
-            // If API response is quoted JSON string, unquote it safely
-            if (afterData.startsWith("\"") && afterData.endsWith("\"")) {
-                return new ObjectMapper().readValue(afterData, String.class);
-            }
-
-            return afterData;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return text; // fallback to original if anything fails
-        }
-    }
+    
 
     public List<Map<String, Object>> getKhataByKhataId(Long villageId, String khataId) {
         try {
@@ -381,7 +333,7 @@ public class JmKhewatKhataService {
             List<Map<String, Object>> map = objectMapper.convertValue(kastList2,
                     new TypeReference<List<Map<String, Object>>>() {
                     });
-            modified = processTransliteration(map, convertTo, transrev);
+            modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
             return modified;
         } catch (Exception ex) {
@@ -447,7 +399,7 @@ public class JmKhewatKhataService {
            data2.put("kast_str", jmKhata.getKastStr());
            data.add(data2);
 
-           List<Map<String, Object>> modified = processTransliteration(data, convertTo, transrev);
+           List<Map<String, Object>> modified =transliterationUtil.processTransliteration(data, convertTo, transrev);
 
           // System.out.println(modified.get(0).get("kast_str"));
            String newOwner = mutation.getNewOwners();

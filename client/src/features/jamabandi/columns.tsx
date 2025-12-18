@@ -566,7 +566,16 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                     ) : (
                       <span>{currentValue}</span>
                     )} */}
-                    <span>{currentValue}</span>
+                    {currentValue &&
+                    <span className="underline block">{currentValue}</span>
+
+            }
+
+                    {row.original.old_khata_no && (
+                    <span className="text-red-500 block">
+                      {row.original.old_khata_no}
+                    </span>
+                  )}
                   </div>
                 </div>
               );

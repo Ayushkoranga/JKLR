@@ -12,6 +12,7 @@ import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @Service
 public class TransliterationUtil {
@@ -189,6 +190,62 @@ public class TransliterationUtil {
         } catch (Exception e) {
             e.printStackTrace();
             return Map.of("error", e.getMessage());
+        }
+    }
+
+
+
+    public List<Map<String, Object>> processTransliteration(List<Map<String, Object>> rows, String convertTo,
+            boolean transrev) {
+
+        return rows.stream()
+                .map(row -> {
+                    Map<String, Object> map = objectMapper.convertValue(row, new TypeReference<Map<String, Object>>() {
+                    });
+
+                    String owner = map.get("owner_str") == null ? "" : map.get("owner_str").toString();
+                    String cultivator = map.get("kast_str") == null ? "" : map.get("kast_str").toString();
+                    String hisOwner = map.get("history_owner_str") == null ? ""
+                            : map.get("history_owner_str").toString();
+                    String hisCultivator = map.get("history_kast_str") == null ? ""
+                            : map.get("history_kast_str").toString();
+                    String patti = map.get("taraf_patti_nm") == null ? ""
+                            : map.get("taraf_patti_nm").toString();
+                            String qismZameen = map.get("qism_zameen") == null ? ""
+                            : map.get("qism_zameen").toString();
+
+                    // Transliterate each field safely
+                    map.put("owner_str", getSafeTransliteration(owner, convertTo, transrev));
+                    map.put("kast_str", getSafeTransliteration(cultivator, convertTo, transrev));
+                    map.put("history_owner_str", getSafeTransliteration(hisOwner, convertTo, transrev));
+                    map.put("history_kast_str", getSafeTransliteration(hisCultivator, convertTo, transrev));
+                    map.put("taraf_patti_nm", getSafeTransliteration(patti, convertTo, transrev));
+                    map.put("qism_zameen", getSafeTransliteration(qismZameen, convertTo, transrev));
+                    
+
+                    return map;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private String getSafeTransliteration(String text, String lang, boolean transrev) {
+        if (text == null || text.isBlank()) {
+            return text;
+        }
+        try {
+            Map<String, Object> result = transliterationText(text, lang, transrev);
+            String afterData = result.get("afterData") == null ? text : result.get("afterData").toString();
+
+            // If API response is quoted JSON string, unquote it safely
+            if (afterData.startsWith("\"") && afterData.endsWith("\"")) {
+                return new ObjectMapper().readValue(afterData, String.class);
+            }
+
+            return afterData;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return text; // fallback to original if anything fails
         }
     }
     
