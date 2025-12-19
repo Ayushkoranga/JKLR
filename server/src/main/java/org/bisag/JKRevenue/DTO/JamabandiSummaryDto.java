@@ -44,6 +44,9 @@ public interface JamabandiSummaryDto {
     String getKhasra_remark();
     String getKhewat_status();
     String getAction_list();
+    Long getMaster_error_id();
+    Long getSub_error_id();
+    String getError_description();
 
 
    // private String soil_typ_id;

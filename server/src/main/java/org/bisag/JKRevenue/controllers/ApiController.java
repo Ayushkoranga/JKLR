@@ -14,6 +14,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.bisag.JKRevenue.models.DistrictMasters;
+import org.bisag.JKRevenue.models.JamabandiErrorMaster;
+import org.bisag.JKRevenue.models.JamabandiSubError;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
@@ -25,6 +27,8 @@ import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.services.ActionHistoryService;
 import org.bisag.JKRevenue.services.BacklogMutationService;
 import org.bisag.JKRevenue.services.DistrictMasterService;
+import org.bisag.JKRevenue.services.JamabandiErrorMasterService;
+import org.bisag.JKRevenue.services.JamabandiSubErrorService;
 import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JkSoilTypService;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
@@ -114,6 +118,12 @@ public class ApiController {
 
 	@Autowired
 	BacklogMutationService backlogMutationService;
+
+	@Autowired
+	JamabandiErrorMasterService jamabandiErrorMasterService;
+
+	@Autowired 
+	JamabandiSubErrorService jamabandiSubErrorService;
 
 	@PostMapping("/get-all-users")
 	public ResponseEntity<String> getAllUsers(@RequestBody String req) throws Exception {
@@ -850,6 +860,30 @@ public class ApiController {
 			// System.out.println("khasra: " + jsonData.get("khasraId").asText());
 			Map<String, Object> data = backlogMutationService
 					.getBacklogMutationById(jsonData.get("mutationId").asLong());
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/get-master-error-type")
+	public ResponseEntity<String> getMasterErrorType() throws Exception {
+		try {
+			List<JamabandiErrorMaster> data = jamabandiErrorMasterService.getMasterErrorType();
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/get-sub-error-by-master-error")
+	public ResponseEntity<String> getSubErrorByMasterError(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("JSON: " + jsonData.get("masterErrorId").asText());
+			List<Map<String,Object>> data = jamabandiSubErrorService.getSubErrorByMasterError(Long.parseLong(jsonData.path("masterErrorId").asText()));
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();

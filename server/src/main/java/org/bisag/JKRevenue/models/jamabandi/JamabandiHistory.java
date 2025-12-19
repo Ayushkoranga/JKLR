@@ -83,6 +83,12 @@ public class JamabandiHistory {
     @Column(length = 500)
     private String updatedByName;
 
+    private Long masterErrorId;
+    private Long subErrorId;
+    
+    @Column(length = 200)
+    private String errorDescription; 
+
      public void fromJson(JsonNode data,Long userId,String status,String remark,String updatedByName) {
       
         this.khasraId = getString(data, "id");
@@ -113,6 +119,9 @@ public class JamabandiHistory {
         this.mutJson=getString(data, "mutJson");
         this.updatedBy = userId;
         this.updatedByName=updatedByName;
+        this.masterErrorId=getLong(data, "master_error_id");
+        this.subErrorId=getLong(data, "sub_error_id");
+        this.errorDescription=getString(data, "error_description");
        
         String statusValue = status;
         if (statusValue != null && !statusValue.equalsIgnoreCase("JAMABANDI_SUBMITTED")) {
@@ -122,6 +131,10 @@ public class JamabandiHistory {
 
     private String getString(JsonNode node, String field) {
         return node.hasNonNull(field) ? node.get(field).asText() : null;
+    }
+
+    private Long getLong(JsonNode node, String field) {
+        return node.hasNonNull(field) ? node.get(field).asLong() : 0L;
     }
 
     private BigDecimal getBigDecimal(JsonNode node, String field) {

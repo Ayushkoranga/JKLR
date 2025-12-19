@@ -29,7 +29,7 @@ const DepartmentOfRevenue = () => {
               <p className="text-gray-900 text-sm sm:text-base leading-relaxed mb-8 text-justify dark:text-white">
                 Jammu & Kashmir is divided into Revenue Districts, each headed by a Deputy Commissioner who also functions
                 as the District Magistrate and is assisted by Additional Deputy Commissioners, Sub-Divisional Magistrates,
-                Tehsildars and Naib-Tehsildars. The District Administration performs a wide range of functions including
+                Tehsildars and Naib-Tehsildars, Girdawars and Patwaris. The District Administration performs a wide range of functions including
                 land and revenue management, revenue courts, issuance of statutory certificates, registration of property,
                 conduct of elections, relief and rehabilitation, land acquisition and implementation of government schemes.
                 It also exercises magisterial powers, supervises delivery of welfare measures and acts as the enforcement

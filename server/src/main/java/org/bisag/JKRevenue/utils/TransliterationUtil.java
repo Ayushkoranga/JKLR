@@ -317,7 +317,8 @@ private OkHttpClient getClient() {
             "qism_zameen",
             "khewat_remark",
             "khasra_remark",
-            "khata_remark"
+            "khata_remark",
+            "mutation_type_list"
     );
 
     /* ===========================

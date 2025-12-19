@@ -79,5 +79,11 @@ public class JmKhasraDetail {
     private BigDecimal areaSqftMarabba = BigDecimal.ZERO;
 
     @Column(nullable = true)
-    private boolean isAreaExceed = false;
+    private boolean isAreaExceed;
+
+    private Long masterErrorId;
+    private Long subErrorId;
+    
+    @Column(length = 200)
+    private String errorDescription; 
 }
