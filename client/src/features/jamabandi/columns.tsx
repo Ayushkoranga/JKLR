@@ -120,6 +120,64 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ),
   },
 
+  {
+    header: " ",
+    columns: [
+      {
+        header: "Action",
+        columns: [
+          {
+            id: "actions",
+            header: () => <div className="font-medium"></div>,
+            cell: ({ row }) => <JamabandiActions record={row.original} />,
+          },
+        ],
+      },
+    ],
+  },
+
+  {
+    header: " ", // Top-level group
+    columns: [
+      {
+        header: "Status", // Second-level group
+        columns: [
+          {
+            accessorKey: "status",
+            header: "",
+            cell: ({ row }) => {
+              const status = row.original.status;
+              if (!status) return "";
+              const rowStatus = status.toUpperCase();
+              switch (rowStatus) {
+                case "JAMABANDI_APPROVED":
+                  return "Freezed";
+                case "JAMABANDI_EDITED":
+                  return "Edited";
+                case "JAMABANDI_SUBMITTED":
+                  return "Pending";
+                case "JAMABANDI_VERIFIED":
+                  return "Verified";
+                case "JAMABANDI_RESUBMITTED":
+                  return "Re-submitted";
+                case "JAMABANDI_REJECTED":
+                  return "Rejected";
+                case "JAMABANDI_CLARIFICATION_REQUIRED":
+                  return "Sent For Clarification";
+                case "JAMABANDI_UNDER_VERIFICATION":
+                  return "Verification Pending";
+                case "MUTATION_SUBMITTED":
+                  return "Mutated";
+                default:
+                  return "";
+              }
+            }
+          },
+        ],
+      },
+    ],
+  },
+
 {
   header: "١٢",
   columns: [
@@ -650,47 +708,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   },
 
-  {
-    header: " ", // Top-level group
-    columns: [
-      {
-        header: "Status", // Second-level group
-        columns: [
-          {
-            accessorKey: "status",
-            header: "",
-            cell: ({ row }) => {
-              const status = row.original.status;
-              if (!status) return "";
-              const rowStatus = status.toUpperCase();
-              switch (rowStatus) {
-                case "JAMABANDI_APPROVED":
-                  return "Freezed";
-                case "JAMABANDI_EDITED":
-                  return "Edited";
-                case "JAMABANDI_SUBMITTED":
-                  return "Pending";
-                case "JAMABANDI_VERIFIED":
-                  return "Verified";
-                case "JAMABANDI_RESUBMITTED":
-                  return "Re-submitted";
-                case "JAMABANDI_REJECTED":
-                  return "Rejected";
-                case "JAMABANDI_CLARIFICATION_REQUIRED":
-                  return "Sent For Clarification";
-                case "JAMABANDI_UNDER_VERIFICATION":
-                  return "Verification Pending";
-                case "MUTATION_SUBMITTED":
-                  return "Mutated";
-                default:
-                  return "";
-              }
-            }
-          },
-        ],
-      },
-    ],
-  },
+  
 
  {
   header: " ",
@@ -746,23 +764,6 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     },
   ],
 }
-,
-
-  {
-    header: " ",
-    columns: [
-      {
-        header: "Action",
-        columns: [
-          {
-            id: "actions",
-            header: () => <div className="font-medium"></div>,
-            cell: ({ row }) => <JamabandiActions record={row.original} />,
-          },
-        ],
-      },
-    ],
-  }
 
 ];
 

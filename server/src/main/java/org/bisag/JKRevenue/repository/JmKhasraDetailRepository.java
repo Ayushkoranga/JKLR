@@ -61,7 +61,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         'updatedDate', h.updated_date,
                         'updatedBy', reg.name,
                         'role', CASE
-                                  WHEN reg.role = 'PATWARI' THEN 'Maker'
+                                  WHEN reg.role ='PATWARI' THEN 'Maker'
                                   WHEN reg.role = 'NAIB TEHSILDAR' THEN 'Checker'
                                   WHEN reg.role = 'TEHSILDAR' THEN 'Approver'
                                   ELSE 'Unknown'
@@ -77,7 +77,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                   AND h.status IN (
                       'JAMABANDI_EDITED',
                       'JAMABANDI_VERIFIED',
-                      'JAMABANDI_APPROVED'
+                      'JAMABANDI_APPROVED',
+                      'JAMABANDI_UNDER_VERIFICATION'
                   )
             ),
             '[]'::json
@@ -213,7 +214,10 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
              string_agg(DISTINCT muttype.mut_id, ', ') AS mutdtl_id,
              khasra.khewat_id as khewatId,
              khata.kh_khata_id as khataId,
-             khasra.status
+             khasra.status,
+              khasra.master_error_id,
+		      khasra.sub_error_id,
+		      khasra.error_description
              FROM jm_khasra_detail khasra
              LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
              LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
@@ -250,7 +254,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
     List<JmKhasraDetail> findAllByKhKhataId(String khKhataId);
 
     @Query(value = """
-            select khasra_id , khasra_no , area_kanal, area_marla,khewat_id,kh_khata_id,status  from jm_khasra_detail where khasra_id=:khasraId
+            select khasra_id , khasra_no , area_kanal, area_marla,khewat_id,kh_khata_id,status,master_error_id,sub_error_id,error_description  from jm_khasra_detail where khasra_id=:khasraId
             """, nativeQuery = true)
     Map<String, Object> getDataByKhasraId(String khasraId);
 

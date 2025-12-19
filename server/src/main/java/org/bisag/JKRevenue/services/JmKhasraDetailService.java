@@ -278,6 +278,9 @@ public class JmKhasraDetailService {
             String khataId = jamabandi.path("khataId").asText();
             String status = jamabandi.path("action").asText();
             String remark = jamabandi.path("remark").asText();
+            Long masterError = jamabandi.path("selectedMasterError").asLong();
+            Long subError = jamabandi.path("selectedSubError").asLong();
+            String errorDesc=jamabandi.path("errorDescription").asText();
 
             // Fetch entities
             JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
@@ -298,8 +301,7 @@ public class JmKhasraDetailService {
             // ✅ Save history before any update (if not exists)
             List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraId(khasraId);
             if (existingHistory.isEmpty()) {
-                jamabandiHistoryRepository
-                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L, "", "", ""));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L, "", "", ""));
             }
 
             // Decide if rollback or normal update
@@ -315,6 +317,9 @@ public class JmKhasraDetailService {
                 jmKhasra.setKhasraNo(firstHistory.get(0).getKhasra_no());
                 jmKhasra.setOldKhasraNo(firstHistory.get(0).getOld_khasra_no());
                 jmKhasra.setStatus(status);
+                jmKhasra.setMasterErrorId(firstHistory.get(0).getMasterErrorId());
+                jmKhasra.setSubErrorId(firstHistory.get(0).getSubErrorId());
+                jmKhasra.setErrorDescription(firstHistory.get(0).getErrorDescription());
 
                 // rollback Khewat
                 jmKhewat.setKhewatNo(firstHistory.get(0).getKhewat_no());
@@ -379,6 +384,9 @@ public class JmKhasraDetailService {
 
                 jmKhasra.setKhasraNo(jamabandi.path("khasraNo").asText());
                 jmKhasra.setStatus(status);
+                jmKhasra.setMasterErrorId(masterError);
+                jmKhasra.setSubErrorId(subError);
+                jmKhasra.setErrorDescription(errorDesc);
 
                 if (!jmKhewat.getKhewatNo().trim().equals(jamabandi.path("khewatNo").asText().trim())) {
 
@@ -468,9 +476,7 @@ public class JmKhasraDetailService {
             jmKhasraDetailRepository.save(jmKhasra);
 
             if (!"JAMABANDI_REJECTED".equals(status)) {
-                jamabandiHistoryRepository
-                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(), status, remark,
-                                user.getName()));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(), status, remark,user.getName()));
             }
             // ✅ Save history after update/rollback
             // if(!"JAMABANDI_REJECTED".equals(status)){

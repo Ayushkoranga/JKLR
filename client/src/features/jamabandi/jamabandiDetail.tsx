@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import ReactSelect from "react-select";
 import { toast } from "sonner";
+import { Label } from "@/components/ui/label";
 
 
 // ---- Types
@@ -64,12 +65,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [khewatNo, setKhewatNo] = useState("");
     const [khasraNo, setKhasraNo] = useState("");
     const [khataNo, setKhataNo] = useState("");
-    const [areaKanal, setAreaKanal] = useState("");
-    const [areaMarla, setAreaMarla] = useState("");
     const [ownerStr, setOwnerStr] = useState("");
     const [patti, setPatti] = useState("");
     const [kastStr, setKastStr] = useState("");
     const [remark, setRemark] = useState("");
+    const [errorDescription, setErrorDescription] = useState("");
     const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
@@ -86,7 +86,36 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const isPatwari = roles.includes("ROLE_PATWARI");
     const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
 
+    type MasterErrorType = {
+        id: number;
+        errorType: string;
+    };
 
+    type ErrorSelectOption = {
+        value: number;
+        label: string;
+    };
+
+
+    const [masterError, setMasterError] = useState<MasterErrorType[]>([]);
+    const [selectedMasterError, setSelectedMasterError] = useState<ErrorSelectOption | null>(null);
+
+    const masterErrorOptions: ErrorSelectOption[] = masterError.map(me => ({
+        value: me.id,
+        label: me.errorType,
+    }));
+
+    const [subError, setSubError] = useState<MasterErrorType[]>([]);
+    const [selectedSubError, setSelectedSubError] = useState<ErrorSelectOption | null>(null);
+
+    const subErrorOptions: ErrorSelectOption[] = subError.map(se => ({
+        value: se.id,
+        label: se.errorType,
+    }));
+
+    const [pendingMasterErrorId, setPendingMasterErrorId] = useState<number | null>(null);
+    const [pendingSubErrorId, setPendingSubErrorId] = useState<number | null>(null);
+    
     // ---- API Fetchers
     const fetchDetail = useCallback(async () => {
         try {
@@ -122,6 +151,30 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setMutationDetails(result.mutationDetail)
                 setJamabandiStatus(result.khasra.status)
                 setClarification(result.clarification);
+              
+                // const masterErrOptionMatched = masterErrorOptions.find(
+                //     (opt) => opt.value === result.khasra.master_error_id
+                //   );
+                
+                //   const subErrMatchedOption = subErrorOptions.find(
+                //     (opt) => opt.value === result.khasra.sub_error_id
+                //   );
+
+                //   if(masterErrOptionMatched){
+                //     setSelectedMasterError(masterErrOptionMatched);
+                //     fetchSubError(result.khasra.sub_error_id);
+                //   }
+
+                //   if(subErrMatchedOption)
+                //     setSelectedSubError(subErrMatchedOption);
+
+                //     setErrorDescription(result.khasra.error_description);
+
+                // inside fetchDetail()
+
+setPendingMasterErrorId(result.khasra.master_error_id ?? null);
+setPendingSubErrorId(result.khasra.sub_error_id ?? null);
+setErrorDescription(result.khasra.error_description ?? "");
 
 
                 if (result.khata.kast_str && result.khata.kast_str.trim() !== "") {
@@ -142,25 +195,89 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         try {
             const soilRes = await axiosPrivate.post("/api/v1/get-soil-type");
             const mutRes = await axiosPrivate.post("/api/v1/get-mutation-type");
+            const masterError = await axiosPrivate.post("/api/v1/get-master-error-type");
+
+         //   console.log("masterError ", JSON.parse(await d(masterError.data)))
 
             if (soilRes?.status === 200) setSoilType(JSON.parse(await d(soilRes.data)));
             if (mutRes?.status === 200) setMutType(JSON.parse(await d(mutRes.data)));
+            if (masterError?.status === 200) setMasterError(JSON.parse(await d(masterError.data)));
+
         } catch (err) {
             console.error("Options fetch failed", err);
         }
     };
 
-    // useEffect(() => {
 
 
-    // }, []);
+    const fetchSubError = async (masterErrorId: Number) => {
 
+        try {
+            const param = {
+                masterErrorId: masterErrorId,
+            };
+            const response = await axiosPrivate.post(
+                "/api/v1/get-sub-error-by-master-error",
+                await e(param)
+            );
+            if (response?.status === 200) {
+                const result = JSON.parse(await d(response.data));
+             //   console.log(result)
+                setSubError(result);
+                //setTehsils(result); // assuming response.data is an array
+            }
+        } catch (error) {
+            console.error("Failed to fetch Tehsil:", error);
+        }
+    }
+
+
+    useEffect(() => {
+        // ----- resolve master error once
+        if (
+          pendingMasterErrorId &&
+          masterError.length > 0 &&
+          !selectedMasterError
+        ) {
+          const master = masterError.find(m => m.id === pendingMasterErrorId);
+          if (!master) return;
+          setSelectedMasterError({
+            value: master.id,
+            label: master.errorType,
+          });
+      
+          fetchSubError(master.id); // called once
+        }
+      
+        // ----- resolve sub error once
+        if (
+          pendingSubErrorId &&
+          subError.length > 0 &&
+          !selectedSubError
+        ) {
+          const sub = subError.find(s => s.id === pendingSubErrorId);
+          if (!sub) return;
+      
+          setSelectedSubError({
+            value: sub.id,
+            label: sub.errorType,
+          });
+        }
+      }, [
+        pendingMasterErrorId,
+        pendingSubErrorId,
+        masterError,
+        subError,
+        selectedMasterError,
+        selectedSubError,
+      ]);
+      
     // ---- Handlers
     const handleOpen = useCallback(
-        (value: string) => {
+        async (value: string) => {
             if (value === "Details") {
-                fetchOptions();
-                fetchDetail();
+                await fetchOptions();
+                await fetchDetail();
                 setOpen(true);
                 setIsEditable(false);
                 setErrors({});
@@ -199,8 +316,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 khewatNo: cleanText(khewatNo),
                 khasraNo: cleanText(khasraNo),
                 khataNo: cleanText(khataNo),
-                // areaKanal,
-                //  areaMarla,
                 ownerStr: cleanText(ownerStr),
                 kastStr: cleanText(kastStr),
                 remark: cleanText(remark),
@@ -208,10 +323,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 selectedMutationType,
                 mutationDetails,
                 action,
-                patti: cleanText(patti)
+                patti: cleanText(patti),
+                selectedMasterError:selectedMasterError?.value,
+                selectedSubError:[1,2].includes(selectedMasterError?.value || 0) ? selectedSubError?.value : 0,
+                errorDescription:selectedMasterError?.value==4 ? cleanText(errorDescription) : ""
+
             };
 
-         //   console.log("payload  ", payload)
+            //   console.log("payload  ", payload)
             try {
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
 
@@ -238,7 +357,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 }
             }
         },
-        [khewatId, khasraId, khataId, khewatNo, khasraNo, khataNo, ownerStr, kastStr, remark, selectedSoilType, selectedMutationType, mutationDetails]
+        [khewatId, khasraId, khataId, khewatNo, khasraNo, khataNo, ownerStr, kastStr, remark, selectedSoilType, selectedMutationType, mutationDetails,errorDescription,selectedMasterError,selectedSubError]
     );
 
 
@@ -286,18 +405,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             valid = false;
         }
 
-        // Area Kanal & Marla
-        // if (!areaKanal.trim() || !/^\d+(\.\d+)?$/.test(areaKanal)
-        // ) {
-        //     newErrors.areaKanal = "Valid Area (Kanal) is required";
-        //     valid = false;
-        // }
-        // if (!areaMarla.trim() || !/^\d+(\.\d+)?$/.test(areaMarla)
-        // ) {
-        //     newErrors.areaMarla = "Valid Area (Marla) is required";
-        //     valid = false;
-        // }
-
         // Owner & Cultivator
         if (!ownerStr.trim()) {
             newErrors.ownerStr = "Owner is required";
@@ -334,6 +441,23 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
         if (!remark) {
             newErrors.remark = "Add Remark";
+            valid = false;
+        }
+
+        if (!selectedMasterError) {
+            newErrors.selectedMasterError = "Selecte Error Type";
+            valid = false;
+        }
+
+        if (!selectedSubError && [1,2].includes(selectedMasterError?.value || 0)) {
+            newErrors.selectedMasterError = "Selecte Sub Error Type";
+            valid = false;
+        }
+
+        if (!errorDescription && selectedMasterError?.value==4) {
+
+          //  console.log("errorDescription  ",errorDescription)
+            newErrors.errorDescription = "Add Error Description";
             valid = false;
         }
 
@@ -639,11 +763,80 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 );
                             })} */}
 
+                                {/* master error type */}
+
+                                <div>
+                                    <Label>Error Type</Label>
+                                    <ReactSelect
+                                        options={masterErrorOptions}
+                                        value={selectedMasterError}
+                                        onChange={(option) => {
+                                            if (!option) {
+                                                setSelectedMasterError(null);
+                                                return;
+                                            }
+                                            setSelectedSubError(null)
+                                            setSelectedMasterError(option);
+                                            fetchSubError(option.value);
+                                        }}
+                                        placeholder="Select Error Type"
+                                        className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                                        classNamePrefix="react-select"
+                                        menuPlacement="auto"
+                                        isClearable
+                                        isDisabled={!isPatwari}
+                                    />
+                                {!selectedMasterError && <p className="text-red-500 text-xs">Error Type is required</p>}
+                                </div>
+
+                                 {/* sub error type */}
+                                 {[1,2].includes(selectedMasterError?.value || 0) &&
+                                 <div>
+                                    <Label>Sub Error Type</Label>
+                                    <ReactSelect
+                                        options={subErrorOptions}
+                                        value={selectedSubError}
+                                        onChange={(option) => {
+                                            if (!option) {
+                                                setSelectedSubError(null);
+                                                return;
+                                            }
+                                            setSelectedSubError(option);
+                                        }}
+                                        placeholder="Select Error Type"
+                                        className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                                        classNamePrefix="react-select"
+                                        menuPlacement="auto"
+                                        isClearable
+                                        isDisabled={!isPatwari}
+                                    />
+                                {!selectedSubError && <p className="text-red-500 text-xs">Sub Error Type is required</p>}
+
+                                </div>
+
+                                    }
+                                 {/* Error Description */}
+                                 {selectedMasterError?.value==4 &&
+                                 <div className="col-span-2">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Error Description</label>
+                                    <Textarea
+                                        maxLength={200}
+                                        value={errorDescription}
+                                        onChange={(e) => validateText(e.target.value) && setErrorDescription(e.target.value)}
+                                        placeholder="Enter Error Description"
+                                        disabled={!isPatwari}
+                                    />
+                                    {isEmpty(errorDescription) && <p className="text-red-500 text-xs">Error desrciption is required</p>}
+                                </div>
+
+                                 }
+
 
                                 {/* Remark */}
                                 <div className="col-span-2">
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Remark</label>
                                     <Textarea
+                                        maxLength={200}
                                         value={remark}
                                         onChange={(e) => validateText(e.target.value) && setRemark(e.target.value)}
                                         placeholder="Enter Remark"
