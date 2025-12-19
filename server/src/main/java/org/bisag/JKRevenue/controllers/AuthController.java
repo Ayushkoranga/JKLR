@@ -45,6 +45,7 @@ import org.bisag.JKRevenue.repository.VisitorRepository;
 import org.bisag.JKRevenue.security.jwt.JwtUtils;
 import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.security.services.UserDetailsImpl;
+import org.bisag.JKRevenue.services.JsonToExcelService;
 import org.bisag.JKRevenue.services.RedisService;
 import org.bisag.JKRevenue.services.RefreshTokenService;
 import org.bisag.JKRevenue.services.UploadExcelService;
@@ -140,6 +141,9 @@ public class AuthController {
 
 	@Autowired
 	private UploadExcelService uploadExcelService;
+
+	@Autowired
+	private JsonToExcelService jsonToExcelService;
 
 	@PostMapping("/signin")
 	@RateLimited(key = "auth", perUser = false, perIp = true)
@@ -607,31 +611,33 @@ public class AuthController {
 					user = userRepository.save(user); // Now UUID and ID are populated
 
 					// === Upload default profile image ===
-					ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
-					MultipartFile defaultMultipart = new InputStreamMultipartFile(
-							defaultImage.getInputStream(),
-							"file",
-							"profile.jpg",
-							"image/jpeg");
+					// ClassPathResource defaultImage = new
+					// ClassPathResource("defaults/default.jpg");
+					// MultipartFile defaultMultipart = new InputStreamMultipartFile(
+					// defaultImage.getInputStream(),
+					// "file",
+					// "profile.jpg",
+					// "image/jpeg");
 
-					Map<String, Object> uploadResult = fileUtil.uploadSecureFile(defaultMultipart, user.getUuid());
+					// Map<String, Object> uploadResult =
+					// fileUtil.uploadSecureFile(defaultMultipart, user.getUuid());
 
-					if (Boolean.TRUE.equals(uploadResult.get("success"))) {
-						user.setProfileimage((String) uploadResult.get("filePath"));
-						userRepository.save(user);
-						// Attach the uploaded file to each notification
-						if (user.getProfileimage() != null) {
-							Attachment attachment = new Attachment();
-							attachment.setFileName(defaultMultipart.getOriginalFilename());
-							attachment.setFileType(defaultMultipart.getContentType());
-							attachment.setFileSize(defaultMultipart.getSize());
-							attachment.setCreatorId(user.getId());
-							attachment.setReferenceType(AttachmentReferenceType.PROFILE_IMAGE);
-							attachment.setFileUrl(user.getProfileimage());
+					// if (Boolean.TRUE.equals(uploadResult.get("success"))) {
+					// user.setProfileimage((String) uploadResult.get("filePath"));
+					// userRepository.save(user);
+					// // Attach the uploaded file to each notification
+					// if (user.getProfileimage() != null) {
+					// Attachment attachment = new Attachment();
+					// attachment.setFileName(defaultMultipart.getOriginalFilename());
+					// attachment.setFileType(defaultMultipart.getContentType());
+					// attachment.setFileSize(defaultMultipart.getSize());
+					// attachment.setCreatorId(user.getId());
+					// attachment.setReferenceType(AttachmentReferenceType.PROFILE_IMAGE);
+					// attachment.setFileUrl(user.getProfileimage());
 
-							attachmentRepository.save(attachment);
-						}
-					}
+					// attachmentRepository.save(attachment);
+					// }
+					// }
 
 					createdUsers.add(user);
 
@@ -907,6 +913,15 @@ public class AuthController {
 				new LineChartPoint("2024-04-05", 269, 180)
 		// fetch from DB in real use
 		);
+	}
+
+	@PostMapping("/json-to-excel")
+	public ResponseEntity<String> jsonToExcel(@RequestBody String json) {
+
+		ExecutorService executor = Executors.newSingleThreadExecutor();
+		executor.submit(() -> jsonToExcelService.convertAndSave(json));
+
+		return ResponseEntity.ok("JSON received. Excel generation started.");
 	}
 
 }

@@ -74,7 +74,7 @@ public class UploadExcelService {
             }
             System.out.println("Upload Excel Processing completed :: Sheet name: " + sheet.getSheetName());
         } catch (Exception e) {
-            System.out.println("Upload Excel Processing failed");
+            System.out.println("Upload Excel Processing failed: " + e.getMessage());
             throw new RuntimeException("Failed to parse Excel", e);
         }
         return list;
