@@ -5,7 +5,6 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.net.URLEncoder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -94,6 +93,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
+@SuppressWarnings("null")
 @RequestMapping("/api/auth")
 public class AuthController {
 
@@ -155,7 +155,7 @@ public class AuthController {
 	private String logFilePath;
 
 	@PostMapping("/signin")
-	//@RateLimited(key = "auth", perUser = false, perIp = true)
+	// @RateLimited(key = "auth", perUser = false, perIp = true)
 	public ResponseEntity<?> authenticateUser(@Valid @RequestBody String encryptedRequest) throws Exception {
 
 		LoginRequest loginRequest = Json.deserialize(LoginRequest.class, encryptedRequest);
@@ -942,8 +942,7 @@ public class AuthController {
 		return ResponseEntity.ok("JSON received. Excel generation started.");
 	}
 
-
-		@PostMapping(value = "/download-logs", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+	@GetMapping(value = "/download-logs", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
 	public ResponseEntity<Resource> downloadFile()
 			throws Exception {
 		String logPath = "dev".equals(activeProfile) ? logFilePath
@@ -963,6 +962,5 @@ public class AuthController {
 				.contentType(MediaType.APPLICATION_OCTET_STREAM)
 				.body(resource);
 	}
-
 
 }
