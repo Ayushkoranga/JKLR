@@ -31,4 +31,8 @@ export const userTypes = [
     label: "Patwari",
     value: "PATWARI",
   },
+  {
+    label: "Girdawar",
+    value: "GIRDAWAR",
+  },
 ] as const;

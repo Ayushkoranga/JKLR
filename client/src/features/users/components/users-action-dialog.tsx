@@ -103,14 +103,15 @@ const formSchema = z
       }
     }
 
+
     // Role-based validation for district, tehsil, and village
-    if (role === "PATWARI") {
+    if (role === "PATWARI" || role === "GIRDAWAR") {
       // For Patwari, district, tehsil, and village are mandatory
       if (district.trim().length === 0) {
         ctx.addIssue({
           path: ["district"],
           code: z.ZodIssueCode.custom,
-          message: "District is required for Patwari.",
+          message: "District is required for Patwari/Girdawar.",
         });
       }
 
@@ -118,7 +119,7 @@ const formSchema = z
         ctx.addIssue({
           path: ["tehsil"],
           code: z.ZodIssueCode.custom,
-          message: "Tehsil is required for Patwari.",
+          message: "Tehsil is required for Patwari/Girdawar.",
         });
       }
 
@@ -126,7 +127,7 @@ const formSchema = z
         ctx.addIssue({
           path: ["village"],
           code: z.ZodIssueCode.custom,
-          message: "Village is required for Patwari.",
+          message: "Village is required for Patwari/Girdawar.",
         });
       }
     } else if (role === "TEHSILDAR" || role === "NAIB_TEHSILDAR") {
@@ -292,8 +293,13 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
         toast.error("Something went wrong. Please try again.");
       }
     } catch (error: any) {
-      if (error?.response && error?.response?.status === 429) {
-        toast.error(error?.response?.data);
+      const status = error?.response?.status;
+      const message = error?.response?.data;
+
+      if (status === 429) {
+        toast.error(message);
+      } else if (status === 409) {
+        toast.error(JSON.parse(await d(message?.message)));
       } else {
         toast.error("Something went wrong. Please try again.");
       }
@@ -351,7 +357,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
               />
 
               {/* Conditional Dropdowns (District, Tehsil, Village) */}
-              {(selectedRole === "DISTRICT_ADMIN" || selectedRole === "TEHSILDAR" || selectedRole === "NAIB_TEHSILDAR" || selectedRole === "PATWARI") && (
+              {(selectedRole === "DISTRICT_ADMIN" || selectedRole === "TEHSILDAR" || selectedRole === "NAIB_TEHSILDAR" || selectedRole === "PATWARI" || selectedRole === "GIRDAWAR") && (
                 <FormField
                   control={form.control}
                   name="district"
@@ -388,7 +394,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                 />
               )}
 
-              {(selectedRole === "TEHSILDAR" || selectedRole === "NAIB_TEHSILDAR" || selectedRole === "PATWARI") && (
+              {(selectedRole === "TEHSILDAR" || selectedRole === "NAIB_TEHSILDAR" || selectedRole === "PATWARI" || selectedRole === "GIRDAWAR") && (
                 <FormField
                   control={form.control}
                   name="tehsil"
@@ -424,7 +430,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                 />
               )}
 
-              {(selectedRole === "PATWARI") && (
+              {(selectedRole === "PATWARI" || selectedRole === "GIRDAWAR") && (
                 <FormField
                   control={form.control}
                   name="village"
@@ -455,7 +461,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
               {/* Other Fields */}
               {[
-                { name: "username", placeholder: "teh_tehsil" },
+                { name: "username", placeholder: "user_name" },
                 { name: "firstname", placeholder: "John" },
                 { name: "middlename", placeholder: "teh_tehsil" },
                 { name: "lastname", placeholder: "Doe" },

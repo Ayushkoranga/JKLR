@@ -26,21 +26,17 @@ import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 
 import org.bisag.JKRevenue.DTO.LineChartPoint;
-import org.bisag.JKRevenue.common.InputStreamMultipartFile;
 import org.bisag.JKRevenue.crypto.Crypto;
-import org.bisag.JKRevenue.models.Attachment;
 import org.bisag.JKRevenue.models.RefreshToken;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.Visitors;
 import org.bisag.JKRevenue.models.enums.ERole;
-import org.bisag.JKRevenue.models.enums.Attachment.AttachmentReferenceType;
 import org.bisag.JKRevenue.payload.request.LoginRequest;
 import org.bisag.JKRevenue.payload.request.ProfileUpdateRequest;
 import org.bisag.JKRevenue.payload.request.SignupRequest;
 import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.payload.response.UserInfoResponse;
-import org.bisag.JKRevenue.repository.AttachmentRepository;
 import org.bisag.JKRevenue.repository.RoleRepository;
 import org.bisag.JKRevenue.repository.TokenBlacklistRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
@@ -54,13 +50,11 @@ import org.bisag.JKRevenue.services.RefreshTokenService;
 import org.bisag.JKRevenue.services.UploadExcelService;
 import org.bisag.JKRevenue.services.UserService;
 import org.bisag.JKRevenue.utils.CaptchaUtil;
-import org.bisag.JKRevenue.utils.FileUtil;
 import org.bisag.JKRevenue.utils.Json;
 import org.bisag.JKRevenue.utils.NullPropertyUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
@@ -102,12 +96,6 @@ public class AuthController {
 
 	@Value("${spring.profiles.active}")
 	String activeProfile;
-
-	@Autowired
-	private AttachmentRepository attachmentRepository;
-
-	@Autowired
-	private FileUtil fileUtil;
 
 	@Autowired
 	Crypto crypto;
@@ -228,40 +216,30 @@ public class AuthController {
 					.body(new MessageResponse("Error: Username is already in use!"));
 		}
 
-		// if (userRepository.existsByEmail(signUpRequest.getEmail())) {
-		// return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is
-		// already in use!"));
-		// }
-
-		// if (userRepository.existsByMobile(signUpRequest.getMobile())) {
-		// return ResponseEntity.badRequest().body(new MessageResponse("Error: Mobile is
-		// already in use!"));
-		// }
-
 		// Check for specific role-based conflicts
+		// Ensure no user exists with the same district_id for 'DISTRICT ADMIN'
 		if (signUpRequest.getRole().contains("DISTRICT_ADMIN")) {
-			// Ensure no user exists with the same district_id for 'DISTRICT ADMIN'
-			if (userRepository.existsByDistrictId(
-					signUpRequest.getDistrict())) {
+			if (userRepository.existsByDistrictIdAndRole(
+					signUpRequest.getDistrict(), ERole.ROLE_DISTRICT_ADMIN)) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
 								"Error: A DISTRICT ADMIN already exists for this district!"));
 			}
 		}
 
+		// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
 		if (signUpRequest.getRole().contains("TEHSILDAR")) {
-			// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
-			if (userRepository.existsByDistrictIdAndTehsilId(
-					signUpRequest.getDistrict(), signUpRequest.getTehsil())) {
+			if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
+					signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_TEHSILDAR)) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
 								"Error: A TEHSILDAR already exists for this tehsil!"));
 			}
 		}
 
+		// Ensure no user exists with the same district_id and tehsil_id and role for
+		// 'NAIB TEHSILDAR'
 		if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
-			// Ensure no user exists with the same district_id and tehsil_id and role for
-			// 'NAIB TEHSILDAR'
 			if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
 					signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_NAIB_TEHSILDAR)) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -270,14 +248,27 @@ public class AuthController {
 			}
 		}
 
+		// Ensure no user exists with the same district_id, tehsil_id, and village_id
+		// for 'PATWARI'
 		if (signUpRequest.getRole().contains("PATWARI")) {
-			// Ensure no user exists with the same district_id, tehsil_id, and village_id
-			// for 'PATWARI'
-			if (userRepository.existsByDistrictIdAndTehsilIdAndVillageId(
-					signUpRequest.getDistrict(), signUpRequest.getTehsil(), signUpRequest.getVillage())) {
+			if (userRepository.existsByDistrictIdAndTehsilIdAndVillageIdAndRole(
+					signUpRequest.getDistrict(), signUpRequest.getTehsil(), signUpRequest.getVillage(),
+					ERole.ROLE_PATWARI)) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
 								"Error: A PATWARI user exists for this village!"));
+			}
+		}
+
+		// Ensure no user exists with the same district_id, tehsil_id, and village_id
+		// for 'GIRDAWAR'
+		if (signUpRequest.getRole().contains("GIRDAWAR")) {
+			if (userRepository.existsByDistrictIdAndTehsilIdAndVillageIdAndRole(
+					signUpRequest.getDistrict(), signUpRequest.getTehsil(), signUpRequest.getVillage(),
+					ERole.ROLE_GIRDAWAR)) {
+				return ResponseEntity.status(HttpStatus.CONFLICT)
+						.body(new MessageResponse(
+								"Error: A GIRDAWAR user exists for this village!"));
 			}
 		}
 
@@ -399,6 +390,21 @@ public class AuthController {
 						user.setVillageId(signUpRequest.getVillage());
 
 					}
+					case "GIRDAWAR" -> {
+						Role girdawarRole = roleRepository.findByName(ERole.ROLE_GIRDAWAR)
+								.orElse(null);
+
+						if (girdawarRole == null) {
+							girdawarRole = new Role();
+							girdawarRole.setName(ERole.ROLE_GIRDAWAR);
+							roleRepository.save(girdawarRole);
+						}
+						roles.add(girdawarRole);
+						user.setDistrictId(signUpRequest.getDistrict());
+						user.setTehsilId(signUpRequest.getTehsil());
+						user.setVillageId(signUpRequest.getVillage());
+
+					}
 					default -> {
 						Role userRole = roleRepository.findByName(ERole.ROLE_USER)
 								.orElse(null);
@@ -416,35 +422,6 @@ public class AuthController {
 
 		user.setRoles(roles);
 		userRepository.save(user);
-
-		UUID uuid = user.getUuid();
-
-		ClassPathResource defaultImage = new ClassPathResource("defaults/default.jpg");
-
-		MultipartFile defaultMultipart = new InputStreamMultipartFile(
-				defaultImage.getInputStream(),
-				"file",
-				"profile.jpg",
-				"image/jpeg");
-
-		Map<String, Object> uploadResult = fileUtil.uploadSecureFile(defaultMultipart, uuid);
-
-		if (Boolean.TRUE.equals(uploadResult.get("success"))) {
-			user.setProfileimage((String) uploadResult.get("filePath"));
-			userRepository.save(user);
-			// Attach the uploaded file to each notification
-			if (user.getProfileimage() != null) {
-				Attachment attachment = new Attachment();
-				attachment.setFileName(defaultMultipart.getOriginalFilename());
-				attachment.setFileType(defaultMultipart.getContentType());
-				attachment.setFileSize(defaultMultipart.getSize());
-				attachment.setCreatorId(user.getId());
-				attachment.setReferenceType(AttachmentReferenceType.PROFILE_IMAGE);
-				attachment.setFileUrl(user.getProfileimage());
-
-				attachmentRepository.save(attachment);
-			}
-		}
 
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 	}
@@ -467,13 +444,14 @@ public class AuthController {
 					}
 
 					if (signUpRequest.getRole().contains("DISTRICT_ADMIN") &&
-							userRepository.existsByDistrictId(signUpRequest.getDistrict())) {
+							userRepository.existsByDistrictIdAndRole(signUpRequest.getDistrict(),
+									ERole.ROLE_DISTRICT_ADMIN)) {
 						errors.add("DISTRICT ADMIN already exists for district: " + signUpRequest.getDistrict());
 						return;
 					}
 
+					// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
 					if (signUpRequest.getRole().contains("TEHSILDAR")) {
-						// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
 						if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
 								signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_TEHSILDAR)) {
 							errors.add("A TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
@@ -481,9 +459,9 @@ public class AuthController {
 						}
 					}
 
+					// Ensure no user exists with the same district_id and tehsil_id and role for
+					// 'NAIB TEHSILDAR'
 					if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
-						// Ensure no user exists with the same district_id and tehsil_id and role for
-						// 'NAIB TEHSILDAR'
 						if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
 								signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_NAIB_TEHSILDAR)) {
 							errors.add(
@@ -493,11 +471,20 @@ public class AuthController {
 					}
 
 					if (signUpRequest.getRole().contains("PATWARI") &&
-							userRepository.existsByDistrictIdAndTehsilIdAndVillageId(
+							userRepository.existsByDistrictIdAndTehsilIdAndVillageIdAndRole(
 									signUpRequest.getDistrict(),
 									signUpRequest.getTehsil(),
-									signUpRequest.getVillage())) {
+									signUpRequest.getVillage(), ERole.ROLE_PATWARI)) {
 						errors.add("PATWARI already exists for village: " + signUpRequest.getVillage());
+						return;
+					}
+
+					if (signUpRequest.getRole().contains("GIRDAWAR") &&
+							userRepository.existsByDistrictIdAndTehsilIdAndVillageIdAndRole(
+									signUpRequest.getDistrict(),
+									signUpRequest.getTehsil(),
+									signUpRequest.getVillage(), ERole.ROLE_GIRDAWAR)) {
+						errors.add("GIRDAWAR already exists for village: " + signUpRequest.getVillage());
 						return;
 					}
 
@@ -601,6 +588,21 @@ public class AuthController {
 									user.setTehsilId(signUpRequest.getTehsil());
 									user.setVillageId(signUpRequest.getVillage());
 								}
+								case "GIRDAWAR" -> {
+									Role girdawarRole = roleRepository.findByName(ERole.ROLE_GIRDAWAR)
+											.orElse(null);
+
+									if (girdawarRole == null) {
+										girdawarRole = new Role();
+										girdawarRole.setName(ERole.ROLE_GIRDAWAR);
+										roleRepository.save(girdawarRole);
+									}
+									roles.add(girdawarRole);
+									user.setDistrictId(signUpRequest.getDistrict());
+									user.setTehsilId(signUpRequest.getTehsil());
+									user.setVillageId(signUpRequest.getVillage());
+
+								}
 								default -> {
 									Role userRole = roleRepository.findByName(ERole.ROLE_USER)
 											.orElseGet(() -> {
@@ -616,37 +618,7 @@ public class AuthController {
 
 					user.setRoles(roles);
 
-					// === Save user to generate UUID ===
 					user = userRepository.save(user); // Now UUID and ID are populated
-
-					// === Upload default profile image ===
-					// ClassPathResource defaultImage = new
-					// ClassPathResource("defaults/default.jpg");
-					// MultipartFile defaultMultipart = new InputStreamMultipartFile(
-					// defaultImage.getInputStream(),
-					// "file",
-					// "profile.jpg",
-					// "image/jpeg");
-
-					// Map<String, Object> uploadResult =
-					// fileUtil.uploadSecureFile(defaultMultipart, user.getUuid());
-
-					// if (Boolean.TRUE.equals(uploadResult.get("success"))) {
-					// user.setProfileimage((String) uploadResult.get("filePath"));
-					// userRepository.save(user);
-					// // Attach the uploaded file to each notification
-					// if (user.getProfileimage() != null) {
-					// Attachment attachment = new Attachment();
-					// attachment.setFileName(defaultMultipart.getOriginalFilename());
-					// attachment.setFileType(defaultMultipart.getContentType());
-					// attachment.setFileSize(defaultMultipart.getSize());
-					// attachment.setCreatorId(user.getId());
-					// attachment.setReferenceType(AttachmentReferenceType.PROFILE_IMAGE);
-					// attachment.setFileUrl(user.getProfileimage());
-
-					// attachmentRepository.save(attachment);
-					// }
-					// }
 
 					createdUsers.add(user);
 

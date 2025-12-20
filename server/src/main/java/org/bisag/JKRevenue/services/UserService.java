@@ -32,6 +32,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -250,7 +253,13 @@ public class UserService {
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
             boolean checkEmpty = status.isBlank();
-            Page<UserDto> result = userRepository.findAllUsers(search, checkEmpty, pageable);
+
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            boolean isMasterAdmin = auth.getAuthorities()
+                    .stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_MASTER_ADMIN"));
+
+            Page<UserDto> result = userRepository.findAllUsers(search, checkEmpty, isMasterAdmin, pageable);
 
             response.put("draw", draw);
             response.put("data", result.getContent());
