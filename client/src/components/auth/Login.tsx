@@ -56,7 +56,7 @@ const Login = () => {
   const [captchaInput, setCaptchaInput] = useState("");
   const [otp, setOtp] = useState("");
 
-  const [resendTimer, setResendTimer] = useState(60); // 60 seconds cooldown
+  const [resendTimer, setResendTimer] = useState(300); // 60 seconds cooldown
   const [canResend, setCanResend] = useState(false);
 
   const verifyCredentials = async () => {
@@ -102,7 +102,7 @@ const Login = () => {
       await axios.post("/api/auth/verify-captcha", encrypted, { headers: { "Content-Type": "text/plain" } });
       toast.success("CAPTCHA verified. OTP sent.");
       setStep("otp");
-      setResendTimer(60); // restart countdown
+      setResendTimer(300); // restart countdown
       setCanResend(false);
     } catch (err) {
       toast.error("Invalid CAPTCHA. Try again.");
@@ -117,7 +117,7 @@ const Login = () => {
         headers: { "Content-Type": "text/plain" },
       });
       toast.success("OTP resent to your email");
-      setResendTimer(60);
+      setResendTimer(300);
       setCanResend(false);
     } catch (err) {
       toast.error("Failed to resend OTP");
@@ -155,6 +155,13 @@ const Login = () => {
   };
 
 
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  
   useEffect(() => {
     userRef?.current?.focus();
   }, []);
@@ -308,7 +315,7 @@ const Login = () => {
 
                   <div className="text-sm text-black mt-2 dark:text-white">
                     {!canResend ? (
-                      <p>Resend OTP in {resendTimer}s</p>
+                      <p>Resend OTP in {formatTime(resendTimer)}s</p>
                     ) : (
                       <button
                         type="button"
