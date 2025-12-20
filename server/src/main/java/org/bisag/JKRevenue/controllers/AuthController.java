@@ -465,8 +465,8 @@ public class AuthController {
 
 					if (signUpRequest.getRole().contains("TEHSILDAR")) {
 						// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
-						if (userRepository.existsByDistrictIdAndTehsilId(
-								signUpRequest.getDistrict(), signUpRequest.getTehsil())) {
+						if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
+								signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_TEHSILDAR)) {
 							errors.add("A TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
 							return;
 						}
@@ -873,6 +873,15 @@ public class AuthController {
 	public ResponseEntity<?> decryptRequest(@RequestBody String request) throws Exception {
 		try {
 			return ResponseEntity.ok().body(Json.deserialize(JsonNode.class, request.replaceAll(" ", "")));
+		} catch (Exception ex) {
+			return ResponseEntity.badRequest().body("Unable to decrypt request.");
+		}
+	}
+
+	@PostMapping("/decryptForClient")
+	public ResponseEntity<?> decryptRequestForClient(@RequestBody String request) throws Exception {
+		try {
+			return ResponseEntity.ok().body(Json.deserializeForClient(JsonNode.class, request.replaceAll(" ", "")));
 		} catch (Exception ex) {
 			return ResponseEntity.badRequest().body("Unable to decrypt request.");
 		}

@@ -41,6 +41,7 @@ public class Crypto {
   private RSAPublicKey publicServerKey;
   private RSAPublicKey publicClientKey;
   private RSAPrivateKey privateServerKey;
+  private RSAPrivateKey privateClientKey;
 
   public Crypto() {
     // Load keys from classpath
@@ -48,6 +49,7 @@ public class Crypto {
       this.publicServerKey = loadPublicKeyFromResource("static/keys/publicA.pem");
       this.publicClientKey = loadPublicKeyFromResource("static/keys/publicB.pem");
       this.privateServerKey = loadPrivateKeyFromResource("static/keys/privateA.pem");
+      this.privateClientKey = loadPrivateKeyFromResource("static/keys/privateB.pem");
     } catch (Exception e) {
       e.printStackTrace();
     }
@@ -109,6 +111,32 @@ public class Crypto {
 
     Cipher rsaCipher = Cipher.getInstance(RSA_OAEP_TRANSFORMATION);
     rsaCipher.init(Cipher.DECRYPT_MODE, privateServerKey,
+        new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA256, PSource.PSpecified.DEFAULT));
+    byte[] aesKeyBytes = rsaCipher.doFinal(encAesKey);
+
+    SecretKey aesKey = new SecretKeySpec(aesKeyBytes, "AES");
+    Cipher aesCipher = Cipher.getInstance(CIPHER_ALGORITHM);
+    aesCipher.init(Cipher.DECRYPT_MODE, aesKey, new GCMParameterSpec(GCM_TAG_BITS, iv));
+
+    return new String(aesCipher.doFinal(cipherBytes), StandardCharsets.UTF_8);
+  }
+
+    public String decryptFromClient(String base64Envelope) throws Exception {
+    byte[] envelope = Base64.getDecoder().decode(base64Envelope);
+    ByteBuffer bb = ByteBuffer.wrap(envelope);
+
+    int encKeyLen = bb.getInt();
+    byte[] encAesKey = new byte[encKeyLen];
+    bb.get(encAesKey);
+
+    byte[] iv = new byte[GCM_IV_BYTES];
+    bb.get(iv);
+
+    byte[] cipherBytes = new byte[bb.remaining()];
+    bb.get(cipherBytes);
+
+    Cipher rsaCipher = Cipher.getInstance(RSA_OAEP_TRANSFORMATION);
+    rsaCipher.init(Cipher.DECRYPT_MODE, privateClientKey,
         new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA256, PSource.PSpecified.DEFAULT));
     byte[] aesKeyBytes = rsaCipher.doFinal(encAesKey);
 

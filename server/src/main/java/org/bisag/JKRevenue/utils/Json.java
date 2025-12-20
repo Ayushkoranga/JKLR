@@ -36,6 +36,17 @@ public class Json {
         return mapper.readerFor(tDotClass).readValue(decryptedString);
     }
 
+    public static <T> T deserializeForClient(Class<T> tDotClass, String str) throws Exception {
+        // ObjectMapper mapper = new ObjectMapper();
+        // str = mapper.readValue(str, String.class);
+        String decryptedString = crypto.decryptFromClient(str);
+        if (decryptedString == null) {
+            throw new BadRequestException("Could not read request data");
+        }
+        // System.out.println(decryptedString);
+        return mapper.readerFor(tDotClass).readValue(decryptedString);
+    }
+
     public static <T> List<T> deserializeList(Class<T> clazz, String str) throws Exception {
         String decryptedString = crypto.decrypt(str);
         if (decryptedString == null) {
