@@ -26,12 +26,12 @@ public class JamabandiHistory {
     private String khewat_no;
     private String old_khewat_no;
     private String taraf_patti_nm;
-    @Column(length = 3000)
+    @Column(columnDefinition = "text")
     private String owner_str;
 
     private String khata_no;
    
-    @Column(length = 3000)
+    @Column(columnDefinition = "text")
     private String kast_str;
 
     private String khasra_no;
@@ -61,7 +61,7 @@ public class JamabandiHistory {
 
     private String mutdtl_id;
 
-    @Column(length = 3000)
+    @Column(columnDefinition = "text")
     private String remark;
     private Long updatedBy;
    

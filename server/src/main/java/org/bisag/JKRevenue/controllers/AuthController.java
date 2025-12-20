@@ -3,8 +3,12 @@ package org.bisag.JKRevenue.controllers;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URLEncoder;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -58,6 +62,8 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -145,8 +151,11 @@ public class AuthController {
 	@Autowired
 	private JsonToExcelService jsonToExcelService;
 
+	@Value("${logging.file.name}")
+	private String logFilePath;
+
 	@PostMapping("/signin")
-	@RateLimited(key = "auth", perUser = false, perIp = true)
+	//@RateLimited(key = "auth", perUser = false, perIp = true)
 	public ResponseEntity<?> authenticateUser(@Valid @RequestBody String encryptedRequest) throws Exception {
 
 		LoginRequest loginRequest = Json.deserialize(LoginRequest.class, encryptedRequest);
@@ -932,5 +941,28 @@ public class AuthController {
 
 		return ResponseEntity.ok("JSON received. Excel generation started.");
 	}
+
+
+		@PostMapping(value = "/download-logs", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+	public ResponseEntity<Resource> downloadFile()
+			throws Exception {
+		String logPath = "dev".equals(activeProfile) ? logFilePath
+				: "/opt/tomcat/logs/catalina.out";
+
+		Path path = Paths.get(logPath);
+
+		if (!Files.exists(path)) {
+			throw new FileNotFoundException("File not found");
+		}
+
+		Resource resource = new FileSystemResource(path.toFile());
+
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"catalina.out\"")
+				.contentLength(resource.contentLength())
+				.contentType(MediaType.APPLICATION_OCTET_STREAM)
+				.body(resource);
+	}
+
 
 }
