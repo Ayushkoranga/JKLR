@@ -304,13 +304,6 @@ public class JmMutationDetailService {
 
             mutationSoilDetailRepository.saveAll(newSoilDet);
 
-            if (sumNewKanal.compareTo(oldKhasraKanal) > 0 || sumNewMarla.compareTo(oldKhasraMarla) > 0) {
-
-                 JmKhasraDetail jmKhasraDet=jmKhasraDetailRepository.findById(mutationNode.path("old_khasra_id").asText()).get();
-                 jmKhasraDet.setAreaExceed(true);
-              
-            }
-
             JsonNode individuaDeduction = mutationNode.path("individual_deductions");
 
             List<DeductedSoilArea> dedArea = new ArrayList<>();

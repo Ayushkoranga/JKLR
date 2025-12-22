@@ -647,22 +647,22 @@ export default function BacklogMutationForm({
     // console.log(calcSoilTypesByOwner)
 
     //restrict the inputs beyond the area of selected soils
-    // const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
-    //   (x) => x.value === soilId
-    // );
+    const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
+      (x) => x.value === soilId
+    );
 
-    // if (soilMeta) {
-    //   const maxK = Number(soilMeta.area_kanal);
-    //   const maxM = Number(soilMeta.area_marla);
+    if (soilMeta) {
+      const maxK = Number(soilMeta.area_kanal);
+      const maxM = Number(soilMeta.area_marla);
 
-    //   if (field === "kanal") {
-    //     if (Number(value) > maxK) value = maxK.toString();
-    //   }
+      if (field === "kanal") {
+        if (Number(value) > maxK) value = maxK.toString();
+      }
 
-    //   if (field === "marla") {
-    //     if (Number(value) > maxM) value = maxM.toString();
-    //   }
-    // }
+      if (field === "marla") {
+        if (Number(value) > maxM) value = maxM.toString();
+      }
+    }
     // restriction end         
 
     // restrict marla to max 19 when existing soil marla > 19
@@ -978,6 +978,7 @@ export default function BacklogMutationForm({
       data["cultivators_object"] = getModifiedCultivators();
 
       data["mutation_id"] = !!mutationId ? mutationId : 0;
+      data["is_calculation_exceed_khasra"] = false;
 
       let totalNewkanal = Number(0);
       let totalNewMarla = Number(0);
@@ -986,11 +987,12 @@ export default function BacklogMutationForm({
         totalNewMarla += Number(c.marla) || 0;
       })
 
-      // if ((totalNewkanal > Number(khasraArea?.kanal)) || (totalNewMarla > Number(khasraArea?.marla))) {
+      if ((totalNewkanal > Number(khasraArea?.kanal)) || (totalNewMarla > Number(khasraArea?.marla))) {
 
-      //   alert("New soil area should not exceeds the existing khasra area")
-      //   return;
-      // }
+        data["is_calculation_exceed_khasra"] = true;
+        //alert("New soil area should not exceeds the existing khasra area")
+       // return;
+      }
 
 
 
@@ -1004,7 +1006,7 @@ export default function BacklogMutationForm({
 
       // areaByOwner
 
-     // console.log("Submitting Mutation Data:", data);
+      console.log("Submitting Mutation Data:", data);
 
       const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
       const action = submitter?.value; // e.g. MUTATION_APPROVED
@@ -1013,30 +1015,30 @@ export default function BacklogMutationForm({
 
       //  console.log("action  ", action)
 
-      setIsSubmitted(true); // disable form immediately
-      setIsButtonClicked(true); //disable button 
-      if (action == "MUTATION_SUBMITTED") {
-        const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-        if (res?.status === 200) {
-          const result = JSON.parse(await d(res.data));
-          toast.success(result?.message || "Mutation saved successfully!");
-          // optionally call onSuccess
-          onSuccess?.();
-        }
-      } else {
+      // setIsSubmitted(true); // disable form immediately
+      // setIsButtonClicked(true); //disable button 
+      // if (action == "MUTATION_SUBMITTED") {
+      //   const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+      //   if (res?.status === 200) {
+      //     const result = JSON.parse(await d(res.data));
+      //     toast.success(result?.message || "Mutation saved successfully!");
+      //     // optionally call onSuccess
+      //     onSuccess?.();
+      //   }
+      // } else {
 
-        const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
-        if (res?.status === 200) {
-          const result = JSON.parse(await d(res.data));
-          toast.success(result?.message || "Mutation updated successfully!");
+      //   const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
+      //   if (res?.status === 200) {
+      //     const result = JSON.parse(await d(res.data));
+      //     toast.success(result?.message || "Mutation updated successfully!");
 
-          // Reload after 2 seconds (2000 milliseconds)
-          setTimeout(() => {
-            window.location.reload();
-          }, 1000);
-        }
+      //     // Reload after 2 seconds (2000 milliseconds)
+      //     setTimeout(() => {
+      //       window.location.reload();
+      //     }, 1000);
+      //   }
 
-      }
+      // }
 
 
     } catch (error: any) {
@@ -2086,17 +2088,23 @@ export default function BacklogMutationForm({
                   {/* Final computed areas */}
                   <div className="space-y-2">
                     <h4 className="text-blue-600 font-semibold">New Area (Urdu)</h4>
-                    <p
+                    {/* <p
                       className={`p-2 rounded border ${isAreNegetive ? "bg-red-50 text-red-700 border-red-500" : "bg-white"
                         }`}
+                    > */}
+                       <p
+                      className={`p-2 rounded border "bg-white"`}
                     >
                       {getUrduArea(owner.value)}
                     </p>
 
                     <h4 className="text-blue-600 font-semibold">New Area (English)</h4>
-                    <p
+                    {/* <p
                       className={`p-2 rounded border ${isAreNegetive ? "bg-red-50 text-red-700 border-red-500" : "bg-white"
                         }`}
+                    > */}
+                     <p
+                      className={`p-2 rounded border "bg-white"`}
                     >
                       {getEnglishArea(owner.value)}
                     </p>

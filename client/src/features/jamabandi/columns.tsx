@@ -813,6 +813,60 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
       <DataTableColumnHeader column={column} title="ID" />
     ),
   },
+  {
+    id: "actions",
+    header: () => <div className="font-medium">Action</div>,
+    cell: ({ row }) => {
+      const status = row.original.status;
+      const mutationNature = row.original.mutationNature;
+     // if (mutationNature == "TRANSACTIONAL") {
+       return (
+          <InsertJamabandi
+            mutationId={row.original.id}
+            districtId={row.original.districtID.toString()}
+            tehsilId={row.original.tehsilID.toString()}
+            villageId={row.original.villageID.toString()}
+            status={status}
+            mutationNature={mutationNature}
+            mutationRecord={row.original}
+            // onEdit={onEdit}
+          />
+        )
+     
+    }
+
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => {
+      const status = row.original.status;
+      //  console.log(status)
+      if (!status) return "";
+      const rowStatus = status.toUpperCase();
+      switch (rowStatus) {
+        case "MUTATION_APPROVED":
+          return "Approved";
+        case "MUTATION_EDITED":
+          return "Edited";
+        case "MUTATION_SUBMITTED":
+          return "Submitted";
+        case "MUTATION_VERIFIED":
+          return "Verified";
+        case "MUTATION_RESUBMITTED":
+          return "Re-submitted";
+        case "MUTATION_REJECTED":
+          return "Rejected";
+        case "MUTATION_CLARIFICATION_REQUIRED":
+          return "Sent For Clarification";
+        case "MUTATION_UNDER_VERIFICATION":
+          return "Verification Pending";
+        default:
+          return "";
+      }
+    }
+  },
+  
   // {
   //   accessorKey: "districtName",
   //   header: ({ column }) => (
@@ -945,59 +999,5 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Officer Remark" />
     ),
-  },
-
-  {
-    accessorKey: "status",
-    header: "Status",
-    cell: ({ row }) => {
-      const status = row.original.status;
-      //  console.log(status)
-      if (!status) return "";
-      const rowStatus = status.toUpperCase();
-      switch (rowStatus) {
-        case "MUTATION_APPROVED":
-          return "Approved";
-        case "MUTATION_EDITED":
-          return "Edited";
-        case "MUTATION_SUBMITTED":
-          return "Submitted";
-        case "MUTATION_VERIFIED":
-          return "Verified";
-        case "MUTATION_RESUBMITTED":
-          return "Re-submitted";
-        case "MUTATION_REJECTED":
-          return "Rejected";
-        case "MUTATION_CLARIFICATION_REQUIRED":
-          return "Sent For Clarification";
-        case "MUTATION_UNDER_VERIFICATION":
-          return "Verification Pending";
-        default:
-          return "";
-      }
-    }
-  },
-  {
-    id: "actions",
-    header: () => <div className="font-medium">Action</div>,
-    cell: ({ row }) => {
-      const status = row.original.status;
-      const mutationNature = row.original.mutationNature;
-     // if (mutationNature == "TRANSACTIONAL") {
-       return (
-          <InsertJamabandi
-            mutationId={row.original.id}
-            districtId={row.original.districtID.toString()}
-            tehsilId={row.original.tehsilID.toString()}
-            villageId={row.original.villageID.toString()}
-            status={status}
-            mutationNature={mutationNature}
-            mutationRecord={row.original}
-            // onEdit={onEdit}
-          />
-        )
-     
-    }
-
   }
 ];
