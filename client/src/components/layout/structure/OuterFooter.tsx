@@ -26,8 +26,8 @@ export default function OuterFooter() {
     setVisitorCount(count);
   }, []);
 
-  const lastUpdated = "December 20th, 2025";
-  const buildVersion = "1.0.5 R";
+  const lastUpdated = "December 23rd, 2025";
+  const buildVersion = "1.0.6 R";
 
   return (
     <footer
