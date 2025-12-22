@@ -206,13 +206,14 @@ public class JmMutationDetailService {
 
             String updatingString = mutationNode.path("updation_string").asText();
             JsonNode NewSoilArea = mutationNode.path("new_soil_area");
+            boolean isCalculationExceedKhasra = mutationNode.path("is_calculation_exceed_khasra").asBoolean();
 
             String mutNature = mutationNode.path("mutation_nature").asText();
             String officerRemark = mutationNode.path("officer_remark").asText();
 
-            JsonNode oldKhasraArea = mutationNode.path("old_khasra_area");
-            BigDecimal oldKhasraKanal = new BigDecimal(oldKhasraArea.path("kanal").asText("0"));
-            BigDecimal oldKhasraMarla = new BigDecimal(oldKhasraArea.path("marla").asText("0"));
+           // JsonNode oldKhasraArea = mutationNode.path("old_khasra_area");
+          //  BigDecimal oldKhasraKanal = new BigDecimal(oldKhasraArea.path("kanal").asText("0"));
+           // BigDecimal oldKhasraMarla = new BigDecimal(oldKhasraArea.path("marla").asText("0"));
 
             JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findById(mutationNode.path("old_khewat_id").asText())
                     .get();
@@ -245,8 +246,8 @@ public class JmMutationDetailService {
                     .officerRemarks(officerRemark)
                     .updatedOwnerStr(mutationNode.path("updated_owner_str").asText())
                     .updatedKastStr(mutationNode.path("updated_kast_str").asText())
-                    .oldKhasraAreaKanal(oldKhasraKanal)
-                    .oldKhasraAareaMarla(oldKhasraMarla)
+                  //  .oldKhasraAreaKanal(oldKhasraKanal)
+                  //  .oldKhasraAareaMarla(oldKhasraMarla)
                     // .oldKhasraAreaSqftMarabba(new
                     // BigDecimal(oldKhasraArea.path("kanal").asText()))
                     .newOwners(mutationNode.path("new_owners").asText())
@@ -322,7 +323,7 @@ public class JmMutationDetailService {
                             .add(dedMarla)
                             .multiply(new BigDecimal("272"));
 
-                    JmSoilDetail jmSoil = jmSoilDetailRepository.findBySoilId(indDeduct.path("soilId").asText());
+                  //  JmSoilDetail jmSoil = jmSoilDetailRepository.findBySoilId(indDeduct.path("soilId").asText());
 
                     DeductedSoilArea dedSoilAreaData = DeductedSoilArea.builder()
                             .jmSoilDetailId(indDeduct.path("soilId").asText())
@@ -368,7 +369,7 @@ public class JmMutationDetailService {
             }
             newOwnersRepository.saveAll(newOwnersArray);
 
-            JsonNode mutCultivatorsObjectsJson = json.path("mutation").path("cultivators_object");
+            JsonNode mutCultivatorsObjectsJson = mutationNode.path("cultivators_object");
             // System.out.println("mutCultivatorsObjectsJson "+ mutCultivatorsObjectsJson);
             // JsonNode mutCultivatorsObjectsList =
             // mapper.readValue(mutCultivatorsObjectsJson, new TypeReference<JsonNode>()
@@ -388,6 +389,14 @@ public class JmMutationDetailService {
             // System.out.println("culArr "+culArr);
             mutationCultivatorsRepository.saveAll(culArr);
             // System.out.println("ownList " + newOwnersArray);
+
+          if(isCalculationExceedKhasra){
+
+            System.out.println("oldKhasra  "+mutationNode.path("old_khasra_id").asText());
+            JmKhasraDetail jmKhasra =  jmKhasraDetailRepository.findById(mutationNode.path("old_khasra_id").asText()).get();
+            jmKhasra.setAreaExceed(isCalculationExceedKhasra);
+
+          }
 
             mutationMap.put("statusCode", "1");
             mutationMap.put("mutationId", jmMutDet.getId().toString(0));

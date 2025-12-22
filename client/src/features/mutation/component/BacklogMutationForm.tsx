@@ -1015,30 +1015,30 @@ export default function BacklogMutationForm({
 
       //  console.log("action  ", action)
 
-      // setIsSubmitted(true); // disable form immediately
-      // setIsButtonClicked(true); //disable button 
-      // if (action == "MUTATION_SUBMITTED") {
-      //   const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-      //   if (res?.status === 200) {
-      //     const result = JSON.parse(await d(res.data));
-      //     toast.success(result?.message || "Mutation saved successfully!");
-      //     // optionally call onSuccess
-      //     onSuccess?.();
-      //   }
-      // } else {
+      setIsSubmitted(true); // disable form immediately
+      setIsButtonClicked(true); //disable button 
+      if (action == "MUTATION_SUBMITTED") {
+        const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+        if (res?.status === 200) {
+          const result = JSON.parse(await d(res.data));
+          toast.success(result?.message || "Mutation saved successfully!");
+          // optionally call onSuccess
+          onSuccess?.();
+        }
+      } else {
 
-      //   const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
-      //   if (res?.status === 200) {
-      //     const result = JSON.parse(await d(res.data));
-      //     toast.success(result?.message || "Mutation updated successfully!");
+        const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
+        if (res?.status === 200) {
+          const result = JSON.parse(await d(res.data));
+          toast.success(result?.message || "Mutation updated successfully!");
 
-      //     // Reload after 2 seconds (2000 milliseconds)
-      //     setTimeout(() => {
-      //       window.location.reload();
-      //     }, 1000);
-      //   }
+          // Reload after 2 seconds (2000 milliseconds)
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        }
 
-      // }
+      } 
 
 
     } catch (error: any) {
