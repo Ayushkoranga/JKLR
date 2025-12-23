@@ -152,26 +152,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setJamabandiStatus(result.khasra.status)
                 setClarification(result.clarification);
 
-                // const masterErrOptionMatched = masterErrorOptions.find(
-                //     (opt) => opt.value === result.khasra.master_error_id
-                //   );
-
-                //   const subErrMatchedOption = subErrorOptions.find(
-                //     (opt) => opt.value === result.khasra.sub_error_id
-                //   );
-
-                //   if(masterErrOptionMatched){
-                //     setSelectedMasterError(masterErrOptionMatched);
-                //     fetchSubError(result.khasra.sub_error_id);
-                //   }
-
-                //   if(subErrMatchedOption)
-                //     setSelectedSubError(subErrMatchedOption);
-
-                //     setErrorDescription(result.khasra.error_description);
-
-                // inside fetchDetail()
-
                 setPendingMasterErrorId(result.khasra.master_error_id ?? null);
                 setPendingSubErrorId(result.khasra.sub_error_id ?? null);
                 setErrorDescription(result.khasra.error_description ?? "");
@@ -380,6 +360,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         return /^[0-9]*\.?[0-9]*$/.test(value);
     };
 
+      // Allow only numbers and \
+    const validateNumberAndSpecialCharacter = (value: string) => {
+       return /^[\u0600-\u06FFa-zA-Z0-9\s\/]*$/.test(value);
+    };
+
 
     const isEmpty = (value: string) => value.trim() === "";
 
@@ -549,7 +534,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Khasra No</label>
                                     <Input
                                         value={khasraNo}
-                                        onChange={(e) => validateNumber(e.target.value) && setKhasraNo(e.target.value)}
+                                        onChange={(e) => validateNumberAndSpecialCharacter(e.target.value) && setKhasraNo(e.target.value)}
                                         disabled={!isEditable}
                                         placeholder="Enter Khasra No"
                                     />
