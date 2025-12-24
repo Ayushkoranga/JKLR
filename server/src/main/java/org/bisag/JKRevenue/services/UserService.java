@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Collectors;
 
@@ -21,6 +22,8 @@ import org.bisag.JKRevenue.DTO.UserDto;
 import org.bisag.JKRevenue.crypto.Crypto;
 import org.bisag.JKRevenue.models.RegOTP;
 import org.bisag.JKRevenue.models.User;
+import org.bisag.JKRevenue.payload.request.UpdateProfileRequest;
+import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.services.FileValidation.ImageValidationService;
 import org.bisag.JKRevenue.utils.Json;
@@ -43,6 +46,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.mail.internet.InternetAddress;
+import jakarta.transaction.Transactional;
 
 @Service
 public class UserService {
@@ -361,6 +365,48 @@ public class UserService {
         // }
         // }
 
+    }
+
+    @Transactional
+    public void updateUserProfile(UpdateProfileRequest dto) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String currentUsername = auth.getName();
+
+        Optional<User> optionalUser = Optional.ofNullable(userRepository.findByUsername(currentUsername)
+                .orElseThrow(() -> new RuntimeException("Authenticated user not found.")));
+
+        User user = userRepository.findById(dto.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // Only update fields that are present (PATCH-style)
+        if (dto.getFirstname() != null) {
+            user.setFirstname(dto.getFirstname().trim());
+        }
+
+        if (dto.getMiddlename() != null) {
+            user.setMiddlename(dto.getMiddlename().trim());
+        }
+
+        if (dto.getLastname() != null) {
+            user.setLastname(dto.getLastname().trim());
+        }
+
+        if (dto.getEmail() != null) {
+            user.setEmail(dto.getEmail().trim().toLowerCase());
+        }
+
+        if (dto.getMobile() != null) {
+            user.setMobile(dto.getMobile().trim());
+        }
+
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        }
+
+        user.setUpdaterId(optionalUser.get().getId());
+
+        userRepository.save(user);
     }
 
 }

@@ -56,6 +56,7 @@ ORDER BY v.dist_name_e
 -- tehsil wise
 
 SELECT
+	v.dist_name_e                               AS district_name,
     v.teh_name_e                                    AS tehsil_name,
     COUNT(DISTINCT kd.khewat_id)                    AS total_khewats,
     COUNT(DISTINCT CASE 
@@ -113,7 +114,7 @@ LEFT JOIN jm_khewat_khata kh
 LEFT JOIN vw_jk_district_tehsil_village v
        ON v.vill_id = k.village_id
 WHERE k.status IS NOT NULL
-GROUP BY v.teh_name_e
+GROUP BY v.teh_name_e,dist_name_e
 ORDER BY v.teh_name_e;
 
 -- village wise

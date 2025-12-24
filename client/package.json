@@ -46,6 +46,8 @@
     "dompurify": "^3.2.7",
     "framer-motion": "^12.23.12",
     "input-otp": "^1.4.2",
+    "jspdf": "^3.0.4",
+    "jspdf-autotable": "^5.0.2",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.523.0",
     "react": "^19.1.0",
@@ -64,6 +66,7 @@
     "styled-components": "^6.1.19",
     "tailwind-merge": "^3.3.1",
     "tailwindcss": "^4.1.10",
+    "xlsx": "^0.18.5",
     "zod": "^3.25.75"
   },
   "devDependencies": {

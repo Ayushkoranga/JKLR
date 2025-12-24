@@ -15,6 +15,10 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
+
+  @SuppressWarnings("null")
+  Optional<User> findById(Long id);
+
   Optional<User> findByUsername(String username);
 
   Optional<User> findByUuid(UUID uuid);
@@ -28,7 +32,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
   Optional<User> findByMobile(String mobile);
 
   @Query(value = """
-      SELECT ur.name, ur.username, ur.email, ur.mobile, ur.district, ur.tehsil, ur.village, ur.role, ur.createdon, ur.updatedon
+      SELECT ur.id, ur.name, ur.firstname, ur.middlename, ur.lastname, ur.username, ur.email, ur.mobile, ur.district, ur.tehsil, ur.village, ur.role, ur.createdon, ur.updatedon
       FROM registrations ur
       WHERE (
           :searchText IS NULL OR :searchText = '' OR

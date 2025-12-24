@@ -17,8 +17,11 @@ public class UserDto {
 
     // id, name, username, email, mobile, createdon, updatedon
 
-    // private Long id;
+    private Long id;
     private String name;
+    private String firstname;
+    private String middlename;
+    private String lastname;
     private String username;
     private String email;
     private String mobile;

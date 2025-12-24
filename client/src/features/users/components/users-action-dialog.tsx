@@ -37,16 +37,31 @@ import { useEffect, useState } from "react";
 import { d, e } from "@/components/utils/crypto";
 import { toast } from "sonner";
 
+
+
 const formSchema = z
   .object({
     district: z.string(),
     tehsil: z.string(),
     village: z.string(),
-    username: z.string().min(1, "Username is required."),
-    firstname: z.string().min(1, "First Name is required."),
-    middlename: z.string(),
-    lastname: z.string().min(1, "Last Name is required."),
-    mobile: z.string().min(1, "Mobile number is required.").max(10),
+    username: z
+      .string()
+      .min(1, "Username is required.")
+      .regex(/^[a-zA-Z0-9_@. ]*$/, "Username cannot contain special characters except _ @ ."),
+    firstname: z
+      .string()
+      .min(1, "First Name is required.")
+      .regex(/^[a-zA-Z0-9 ]*$/, "First Name cannot contain special characters."),
+    middlename: z.string().nullable().optional().transform(v => v ?? ""),
+    lastname: z
+      .string()
+      .min(1, "Last Name is required.")
+      .regex(/^[a-zA-Z0-9 ]*$/, "Last Name cannot contain special characters."),
+    mobile: z
+      .string()
+      .min(1, "Mobile number is required.")
+      .max(10)
+      .regex(/^[0-9]*$/, "Mobile number can only contain digits."),
     email: z
       .string()
       .min(1, "Email is required.")
@@ -173,6 +188,41 @@ interface Props {
 
 export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
   const isEdit = !!currentRow;
+
+  const EDITABLE_FIELDS = [
+    "firstname",
+    "middlename",
+    "lastname",
+    "email",
+    "mobile",
+    "password",
+    "confirmpassword",
+  ] as const;
+
+  type EditableField = (typeof EDITABLE_FIELDS)[number];
+
+  const buildUpdatePayload = (
+    data: UserForm,
+    dirtyFields: Partial<Record<EditableField, boolean>>
+  ) => {
+    const payload: Partial<UserForm> = {};
+
+    EDITABLE_FIELDS.forEach((field) => {
+      if (dirtyFields[field]) {
+        payload[field] = data[field];
+      }
+    });
+
+    // If password is empty, don't send it
+    if (!payload.password) {
+      delete payload.password;
+      delete payload.confirmpassword;
+    }
+
+    return payload;
+  };
+
+
   const form = useForm<UserForm>({
     resolver: zodResolver(formSchema),
     defaultValues: isEdit
@@ -273,20 +323,41 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
   const saveUser = async (data: UserForm) => {
     try {
-      const formData = {
-        ...data,
-        role: [data.role],
-      };
+
+      let payload: any;
+      let url: string;
+
+      if (isEdit) {
+        payload = buildUpdatePayload(
+          data,
+          form.formState.dirtyFields as any
+        );
+        // Safety: nothing changed
+        if (Object.keys(payload).length === 0) {
+          toast.info("No changes to update.");
+          return;
+        }
+        payload.id = currentRow!.id;
+        url = "/api/v1/update-profile";
+        // console.log('currentRow', currentRow)
+        // console.log('payload', payload)
+      } else {
+        payload = {
+          ...data,
+          role: [data.role],
+        };
+        url = "/api/auth/signup";
+      }
       const response = await axiosPrivate.post(
-        "/api/auth/signup",
-        await e(JSON.stringify(formData)),
+        url,
+        await e(JSON.stringify(payload)),
         {
           headers: { "Content-Type": "text/plain" },
           withCredentials: true,
         }
       );
       if (response.data && response.data.message) {
-        toast.success(JSON.parse(await d(response.data.message)));
+        toast.success(JSON.parse(await d(response.data.message)) || "Success");
         form.reset();
         onOpenChange(false);
       } else {
@@ -306,6 +377,10 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
     }
   };
 
+  const handleSpecialCharacters = (event: { target: { value: any; }; }) => {
+    const value = event.target.value;
+    event.target.value = value.replace(/[^a-zA-Z0-9_@. ]/g, '');
+  };
 
 
 
@@ -333,31 +408,33 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
               className="space-y-4 p-2 sm:p-4"  // Adjust padding for mobile screens
             >
               {/* Role Dropdown */}
-              <FormField
-                control={form.control}
-                name="role"
-                render={({ field }) => (
-                  <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
-                    <FormLabel className="col-span-2 text-right">Role</FormLabel>
-                    <FormControl>
-                      <SelectDropdown
-                        defaultValue={field.value}
-                        onValueChange={(val) => {
-                          field.onChange(val);
-                          setSelectedRole(val);
-                        }}
-                        placeholder="Select a role"
-                        className="col-span-4 w-auto"
-                        items={userTypes.map(({ label, value }) => ({ label, value }))}
-                      />
-                    </FormControl>
-                    <FormMessage className="col-span-4 col-start-3" />
-                  </FormItem>
-                )}
-              />
+              {!isEdit && (
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
+                      <FormLabel className="col-span-2 text-right">Role</FormLabel>
+                      <FormControl>
+                        <SelectDropdown
+                          defaultValue={field.value}
+                          onValueChange={(val) => {
+                            field.onChange(val);
+                            setSelectedRole(val);
+                          }}
+                          placeholder="Select a role"
+                          className="col-span-4 w-auto"
+                          items={userTypes.map(({ label, value }) => ({ label, value }))}
+                        />
+                      </FormControl>
+                      <FormMessage className="col-span-4 col-start-3" />
+                    </FormItem>
+                  )}
+                />
+              )}
 
               {/* Conditional Dropdowns (District, Tehsil, Village) */}
-              {(selectedRole === "DISTRICT_ADMIN" || selectedRole === "TEHSILDAR" || selectedRole === "NAIB_TEHSILDAR" || selectedRole === "PATWARI" || selectedRole === "GIRDAWAR") && (
+              {!isEdit && (selectedRole === "DISTRICT_ADMIN" || selectedRole === "TEHSILDAR" || selectedRole === "NAIB_TEHSILDAR" || selectedRole === "PATWARI" || selectedRole === "GIRDAWAR") && (
                 <FormField
                   control={form.control}
                   name="district"
@@ -394,7 +471,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                 />
               )}
 
-              {(selectedRole === "TEHSILDAR" || selectedRole === "NAIB_TEHSILDAR" || selectedRole === "PATWARI" || selectedRole === "GIRDAWAR") && (
+              {!isEdit && (selectedRole === "TEHSILDAR" || selectedRole === "NAIB_TEHSILDAR" || selectedRole === "PATWARI" || selectedRole === "GIRDAWAR") && (
                 <FormField
                   control={form.control}
                   name="tehsil"
@@ -430,7 +507,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                 />
               )}
 
-              {(selectedRole === "PATWARI" || selectedRole === "GIRDAWAR") && (
+              {!isEdit && (selectedRole === "PATWARI" || selectedRole === "GIRDAWAR") && (
                 <FormField
                   control={form.control}
                   name="village"
@@ -461,34 +538,45 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
               {/* Other Fields */}
               {[
-                { name: "username", placeholder: "user_name" },
-                { name: "firstname", placeholder: "John" },
-                { name: "middlename", placeholder: "teh_tehsil" },
-                { name: "lastname", placeholder: "Doe" },
-                { name: "email", placeholder: "john.doe@gmail.com" },
-                { name: "mobile", placeholder: "9874563215", maxLength: 10 },
-              ].map(({ name, placeholder, maxLength }, idx) => (
-                <FormField
-                  key={idx}
-                  control={form.control}
-                  name={name}
-                  render={({ field }) => (
-                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
-                      <FormLabel className="col-span-2 text-right">{name.charAt(0).toUpperCase() + name.slice(1)}</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={placeholder}
-                          className="col-span-4"
-                          autoComplete="off"
-                          maxLength={maxLength}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage className="col-span-4 col-start-3" />
-                    </FormItem>
-                  )}
-                />
-              ))}
+                { name: "username", placeholder: "user_name", editable: false },
+                { name: "firstname", placeholder: "John", editable: true },
+                { name: "middlename", placeholder: "teh_tehsil", editable: true },
+                { name: "lastname", placeholder: "Doe", editable: true },
+                { name: "email", placeholder: "john.doe@gmail.com", editable: true },
+                { name: "mobile", placeholder: "9874563215", editable: true, maxLength: 10 },
+              ].map(({ name, placeholder, editable, maxLength }, idx) => {
+                if (isEdit && !editable) return null;
+
+                return (
+                  <FormField
+                    key={idx}
+                    control={form.control}
+                    name={name as keyof UserForm}
+                    render={({ field }) => (
+                      <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2">
+                        <FormLabel className="col-span-2 text-right">
+                          {name.charAt(0).toUpperCase() + name.slice(1)}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={placeholder}
+                            className="col-span-4"
+                            maxLength={maxLength}
+                            autoComplete="off"
+                            {...field}
+                            onChange={(e) => {
+                              handleSpecialCharacters(e);
+                              field.onChange(e);
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage className="col-span-4 col-start-3" />
+                      </FormItem>
+                    )}
+                  />
+                );
+              })}
+
 
               {/* Password Fields */}
               {[

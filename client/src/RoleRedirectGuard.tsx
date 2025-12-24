@@ -29,7 +29,7 @@ export function RoleRedirectGuard({ children }: { children: React.ReactNode }) {
 
     // Store last visited path in sessionStorage when navigating
     useEffect(() => {
-        if (auth?.user && location.pathname !== '/' && location.pathname !== '/login') {
+        if (auth?.user && location.pathname !== '/' && !['/login', '/register'].includes(location.pathname)) {
             const restricted = auth.roles?.some(role =>
                 RESTRICTED_ROLES.includes(role.toUpperCase())
             );

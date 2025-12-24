@@ -23,6 +23,9 @@ import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
+import org.bisag.JKRevenue.payload.request.SignupRequest;
+import org.bisag.JKRevenue.payload.request.UpdateProfileRequest;
+import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.services.ActionHistoryService;
 import org.bisag.JKRevenue.services.BacklogMutationService;
@@ -889,6 +892,23 @@ public class ApiController {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
+	}
+
+	@PostMapping("/update-profile")
+	public ResponseEntity<?> updateUserProfile(@RequestBody String request) throws Exception {
+
+		UpdateProfileRequest updateProfileRequest = Json.deserialize(UpdateProfileRequest.class, request);
+
+		if (updateProfileRequest.getPassword() != null &&
+				!updateProfileRequest.getPassword().equals(updateProfileRequest.getConfirmpassword())) {
+			return ResponseEntity.badRequest()
+					.body(new MessageResponse("Passwords do not match"));
+		}
+
+		userService.updateUserProfile(updateProfileRequest);
+
+		return ResponseEntity.ok(
+				new MessageResponse("User profile updated successfully!"));
 	}
 
 }
