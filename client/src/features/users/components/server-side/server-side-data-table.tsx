@@ -19,12 +19,16 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
-
+import { exportToExcel, exportToPDF } from "@/utils/export"
 
 import { useGenericDialog } from "./GenericDialogProvider"
 import { GenerticDataTableToolbar } from "./GenerticDataTableToolbar"
 import { DataTableColumnHeader } from "../data-table-column-header"
 import { DataTablePagination } from "../data-table-pagination"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import { DotsHorizontalIcon } from "@radix-ui/react-icons"
+import { IconEdit, IconTrash } from "@tabler/icons-react"
 
 
 interface ServerData {
@@ -52,6 +56,32 @@ interface DataTableProps {
 }
 
 export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
+
+  const handleExportExcel = async () => {
+    const res = await fetchData({
+      pageIndex: 0,
+      pageSize: total, // fetch ALL rows
+      sorting,
+      filters: testFilter,
+      globalFilter,
+    })
+
+    exportToExcel(res.data, "users.xlsx")
+  }
+
+  const handleExportPDF = async () => {
+    const res = await fetchData({
+      pageIndex: 0,
+      pageSize: total,
+      sorting,
+      filters: testFilter,
+      globalFilter,
+    })
+
+    exportToPDF(res.columns, res.data, "users.pdf")
+  }
+
+
   const [data, setData] = useState<unknown[]>([])
   const [total, setTotal] = useState(0)
   const [columns, setColumns] = useState<ColumnDef<unknown>[]>([])
@@ -107,54 +137,59 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
         generatedColumns.push(...dynamicColumns);
 
         // // 3. Add Actions column
-        // generatedColumns.push({
-        //   id: "actions",
-        //   header: "Actions",
-        //   cell: ({ row }) => {
-        //     const original = row.original;
-        //     return (
-        //       <DropdownMenu>
-        //         <DropdownMenuTrigger asChild>
-        //           <Button
-        //             variant="ghost"
-        //             className="data-[state=open]:bg-muted flex h-8 w-8 p-0"
-        //           >
-        //             <DotsHorizontalIcon className="h-4 w-4" />
-        //             <span className="sr-only">Open menu</span>
-        //           </Button>
-        //         </DropdownMenuTrigger>
-        //         <DropdownMenuContent align="end" className="w-[160px]">
-        //           <DropdownMenuItem
-        //             onClick={(e) => {
-        //               e.stopPropagation();
-        //               setCurrentRow(original);
-        //               setOpen("edit");
-        //             }}
-        //           >
-        //             Edit
-        //             <DropdownMenuShortcut>
-        //               <IconEdit size={16} />
-        //             </DropdownMenuShortcut>
-        //           </DropdownMenuItem>
-        //           <DropdownMenuSeparator />
-        //           <DropdownMenuItem
-        //             onClick={(e) => {
-        //               e.stopPropagation();
-        //               setCurrentRow(original);
-        //               setOpen("delete");
-        //             }}
-        //             className="text-red-500 focus:text-red-500"
-        //           >
-        //             Delete
-        //             <DropdownMenuShortcut>
-        //               <IconTrash size={16} />
-        //             </DropdownMenuShortcut>
-        //           </DropdownMenuItem>
-        //         </DropdownMenuContent>
-        //       </DropdownMenu>
-        //     );
-        //   },
-        // });
+        generatedColumns.push({
+          id: "actions",
+          header: "Actions",
+          cell: ({ row }) => {
+            const original = row.original
+
+            return (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="flex h-8 w-8 p-0"
+                    onClick={(e) => e.stopPropagation()} // ✅ prevent row click
+                  >
+                    <DotsHorizontalIcon className="h-4 w-4" />
+                    <span className="sr-only">Open menu</span>
+                  </Button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent align="end" className="w-[160px]">
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setCurrentRow(original)
+                      setOpen("edit")
+                    }}
+                  >
+                    Edit
+                    <DropdownMenuShortcut>
+                      <IconEdit size={16} />
+                    </DropdownMenuShortcut>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setCurrentRow(original)
+                      setOpen("delete")
+                    }}
+                    className="text-red-500 focus:text-red-500"
+                  >
+                    Delete
+                    <DropdownMenuShortcut>
+                      <IconTrash size={16} />
+                    </DropdownMenuShortcut>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )
+          },
+        })
         // 4. Set columns to state
         setColumns(generatedColumns);
       }
@@ -193,7 +228,12 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
 
   return (
     <div className="space-y-4">
-      <GenerticDataTableToolbar table={table} />
+      {/* <GenerticDataTableToolbar table={table} /> */}
+      <GenerticDataTableToolbar
+        table={table}
+        onExportExcel={handleExportExcel}
+        onExportPDF={handleExportPDF}
+      />
 
       <div className="overflow-hidden rounded-md border">
         <Table>

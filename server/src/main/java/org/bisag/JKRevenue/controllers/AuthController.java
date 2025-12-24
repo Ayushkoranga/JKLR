@@ -795,38 +795,6 @@ public class AuthController {
 		return ResponseEntity.ok("OTP resent");
 	}
 
-	@PostMapping("/update-profile")
-	public MessageResponse updateProfile(@RequestBody String req) throws Exception {
-		try {
-			// Get currently authenticated user's username from the security context
-			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-			String currentUsername = auth.getName();
-
-			// Decrypt and deserialize the request
-			ProfileUpdateRequest data = Json.deserialize(ProfileUpdateRequest.class,
-					req.trim().replaceAll("\\s+", " "));
-
-			// Look up the user by authenticated username (ignore username from frontend)
-			Optional<User> optionalUser = userRepository.findByUsername(currentUsername);
-			if (optionalUser.isEmpty()) {
-				return new MessageResponse("Authenticated user not found.");
-			}
-
-			// System.out.println("Request body: " + data);
-
-			User user = optionalUser.get();
-			// Copy only non-null properties from DTO to entity
-			BeanUtils.copyProperties(data, user, NullPropertyUtils.getNullPropertyNames(data));
-
-			user.setUpdatedon(new Date());
-			userRepository.save(user);
-
-			return new MessageResponse("Profile updated successfully.");
-		} catch (Exception e) {
-			return new MessageResponse("Error updating profile: " + e.getMessage());
-		}
-	}
-
 	@PostMapping("/visitor-count")
 	public ResponseEntity<String> getVisitorCount(@RequestBody String req) throws Exception {
 		try {

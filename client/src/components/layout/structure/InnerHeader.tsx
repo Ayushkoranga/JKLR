@@ -34,16 +34,6 @@ export const InnerHeader = ({
     return () => document.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const setPreviousPage = async () => {
-      const result = await e(window.location.pathname);
-      localStorage.setItem("_|_", result);
-    };
-    setPreviousPage();
-  }, []);
-
-
-
   return (
     <header
       className={cn(
