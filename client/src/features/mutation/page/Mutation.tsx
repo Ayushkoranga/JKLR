@@ -61,7 +61,7 @@ async function getBackLogMutationEntry({
 
     const res = await axiosPrivate.post(`/api/v1/get-backlog-mutation`, await e(params));
     const parsed = JSON.parse(await d(res.data));
-  //   console.log('DATA: ', parsed);
+     console.log('DATA: ', parsed);
     return {
         data: parsed.data,
         total: parsed.recordsTotal,
@@ -641,6 +641,12 @@ const Mutation = () => {
                                                         columnFilters: filters,
                                                         globalFilter,
                                                     }}
+                                                    isPaginated={true}
+                                                    getRowClassName={(row) =>
+                                                        row.areaExceed
+                                                          ? "bg-red-50 text-red-700 hover:bg-red-100 border-l-4 border-red-600"
+                                                          : ""
+                                                      }
                                                     onSortingChange={setSorting}
                                                     onColumnFiltersChange={setFilters}
                                                     onGlobalFilterChange={setGlobalFilter}
@@ -660,8 +666,6 @@ const Mutation = () => {
                                 </CardContent>
                             </Card>
                         </div>
-
-
                     </TabsContent>
                 </Tabs>
             </Main>

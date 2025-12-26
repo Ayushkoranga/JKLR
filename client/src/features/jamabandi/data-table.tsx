@@ -10,7 +10,6 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -52,6 +51,7 @@ interface DataTableProps<TData, TValue> {
     columnFilters: ColumnFiltersState;
     globalFilter: string;
   };
+  isPaginated:boolean;
 
   onSortingChange: (updater: SortingState) => void;
   onColumnFiltersChange: (updater: ColumnFiltersState) => void;
@@ -64,6 +64,9 @@ interface DataTableProps<TData, TValue> {
   manualPagination?: boolean;
   manualSorting?: boolean;
   manualFiltering?: boolean;
+
+  // ✅ NEW: row-level condition (generic & reusable)
+  getRowClassName?: (row: TData) => boolean;
 }
 
 export function DataTable<TData, TValue>({
@@ -73,6 +76,7 @@ export function DataTable<TData, TValue>({
   totalRows,
   isLoading,
   state,
+  isPaginated,
   onSortingChange,
   onColumnFiltersChange,
   onGlobalFilterChange,
@@ -82,8 +86,10 @@ export function DataTable<TData, TValue>({
   manualPagination = true,
   manualSorting = true,
   manualFiltering = true,
+  getRowClassName,
 }: DataTableProps<TData, TValue>) {
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({ id: false });
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({ id: false });
   const [search, setSearch] = React.useState(state.globalFilter ?? "");
 
   // ✅ Debounce search value
@@ -219,29 +225,36 @@ export function DataTable<TData, TValue>({
                     </span>
                   </div>
                 </td>
-
-
               </tr>
             ) : table.getRowModel().rows.length > 0 ? (
-              table.getRowModel().rows.map((row, idx) => (
-                <tr
-                  key={row.id}
-                  className={
-                    idx % 2 === 0
-                      ? "bg-white dark:bg-gray-900"
-                      : "bg-gray-50 dark:bg-gray-800"
-                  }
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <td
-                      key={cell.id}
-                      className="border border-gray-300 dark:border-gray-700 px-2 sm:px-4 py-2 text-gray-900 dark:text-gray-100 text-sm sm:text-base"
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
-                </tr>
-              ))
+              table.getRowModel().rows.map((row, idx) => {
+                const zebra =
+                  idx % 2 === 0
+                    ? "bg-white dark:bg-gray-900"
+                    : "bg-gray-50 dark:bg-gray-800";
+
+                const isHighlighted = getRowClassName?.(row.original);
+
+                return (
+                  <tr
+                    key={row.id}
+                    className={
+                      isHighlighted
+                        ? "bg-red-100 [&>td]:bg-red-100 text-red-700 hover:bg-red-200"
+                        : zebra
+                    }
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <td
+                        key={cell.id}
+                        className="border border-gray-300 dark:border-gray-700 px-2 sm:px-4 py-2 text-gray-900 dark:text-gray-100 text-sm sm:text-base"
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })
             ) : (
               <tr>
                 <td
@@ -258,9 +271,11 @@ export function DataTable<TData, TValue>({
       </div>
 
       {/* Pagination */}
-      {/* <div className="space-x-2 py-4">
+      {isPaginated &&
+      <div className="space-x-2 py-4">
         <DataTablePagination table={table} totalRows={totalRows} />
-      </div> */}
+      </div>
+}
     </div>
   );
 }

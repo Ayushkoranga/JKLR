@@ -160,6 +160,8 @@ public class BacklogMutationService {
             String remark = "Seller Owners: " + newOwner;
 
               JsonNode oldKhasraArea=mutationNode.path("old_khasra_area");
+              boolean isCalculationExceedKhasra = mutationNode.path("is_calculation_exceed_khasra").asBoolean();
+
 
             // Update core fields
             existing.setOwnerSelectedStr(mutationNode.path("owner_selected_str").asText());
@@ -190,6 +192,7 @@ public class BacklogMutationService {
             existing.setUpdateString(mutationNode.path("updation_string").asText());
             existing.setUpdatedById(user.getId());
             existing.setUpdatedOn(LocalDateTime.now());
+            existing.setAreaExceed(isCalculationExceedKhasra);
 
             backlogMutationRepository.save(existing);
 

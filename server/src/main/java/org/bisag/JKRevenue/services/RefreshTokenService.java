@@ -11,6 +11,7 @@ import org.bisag.JKRevenue.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RefreshTokenService {
@@ -57,6 +58,7 @@ public class RefreshTokenService {
         return refreshTokenRepository.deleteByUser(userRepository.findById(userId).orElseThrow());
     }
 
+    @Transactional
     public void delete(RefreshToken token) {
         refreshTokenRepository.deleteByToken(token.getToken());
     }

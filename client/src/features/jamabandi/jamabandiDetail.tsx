@@ -360,10 +360,15 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         return /^[0-9]*\.?[0-9]*$/.test(value);
     };
 
-      // Allow only numbers and \
+      // Allow only numbers , \ and character
     const validateNumberAndSpecialCharacter = (value: string) => {
        return /^[\u0600-\u06FFa-zA-Z0-9\s\/]*$/.test(value);
     };
+
+       // Allow only numbers and \ 
+       const validateNumberAndSlash = (value: string) => {
+        return /^[\u0600-\u06FF0-9\s\/]*$/.test(value);
+     };
 
 
     const isEmpty = (value: string) => value.trim() === "";
@@ -512,7 +517,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Khata No</label>
                                     <Input
                                         value={khataNo}
-                                        onChange={(e) => validateNumber(e.target.value) && setKhataNo(e.target.value)}
+                                        onChange={(e) => validateNumberAndSlash(e.target.value) && setKhataNo(e.target.value)}
                                         disabled={!isEditable}
                                         placeholder="Enter Khata No"
                                     />

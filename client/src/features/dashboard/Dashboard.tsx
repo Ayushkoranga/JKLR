@@ -1084,6 +1084,7 @@ const Dashboard = () => {
                               columnFilters: filters,
                               globalFilter,
                             }}
+                            isPaginated={false}
                             isLoading={isLoading} // Set the loading state here
                             onSortingChange={setSorting}
                             onColumnFiltersChange={setFilters}

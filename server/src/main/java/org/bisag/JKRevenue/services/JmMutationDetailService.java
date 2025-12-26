@@ -263,6 +263,7 @@ public class JmMutationDetailService {
                     .createdById(user.getId())
                     .updatedById(user.getId())
                     .isDeleted(false)
+                    .isAreaExceed(isCalculationExceedKhasra)
                     .build();
 
             BacklogMutation jmMutDet = jmMutationBacklogRepository.save(backlogMutation);
@@ -392,9 +393,11 @@ public class JmMutationDetailService {
 
           if(isCalculationExceedKhasra){
 
-            System.out.println("oldKhasra  "+mutationNode.path("old_khasra_id").asText());
             JmKhasraDetail jmKhasra =  jmKhasraDetailRepository.findById(mutationNode.path("old_khasra_id").asText()).get();
+            System.out.println("oldKhasra  "+jmKhasra);
+
             jmKhasra.setAreaExceed(isCalculationExceedKhasra);
+            jmKhasraDetailRepository.save(jmKhasra);
 
           }
 

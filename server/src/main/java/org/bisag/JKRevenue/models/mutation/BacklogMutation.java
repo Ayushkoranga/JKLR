@@ -163,6 +163,8 @@ public class BacklogMutation {
     @Column(name = "update_string",length = 100)
     private String updateString;
 
+    private boolean isAreaExceed;
+
 
     @PrePersist
     @PreUpdate

@@ -51,13 +51,15 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
                 bkmut.old_khasra_area_kanal,
                 bkmut.old_khasra_area_marla,
                 COALESCE(SUM(sdetail.area_marla), 0) AS sum_area_marla,
-                COALESCE(SUM(sdetail.area_kanal), 0) AS sum_area_kanal
+                COALESCE(SUM(sdetail.area_kanal), 0) AS sum_area_kanal,
+                COALESCE(jmkd.is_area_exceed,false) AS isAreaExceed
             FROM jm_backlog_mutation bkmut
             LEFT JOIN jk_district jkd ON bkmut.district_id = jkd.dist_id
             LEFT JOIN jk_tehsil jkt ON bkmut.tehsil_id = jkt.teh_id
             LEFT JOIN jk_village jkv ON bkmut.village_id = jkv.vill_id
             LEFT JOIN mutation_soil_detail sdetail ON bkmut.id = sdetail.mutation_id
             LEFT JOIN jk_soil_typ soiltyp ON sdetail.soil_type_id = soiltyp.soil_id
+            LEFT JOIN jm_khasra_detail jmkd ON jmkd.khasra_id=bkmut.old_khasra_id
             WHERE bkmut.village_id IN (:villId)
                               AND (
                                   :searchText IS NULL OR :searchText = '' OR
@@ -67,7 +69,8 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
              bkmut.id,
              jkd.dist_name_e,
              jkt.teh_name_e,
-             jkv.vill_name_e
+             jkv.vill_name_e,
+             jmkd.is_area_exceed
                             ORDER BY id DESC
                         """, nativeQuery = true)
     Page<BacklogMutationDto> findAllBacklogMutation(

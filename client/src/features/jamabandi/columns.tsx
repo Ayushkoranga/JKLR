@@ -800,8 +800,7 @@ export type BacklogMutation = {
   oldKhasraAreaMarla:Number
   sumAreaMarla:Number,
   sumAreaKanal:Number,
-
-
+  isAreaExceed:boolean
 };
 
 export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [

@@ -42,7 +42,6 @@ public class BacklogMutationDto {
     private String status;
     private String officerRemark;
     private String mutationNature;
-
     private String updateString;
     private String kastSelectedStr;
     private String ownerSelectedStr;
@@ -57,5 +56,6 @@ public class BacklogMutationDto {
     private BigDecimal oldKhasraAreaMarla;
     private BigDecimal sumAreaMarla;
     private BigDecimal sumAreaKanal;
+    private boolean isAreaExceed;
 
 }
