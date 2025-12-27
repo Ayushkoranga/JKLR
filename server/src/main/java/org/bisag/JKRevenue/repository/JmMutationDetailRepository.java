@@ -6,6 +6,7 @@ import java.util.Map;
 import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface JmMutationDetailRepository extends JpaRepository<JmMutationDetail,String> {
 
@@ -21,5 +22,8 @@ where khasra_id=:khasraId
     List<Map<String, Object>> getDataByKhasraId(String khasraId);
 
     JmMutationDetail findByMutdtlId(String mutDtlId);
+
+    @Transactional
+    void deleteByKhasraId(String khasraId);
 
 }

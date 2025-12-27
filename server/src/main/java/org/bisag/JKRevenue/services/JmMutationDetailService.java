@@ -99,7 +99,8 @@ public class JmMutationDetailService {
     // return khasraMap;
     // }
 
-    public Map<String, String> insertMutationDtlRecord(BacklogMutation mutation, User user, String khasraId) {
+   // public Map<String, String> insertMutationDtlRecord(BacklogMutation mutation, User user,  String khasraId) {
+    public Map<String, String> insertMutationDtlRecord(String mutNo, String mutId,  String khasraId) {
         Map<String, String> khasraMap = new HashMap<>();
 
         try {
@@ -107,8 +108,8 @@ public class JmMutationDetailService {
 
             JmMutationDetail jmMutationDetail = JmMutationDetail.builder()
                     .khasraId(khasraId)
-                    .mutNo(mutation.getMutationNumber())
-                    .mutType(mutation.getMutationTypeId())
+                    .mutNo(mutNo)
+                    .mutType(mutId)
                     .build();
 
             jmMutationDetailRepository.save(jmMutationDetail);
@@ -551,7 +552,9 @@ public class JmMutationDetailService {
                 }
                 jmMutationDetailRepository.saveAll(newMut);
             } else {
-                insertMutationDtlRecord(mutation, user, khasraId);
+              //  insertMutationDtlRecord(mutation, user, khasraId);
+              insertMutationDtlRecord(mutation.getMutationNature(), mutation.getMutationTypeId(), khasraId);
+
             }
 
             // System.out.println("newMut "+newMut);

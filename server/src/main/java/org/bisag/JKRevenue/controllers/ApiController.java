@@ -496,7 +496,8 @@ public class ApiController {
 				}
 
 				// Step 5: Create new mutation detail record
-				var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(mutData, user, khasraId);
+				//var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(mutData, user, khasraId);
+				var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(mutData.getMutationNumber(),mutData.getMutationTypeId(), khasraId);
 				if (!"1".equals(mutationDtlRes.get("statusCode"))) {
 					return ResponseEntity.badRequest()
 							.body(Json.serialize("Something went wrong while creating new mutation detail!"));

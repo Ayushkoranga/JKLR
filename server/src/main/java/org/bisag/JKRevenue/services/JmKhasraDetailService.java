@@ -110,6 +110,9 @@ public class JmKhasraDetailService {
     @Autowired
     BacklogMutationRepository backlogMutationRepository;
 
+    @Autowired
+    JmMutationDetailService jmMutationDetailService;
+
     // public Map<String, Object> getJamabandi(JsonNode json, User user) {
     // Map<String, Object> response = new HashMap<>();
     // // System.out.println("json "+json);
@@ -335,17 +338,24 @@ public class JmKhasraDetailService {
                 jmKhata.setKastStr(firstHistory.get(0).getKast_str());
 
                 // rollback mutations
-                for (JsonNode mtDet : mutationJson) {
-                    JmMutationDetail jmMutDet = mutationDetailRepository
-                            .findByMutdtlId(mtDet.path("mutdtl_id").asText());
-                    if (jmMutDet != null) {
-                        jmMutDet.setMutNo(mtDet.path("mut_no").asText());
-                        jmMutDet.setMutType(mtDet.path("mut_type").asText());
-                        updatedMutations.add(jmMutDet);
-
-                        mutNumbers.add(mtDet.path("mut_no").asText());
-                        mutTypeList.add(mtDet.path("mut_type_e").asText());
+                if(!mutationJson.isEmpty()){
+                    for (JsonNode mtDet : mutationJson) {
+    
+                        JmMutationDetail jmMutDet = mutationDetailRepository.findByMutdtlId(mtDet.path("mutdtl_id").asText());
+                        if (jmMutDet != null) {
+                            jmMutDet.setMutNo(mtDet.path("mut_no").asText());
+                            jmMutDet.setMutType(mtDet.path("mut_type").asText());
+                            updatedMutations.add(jmMutDet);
+    
+                            mutNumbers.add(mtDet.path("mut_no").asText());
+                            mutTypeList.add(mtDet.path("mut_type_e").asText());
+                        }
                     }
+                }else{
+                  //  System.out.println("inside delete mutation");
+                    mutNumbers.add("");
+                    mutTypeList.add("");
+                    mutationDetailRepository.deleteByKhasraId(khasraId);
                 }
 
                 // rollback soils
@@ -423,9 +433,11 @@ public class JmKhasraDetailService {
                 jmKhata.setKastStr(jamabandi.path("kastStr").asText());
 
                 // Update mutations
-                for (JsonNode mtDet : jamabandi.path("selectedMutationType")) {
-                    JmMutationDetail jmMutDet = mutationDetailRepository
-                            .findByMutdtlId(mtDet.path("mutdtl_id").asText());
+                JsonNode  mutationNode = jamabandi.path("selectedMutationType");
+              //  System.out.println("mutationNode  "+mutationNode);
+                if(!mutationNode.isEmpty()){
+                for (JsonNode mtDet : mutationNode) {
+                    JmMutationDetail jmMutDet = mutationDetailRepository.findByMutdtlId(mtDet.path("mutdtl_id").asText());
                     if (jmMutDet != null) {
                         jmMutDet.setMutNo(mtDet.path("mut_no").asText());
                         jmMutDet.setMutType(mtDet.path("mut_type").asText());
@@ -433,8 +445,11 @@ public class JmKhasraDetailService {
 
                         mutNumbers.add(mtDet.path("mut_no").asText());
                         mutTypeList.add(mtDet.path("mut_type_e").asText());
+                    }else{
+                        jmMutationDetailService.insertMutationDtlRecord(mtDet.path("mut_no").asText(), mtDet.path("mut_type").asText(), khasraId);
                     }
                 }
+            }
 
                 // Update soils
                 for (JsonNode slDt : jamabandi.path("selectedSoilType")) {
