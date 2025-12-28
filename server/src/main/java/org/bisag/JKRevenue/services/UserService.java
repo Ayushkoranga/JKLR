@@ -11,6 +11,7 @@ import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.DTO.UserDto;
+import org.bisag.JKRevenue.DTO.UserFilterDTO;
 import org.bisag.JKRevenue.crypto.Crypto;
 import org.bisag.JKRevenue.models.RegOTP;
 import org.bisag.JKRevenue.models.User;
@@ -247,6 +249,12 @@ public class UserService {
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
             String status = json.has("status") ? json.get("status").asText() : "";
+            JsonNode filterNode = json.has("filter") ? json.get("filter") : null;
+            UserFilterDTO filter = new ObjectMapper().treeToValue(filterNode, UserFilterDTO.class);
+            // Roles Filter
+            List<String> roles = (filter == null || filter.getRole() == null)
+                    ? Collections.emptyList()
+                    : filter.getRole();
 
             List<String> statusList = Arrays.stream(status.split(","))
                     .map(String::trim)
@@ -263,7 +271,7 @@ public class UserService {
                     .stream()
                     .anyMatch(a -> a.getAuthority().equals("ROLE_MASTER_ADMIN"));
 
-            Page<UserDto> result = userRepository.findAllUsers(search, checkEmpty, isMasterAdmin, pageable);
+            Page<UserDto> result = userRepository.findAllUsers(search, roles, checkEmpty, isMasterAdmin, pageable);
 
             response.put("draw", draw);
             response.put("data", result.getContent());

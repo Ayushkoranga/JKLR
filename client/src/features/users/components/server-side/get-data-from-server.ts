@@ -13,6 +13,7 @@ export const fetchUsersFromServer = async ({
     pageIndex,
     pageSize,
     sorting,
+    filters,        // ✅ destructure it
     globalFilter, // ✅
 }: {
     pageIndex: number
@@ -41,10 +42,12 @@ export const fetchUsersFromServer = async ({
         // ✅ Use globalFilter for full search
         search: globalFilter || "",
 
-        // Still support column-based filters like status
+        // ✅ forward ALL filters (including role)
         filter: {
-            district:"",
-            tehsil:""
+            district: filters.district,
+            tehsil: filters.tehsil,
+            village: filters.village,
+            role: filters.role.map(r => r.replace(/_/g, " ")),  // ✅ THIS WAS MISSING
         },
 
         draw: 1,
