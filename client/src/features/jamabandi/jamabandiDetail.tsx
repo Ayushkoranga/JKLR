@@ -310,7 +310,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
             };
 
-              console.log("payload  ", payload)
+            //  console.log("payload  ", payload)
             try {
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
 
@@ -570,7 +570,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 </div>
 
                                 {/* Cultivator */}
-                                {isKastStrExist && (
+                                {/* {isKastStrExist && ( */}
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
                                         <Textarea
@@ -580,9 +580,9 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                             placeholder="Enter Cultivator Name"
                                             className="w-[400px] h-[120px]"
                                         />
-                                        {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>}
+                                        {/* {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>} */}
                                     </div>
-                                )}
+                                {/* )} */}
 
                                 {/* Soil Type */}
                                 <div className="flex flex-col gap-4 col-span-2">

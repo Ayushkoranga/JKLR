@@ -340,7 +340,6 @@ public class JmKhasraDetailService {
                 // rollback mutations
                 if(!mutationJson.isEmpty()){
                     for (JsonNode mtDet : mutationJson) {
-    
                         JmMutationDetail jmMutDet = mutationDetailRepository.findByMutdtlId(mtDet.path("mutdtl_id").asText());
                         if (jmMutDet != null) {
                             jmMutDet.setMutNo(mtDet.path("mut_no").asText());
@@ -353,8 +352,8 @@ public class JmKhasraDetailService {
                     }
                 }else{
                   //  System.out.println("inside delete mutation");
-                    mutNumbers.add("");
-                    mutTypeList.add("");
+                  //  mutNumbers.add("");
+                   // mutTypeList.add("");
                     mutationDetailRepository.deleteByKhasraId(khasraId);
                 }
 
