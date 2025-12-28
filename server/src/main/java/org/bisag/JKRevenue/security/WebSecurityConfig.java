@@ -87,10 +87,10 @@ public class WebSecurityConfig {
         .collect(Collectors.toList());
 
     corsConfig.setAllowedOrigins(allowedOrigins);
-    corsConfig.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE"));
+    corsConfig.setAllowedMethods(Arrays.asList("GET", "POST"));
 
     // corsConfig.setAllowedHeaders(Arrays.asList("*"));
-    corsConfig.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With"));
+    corsConfig.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Client-Type"));
     corsConfig.setAllowCredentials(true);
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -100,49 +100,55 @@ public class WebSecurityConfig {
 
   @Bean
   SecurityFilterChain filterChain(HttpSecurity http, DataSource dataSource) throws Exception {
-
     System.out.println("DataSource injected: " + dataSource);
-    http.csrf(csrf -> csrf.disable())
+    http
+        .csrf(csrf -> csrf.disable())
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-        .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
+        .exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorizedHandler))
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/api/dashboard/**", "/api/profile/**", "/api/user/upload-profile-image", "/api/v1/**", "/api/analytics/**")
-            .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN", "DISTRICT_ADMIN", "TEHSILDAR", "NAIB_TEHSILDAR", "PATWARI")
-            .requestMatchers("/api/user/**").hasRole("USER")
-            .requestMatchers("/api/admin/**").hasAnyAuthority("SUPER_ADMIN", "ADMIN")
-            .requestMatchers("/api/tehsildar/**").hasRole("TEHSILDAR")
-            .requestMatchers(PUBLIC_URLS)
-            .permitAll()
-            .anyRequest().authenticated());
-
+            .requestMatchers(PUBLIC_URLS).permitAll()
+            .requestMatchers("/api/admin/**")
+            .hasAnyRole("SUPER_ADMIN", "ADMIN")
+            .requestMatchers("/api/dashboard/**", "/api/profile/**",
+                "/api/v1/**", "/api/analytics/**")
+            .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN",
+                "DISTRICT_ADMIN", "TEHSILDAR",
+                "NAIB_TEHSILDAR", "PATWARI")
+            .anyRequest().authenticated())
+        .headers(headers -> headers
+            .frameOptions(frame -> frame.deny())
+            .contentSecurityPolicy(csp -> csp.policyDirectives(
+                "default-src 'self'; " +
+                    "script-src 'self'; " +
+                    "style-src 'self' 'unsafe-inline'; " +
+                    "img-src 'self' data:; " +
+                    "font-src 'self'; " +
+                    "connect-src 'self'; " +
+                    "frame-ancestors 'none'; " +
+                    "base-uri 'self'; " +
+                    "form-action 'self'"))
+            .httpStrictTransportSecurity(hsts -> hsts
+                .includeSubDomains(true)
+                .maxAgeInSeconds(31536000))
+            .addHeaderWriter((request, response) -> {
+              response.setHeader("X-Frame-Options", "DENY");
+              response.setHeader("X-Content-Type-Options", "nosniff");
+              response.setHeader("Referrer-Policy",
+                  "strict-origin-when-cross-origin");
+              response.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+              response.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+              response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+              response.setHeader("Permissions-Policy",
+                  "geolocation=(), camera=(), microphone=(), fullscreen=()");
+              response.setHeader("Cache-Control",
+                  "no-store, no-cache, must-revalidate, max-age=0");
+            }));
     http.authenticationProvider(authenticationProvider());
-    http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
-    // http.addFilterBefore(new AuditFilter(auditRepository),
-    // UsernamePasswordAuthenticationFilter.class);
-    http.addFilterAfter(new AuditFilter(auditRepository), AuthTokenFilter.class);
-
-    http.headers(headers -> headers
-        // Content-Security-Policy (new syntax)
-        .contentSecurityPolicy(csp -> csp
-            .policyDirectives(
-                "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"))
-
-        // ✅ Prevent framing/clickjacking
-        .frameOptions(frame -> frame.deny())
-
-        // ✅ Enforce HTTPS
-        .httpStrictTransportSecurity(hsts -> hsts
-            .includeSubDomains(true)
-            .maxAgeInSeconds(31536000))
-
-        // ✅ Add custom modern headers
-        .addHeaderWriter((request, response) -> {
-          response.addHeader("Cross-Origin-Embedder-Policy", "require-corp");
-          response.addHeader("Cross-Origin-Resource-Policy", "same-origin");
-          response.addHeader("Cross-Origin-Opener-Policy", "same-origin");
-          response.addHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=(), fullscreen=()");
-        }));
+    http.addFilterBefore(authenticationJwtTokenFilter(),
+        UsernamePasswordAuthenticationFilter.class);
+    http.addFilterAfter(new AuditFilter(auditRepository),
+        AuthTokenFilter.class);
 
     return http.build();
   }
