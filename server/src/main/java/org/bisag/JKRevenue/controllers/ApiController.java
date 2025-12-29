@@ -125,7 +125,7 @@ public class ApiController {
 	@Autowired
 	JamabandiErrorMasterService jamabandiErrorMasterService;
 
-	@Autowired 
+	@Autowired
 	JamabandiSubErrorService jamabandiSubErrorService;
 
 	@PostMapping("/get-all-users")
@@ -206,8 +206,8 @@ public class ApiController {
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			//ex.printStackTrace();
-			 System.out.println(ex);
+			// ex.printStackTrace();
+			System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
@@ -496,8 +496,10 @@ public class ApiController {
 				}
 
 				// Step 5: Create new mutation detail record
-				//var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(mutData, user, khasraId);
-				var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(mutData.getMutationNumber(),mutData.getMutationTypeId(), khasraId);
+				// var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(mutData,
+				// user, khasraId);
+				var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(mutData.getMutationNumber(),
+						mutData.getMutationTypeId(), khasraId);
 				if (!"1".equals(mutationDtlRes.get("statusCode"))) {
 					return ResponseEntity.badRequest()
 							.body(Json.serialize("Something went wrong while creating new mutation detail!"));
@@ -516,15 +518,15 @@ public class ApiController {
 				String updatingString = mutData.getUpdateString();
 				// boolean isCultivator = updatingString.equals("Owner_str") ? false : true;
 				// if (isCultivator) {
-				if(updatingString.equals("Kast_str") || updatingString.equals("Both")){
+				if (updatingString.equals("Kast_str") || updatingString.equals("Both")) {
 					var khataRes = jmKhewatKhataService.updateKhata(mutData, user);
 					if (!"1".equals(khataRes.get("statusCode"))) {
 						return ResponseEntity.badRequest()
 								.body(Json.serialize("Something went wrong while creating new khewat khata!"));
 					}
 				}
-				
-				if(updatingString.equals("Owner_str") || updatingString.equals("Both")) {
+
+				if (updatingString.equals("Owner_str") || updatingString.equals("Both")) {
 					var khewatRes = jmKhewatDetailService.updateKhewat(mutData, user);
 					if (!"1".equals(khewatRes.get("statusCode"))) {
 						return ResponseEntity.badRequest()
@@ -745,7 +747,8 @@ public class ApiController {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			// System.out.println("JSON: " + jsonData.get("khewatId").asText());
-			List<Map<String, Object>> data = jmKhewatDetailService.getKhewatdataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
+			List<Map<String, Object>> data = jmKhewatDetailService
+					.getKhewatdataByKhewatId(jsonData.get("villageId").asLong(), jsonData.get("khewatId").asText());
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();
@@ -887,7 +890,8 @@ public class ApiController {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			// System.out.println("JSON: " + jsonData.get("masterErrorId").asText());
-			List<Map<String,Object>> data = jamabandiSubErrorService.getSubErrorByMasterError(Long.parseLong(jsonData.path("masterErrorId").asText()));
+			List<Map<String, Object>> data = jamabandiSubErrorService
+					.getSubErrorByMasterError(Long.parseLong(jsonData.path("masterErrorId").asText()));
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();

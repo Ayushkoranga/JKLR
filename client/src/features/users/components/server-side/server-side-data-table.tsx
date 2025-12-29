@@ -39,8 +39,9 @@ interface ServerData {
 
 export type Filter = {
   district: string,
-  tehsil: string
-  village: string
+  tehsil: string,
+  village: string,
+  role: string[]
 }
 
 interface DataTableProps {
@@ -90,19 +91,37 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [globalFilter, setGlobalFilter] = useState('') // ✅ add this
+  const [debouncedGlobalFilter, setDebouncedGlobalFilter] = useState(globalFilter)
   const [sorting, setSorting] = useState<SortingState>([])
   const [pageIndex, setPageIndex] = useState(0)
   const [pageSize, setPageSize] = useState(10)
 
   const { setOpen, setCurrentRow } = useGenericDialog<unknown>()
 
+  // Debounce the search input
   useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedGlobalFilter(globalFilter);
+    }, 500); // 500ms delay
+
+    return () => {
+      clearTimeout(handler); // cleanup if user types again within delay
+    };
+  }, [globalFilter]);
+
+  useEffect(() => {
+    // 🔹 extract role filter
+    const roleFilter = columnFilters.find(f => f.id === 'role')?.value as string[] | undefined
+
     fetchData({
       pageIndex,
       pageSize,
       sorting,
-      filters: testFilter,
-      globalFilter, // ✅ pass it
+      filters: {
+        ...testFilter,
+        role: roleFilter ?? [], // ✅ send selected roles
+      },
+      globalFilter: debouncedGlobalFilter, // ✅ pass it
     }).then((res) => {
       setData(res.data)
       setTotal(res.total)
@@ -170,7 +189,7 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
                     </DropdownMenuShortcut>
                   </DropdownMenuItem>
 
-                  <DropdownMenuSeparator />
+                  {/* <DropdownMenuSeparator />
 
                   <DropdownMenuItem
                     onClick={(e) => {
@@ -184,7 +203,8 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
                     <DropdownMenuShortcut>
                       <IconTrash size={16} />
                     </DropdownMenuShortcut>
-                  </DropdownMenuItem>
+                  </DropdownMenuItem> */}
+
                 </DropdownMenuContent>
               </DropdownMenu>
             )
@@ -194,7 +214,7 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
         setColumns(generatedColumns);
       }
     })
-  }, [pageIndex, pageSize, sorting, columnFilters, testFilter, globalFilter, fetchData, setCurrentRow, setOpen])
+  }, [pageIndex, pageSize, sorting, columnFilters, testFilter, debouncedGlobalFilter, fetchData, setCurrentRow, setOpen])
 
   const table = useReactTable({
     data,
@@ -276,7 +296,7 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
         </Table>
       </div>
 
-      <DataTablePagination table={table} />
+      <DataTablePagination table={table} totalRows={total} />
     </div>
   )
 }

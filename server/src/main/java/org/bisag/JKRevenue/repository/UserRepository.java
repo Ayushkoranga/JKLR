@@ -1,5 +1,6 @@
 package org.bisag.JKRevenue.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,24 +33,22 @@ public interface UserRepository extends JpaRepository<User, Long> {
   Optional<User> findByMobile(String mobile);
 
   @Query(value = """
-      SELECT ur.id, ur.name, ur.firstname, ur.middlename, ur.lastname, ur.username, ur.email, ur.mobile, ur.district, ur.tehsil, ur.village, ur.role, ur.createdon, ur.updatedon
-      FROM registrations ur
-      WHERE (
-          :searchText IS NULL OR :searchText = '' OR
-          LOWER(CAST(ur.name AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-          LOWER(CAST(ur.username AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-          LOWER(CAST(ur.email AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-          LOWER(CAST(ur.district AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-          LOWER(CAST(ur.tehsil AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-          LOWER(CAST(ur.village AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-          LOWER(CAST(ur.role AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-          LOWER(CAST(ur.mobile AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
-      )
-      AND (
-        :isMasterAdmin = TRUE
-        OR ur.role <> 'MASTER ADMIN'
-      )
-      """, countQuery = """
+       SELECT ur.id, ur.name, ur.firstname, ur.middlename, ur.lastname, ur.username, ur.email, ur.mobile, ur.district, ur.tehsil, ur.village, ur.role, ur.createdon, ur.updatedon
+       FROM registrations ur
+       WHERE (
+           :searchText IS NULL OR :searchText = '' OR
+           LOWER(CAST(ur.name AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+           LOWER(CAST(ur.username AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+           LOWER(CAST(ur.email AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+           LOWER(CAST(ur.district AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+           LOWER(CAST(ur.tehsil AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+           LOWER(CAST(ur.village AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+           LOWER(CAST(ur.role AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+           LOWER(CAST(ur.mobile AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
+       )
+      AND (:roles IS NULL OR ur.role IN (:roles))
+      AND (:isMasterAdmin = TRUE OR ur.role <> 'MASTER ADMIN')
+       """, countQuery = """
       SELECT COUNT(*)
       FROM registrations ur
       WHERE (
@@ -63,13 +62,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
           LOWER(CAST(ur.role AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
           LOWER(CAST(ur.mobile AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))
       )
-      AND (
-        :isMasterAdmin = TRUE
-        OR ur.role <> 'MASTER ADMIN'
-      )
+      AND (:roles IS NULL OR ur.role IN (:roles))
+      AND (:isMasterAdmin = TRUE OR ur.role <> 'MASTER ADMIN')
       """, nativeQuery = true)
   Page<UserDto> findAllUsers(
       @Param("searchText") String searchText,
+      @Param("roles") List<String> roles,
       @Param("checkEmpty") boolean checkEmpty,
       @Param("isMasterAdmin") boolean isMasterAdmin,
       Pageable pageable);
