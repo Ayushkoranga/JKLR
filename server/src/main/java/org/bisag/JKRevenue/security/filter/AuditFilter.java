@@ -37,64 +37,64 @@ public class AuditFilter extends OncePerRequestFilter {
         this.auditRepository = auditRepository;
     }
 
-    @SuppressWarnings("null")
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-            throws ServletException, IOException {
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+
         String requestURI = request.getRequestURI();
         String method = request.getMethod();
         long startTime = System.currentTimeMillis();
+
+        filterChain.doFilter(request, response);
+
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        try {
-            filterChain.doFilter(request, response);
-            long endTime = System.currentTimeMillis();
-            long executionTime = endTime - startTime;
 
-            if (auth != null
-                    && !requestURI.contains(".")
-                    && !requestURI.contains("/keys")
-                    && !requestURI.contains("/getCaptcha")
-                    && !requestURI.contains("/sessionvalue")
-                    && !auth.getName().toString().equals("superadmin@gmail.com")) {
+        if (auth == null
+                || !auth.isAuthenticated()
+                || requestURI.contains(".")
+                || requestURI.contains("/keys")
+                || requestURI.contains("/captcha")
+                || requestURI.contains("/sessionvalue")
+                || "superadmin@gmail.com".equals(auth.getName())) {
+            return;
+        }
 
-                String sessionId = ((WebAuthenticationDetails) auth.getDetails()).getSessionId();
+        long executionTime = System.currentTimeMillis() - startTime;
 
-                Map<String, String> actionData = new LinkedHashMap<>();
-                actionData.put("Method", method);
-                actionData.put("TimeStamp",
-                        LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss.SSS")));
-                actionData.put("URI", requestURI);
-                actionData.put("UriStatus", "Request completed with status: " + response.getStatus()
-                        + ", execution time: " + executionTime + "ms");
+        Map<String, Object> actionData = new LinkedHashMap<>();
+        actionData.put("method", method);
+        actionData.put("timestamp",
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss.SSS")));
+        actionData.put("uri", requestURI);
+        actionData.put("status", response.getStatus());
+        actionData.put("executionTimeMs", executionTime);
 
-                String jsonLogData = objectMapper.writeValueAsString(actionData);
+        String jsonLogData = objectMapper.writeValueAsString(actionData);
 
-                // Optional<AuditLog> existingAuditLogOpt = auditRepository.findBySessionID(sessionId);
+        String username = auth.getName();
+        String roles = auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.joining(", "));
 
-                // if (existingAuditLogOpt.isPresent()) {
-                //     // If session exists, update the logs
-                //     AuditLog existingAuditLog = existingAuditLogOpt.get();
-                //     String existingDetails = existingAuditLog.getLogs();
-                //     String updatedDetails = existingDetails.replace("]", "") + "," + jsonLogData;
-                //     existingAuditLog.setLogs(updatedDetails + "]");
+        Optional<AuditLog> auditLogOpt = auditRepository.findByUsername(username);
 
-                //     auditRepository.save(existingAuditLog);
-                // } else {
-                //     // If session doesn't exist, create a new audit log
-                //     AuditLog auditLog = new AuditLog();
-                //     auditLog.setUsername(auth.getName());
-                //     auditLog.setAuthenticated(auth.isAuthenticated());
-                //     auditLog.setRole(auth.getAuthorities().stream()
-                //             .map(GrantedAuthority::getAuthority)
-                //             .collect(Collectors.joining(", ")));
-                //     auditLog.setSessionID(sessionId);
-                //     auditLog.setLogs("[" + jsonLogData + "]");
-
-                //     auditRepository.save(auditLog);
-                // }
-            }
-        } catch (Exception e) {
-            throw e; // Rethrow exception for further handling or logging
+        if (auditLogOpt.isPresent()) {
+            AuditLog existing = auditLogOpt.get();
+            String updatedLogs = existing.getLogs().replace("]", "")
+                    + "," + jsonLogData + "]";
+            existing.setLogs(updatedLogs);
+            auditRepository.save(existing);
+        } else {
+            AuditLog auditLog = new AuditLog();
+            auditLog.setUsername(username);
+            auditLog.setAuthenticated(true);
+            auditLog.setRole(roles);
+            auditLog.setLogs("[" + jsonLogData + "]");
+            auditRepository.save(auditLog);
         }
     }
 }
+

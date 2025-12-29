@@ -10,4 +10,6 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     // Custom query to find AuditLog by sessionID
     Optional<AuditLog> findBySessionID(String sessionid);
+
+    Optional<AuditLog> findByUsername(String username);
 }
