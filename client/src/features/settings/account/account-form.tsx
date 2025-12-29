@@ -75,6 +75,11 @@ export function AccountForm() {
     showSubmittedData(data);
   }
 
+  const validateText = (value: string) => {
+    return /^[a-zA-Z0-9\s.,،!?()'":\-\/]*$/.test(value);
+};
+
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -85,7 +90,15 @@ export function AccountForm() {
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input placeholder="Your name" {...field} />
+                <Input 
+                placeholder="Your name"
+                 {...field}
+                 onChange={(e) => {
+                  const value = e.target.value;
+                  if (!validateText(value)) return;
+                  field.onChange(e);
+                }}
+                  />
               </FormControl>
               <FormDescription>
                 This is the name that will be displayed on your profile and in
