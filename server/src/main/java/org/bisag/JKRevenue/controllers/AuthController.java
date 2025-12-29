@@ -26,11 +26,14 @@ import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 
 import org.bisag.JKRevenue.DTO.LineChartPoint;
+import org.bisag.JKRevenue.audit.AuditEvent;
+import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.crypto.Crypto;
 import org.bisag.JKRevenue.models.RefreshToken;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.Visitors;
+import org.bisag.JKRevenue.models.enums.AuditAction;
 import org.bisag.JKRevenue.models.enums.ERole;
 import org.bisag.JKRevenue.payload.request.LoginRequest;
 import org.bisag.JKRevenue.payload.request.ProfileUpdateRequest;
@@ -44,6 +47,7 @@ import org.bisag.JKRevenue.repository.VisitorRepository;
 import org.bisag.JKRevenue.security.jwt.JwtUtils;
 import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.security.services.UserDetailsImpl;
+import org.bisag.JKRevenue.services.AuditService;
 import org.bisag.JKRevenue.services.JsonToExcelService;
 import org.bisag.JKRevenue.services.RedisService;
 import org.bisag.JKRevenue.services.RefreshTokenService;
@@ -139,11 +143,15 @@ public class AuthController {
 	@Autowired
 	private JsonToExcelService jsonToExcelService;
 
+	@Autowired
+	private AuditService auditService;
+
 	@Value("${logging.file.name}")
 	private String logFilePath;
 
 	@PostMapping("/signin")
 	// @RateLimited(key = "auth", perUser = false, perIp = true)
+	@Auditable(action = AuditAction.LOGIN, entityType = "User")
 	public ResponseEntity<?> authenticateUser(@Valid @RequestBody String encryptedRequest) throws Exception {
 
 		LoginRequest loginRequest = Json.deserialize(LoginRequest.class, encryptedRequest);
@@ -207,6 +215,7 @@ public class AuthController {
 
 	@PostMapping("/signup")
 	@RateLimited(key = "forms", perUser = true, perIp = true)
+	@Auditable(action = AuditAction.CREATE, entityType = "User")
 	public ResponseEntity<?> registerUser(@RequestBody String request) throws Exception {
 
 		SignupRequest signUpRequest = Json.deserialize(SignupRequest.class, request);
@@ -640,6 +649,7 @@ public class AuthController {
 	}
 
 	@GetMapping("/signout")
+	@Auditable(action = AuditAction.LOGOUT, entityType = "User")
 	public ResponseEntity<?> logoutUser(@RequestHeader("Authorization") String authorizationHeader) throws Exception {
 		ResponseCookie cookie = jwtUtils.getCleanJwtCookie();
 		String token = authorizationHeader.substring(7); // Remove "Bearer " prefix
@@ -722,7 +732,7 @@ public class AuthController {
 	}
 
 	@PostMapping("/verify-credentials")
-	public ResponseEntity<?> verify(@RequestBody String encryptedJson) throws Exception {
+	public ResponseEntity<?> verify(@RequestBody String encryptedJson, HttpServletRequest httpReq) throws Exception {
 		LoginRequest loginRequest = Json.deserialize(LoginRequest.class, encryptedJson);
 
 		try {
@@ -730,12 +740,15 @@ public class AuthController {
 					new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
 			return ResponseEntity.ok("Valid");
 		} catch (BadCredentialsException e) {
+			// Audit log for login failure
+			AuditEvent auditEvent = auditService.loginFailureLog(httpReq);
+			auditService.publish(auditEvent);
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
 		}
 	}
 
 	@PostMapping("/verify-captcha")
-	public ResponseEntity<?> verifyCaptcha(@RequestBody String req) throws Exception {
+	public ResponseEntity<?> verifyCaptcha(@RequestBody String req, HttpServletRequest httpReq) throws Exception {
 
 		JsonNode json = Json.deserialize(JsonNode.class, req);
 		String id = json.get("captchaId").asText();
@@ -763,6 +776,12 @@ public class AuthController {
 
 		try {
 			userService.sendOtp(username, otp);
+			// Audit Log for OTP sent
+			Optional<User> userOpt = userRepository.findByUsername(username);
+			if (userOpt.isPresent()) {
+				Long userId = userOpt.get().getId();
+				auditService.publish(auditService.otpSentLog(userId, otp, httpReq));
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -771,7 +790,7 @@ public class AuthController {
 	}
 
 	@PostMapping("/resend-otp")
-	public ResponseEntity<?> resendOtp(@RequestBody String req) throws Exception {
+	public ResponseEntity<?> resendOtp(@RequestBody String req, HttpServletRequest httpReq) throws Exception {
 		JsonNode json = Json.deserialize(JsonNode.class, req);
 		String username = json.get("username").asText();
 
@@ -788,6 +807,12 @@ public class AuthController {
 
 		try {
 			userService.sendOtp(username, otp);
+			// Audit Log for OTP sent
+			Optional<User> userOpt = userRepository.findByUsername(username);
+			if (userOpt.isPresent()) {
+				Long userId = userOpt.get().getId();
+				auditService.publish(auditService.otpResendLog(userId, otp, httpReq));
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

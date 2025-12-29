@@ -6,8 +6,6 @@ import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
 
-import org.bisag.JKRevenue.repository.AuditLogRepository;
-import org.bisag.JKRevenue.security.filter.AuditFilter;
 import org.bisag.JKRevenue.security.jwt.AuthEntryPointJwt;
 import org.bisag.JKRevenue.security.jwt.AuthTokenFilter;
 import org.bisag.JKRevenue.security.services.UserDetailsServiceImpl;
@@ -54,9 +52,6 @@ public class WebSecurityConfig {
   AuthTokenFilter authenticationJwtTokenFilter() {
     return new AuthTokenFilter();
   }
-
-  @Autowired
-  private AuditLogRepository auditRepository;
 
   @Bean
   DaoAuthenticationProvider authenticationProvider() {
@@ -147,8 +142,8 @@ public class WebSecurityConfig {
     http.authenticationProvider(authenticationProvider());
     http.addFilterBefore(authenticationJwtTokenFilter(),
         UsernamePasswordAuthenticationFilter.class);
-    http.addFilterAfter(new AuditFilter(auditRepository),
-        AuthTokenFilter.class);
+    // http.addFilterAfter(new AuditFilter(auditRepository),
+    // AuthTokenFilter.class);
 
     return http.build();
   }

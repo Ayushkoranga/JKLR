@@ -97,16 +97,4 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         // ✅ Only reach here if everything passed successfully
         filterChain.doFilter(request, response);
     }
-
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
-        String path = request.getServletPath();
-        return path.startsWith("/api/auth/") // login, register, refresh, etc.
-                || path.equals("/gis/")
-                || path.startsWith("/files/")
-                || path.startsWith("/api/v1/createNotification")
-                || path.startsWith("/api/file/v1/")
-                || path.startsWith("/api/analytics/");
-    }
-
 }

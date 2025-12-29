@@ -13,12 +13,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.JamabandiErrorMaster;
 import org.bisag.JKRevenue.models.JamabandiSubError;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
+import org.bisag.JKRevenue.models.enums.AuditAction;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
@@ -63,6 +65,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -129,6 +133,7 @@ public class ApiController {
 	JamabandiSubErrorService jamabandiSubErrorService;
 
 	@PostMapping("/get-all-users")
+	@Auditable(action = AuditAction.READ, entityType = "User")
 	public ResponseEntity<String> getAllUsers(@RequestBody String req) throws Exception {
 		try {
 			JsonNode json = Json.deserialize(JsonNode.class, req);
@@ -251,6 +256,7 @@ public class ApiController {
 
 	@PostMapping("/update-jamabandi")
 	@RateLimited(key = "forms", perUser = true, perIp = true)
+	@Auditable(action = AuditAction.UPDATE, entityType = "Jamabandi")
 	public ResponseEntity<String> updateJamabandi(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
@@ -900,7 +906,7 @@ public class ApiController {
 	}
 
 	@PostMapping("/update-profile")
-	public ResponseEntity<?> updateUserProfile(@RequestBody String request) throws Exception {
+	public ResponseEntity<?> updateUserProfile(@RequestBody String request, HttpServletRequest httpRequest) throws Exception {
 
 		UpdateProfileRequest updateProfileRequest = Json.deserialize(UpdateProfileRequest.class, request);
 
@@ -910,7 +916,7 @@ public class ApiController {
 					.body(new MessageResponse("Passwords do not match"));
 		}
 
-		userService.updateUserProfile(updateProfileRequest);
+		userService.updateUserProfile(updateProfileRequest, httpRequest);
 
 		return ResponseEntity.ok(
 				new MessageResponse("User profile updated successfully!"));

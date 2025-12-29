@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.DTO.UserDto;
 import org.bisag.JKRevenue.DTO.UserFilterDTO;
+import org.bisag.JKRevenue.audit.AuditEvent;
 import org.bisag.JKRevenue.crypto.Crypto;
 import org.bisag.JKRevenue.models.RegOTP;
 import org.bisag.JKRevenue.models.User;
@@ -44,10 +45,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.mail.internet.InternetAddress;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -79,6 +82,9 @@ public class UserService {
 
     @Autowired
     private SendMail sendMail;
+
+    @Autowired
+    private AuditService auditService;
 
     private static final Random RANDOM = new Random();
     private static int IMAGE_WIDTH = 0;
@@ -376,7 +382,8 @@ public class UserService {
     }
 
     @Transactional
-    public void updateUserProfile(UpdateProfileRequest dto) {
+    public void updateUserProfile(UpdateProfileRequest dto, HttpServletRequest httpRequest)
+            throws JsonProcessingException {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String currentUsername = auth.getName();
@@ -387,34 +394,55 @@ public class UserService {
         User user = userRepository.findById(dto.getId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        User beforeUser = new User();
+        User afterUser = new User();
+
         // Only update fields that are present (PATCH-style)
         if (dto.getFirstname() != null) {
+            beforeUser.setFirstname(user.getFirstname());
             user.setFirstname(dto.getFirstname().trim());
+            afterUser.setFirstname(dto.getFirstname().trim());
         }
 
         if (dto.getMiddlename() != null) {
+            beforeUser.setMiddlename(user.getMiddlename());
             user.setMiddlename(dto.getMiddlename().trim());
+            afterUser.setMiddlename(dto.getMiddlename().trim());
         }
 
         if (dto.getLastname() != null) {
+            beforeUser.setLastname(user.getLastname());
             user.setLastname(dto.getLastname().trim());
+            afterUser.setLastname(dto.getLastname().trim());
         }
 
         if (dto.getEmail() != null) {
+            beforeUser.setEmail(user.getEmail());
             user.setEmail(dto.getEmail().trim().toLowerCase());
+            afterUser.setEmail(dto.getEmail().trim().toLowerCase());
         }
 
         if (dto.getMobile() != null) {
+            beforeUser.setMobile(user.getMobile());
             user.setMobile(dto.getMobile().trim());
+            afterUser.setMobile(dto.getMobile().trim());
         }
 
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            beforeUser.setPassword("********");
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
+            afterUser.setPassword("PASSWORD_CHANGED");
         }
 
         user.setUpdaterId(optionalUser.get().getId());
 
         userRepository.save(user);
+
+        // Capture the before/after diff and create the audit event
+        AuditEvent auditEvent = auditService.captureBeforeAfterDiff(beforeUser, afterUser, httpRequest);
+
+        // Optionally, publish the audit event (asynchronously or synchronously)
+        auditService.publish(auditEvent);
     }
 
 }
