@@ -26,9 +26,9 @@ SELECT
         THEN 1 
     END)                                            AS khasra_pending_approver,
     COUNT(CASE 
-        WHEN k.status NOT IN ('JAMABANDI_APPROVED')
+        WHEN k.status='JAMABANDI_SUBMITTED'
         THEN 1 
-    END)                                            AS total_pending,
+    END)                                            AS total_pending_patwari,
     COUNT(CASE 
         WHEN k.status = 'JAMABANDI_REJECTED' 
         THEN 1 
@@ -86,9 +86,9 @@ SELECT
         THEN 1 
     END)                                            AS khasra_pending_approver,
     COUNT(CASE 
-        WHEN k.status!='JAMABANDI_APPROVED'
+        WHEN k.status='JAMABANDI_SUBMITTED'
         THEN 1 
-    END)                                            AS total_pending,
+    END)                                            AS total_pending_patwari,
     COUNT(CASE 
         WHEN k.status = 'JAMABANDI_REJECTED' 
         THEN 1 
@@ -113,22 +113,21 @@ GROUP BY v.teh_name_e,dist_name_e
 ORDER BY v.teh_name_e;
 
 -- village wise
-
 SELECT
     v.vill_name_e                                   AS village_name,
     COUNT(DISTINCT kd.khewat_id)                    AS total_khewats,
     COUNT(DISTINCT CASE 
-        WHEN k.status = 'JAMABANDI_EDITED' 
+        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') 
         THEN kd.khewat_id 
     END)                                            AS total_khewats_edited,
     COUNT(DISTINCT kh.kh_khata_id)                  AS total_khatas,
     COUNT(DISTINCT CASE 
-        WHEN k.status = 'JAMABANDI_EDITED' 
+        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') 
         THEN kh.kh_khata_id 
     END)                                            AS total_khatas_edited,
     COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
     COUNT(DISTINCT CASE 
-        WHEN k.status = 'JAMABANDI_EDITED' 
+        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION')  
         THEN k.khasra_id 
     END)                                            AS total_khasras_edited,
     COUNT(CASE 
@@ -144,14 +143,9 @@ SELECT
         THEN 1 
     END)                                            AS khasra_pending_approver,
     COUNT(CASE 
-        WHEN k.status IN (
-            'JAMABANDI_EDITED',
-            'JAMABANDI_RESUBMITTED',
-            'JAMABANDI_UNDER_VERIFICATION',
-            'JAMABANDI_VERIFIED'
-        )
+        WHEN k.status='JAMABANDI_SUBMITTED'
         THEN 1 
-    END)                                            AS total_pending,
+    END)                                            AS total_pending_patwari,
     COUNT(CASE 
         WHEN k.status = 'JAMABANDI_REJECTED' 
         THEN 1 
@@ -215,11 +209,9 @@ SELECT
         THEN 1 
     END)                                            AS khasra_pending_approver,
     COUNT(CASE 
-        WHEN k.status NOT IN (
-            'JAMABANDI_APPROVED'
-        )
+        WHEN k.status='JAMABANDI_SUBMITTED'
         THEN 1 
-    END)                                            AS total_pending,
+    END)                                            AS total_pending_patwari,
     COUNT(CASE 
         WHEN k.status = 'JAMABANDI_REJECTED' 
         THEN 1 
