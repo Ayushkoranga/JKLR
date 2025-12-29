@@ -72,6 +72,10 @@ export default function ProfileForm() {
     control: form.control,
   });
 
+  const validateText = (value: string) => {
+    return /^[a-zA-Z0-9\s.,،!?()'":\-\/]*$/.test(value);
+};
+
   return (
     <Form {...form}>
       <form
@@ -85,7 +89,14 @@ export default function ProfileForm() {
             <FormItem>
               <FormLabel>Username</FormLabel>
               <FormControl>
-                <Input placeholder="shadcn" {...field} />
+                <Input placeholder="shadcn" 
+                {...field}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (!validateText(value)) return;
+                  field.onChange(e);
+                }}
+                />
               </FormControl>
               <FormDescription>
                 This is your public display name. It can be your real name or a
@@ -132,6 +143,11 @@ export default function ProfileForm() {
                   placeholder="Tell us a little bit about yourself"
                   className="resize-none"
                   {...field}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (!validateText(value)) return;
+                    field.onChange(e);
+                  }}
                 />
               </FormControl>
               <FormDescription>
@@ -157,7 +173,13 @@ export default function ProfileForm() {
                     Add links to your website, blog, or social media profiles.
                   </FormDescription>
                   <FormControl>
-                    <Input {...field} />
+                    <Input {...field}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (!validateText(value)) return;
+                        field.onChange(e);
+                      }}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

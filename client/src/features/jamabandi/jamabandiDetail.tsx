@@ -360,15 +360,15 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         return /^[0-9]*\.?[0-9]*$/.test(value);
     };
 
-      // Allow only numbers , \ and character
+    // Allow only numbers , \ and character
     const validateNumberAndSpecialCharacter = (value: string) => {
-       return /^[\u0600-\u06FFa-zA-Z0-9\s\/]*$/.test(value);
+        return /^[\u0600-\u06FFa-zA-Z0-9\s\/]*$/.test(value);
     };
 
-       // Allow only numbers and \ 
-       const validateNumberAndSlash = (value: string) => {
+    // Allow only numbers and \ 
+    const validateNumberAndSlash = (value: string) => {
         return /^[\u0600-\u06FF0-9\s\/]*$/.test(value);
-     };
+    };
 
 
     const isEmpty = (value: string) => value.trim() === "";
@@ -436,32 +436,32 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
         selectedMutationType.forEach((item, index) => {
             if (item.mut_type && !item.mut_no?.trim()) {
-               // const mutNo=item.mut_no;
-              newErrors.selectedMutationType =
-                "Selected Mutation No is required";
-              valid = false;
+                // const mutNo=item.mut_no;
+                newErrors.selectedMutationType =
+                    "Selected Mutation No is required";
+                valid = false;
             }
-          });
-          
+        });
 
-        if(isPatwari){
-        if (!selectedMasterError) {
-            newErrors.selectedMasterError = "Selecte Error Type";
-            valid = false;
+
+        if (isPatwari) {
+            if (!selectedMasterError) {
+                newErrors.selectedMasterError = "Selecte Error Type";
+                valid = false;
+            }
+
+            if (!selectedSubError && [1, 2].includes(selectedMasterError?.value || 0)) {
+                newErrors.selectedMasterError = "Selecte Sub Error Type";
+                valid = false;
+            }
+
+            if (!errorDescription && selectedMasterError?.value == 4) {
+
+                //  console.log("errorDescription  ",errorDescription)
+                newErrors.errorDescription = "Add Error Description";
+                valid = false;
+            }
         }
-
-        if (!selectedSubError && [1, 2].includes(selectedMasterError?.value || 0)) {
-            newErrors.selectedMasterError = "Selecte Sub Error Type";
-            valid = false;
-        }
-
-        if (!errorDescription && selectedMasterError?.value == 4) {
-
-            //  console.log("errorDescription  ",errorDescription)
-            newErrors.errorDescription = "Add Error Description";
-            valid = false;
-        }
-    }
 
 
         setErrors(newErrors);
@@ -479,7 +479,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         {(
-                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED","JAMABANDI_REJECTED"].includes(record.status)) ||
+                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED", "JAMABANDI_REJECTED"].includes(record.status)) ||
                             (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION"].includes(record.status)) ||
                             (isTehsildar && ["JAMABANDI_VERIFIED"].includes(record.status))
                             // ) && (
@@ -571,17 +571,17 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
                                 {/* Cultivator */}
                                 {/* {isKastStrExist && ( */}
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
-                                        <Textarea
-                                            value={kastStr}
-                                            onChange={(e) => validateText(e.target.value) && setKastStr(e.target.value)}
-                                            disabled={!isEditable}
-                                            placeholder="Enter Cultivator Name"
-                                            className="w-[400px] h-[120px]"
-                                        />
-                                        {/* {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>} */}
-                                    </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
+                                    <Textarea
+                                        value={kastStr}
+                                        onChange={(e) => validateText(e.target.value) && setKastStr(e.target.value)}
+                                        disabled={!isEditable}
+                                        placeholder="Enter Cultivator Name"
+                                        className="w-[400px] h-[120px]"
+                                    />
+                                    {/* {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>} */}
+                                </div>
                                 {/* )} */}
 
                                 {/* Soil Type */}
@@ -692,81 +692,81 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
                                 {/* Mutation Type */}
                                 <div className="flex flex-col gap-4 col-span-2">
-  <label className="block text-sm font-medium text-gray-700 mb-1">
-    Mutation Type
-  </label>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Mutation Type
+                                    </label>
 
-  {(selectedMutationType.length > 0
-    ? selectedMutationType
-    : [null]
-  ).map((mutation, index) => (
-    <div key={index} className="flex gap-4 items-center">
-      <ReactSelect
-        options={mutType.map((m) => ({
-          value: m.mut_id.toString(),
-          label: m.mut_type_e,
-        }))}
-        value={
-          mutation?.mut_type
-            ? { value: mutation.mut_type, label: mutation.mut_type_e }
-            : null
-        }
-        onChange={(option) => {
-          if (!option) return;
+                                    {(selectedMutationType.length > 0
+                                        ? selectedMutationType
+                                        : [null]
+                                    ).map((mutation, index) => (
+                                        <div key={index} className="flex gap-4 items-center">
+                                            <ReactSelect
+                                                options={mutType.map((m) => ({
+                                                    value: m.mut_id.toString(),
+                                                    label: m.mut_type_e,
+                                                }))}
+                                                value={
+                                                    mutation?.mut_type
+                                                        ? { value: mutation.mut_type, label: mutation.mut_type_e }
+                                                        : null
+                                                }
+                                                onChange={(option) => {
+                                                    if (!option) return;
 
-          setSelectedMutationType((prev:any) => {
-            const updated = prev.length ? [...prev] : [{}];
+                                                    setSelectedMutationType((prev: any) => {
+                                                        const updated = prev.length ? [...prev] : [{}];
 
-            updated[index] = {
-              ...updated[index],
-              mut_type: option.value,
-              mut_type_e: option.label,
-            };
+                                                        updated[index] = {
+                                                            ...updated[index],
+                                                            mut_type: option.value,
+                                                            mut_type_e: option.label,
+                                                        };
 
-            return updated;
-          });
-        }}
-        isDisabled={!isEditable}
-        placeholder="Select Mutation Type"
-        className="w-60"
-        classNamePrefix="react-select"
-      />
+                                                        return updated;
+                                                    });
+                                                }}
+                                                isDisabled={!isEditable}
+                                                placeholder="Select Mutation Type"
+                                                className="w-60"
+                                                classNamePrefix="react-select"
+                                            />
 
-      <div className="flex flex-col">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Mutation No
-        </label>
+                                            <div className="flex flex-col">
+                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                    Mutation No
+                                                </label>
 
-        <Input
-          value={mutation?.mut_no ?? ""}
-          onChange={(e) => {
-            const value = e.target.value;
+                                                <Input
+                                                    value={mutation?.mut_no ?? ""}
+                                                    onChange={(e) => {
+                                                        const value = e.target.value;
 
-            setSelectedMutationType((prev:any) => {
-              const updated = prev.length ? [...prev] : [{}];
+                                                        setSelectedMutationType((prev: any) => {
+                                                            const updated = prev.length ? [...prev] : [{}];
 
-              updated[index] = {
-                ...updated[index],
-                mut_no: value,
-              };
+                                                            updated[index] = {
+                                                                ...updated[index],
+                                                                mut_no: value,
+                                                            };
 
-              return updated;
-            });
-          }}
-          disabled={!isEditable}
-          placeholder="Mutation No"
-        />
-{selectedMutationType.some((m) => !m.mut_no?.trim()) && (
-  <p className="text-red-500 text-xs">
-    Mutation no. is required
-  </p>
-)}
+                                                            return updated;
+                                                        });
+                                                    }}
+                                                    disabled={!isEditable}
+                                                    placeholder="Mutation No"
+                                                />
+                                                {selectedMutationType.some((m) => !m.mut_no?.trim()) && (
+                                                    <p className="text-red-500 text-xs">
+                                                        Mutation no. is required
+                                                    </p>
+                                                )}
 
 
-      </div>
-    </div>
-  ))}
-</div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
 
 
 
@@ -923,7 +923,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                 </div>
                                             )}
 
-                                            {["JAMABANDI_CLARIFICATION_REQUIRED","JAMABANDI_REJECTED"].includes(jamabandiStatus) && (
+                                            {["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_REJECTED"].includes(jamabandiStatus) && (
                                                 <div>
                                                     <Button
                                                         type="button"

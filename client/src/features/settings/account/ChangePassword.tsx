@@ -97,6 +97,10 @@ const ChangePassword = () => {
         }
     };
 
+    const validateText = (value: string) => {
+        return /^[a-zA-Z0-9\s.,،!?()@_'":\-\/]*$/.test(value);
+    };
+
     return (
         <>
             <ContentSection
@@ -112,7 +116,15 @@ const ChangePassword = () => {
                                 <FormItem>
                                     <FormLabel>Old Password</FormLabel>
                                     <FormControl>
-                                        <Input type="password" {...field} />
+                                        <Input
+                                         type="password"
+                                          {...field} 
+                                          onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (!validateText(value)) return;
+                                            field.onChange(e);
+                                          }}
+                                          />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -126,7 +138,15 @@ const ChangePassword = () => {
                                 <FormItem>
                                     <FormLabel>New Password</FormLabel>
                                     <FormControl>
-                                        <Input type="password" {...field} />
+                                        <Input
+                                         type="password"
+                                          {...field} 
+                                          onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (!validateText(value)) return;
+                                            field.onChange(e);
+                                          }}
+                                          />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -140,7 +160,15 @@ const ChangePassword = () => {
                                 <FormItem>
                                     <FormLabel>Confirm New Password</FormLabel>
                                     <FormControl>
-                                        <Input type="password" {...field} />
+                                        <Input
+                                         type="password"
+                                          {...field}
+                                          onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (!validateText(value)) return;
+                                            field.onChange(e);
+                                          }}
+                                          />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>

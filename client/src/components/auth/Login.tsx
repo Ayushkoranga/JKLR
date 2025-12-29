@@ -190,6 +190,15 @@ const Login = () => {
     }
   }, [otp]);
 
+
+  const validateText = (value: string) => {
+    return /^[a-zA-Z0-9\s._-]*$/.test(value);
+};
+
+const validatePassword = (value: string) => {
+  return /^[a-zA-Z0-9\s.,،!?()@_'":\-\/]*$/.test(value);
+};
+
   return (
     <>
       <DocumentTitle title="Login" />
@@ -212,8 +221,30 @@ const Login = () => {
 
               {step === "credentials" && (
                 <form onSubmit={handleCredentialSubmit}>
-                  <input type="text" ref={userRef} placeholder="Username" {...userAttributes} autoComplete="off" required className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
-                  <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
+                  <input
+                   type="text"
+                   ref={userRef}
+                   placeholder="Username"
+                   {...userAttributes}
+                   onChange={(e) => {
+                    const value = e.target.value;
+                    if (!validateText(value)) return;
+                    userAttributes.onChange(e);
+                  }}
+                   autoComplete="off"
+                   required
+                   className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
+                  <input 
+                  type="password"
+                  placeholder="Password"
+                  value={password} 
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (!validatePassword(value)) return;
+                    setPassword(e.target.value)}
+                  }
+                    required
+                  className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
                   <button type="submit" className="w-full py-2 text-white font-bold rounded-md bg-green-600 hover:bg-green-700">Next</button>
                 </form>
               )}
@@ -268,8 +299,12 @@ const Login = () => {
                   <input
                     type="text"
                     value={captchaInput}
-                    onChange={(e) => setCaptchaInput(e.target.value)}
-                    placeholder="Enter CAPTCHA"
+                    onChange={(e) =>{
+                      const value = e.target.value;
+                      if (!validateText(value)) return;
+                       setCaptchaInput(e.target.value)}
+                    }
+                       placeholder="Enter CAPTCHA"
                     required
                     className="w-full px-3 py-2 border text-black dark:text-white border-gray-300 rounded-md mb-3"
                   />
