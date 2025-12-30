@@ -44,6 +44,10 @@ public class AuditEvent {
     // CONTEXT
     private String ipAddress;
     private String userAgent;
+    private String browser;
+    private String os;
+    private String device;
+
 
     // TIME
     // @Builder.Default

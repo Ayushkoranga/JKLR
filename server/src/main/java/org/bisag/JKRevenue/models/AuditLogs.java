@@ -42,9 +42,9 @@ public class AuditLogs {
     // DETAILS
     @Column(columnDefinition = "TEXT")
     private String description;
-    
+
     @Column(columnDefinition = "TEXT")
-    private String metadata; 
+    private String metadata;
 
     @Column(name = "is_authenticated")
     private boolean isAuthenticated;
@@ -54,6 +54,12 @@ public class AuditLogs {
     private String ipAddress;
     @Column(name = "user_agent", columnDefinition = "TEXT")
     private String userAgent;
+    @Column(name = "browser", length = 50)
+    private String browser;
+    @Column(name = "os", length = 50)
+    private String os;
+    @Column(name = "device", length = 50)
+    private String device;
     // TIME
     @Column(nullable = false)
     private LocalDateTime timestamp;

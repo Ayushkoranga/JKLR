@@ -35,6 +35,88 @@ public class AuditService {
     private final RedisService redis;
     private final UserRepository userRepository;
 
+    private static final List<String> IP_HEADERS = List.of(
+            "X-Forwarded-For",
+            "X-Real-IP",
+            "CF-Connecting-IP", // Cloudflare
+            "True-Client-IP" // Akamai
+    );
+
+    private String getClientIp(HttpServletRequest request) {
+        for (String header : IP_HEADERS) {
+            String value = request.getHeader(header);
+            if (value != null && !value.isBlank()) {
+                return value.split(",")[0].trim();
+            }
+        }
+        return request.getRemoteAddr();
+    }
+
+    private String normalize(String ua) {
+        return ua == null ? "" : ua.toLowerCase();
+    }
+
+    private String getDeviceType(String userAgent) {
+        String ua = normalize(userAgent);
+
+        if (ua.isEmpty())
+            return "Unknown";
+
+        if (ua.contains("ipad") || ua.contains("tablet"))
+            return "Tablet";
+
+        if (ua.contains("mobi") || ua.contains("android") || ua.contains("iphone") || ua.contains("windows phone"))
+            return "Mobile";
+
+        return "Desktop";
+    }
+
+    private String getPlatform(String userAgent) {
+        String ua = normalize(userAgent);
+
+        if (ua.isEmpty())
+            return "Unknown";
+
+        if (ua.contains("android"))
+            return "Android";
+        if (ua.contains("iphone") || ua.contains("ipad"))
+            return "iOS";
+        if (ua.contains("windows phone"))
+            return "Windows Phone";
+        if (ua.contains("windows"))
+            return "Windows";
+        if (ua.contains("mac os x"))
+            return "macOS";
+        if (ua.contains("linux"))
+            return "Linux";
+
+        return "Unknown";
+    }
+
+    private String getBrowserType(String userAgent) {
+        String ua = normalize(userAgent);
+
+        if (ua.isEmpty())
+            return "Unknown";
+
+        if (ua.contains("edg/"))
+            return "Edge";
+        if (ua.contains("opr") || ua.contains("opera"))
+            return "Opera";
+        if (ua.contains("brave"))
+            return "Brave";
+        if (ua.contains("chrome") && !ua.contains("edg/"))
+            return "Chrome";
+        if (ua.contains("firefox"))
+            return "Firefox";
+        if (ua.contains("safari") && !ua.contains("chrome"))
+            return "Safari";
+        if (ua.contains("msie") || ua.contains("trident"))
+            return "Internet Explorer";
+
+        return "Unknown";
+    }
+
     @SuppressWarnings("null")
     public void publish(AuditEvent event) {
 
@@ -115,14 +197,18 @@ public class AuditService {
 
         // ObjectMapper objectMapper = new ObjectMapper();
         String metadata = new ObjectMapper().writeValueAsString(arryList);
+        String userAgent = httpRequest.getHeader("User-Agent");
         AuditEvent auditEvent = AuditEvent.builder()
                 .action(AuditAction.UPDATE)
                 .entityType("User")
                 .entityId(null)
                 .httpMethod(httpRequest.getMethod())
                 .endpoint(httpRequest.getRequestURI())
-                .ipAddress(httpRequest.getRemoteAddr())
-                .userAgent(httpRequest.getHeader("User-Agent"))
+                .browser(getBrowserType(userAgent))
+                .os(getPlatform(userAgent))
+                .device(getDeviceType(userAgent))
+                .ipAddress(getClientIp(httpRequest))
+                .userAgent(userAgent)
                 .timestamp(Instant.now())
                 .metadata(metadata)
                 .build();
@@ -135,7 +221,10 @@ public class AuditService {
                 .entityType("User")
                 .httpMethod(httpRequest.getMethod())
                 .endpoint(httpRequest.getRequestURI())
-                .ipAddress(httpRequest.getRemoteAddr())
+                .browser(getBrowserType(httpRequest.getHeader("User-Agent")))
+                .os(getPlatform(httpRequest.getHeader("User-Agent")))
+                .device(getDeviceType(httpRequest.getHeader("User-Agent")))
+                .ipAddress(getClientIp(httpRequest))
                 .userAgent(httpRequest.getHeader("User-Agent"))
                 .timestamp(Instant.now())
                 .description("Login failed. Either username or password is incorrect")
@@ -144,14 +233,18 @@ public class AuditService {
     }
 
     public AuditEvent otpSentLog(Long userId, String otp, HttpServletRequest httpRequest) {
+        String userAgent = httpRequest.getHeader("User-Agent");
         AuditEvent auditEvent = AuditEvent.builder()
                 .action(AuditAction.OTP_SENT)
                 .userId(userId)
                 .entityType("Redis")
                 .httpMethod(httpRequest.getMethod())
                 .endpoint(httpRequest.getRequestURI())
-                .ipAddress(httpRequest.getRemoteAddr())
-                .userAgent(httpRequest.getHeader("User-Agent"))
+                .browser(getBrowserType(userAgent))
+                .os(getPlatform(userAgent))
+                .device(getDeviceType(userAgent))
+                .ipAddress(getClientIp(httpRequest))
+                .userAgent(userAgent)
                 .timestamp(Instant.now())
                 .metadata(otp)
                 .description("OTP sent successfully")
@@ -160,14 +253,18 @@ public class AuditService {
     }
 
     public AuditEvent otpResendLog(Long userId, String otp, HttpServletRequest httpRequest) {
+        String userAgent = httpRequest.getHeader("User-Agent");
         AuditEvent auditEvent = AuditEvent.builder()
                 .action(AuditAction.OTP_RESEND)
                 .userId(userId)
                 .entityType("Redis")
                 .httpMethod(httpRequest.getMethod())
                 .endpoint(httpRequest.getRequestURI())
-                .ipAddress(httpRequest.getRemoteAddr())
-                .userAgent(httpRequest.getHeader("User-Agent"))
+                .browser(getBrowserType(userAgent))
+                .os(getPlatform(userAgent))
+                .device(getDeviceType(userAgent))
+                .ipAddress(getClientIp(httpRequest))
+                .userAgent(userAgent)
                 .timestamp(Instant.now())
                 .metadata(otp)
                 .description("OTP resend successfully")
