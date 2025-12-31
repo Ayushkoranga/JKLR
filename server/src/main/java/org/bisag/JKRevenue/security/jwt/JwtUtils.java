@@ -50,7 +50,7 @@ public class JwtUtils {
     if (request.getHeader("Authorization") != null) {
       return request.getHeader("Authorization").substring("Bearer ".length());
     }
-    return "";
+    return null;
   }
 
   public ResponseCookie generateJwtCookie(UserDetailsImpl userPrincipal) {

@@ -6,8 +6,6 @@ import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
 
-import org.bisag.JKRevenue.repository.AuditLogRepository;
-import org.bisag.JKRevenue.security.filter.AuditFilter;
 import org.bisag.JKRevenue.security.jwt.AuthEntryPointJwt;
 import org.bisag.JKRevenue.security.jwt.AuthTokenFilter;
 import org.bisag.JKRevenue.security.services.UserDetailsServiceImpl;
@@ -55,9 +53,6 @@ public class WebSecurityConfig {
     return new AuthTokenFilter();
   }
 
-  @Autowired
-  private AuditLogRepository auditRepository;
-
   @Bean
   DaoAuthenticationProvider authenticationProvider() {
     DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
@@ -90,7 +85,7 @@ public class WebSecurityConfig {
     corsConfig.setAllowedMethods(Arrays.asList("GET", "POST"));
 
     // corsConfig.setAllowedHeaders(Arrays.asList("*"));
-    corsConfig.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Client-Type"));
+    corsConfig.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Client-Type", "X-Forwarded-For"));
     corsConfig.setAllowCredentials(true);
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -147,8 +142,8 @@ public class WebSecurityConfig {
     http.authenticationProvider(authenticationProvider());
     http.addFilterBefore(authenticationJwtTokenFilter(),
         UsernamePasswordAuthenticationFilter.class);
-    http.addFilterAfter(new AuditFilter(auditRepository),
-        AuthTokenFilter.class);
+    // http.addFilterAfter(new AuditFilter(auditRepository),
+    // AuthTokenFilter.class);
 
     return http.build();
   }
