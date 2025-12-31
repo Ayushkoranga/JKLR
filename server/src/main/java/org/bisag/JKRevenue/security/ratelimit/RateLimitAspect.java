@@ -44,7 +44,7 @@ public class RateLimitAspect {
 
         switch (baseKey) {
             case "forms" -> {
-                capacity = 1;
+                capacity = 3;
                 duration = 30;
                 unitStr = "SECONDS";
             }
