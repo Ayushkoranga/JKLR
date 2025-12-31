@@ -14,9 +14,13 @@ SELECT
     END)                                            AS total_khatas_edited,
     COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
     COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION')  
+        WHEN k.status in ('JAMABANDI_EDITED') 
         THEN k.khasra_id 
     END)                                            AS total_khasras_edited,
+	 COUNT(DISTINCT CASE 
+        WHEN k.status in ('JAMABANDI_UNDER_VERIFICATION') 
+        THEN k.khasra_id 
+    END)                                            AS total_khasras_directly_submitted,
     COUNT(CASE 
         WHEN k.status IN ('JAMABANDI_EDITED', 'JAMABANDI_RESUBMITTED', 'JAMABANDI_UNDER_VERIFICATION') 
         THEN 1 
@@ -69,10 +73,14 @@ SELECT
         THEN kh.kh_khata_id 
     END)                                            AS total_khatas_edited,
     COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
-    COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') 
+   COUNT(DISTINCT CASE 
+        WHEN k.status in ('JAMABANDI_EDITED') 
         THEN k.khasra_id 
     END)                                            AS total_khasras_edited,
+	 COUNT(DISTINCT CASE 
+        WHEN k.status in ('JAMABANDI_UNDER_VERIFICATION') 
+        THEN k.khasra_id 
+    END)                                            AS total_khasras_directly_submitted,
     COUNT(CASE 
         WHEN k.status IN (
             'JAMABANDI_EDITED',
@@ -127,9 +135,13 @@ SELECT
     END)                                            AS total_khatas_edited,
     COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
     COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION')  
+        WHEN k.status in ('JAMABANDI_EDITED') 
         THEN k.khasra_id 
     END)                                            AS total_khasras_edited,
+	 COUNT(DISTINCT CASE 
+        WHEN k.status in ('JAMABANDI_UNDER_VERIFICATION') 
+        THEN k.khasra_id 
+    END)                                            AS total_khasras_directly_submitted,
     COUNT(CASE 
         WHEN k.status IN (
             'JAMABANDI_EDITED',
@@ -193,9 +205,13 @@ SELECT
     END)                                            AS total_khatas_edited,
     COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
     COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') 
+        WHEN k.status in ('JAMABANDI_EDITED') 
         THEN k.khasra_id 
     END)                                            AS total_khasras_edited,
+	 COUNT(DISTINCT CASE 
+        WHEN k.status in ('JAMABANDI_UNDER_VERIFICATION') 
+        THEN k.khasra_id 
+    END)                                            AS total_khasras_directly_submitted,
     COUNT(CASE 
         WHEN k.status IN (
             'JAMABANDI_EDITED',
