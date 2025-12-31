@@ -344,6 +344,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       } else {
         payload = {
           ...data,
+          village: [data.village],
           role: [data.role],
         };
         url = "/api/auth/signup";

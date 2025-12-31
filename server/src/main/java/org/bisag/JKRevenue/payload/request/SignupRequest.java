@@ -44,7 +44,7 @@ public class SignupRequest {
 
     private Long tehsil;
 
-    private Long village;
+    private Set<Long> village;
 
     @JsonProperty("isEdit")
     private boolean isEdit;

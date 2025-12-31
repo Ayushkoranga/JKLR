@@ -220,6 +220,13 @@ public class AuthController {
 
 		SignupRequest signUpRequest = Json.deserialize(SignupRequest.class, request);
 
+		// Create Village Id array
+		Long[] villageIds = signUpRequest.getVillage() == null
+				? new Long[] {}
+				: signUpRequest.getVillage().stream()
+						.sorted()
+						.toArray(Long[]::new);
+
 		if (userRepository.existsByUsername(signUpRequest.getUsername())) {
 			return ResponseEntity.status(HttpStatus.CONFLICT)
 					.body(new MessageResponse("Error: Username is already in use!"));
@@ -260,25 +267,35 @@ public class AuthController {
 		// Ensure no user exists with the same district_id, tehsil_id, and village_id
 		// for 'PATWARI'
 		if (signUpRequest.getRole().contains("PATWARI")) {
-			if (userRepository.existsByDistrictIdAndTehsilIdAndVillageIdAndRole(
-					signUpRequest.getDistrict(), signUpRequest.getTehsil(), signUpRequest.getVillage(),
-					ERole.ROLE_PATWARI)) {
+			if (villageIds.length > 0 &&
+					userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
+							signUpRequest.getDistrict(),
+							signUpRequest.getTehsil(),
+							villageIds,
+							ERole.ROLE_PATWARI.name())) {
+
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
-								"Error: A PATWARI user exists for this village!"));
+								"Error: A PATWARI already exists for this village!"));
 			}
+
 		}
 
 		// Ensure no user exists with the same district_id, tehsil_id, and village_id
 		// for 'GIRDAWAR'
 		if (signUpRequest.getRole().contains("GIRDAWAR")) {
-			if (userRepository.existsByDistrictIdAndTehsilIdAndVillageIdAndRole(
-					signUpRequest.getDistrict(), signUpRequest.getTehsil(), signUpRequest.getVillage(),
-					ERole.ROLE_GIRDAWAR)) {
+			if (villageIds.length > 0 &&
+					userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
+							signUpRequest.getDistrict(),
+							signUpRequest.getTehsil(),
+							villageIds,
+							ERole.ROLE_GIRDAWAR.name())) {
+
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
-								"Error: A GIRDAWAR user exists for this village!"));
+								"Error: A GIRDAWAR already exists for this village!"));
 			}
+
 		}
 
 		// Create new user's account
@@ -396,7 +413,7 @@ public class AuthController {
 						roles.add(patwariRole);
 						user.setDistrictId(signUpRequest.getDistrict());
 						user.setTehsilId(signUpRequest.getTehsil());
-						user.setVillageId(signUpRequest.getVillage());
+						user.setVillageId(villageIds);
 
 					}
 					case "GIRDAWAR" -> {
@@ -411,7 +428,7 @@ public class AuthController {
 						roles.add(girdawarRole);
 						user.setDistrictId(signUpRequest.getDistrict());
 						user.setTehsilId(signUpRequest.getTehsil());
-						user.setVillageId(signUpRequest.getVillage());
+						user.setVillageId(villageIds);
 
 					}
 					default -> {
@@ -446,6 +463,13 @@ public class AuthController {
 		for (SignupRequest signUpRequest : signUpRequests) {
 			executor.submit(() -> {
 				try {
+					// Create Village Id array
+					Long[] villageIds = signUpRequest.getVillage() == null
+							? new Long[] {}
+							: signUpRequest.getVillage().stream()
+									.sorted()
+									.toArray(Long[]::new);
+
 					// === Duplicate checks ===
 					if (userRepository.existsByUsername(signUpRequest.getUsername())) {
 						errors.add("Username already in use: " + signUpRequest.getUsername());
@@ -479,22 +503,30 @@ public class AuthController {
 						}
 					}
 
-					if (signUpRequest.getRole().contains("PATWARI") &&
-							userRepository.existsByDistrictIdAndTehsilIdAndVillageIdAndRole(
-									signUpRequest.getDistrict(),
-									signUpRequest.getTehsil(),
-									signUpRequest.getVillage(), ERole.ROLE_PATWARI)) {
-						errors.add("PATWARI already exists for village: " + signUpRequest.getVillage());
-						return;
+					if (signUpRequest.getRole().contains("PATWARI")) {
+						if (villageIds.length > 0 &&
+								userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
+										signUpRequest.getDistrict(),
+										signUpRequest.getTehsil(),
+										villageIds,
+										ERole.ROLE_PATWARI.name())) {
+							errors.add("PATWARI already exists for village: " + villageIds);
+							return;
+						}
+
 					}
 
-					if (signUpRequest.getRole().contains("GIRDAWAR") &&
-							userRepository.existsByDistrictIdAndTehsilIdAndVillageIdAndRole(
-									signUpRequest.getDistrict(),
-									signUpRequest.getTehsil(),
-									signUpRequest.getVillage(), ERole.ROLE_GIRDAWAR)) {
-						errors.add("GIRDAWAR already exists for village: " + signUpRequest.getVillage());
-						return;
+					if (signUpRequest.getRole().contains("GIRDAWAR")) {
+						if (villageIds.length > 0 &&
+								userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
+										signUpRequest.getDistrict(),
+										signUpRequest.getTehsil(),
+										villageIds,
+										ERole.ROLE_GIRDAWAR.name())) {
+							errors.add("GIRDAWAR already exists for village: " + villageIds);
+							return;
+						}
+
 					}
 
 					// === Create user ===
@@ -595,7 +627,7 @@ public class AuthController {
 									roles.add(patwariRole);
 									user.setDistrictId(signUpRequest.getDistrict());
 									user.setTehsilId(signUpRequest.getTehsil());
-									user.setVillageId(signUpRequest.getVillage());
+									user.setVillageId(villageIds);
 								}
 								case "GIRDAWAR" -> {
 									Role girdawarRole = roleRepository.findByName(ERole.ROLE_GIRDAWAR)
@@ -609,7 +641,7 @@ public class AuthController {
 									roles.add(girdawarRole);
 									user.setDistrictId(signUpRequest.getDistrict());
 									user.setTehsilId(signUpRequest.getTehsil());
-									user.setVillageId(signUpRequest.getVillage());
+									user.setVillageId(villageIds);
 
 								}
 								default -> {

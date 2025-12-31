@@ -99,8 +99,11 @@ public class User {
 	@Column
 	private Long tehsilId;
 
-	@Column
-	private Long villageId;
+	@Column(name = "village_id", columnDefinition = "bigint[]")
+	private Long[] villageId;
+
+	// @Column
+	// private Long villageId;
 
 	@NotNull
 	@Column(nullable = false)
