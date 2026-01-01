@@ -1,0 +1,66 @@
+import { axiosPrivate } from "@/axios/axios";
+import { e } from "@/components/utils/crypto";
+
+export type ExportColumn = {
+      
+    accessorKey: string; // must match backend map key
+    header: string;  // header text
+  };
+  
+  export type ExportRequest = {
+    reportKey: string;     // identifies query on backend
+    columns: ExportColumn[];
+    filters: Record<string, any>;
+    format: "EXCEL" | "PDF";
+    apiEndPoint:string
+  };
+
+  type ExportButtonProps = {
+    reportKey: string;
+    columns: ExportColumn[];
+    filters: Record<string, any>;
+    format: "EXCEL" | "PDF";
+    apiEndPoint:string
+  };
+  
+  export const ExportButton = ({
+    reportKey,
+    columns,
+    filters,
+    format,
+    apiEndPoint,
+  }: ExportButtonProps) => {
+    const handleExport = async () => {
+
+      const params =  { reportKey, columns, filters, format }
+
+      const res = await axiosPrivate.post(
+        apiEndPoint,
+        await e(params),
+        { responseType: "blob" }
+        
+    );
+  
+      const mime =
+        format === "EXCEL"
+          ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          : "application/pdf";
+  
+      const blob = new Blob([res.data], { type: mime });
+      const url = window.URL.createObjectURL(blob);
+  
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${reportKey}.${format === "EXCEL" ? "xlsx" : "pdf"}`;
+      a.click();
+  
+      window.URL.revokeObjectURL(url);
+    };
+  
+    return (
+      <button onClick={handleExport} className="btn btn-outline">
+        Export {format}
+      </button>
+    );
+  };
+  

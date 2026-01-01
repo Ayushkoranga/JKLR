@@ -74,6 +74,7 @@ function JamabandiHistory({ khasraId, jamabandiColumns }: JamabandiHistoryProps)
         totalRows={total}
         state={{ sorting, columnFilters: filters, globalFilter }}
         isPaginated={true}
+        isLoading={false}
         onSortingChange={setSorting}
         onColumnFiltersChange={setFilters}
         onGlobalFilterChange={setGlobalFilter}
