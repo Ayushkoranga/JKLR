@@ -147,6 +147,40 @@ public class AnalyticsController {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			System.out.println("JSON: " + jsonData);
 			Map<String, Object> data = khasraDetailDashboardService.getDetailedAnalyticReport(jsonData,response);
+            if (response.isCommitted()) {
+                // Excel already written → DO NOT return JSON
+                return null;
+            }
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+    @PostMapping("/get-error-report")
+	public ResponseEntity<String> getErrorReport(@RequestBody(required = false) String d,HttpServletResponse response) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			System.out.println("JSONData: " + jsonData);
+			Map<String, Object> data = khasraDetailDashboardService.getErrorReport(jsonData,response);
+            if (response.isCommitted()) {
+                // Excel already written → DO NOT return JSON
+                return null;
+            }
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+    @PostMapping("/get-progress-overview-report")
+	public ResponseEntity<String> getProgressOverViewReport(@RequestBody(required = false) String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+		//	System.out.println("JSON: " + jsonData);
+			Map<String, Object> data = khasraDetailDashboardService.getProgressOverViewReport(jsonData);
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();

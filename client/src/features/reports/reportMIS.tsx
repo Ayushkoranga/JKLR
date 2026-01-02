@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { FileDown } from "lucide-react";
 
 import { DataTable } from "@/features/jamabandi/data-table";
-import { getReportMISColumns } from "@/features/reports/coulmns/reportMISColumns";
-import type { ReportMISColumn } from "@/features/reports/coulmns/reportMISColumns";
+import { getErrorReportMISColumns, getReportMISColumns, type ReportMISColumn } from "@/features/reports/coulmns/reportMISColumns";
+// import { getErrorReportMISColumns } from "@/features/reports/coulmns/reportMISColumns";
 
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
@@ -16,15 +16,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { ExportButton } from "./exportUtil";
 
-
-
 const ReportMIS = () => {
-
-  // type District = {
-  //   distId: number;
-  //   distNameE: string;
-  //   distNameU: string;
-  // };
 
   type DistrictMISCounts = {
     total_districts: number;
@@ -63,6 +55,27 @@ const ReportMIS = () => {
     villNameU: string;
   };
 
+  type Overview = {
+    totalKhewats: number;
+    totalKhatas: number;
+    totalKhasras: number;
+    totalKhasrasEdited: number;
+    khasraPendingChecker: number;
+    khasraPendingApprover: number;
+    totalRejected: number;
+    totalResubmitted: number;
+    totalApprovedFreezed: number;
+  }
+
+  type MasterErrorType = {
+    id: number;
+    errorType: string;
+  };
+
+  type ErrorSelectOption = {
+    value: number;
+    label: string;
+  };
 
 
   const [data, setData] = useState<ReportMISColumn[]>([]);
@@ -77,24 +90,13 @@ const ReportMIS = () => {
   const [globalFilter, setGlobalFilter] = useState("");
 
   const [districts, setDistricts] = useState<District[]>([]);
-  const [villageTehsils, setVillageTehsils] = useState<any[]>([]);
 
 
-  const [tehsilDistrictId, setTehsilDistrictId] = useState("");
-
-  const [villageDistrictId, setVillageDistrictId] = useState("");
-  const [villageTehsilId, setVillageTehsilId] = useState("");
-
-  const [districtMIS, setDistrictMIS] = useState<DistrictMISCounts | null>(null);
+  const [progressOverview, setProgressOverview] = useState<Overview | null>(null);
   const [tehsilMIS, setTehsilMIS] = useState<TehsilMISCounts | null>(null);
   const [villageMIS, setVillageMIS] = useState<VillageMISCounts | null>(null);
 
-  // ================= Report Filter States (Radio Based) =================
-  const [reportDistrictId, setReportDistrictId] = useState("");
-  const [reportTehsilId, setReportTehsilId] = useState("");
-  const [reportTehsils, setReportTehsils] = useState<any[]>([]);
-
-
+  const [districtMIS, setDistrictMIS] = useState<DistrictMISCounts | null>(null);
 
 
   const tableState = {
@@ -104,7 +106,7 @@ const ReportMIS = () => {
   };
 
   const [activeTab, setActiveTab] = useState<
-    "MIS SUMMARY" | "DETAILED ANALYTICS" | "ERROR MANAGEMENT"
+    "MIS SUMMARY" | "DETAILED ANALYTICS" | "ERROR MANAGEMENT" | "PROGRESS OVERVIEW"
   >("MIS SUMMARY");
 
   const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
@@ -119,9 +121,26 @@ const ReportMIS = () => {
   });
 
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
-
   const [reportType, setReportType] = useState("DISTRICT");
 
+  const [masterError, setMasterError] = useState<MasterErrorType[]>([]);
+  const [selectedMasterError, setSelectedMasterError] = useState<ErrorSelectOption | null>(null);
+
+  const masterErrorOptions: ErrorSelectOption[] = masterError.map(me => ({
+    value: me.id,
+    label: me.errorType,
+  }));
+
+  const [subError, setSubError] = useState<MasterErrorType[]>([]);
+  const [selectedSubError, setSelectedSubError] = useState<ErrorSelectOption | null>(null);
+
+  const subErrorOptions: ErrorSelectOption[] = subError.map(se => ({
+    value: se.id,
+    label: se.errorType,
+  }));
+
+  // const [pendingMasterErrorId, setPendingMasterErrorId] = useState<number | null>(null);
+  // const [pendingSubErrorId, setPendingSubErrorId] = useState<number | null>(null);
 
 
   const fetchTehsil = async (disrictId: string) => {
@@ -167,20 +186,19 @@ const ReportMIS = () => {
   // district level MIS counts
   const fetchDistrictMIS = async () => {
     try {
-      //  alert("fetching district level MIS counts");
-      // const res = await axiosPrivate.post("/api/analytics/get-district-level-counts");
+
       const param = {
         distId: selectedDistrict,
         tehId: selectedTehsils,
         villId: selectedVillage
       }
-      console.log(param)
+     // console.log(param)
       const res = await axiosPrivate.post("/api/analytics/get-dist-teh-vill-report-count", await e({ param }));
       const parsed = JSON.parse(await d(res.data));
-      console.log("District MIS counts response:", parsed);
+     // console.log("District MIS counts response:", parsed);
 
       parsed.map((e: any) => {
-        console.log(e)
+       // console.log(e)
         if (e.level_name == "DISTRICT") {
 
           const distObj = {
@@ -213,6 +231,26 @@ const ReportMIS = () => {
     }
   };
 
+  const fetchProgressOverView = async () => {
+    try {
+
+      const param = {
+        distId: selectedDistrict,
+        tehId: selectedTehsils,
+        villId: selectedVillage
+      }
+     // console.log(param)
+      const res = await axiosPrivate.post("/api/analytics/get-progress-overview-report", await e({ param }));
+      const parsed = JSON.parse(await d(res.data));
+     // console.log("overView MIS counts response:", parsed);
+
+      setProgressOverview(parsed);
+
+    } catch (err) {
+      console.error("Failed to load district MIS counts", err);
+    }
+  };
+
   const fetchDistricts = async () => {
     try {
       const res = await axiosPrivate.post("/api/v1/get-districts");
@@ -223,59 +261,36 @@ const ReportMIS = () => {
     }
   };
 
+
+  const fetchErrorMaster = async () => {
+    const masterError = await axiosPrivate.post("/api/v1/get-master-error-type");
+    if (masterError?.status === 200) setMasterError(JSON.parse(await d(masterError.data)));
+  }
+
+
   useEffect(() => {
-    fetchDistricts();
-    if (activeTab === "MIS SUMMARY")
+    
+    if (activeTab === "MIS SUMMARY"){
       fetchDistrictMIS();
+      fetchDistricts();
+    }
 
-    if (activeTab === "DETAILED ANALYTICS") {
+    if (activeTab === "PROGRESS OVERVIEW")
+      fetchProgressOverView()
 
+    if (activeTab === "DETAILED ANALYTICS")
       fetchMISReport()
 
+    if (activeTab === "ERROR MANAGEMENT") {
+      fetchErrorReport()
+      fetchErrorMaster()
     }
 
-  }, [selectedDistrict, selectedTehsils, selectedVillage, activeTab, pageIndex, pageSize, sorting, filters, globalFilter,reportType]);
+  }, [selectedDistrict, selectedTehsils, selectedVillage, activeTab, pageIndex, pageSize, sorting, filters, globalFilter, reportType, selectedMasterError, selectedSubError]);
 
-
-  // by default report type is DISTRICT for now 
-
-
-  useEffect(() => {
-    if (reportType !== "VILLAGE") {
-      setReportTehsilId("");
-      setReportTehsils([]);
-    }
-  }, [reportType]);
-
-  useEffect(() => {
-    // fetchVillageTehsilsByDistrict(villageDistrictId);
-    setVillageTehsilId(""); // reset when district changes
-  }, [villageDistrictId]);
-
-
-  const handleExport = async (type: "EXCEL" | "PDF") => {
-    const payload = {
-      reportType: "MIS",
-      exportType: type,
-    };
-
-    const res = await axiosPrivate.post(
-      "/api/v1/export-mis-report",
-      await e(payload),
-      { responseType: "blob" }
-    );
-
-    const blob = new Blob([res.data]);
-    const url = window.URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `MIS_Report.${type === "EXCEL" ? "xlsx" : "pdf"}`;
-    a.click();
-    window.URL.revokeObjectURL(url);
-  };
-
-
+  // useEffect(() => {
+  // fetchErrorMaster()
+  // },[])
 
   const fetchMISReport = async () => {
     try {
@@ -287,10 +302,16 @@ const ReportMIS = () => {
         // sortField: sorting[0]?.id || "id",
         // sortDirection: sorting[0]?.desc ? "DESC" : "ASC",
         search: globalFilter || "",
-        distId: selectedDistrict,
-        tehId: selectedTehsils,
-        villId: selectedVillage,
-        reportType:reportType,
+        filters: {
+          distId: selectedDistrict,
+          tehId: selectedTehsils,
+          villId: selectedVillage
+        }
+        ,
+        // distId: selectedDistrict,
+        // tehId: selectedTehsils,
+        // villId: selectedVillage,
+        reportType: reportType,
         draw: 1,
       };
 
@@ -301,7 +322,7 @@ const ReportMIS = () => {
 
       const parsed = JSON.parse(await d(res.data));
 
-      console.log("parsed  ", parsed)
+      // console.log("parsed  ", parsed)
 
       setData(parsed.data);
       setTotal(parsed.recordsTotal ?? 0);
@@ -314,6 +335,70 @@ const ReportMIS = () => {
       setIsLoading(false);
     }
   };
+
+
+  const fetchErrorReport = async () => {
+    try {
+      setIsLoading(true);
+
+      const params = {
+        page: pageIndex,
+        size: pageSize,
+        // sortField: sorting[0]?.id || "id",
+        // sortDirection: sorting[0]?.desc ? "DESC" : "ASC",
+        search: globalFilter || "",
+        filters: {
+          distId: selectedDistrict,
+          tehId: selectedTehsils,
+          villId: selectedVillage,
+          masterError: selectedMasterError?.value || "",
+          subError: selectedSubError?.value || ""
+        },
+        draw: 1,
+      };
+
+      const res = await axiosPrivate.post(
+        "/api/analytics/get-error-report",
+        await e(params)
+      );
+
+      const parsed = JSON.parse(await d(res.data));
+
+      // console.log("parsed  ", parsed)
+
+      setData(parsed.data);
+      setTotal(parsed.recordsTotal ?? 0);
+
+    } catch (error) {
+      console.error("Error fetching MIS report", error);
+      setData([]);
+      setTotal(0);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
+  const fetchSubError = async (masterErrorId: Number) => {
+
+    try {
+      const param = {
+        masterErrorId: masterErrorId,
+      };
+      const response = await axiosPrivate.post(
+        "/api/v1/get-sub-error-by-master-error",
+        await e(param)
+      );
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        //   console.log(result)
+        setSubError(result);
+        //setTehsils(result); // assuming response.data is an array
+      }
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  }
 
 
 
@@ -334,6 +419,7 @@ const ReportMIS = () => {
           <div className="flex gap-6">
             {[
               { key: "MIS SUMMARY", label: "MIS Summary" },
+              { key: "PROGRESS OVERVIEW", label: "Progress Overview" },
               { key: "DETAILED ANALYTICS", label: "Detailed Analytics" },
               { key: "ERROR MANAGEMENT", label: "Error Management" }
             ].map((tab) => (
@@ -353,7 +439,7 @@ const ReportMIS = () => {
           </div>
         </div>
 
-        {activeTab === "MIS SUMMARY" && (
+        {/* {activeTab === "MIS SUMMARY" && ( */}
 
         <Card>
           <CardContent className="p-4 space-y-4">
@@ -377,7 +463,12 @@ const ReportMIS = () => {
                     : null
                 }
                 onChange={(option) => {
-                  if (!option) return;
+                  if (!option) {
+                    setSelectedDistrict("")
+                    setSelectedTehsils("");
+                    setSelectedVillages("");
+                    return;
+                  }
                   setSelectedDistrict(option.value.toString());
                   // if (isMasterAdmin) { fetchTehsil(option.value.toString()) }
                   setSelectedTehsils("");
@@ -388,6 +479,7 @@ const ReportMIS = () => {
                 className="w-full sm:w-48 text-sm"
                 classNamePrefix="react-select"
                 menuPlacement="auto"
+                isClearable
               />
 
               {/* Tehsil */}
@@ -406,7 +498,11 @@ const ReportMIS = () => {
                     : null
                 }
                 onChange={(option) => {
-                  if (!option) return;
+                  if (!option) {
+                    setSelectedTehsils("");
+                    setSelectedVillages("");
+                    return;
+                  }
                   setSelectedTehsils(option.value.toString());
                   setSelectedVillages("");
                   fetchVillages(option.value.toString());
@@ -415,6 +511,9 @@ const ReportMIS = () => {
                 className="w-full sm:w-48 text-sm"
                 classNamePrefix="react-select"
                 menuPlacement="auto"
+                isDisabled={reportType == "DISTRICT" && activeTab === "DETAILED ANALYTICS"}
+                isClearable
+
               />
 
               {/* Village */}
@@ -431,7 +530,10 @@ const ReportMIS = () => {
                     : null
                 }
                 onChange={(option) => {
-                  if (!option) return;
+                  if (!option) {
+                    setSelectedVillages("")
+                    return;
+                  }
                   setSelectedVillages(option.value.toString());
                   setSelectedData((prev) => ({
                     ...prev,
@@ -448,12 +550,66 @@ const ReportMIS = () => {
                 className="w-full sm:w-48 text-sm"
                 classNamePrefix="react-select"
                 menuPlacement="auto"
+                isDisabled={reportType != "VILLAGE" && activeTab === "DETAILED ANALYTICS"}
+                isClearable
+
               />
+
+              {/* master error type */}
+              {activeTab === "ERROR MANAGEMENT" && (
+                <div className="flex flex-col md:flex-row gap-4">
+
+                  {/* Master Error */}
+                  <div className="flex-1">
+                    <ReactSelect
+                      options={masterErrorOptions}
+                      value={selectedMasterError}
+                      onChange={(option) => {
+                        if (!option) {
+                          setSelectedMasterError(null);
+                          setSelectedSubError(null);
+                          return;
+                        }
+                        setSelectedSubError(null);
+                        setSelectedMasterError(option);
+                        fetchSubError(option.value);
+                      }}
+                      placeholder="Select Error Type"
+                      className="w-full text-sm"
+                      classNamePrefix="react-select"
+                      menuPlacement="auto"
+                      isClearable
+                    />
+                  </div>
+
+                  {/* Sub Error */}
+                  <div className="flex-1">
+                    <ReactSelect
+                      options={subErrorOptions}
+                      value={selectedSubError}
+                      onChange={(option) => {
+                        if (!option) {
+                          setSelectedSubError(null);
+                          return;
+                        }
+                        setSelectedSubError(option);
+                      }}
+                      placeholder="Select Sub Error Type"
+                      className="w-full text-sm"
+                      classNamePrefix="react-select"
+                      menuPlacement="auto"
+                      isClearable
+                    />
+                  </div>
+
+                </div>
+              )}
+
 
             </div>
           </CardContent>
         </Card>
-)}
+        {/* )} */}
         {activeTab === "MIS SUMMARY" && (
           <Card>
             <CardContent className="p-4 space-y-6">
@@ -549,6 +705,173 @@ const ReportMIS = () => {
 
         )}
 
+        {/* khewat , khata,khasra report */}
+
+        {activeTab === "PROGRESS OVERVIEW" && (
+          <Card>
+            <CardContent className="p-0">
+              <div className="grid grid-cols-3 border text-sm">
+
+                {/* ---------- Header Row ---------- */}
+                <div className="border-r border-b p-4 text-center font-semibold text-lg">
+                  Khewat Wise
+                </div>
+                <div className="border-r border-b p-4 text-center font-semibold text-lg">
+                  Khata Wise
+                </div>
+                <div className="border-b p-4 text-center font-semibold text-lg">
+                  Khasra Wise
+                </div>
+
+                {/* ---------- Total Number ---------- */}
+                <div className="border-r border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Number of Khewats:</span>{" "}
+                    {progressOverview?.totalKhewats ?? "-"}
+                  </p>
+                </div>
+                <div className="border-r border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Number of Khatas:</span>{" "}
+                    {progressOverview?.totalKhatas ?? "-"}
+                  </p>
+                </div>
+                <div className="border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Number of Khasras:</span>{" "}
+                    {progressOverview?.totalKhasras ?? "-"}
+                  </p>
+                </div>
+
+                {/* ---------- Total Edited ---------- */}
+                <div className="border-r border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Edited Khasras in Khewats:</span>{" "}
+                    {progressOverview?.totalKhasrasEdited ?? "-"}
+                  </p>
+                </div>
+                <div className="border-r border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Edited Khasras in Khatas:</span>{" "}
+                    {progressOverview?.totalKhasrasEdited ?? "-"}
+                  </p>
+                </div>
+                <div className="border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Khasras Edited:</span>{" "}
+                    {progressOverview?.totalKhasrasEdited ?? "-"}
+                  </p>
+                </div>
+
+                {/* ---------- Total Pending ---------- */}
+                <div className="border-r border-b p-4">
+                  <p className="font-medium mb-2">Total Pending Khasras in Khewats </p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>
+                      <span className="font-medium">Pending with Checker:</span>{" "}
+                      {progressOverview?.khasraPendingChecker ?? "-"}
+                    </li>
+                    <li>
+                      <span className="font-medium">Pending with Approver:</span>{" "}
+                      {progressOverview?.khasraPendingApprover ?? "-"}
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="border-r border-b p-4">
+                  <p className="font-medium mb-2">Total Pending Khasras in Khatas</p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>
+                      <span className="font-medium">Pending with Checker:</span>{" "}
+                      {progressOverview?.khasraPendingChecker ?? "-"}
+                    </li>
+                    <li>
+                      <span className="font-medium">Pending with Approver:</span>{" "}
+                      {progressOverview?.khasraPendingApprover ?? "-"}
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="border-b p-4">
+                  <p className="font-medium mb-2">Total Khasras Pending</p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>
+                      <span className="font-medium">Pending with Checker:</span>{" "}
+                      {progressOverview?.khasraPendingChecker ?? "-"}
+                    </li>
+                    <li>
+                      <span className="font-medium">Pending with Approver:</span>{" "}
+                      {progressOverview?.khasraPendingApprover ?? "-"}
+                    </li>
+                  </ul>
+                </div>
+
+                {/* ---------- Total Rejected ---------- */}
+                <div className="border-r border-b p-4 font-medium">
+
+                  <p>
+                    <span className="font-medium">Total Rejected Khasras in Khewats :</span>{" "}
+                    {progressOverview?.totalRejected ?? "-"}
+                  </p>
+                </div>
+                <div className="border-r border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Rejected Khasras in Khatas:</span>{" "}
+                    {progressOverview?.totalRejected ?? "-"}
+                  </p>
+                </div>
+                <div className="border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Khasras Rejected:</span>{" "}
+                    {progressOverview?.totalRejected ?? "-"}
+                  </p>
+                </div>
+
+                {/* ---------- Total Resubmitted ---------- */}
+                <div className="border-r border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Resubmitted Khasras in Khewats:</span>{" "}
+                    {progressOverview?.totalResubmitted ?? "-"}
+                  </p>
+                </div>
+                <div className="border-r border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Resubmitted Khasras in Khatas:</span>{" "}
+                    {progressOverview?.totalResubmitted ?? "-"}
+                  </p>
+                </div>
+                <div className="border-b p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Khasras Resubmitted:</span>{" "}
+                    {progressOverview?.totalResubmitted ?? "-"}
+                  </p>
+                </div>
+
+                {/* ---------- Total Approved ---------- */}
+                <div className="border-r p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Approved Khasras in Khewats:</span>{" "}
+                    {progressOverview?.totalApprovedFreezed ?? "-"}
+                  </p>
+                </div>
+                <div className="border-r p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Approved Khasras in Khatas:</span>{" "}
+                    {progressOverview?.totalApprovedFreezed ?? "-"}
+                  </p>
+                </div>
+                <div className="p-4 font-medium">
+                  <p>
+                    <span className="font-medium">Total Khasras Approved:</span>{" "}
+                    {progressOverview?.totalApprovedFreezed ?? "-"}
+                  </p>
+                </div>
+
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* ===================== TABLE CARD ===================== */}
         {activeTab === "DETAILED ANALYTICS" && (
           <Card>
@@ -583,35 +906,81 @@ const ReportMIS = () => {
               </div>
 
               <div className="flex items-center justify-end mb-3 px-4">
-                {/* <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleExport("EXCEL")}
-                >
-                  <FileDown className="mr-2 h-4 w-4" />
-                  Export Excel
-                </Button> */}
-                <ExportButton
-  reportKey="MIS"
-  format="EXCEL"
-  columns={getReportMISColumns(reportType)}
-  filters={{reportType}}
-  apiEndPoint={ "/api/analytics/get-detailed-analytic-report"}
-/>
 
-<ExportButton
-  reportKey="MIS"
-  format="PDF"
-  columns={getReportMISColumns(reportType)}
-  filters={{reportType }}
-  apiEndPoint={ "/api/analytics/get-detailed-analytic-report"}
-/>
+                <ExportButton
+                  reportKey="MIS"
+                  format="EXCEL"
+                  columns={getReportMISColumns(reportType)}
+                  filters={{ reportType, distId: selectedDistrict, tehId: selectedTehsils, villId: selectedVillage }}
+                  apiEndPoint={"/api/analytics/get-detailed-analytic-report"}
+                />
+
+                <ExportButton
+                  reportKey="MIS"
+                  format="PDF"
+                  columns={getReportMISColumns(reportType)}
+                  filters={{ reportType, distId: selectedDistrict, tehId: selectedTehsils, villId: selectedVillage }}
+                  apiEndPoint={"/api/analytics/get-detailed-analytic-report"}
+                />
 
               </div>
 
               <div className="-mx-4 flex-1 overflow-auto px-4 py-1">
                 <DataTable
                   columns={getReportMISColumns(reportType)}
+                  data={data}
+                  pageCount={Math.ceil(total / pageSize)}
+                  totalRows={total}
+                  isLoading={isLoading}
+
+                  state={tableState}
+                  isPaginated={true}
+                  onSortingChange={setSorting}
+                  onColumnFiltersChange={setColumnFilters}
+                  onGlobalFilterChange={setGlobalFilter}
+
+                  manualPagination
+                  manualSorting
+                  manualFiltering
+
+                  pageIndex={pageIndex}
+                  pageSize={pageSize}
+                  onPaginationChange={({ pageIndex, pageSize }) => {
+                    setPageIndex(pageIndex);
+                    setPageSize(pageSize);
+                  }}
+                />
+              </div>
+
+            </CardContent>
+          </Card>
+        )}
+
+        {activeTab === "ERROR MANAGEMENT" && (
+          <Card>
+            <CardContent className="pl-2">
+              <div className="flex items-center justify-end mb-3 px-4">
+
+                <ExportButton
+                  reportKey="MIS"
+                  format="EXCEL"
+                  columns={getErrorReportMISColumns()}
+                  filters={{ distId: selectedDistrict, tehId: selectedTehsils, villId: selectedVillage, masterError: selectedMasterError?.value || "",subError: selectedSubError?.value || "" }}
+                  apiEndPoint={"/api/analytics/get-error-report"}
+                />
+
+                <ExportButton
+                  reportKey="MIS"
+                  format="PDF"
+                  columns={getErrorReportMISColumns()}
+                  filters={{ distId: selectedDistrict, tehId: selectedTehsils, villId: selectedVillage, masterError: selectedMasterError?.value || "",subError: selectedSubError?.value || "" }}
+                  apiEndPoint={"/api/analytics/get-error-report"}
+                />
+              </div>
+
+              <div className="-mx-4 flex-1 overflow-auto px-4 py-1">
+                <DataTable
+                  columns={getErrorReportMISColumns()}
                   data={data}
                   pageCount={Math.ceil(total / pageSize)}
                   totalRows={total}

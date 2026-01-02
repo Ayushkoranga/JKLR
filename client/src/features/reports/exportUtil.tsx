@@ -1,15 +1,16 @@
 import { axiosPrivate } from "@/axios/axios";
+import { Button } from "@/components/ui/button";
 import { e } from "@/components/utils/crypto";
 
-export type ExportColumn = {
+// export type ExportColumn = {
       
-    accessorKey: string; // must match backend map key
-    header: string;  // header text
-  };
+//     accessorKey: string; // must match backend map key
+//     header: string;  // header text
+//   };
   
   export type ExportRequest = {
     reportKey: string;     // identifies query on backend
-    columns: ExportColumn[];
+    columns: any;
     filters: Record<string, any>;
     format: "EXCEL" | "PDF";
     apiEndPoint:string
@@ -17,7 +18,7 @@ export type ExportColumn = {
 
   type ExportButtonProps = {
     reportKey: string;
-    columns: ExportColumn[];
+    columns: any;
     filters: Record<string, any>;
     format: "EXCEL" | "PDF";
     apiEndPoint:string
@@ -58,9 +59,13 @@ export type ExportColumn = {
     };
   
     return (
-      <button onClick={handleExport} className="btn btn-outline">
-        Export {format}
-      </button>
+      <Button
+      variant="outline"
+      size="sm"
+      onClick={handleExport}
+      className="flex items-center gap-2"
+    >        Export {format}
+      </Button>
     );
   };
   

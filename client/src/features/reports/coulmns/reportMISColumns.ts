@@ -60,5 +60,71 @@ export const getReportMISColumns = (reportType: string) => {
       },
     ];
   };
+
+  export const getErrorReportMISColumns = () => {
+    return [
+      // {
+      //   accessorKey: "sr_no",
+      //   header: "S.No",
+      // },
+      {
+        accessorKey: "district_name",
+        header: "District",
+      },
+      {
+        accessorKey: "tehsil_name",
+        header: "Tehsil",
+      },
+      {
+        accessorKey: "village_name",
+        header: "Village",
+      },
+      {
+        accessorKey: "total_errors",
+        header: "Total Errors",
+      },
+  
+      // ───────── Land Revenue Portal ─────────
+      {
+        header: "Total Errors from Land Revenue Portal",
+        columns: [
+          {
+            accessorKey: "total_land_revenue_quasi_errors",
+            header: "Quasi Judicial",
+          },
+          {
+            accessorKey: "total_land_revenue_non_quasi_errors",
+            header: "Non Quasi Judicial / Clerical Error",
+          },
+        ],
+      },
+  
+      // ───────── Grievance Register ─────────
+      {
+        header: "Total Errors from Grievance Register",
+        columns: [
+          {
+            accessorKey: "total_grievance_quasi_errors",
+            header: "Quasi Judicial",
+          },
+          {
+            accessorKey: "total_grievance_non_quasi_errors",
+            header: "Non Quasi Judicial / Clerical Error",
+          },
+        ],
+      },
+  
+      {
+        accessorKey: "total_no_errors",
+        header: "Total No. forwarded for freezing without errors",
+      },
+      {
+        accessorKey: "total_other_errors",
+        header: "Total Errors Others",
+      },
+    ];
+  };
+  
+
   
   

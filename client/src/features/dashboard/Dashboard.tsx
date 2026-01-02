@@ -673,11 +673,12 @@ const Dashboard = () => {
                   </CardContent>
                 </Card>
 
-              <Card onClick={() => {
-                        const roleBase = location.pathname.split("/")[1];
-                        const url = `/${roleBase}/status-report?status=approved`;
-                        window.open(url, "_blank");
-                      }}
+              <Card 
+              // onClick={() => {
+              //           const roleBase = location.pathname.split("/")[1];
+              //           const url = `/${roleBase}/status-report?status=approved`;
+              //           window.open(url, "_blank");
+              //         }}
                     className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -695,11 +696,12 @@ const Dashboard = () => {
               </Card>
 
 
-              <Card onClick={() => {
-                    const roleBase = location.pathname.split("/")[1];
-                    const url = `/${roleBase}/status-report?status=rejected`;
-                    window.open(url, "_blank");
-                  }}
+              <Card 
+              // onClick={() => {
+              //       const roleBase = location.pathname.split("/")[1];
+              //       const url = `/${roleBase}/status-report?status=rejected`;
+              //       window.open(url, "_blank");
+              //     }}
                 className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -716,11 +718,12 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
 
-              <Card onClick={() => {
-                        const roleBase = location.pathname.split("/")[1];
-                        const url = `/${roleBase}/status-report?status=pending`;
-                        window.open(url, "_blank");
-                      }}
+              <Card
+              //  onClick={() => {
+              //           const roleBase = location.pathname.split("/")[1];
+              //           const url = `/${roleBase}/status-report?status=pending`;
+              //           window.open(url, "_blank");
+              //         }}
                     className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -737,11 +740,12 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
 
-              <Card onClick={() => {
-                        const roleBase = location.pathname.split("/")[1];
-                        const url = `/${roleBase}/status-report?status=verified`;
-                        window.open(url, "_blank");
-                      }}
+              <Card 
+              // onClick={() => {
+              //           const roleBase = location.pathname.split("/")[1];
+              //           const url = `/${roleBase}/status-report?status=verified`;
+              //           window.open(url, "_blank");
+              //         }}
                     className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -758,11 +762,12 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
 
-              <Card onClick={() => {
-                        const roleBase = location.pathname.split("/")[1];
-                        const url = `/${roleBase}/status-report?status=edited`;
-                        window.open(url, "_blank");
-                      }}
+              <Card 
+              // onClick={() => {
+              //           const roleBase = location.pathname.split("/")[1];
+              //           const url = `/${roleBase}/status-report?status=edited`;
+              //           window.open(url, "_blank");
+              //         }}
                     className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -779,11 +784,12 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
 
-              <Card onClick={() => {
-                        const roleBase = location.pathname.split("/")[1];
-                        const url = `/${roleBase}/status-report?status=resubmitted`;
-                        window.open(url, "_blank");
-                      }}
+              <Card
+              //  onClick={() => {
+              //           const roleBase = location.pathname.split("/")[1];
+              //           const url = `/${roleBase}/status-report?status=resubmitted`;
+              //           window.open(url, "_blank");
+              //         }}
                     className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -800,11 +806,12 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
 
-              <Card onClick={() => {
-                        const roleBase = location.pathname.split("/")[1];
-                        const url = `/${roleBase}/status-report?status=clarification`;
-                        window.open(url, "_blank");
-                      }}
+              <Card
+              //  onClick={() => {
+              //           const roleBase = location.pathname.split("/")[1];
+              //           const url = `/${roleBase}/status-report?status=clarification`;
+              //           window.open(url, "_blank");
+              //         }}
                     className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
