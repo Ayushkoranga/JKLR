@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -236,7 +237,8 @@ public class AuthController {
 		// Ensure no user exists with the same district_id for 'DISTRICT ADMIN'
 		if (signUpRequest.getRole().contains("DISTRICT_ADMIN")) {
 			if (userRepository.existsByDistrictIdAndRole(
-					signUpRequest.getDistrict(), ERole.ROLE_DISTRICT_ADMIN)) {
+					signUpRequest.getDistrict(),
+					ERole.ROLE_DISTRICT_ADMIN)) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
 								"Error: A DISTRICT ADMIN already exists for this district!"));
@@ -246,7 +248,9 @@ public class AuthController {
 		// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
 		if (signUpRequest.getRole().contains("TEHSILDAR")) {
 			if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
-					signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_TEHSILDAR)) {
+					signUpRequest.getDistrict(),
+					signUpRequest.getTehsil(),
+					ERole.ROLE_TEHSILDAR)) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
 								"Error: A TEHSILDAR already exists for this tehsil!"));
@@ -256,11 +260,15 @@ public class AuthController {
 		// Ensure no user exists with the same district_id and tehsil_id and role for
 		// 'NAIB TEHSILDAR'
 		if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
-			if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
-					signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_NAIB_TEHSILDAR)) {
+			if (villageIds.length > 0 &&
+					userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
+							signUpRequest.getDistrict(),
+							signUpRequest.getTehsil(),
+							villageIds,
+							ERole.ROLE_NAIB_TEHSILDAR.name())) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
 						.body(new MessageResponse(
-								"Error: A NAIB TEHSILDAR already exists for this tehsil!"));
+								"Error: A NAIB TEHSILDAR already exists for these villages!"));
 			}
 		}
 
@@ -400,6 +408,7 @@ public class AuthController {
 						roles.add(naibTehsilRole);
 						user.setDistrictId(signUpRequest.getDistrict());
 						user.setTehsilId(signUpRequest.getTehsil());
+						user.setVillageId(villageIds);
 					}
 					case "PATWARI" -> {
 						Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)
@@ -486,7 +495,9 @@ public class AuthController {
 					// Ensure no user exists with the same district_id and tehsil_id for 'TEHSILDAR'
 					if (signUpRequest.getRole().contains("TEHSILDAR")) {
 						if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
-								signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_TEHSILDAR)) {
+								signUpRequest.getDistrict(),
+								signUpRequest.getTehsil(),
+								ERole.ROLE_TEHSILDAR)) {
 							errors.add("A TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
 							return;
 						}
@@ -495,10 +506,14 @@ public class AuthController {
 					// Ensure no user exists with the same district_id and tehsil_id and role for
 					// 'NAIB TEHSILDAR'
 					if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
-						if (userRepository.existsByDistrictIdAndTehsilIdAndRole(
-								signUpRequest.getDistrict(), signUpRequest.getTehsil(), ERole.ROLE_NAIB_TEHSILDAR)) {
+						if (villageIds.length > 0 &&
+								userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
+										signUpRequest.getDistrict(),
+										signUpRequest.getTehsil(),
+										villageIds,
+										ERole.ROLE_NAIB_TEHSILDAR.name())) {
 							errors.add(
-									"A NAIB TEHSILDAR already exists for this tehsil: " + signUpRequest.getDistrict());
+									"A NAIB TEHSILDAR already exists for these villages: " + villageIds);
 							return;
 						}
 					}
@@ -616,6 +631,7 @@ public class AuthController {
 									roles.add(naibTehsilRole);
 									user.setDistrictId(signUpRequest.getDistrict());
 									user.setTehsilId(signUpRequest.getTehsil());
+									user.setVillageId(villageIds);
 								}
 								case "PATWARI" -> {
 									Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)

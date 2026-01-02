@@ -4,9 +4,11 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import lombok.ToString;
 
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
+@ToString
 public class UpdateProfileRequest {
 
     @NotNull
@@ -14,6 +16,7 @@ public class UpdateProfileRequest {
     private String firstname;
     private String middlename;
     private String lastname;
+    private Long[] village;
     private String email;
     private String mobile;
     private String password;

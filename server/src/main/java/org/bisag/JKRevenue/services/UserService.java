@@ -394,6 +394,8 @@ public class UserService {
         User user = userRepository.findById(dto.getId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        boolean isNT = userRepository.isNaibTehsildar(user.getId());
+
         User beforeUser = new User();
         User afterUser = new User();
 
@@ -432,6 +434,12 @@ public class UserService {
             beforeUser.setPassword("********");
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
             afterUser.setPassword("PASSWORD_CHANGED");
+        }
+
+        if (isNT && dto.getVillage() != null && dto.getVillage().length > 0) {
+            beforeUser.setVillageId(user.getVillageId());
+            user.setVillageId(dto.getVillage());
+            afterUser.setVillageId(dto.getVillage());
         }
 
         user.setUpdaterId(optionalUser.get().getId());

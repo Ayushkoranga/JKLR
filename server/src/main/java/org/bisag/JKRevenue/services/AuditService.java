@@ -190,6 +190,13 @@ public class AuditService {
                     beforeState.put("password", "********");
                     afterState.put("password", "PASSWORD_CHANGED");
                 });
+
+        Optional.ofNullable(before.getVillageId())
+                .filter(value -> !value.equals(after.getVillageId()))
+                .ifPresent(value -> {
+                    beforeState.put("villageId", before.getVillageId());
+                    afterState.put("villageId", after.getVillageId());
+                });
         afterState.put("identifier", "AFTER");
 
         // Create an array-like structure with two elements: beforeState and afterState

@@ -36,6 +36,7 @@ import axios, { axiosPrivate } from "@/axios/axios";
 import { useEffect, useState } from "react";
 import { d, e } from "@/components/utils/crypto";
 import { toast } from "sonner";
+import MultiSelect from "@/components/ui/MultiSelect";
 
 
 
@@ -43,7 +44,10 @@ const formSchema = z
   .object({
     district: z.string(),
     tehsil: z.string(),
-    village: z.string(),
+    village: z.union([
+      z.string(),
+      z.array(z.string()),
+    ]),
     username: z
       .string()
       .min(1, "Username is required.")
@@ -138,7 +142,7 @@ const formSchema = z
         });
       }
 
-      if (village.trim().length === 0) {
+      if (typeof village !== "string") {
         ctx.addIssue({
           path: ["village"],
           code: z.ZodIssueCode.custom,
@@ -161,6 +165,16 @@ const formSchema = z
           code: z.ZodIssueCode.custom,
           message: "Tehsil is required for Tehsildar/Naib Tehsildar.",
         });
+      }
+
+      if (role === "NAIB_TEHSILDAR") {
+        if (!Array.isArray(village) || village.length === 0) {
+          ctx.addIssue({
+            path: ["village"],
+            code: z.ZodIssueCode.custom,
+            message: "At least one village is required for Naib Tehsildar.",
+          });
+        }
       }
     } else if (role === "DISTRICT_ADMIN") {
       // For District Admin, only district is mandatory
@@ -303,13 +317,20 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
   };
 
   const fetchVillage = async (tehsilId: string) => {
+    const getDistrictId = () =>
+      isEdit ? currentRow?.districtid : form.getValues("district");
+    const userId = isEdit ? currentRow?.id : null;
+
     try {
       const param = {
-        tehsil: tehsilId
+        district: getDistrictId(),
+        tehsil: tehsilId,
+        edit: isEdit,
+        userId: userId
       }
 
-      // console.log(param)
-      const response = await axiosPrivate.post("/api/v1/get-village-by-tehsil", await e(param));
+      // console.log('param', param)
+      const response = await axiosPrivate.post("/api/v1/get-village-by-tehsil-multi", await e(param));
       if (response?.status === 200) {
 
         const result = JSON.parse(await d(response.data))
@@ -332,6 +353,31 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
           data,
           form.formState.dirtyFields as any
         );
+
+        const isEditNaibTehsildar =
+          currentRow?.role?.includes("NAIB TEHSILDAR");
+
+        if (isEditNaibTehsildar) {
+          const newVillageIds = normalizeVillage(data.village).map(Number);
+          const oldVillageIds = currentRow.villageid ?? [];
+
+          if (newVillageIds.length === 0) {
+            toast.error("At least one village is required for Naib Tehsildar.");
+            return;
+          }
+
+          const hasVillageChanged = !areSameIds(
+            oldVillageIds,
+            newVillageIds
+          );
+
+          if (hasVillageChanged) {
+            payload.village = newVillageIds;
+          }
+        }
+
+        // console.log('currentRow', currentRow)
+        // console.log('payload', payload)
         // Safety: nothing changed
         if (Object.keys(payload).length === 0) {
           toast.info("No changes to update.");
@@ -339,16 +385,18 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
         }
         payload.id = currentRow!.id;
         url = "/api/v1/update-profile";
-        // console.log('currentRow', currentRow)
         // console.log('payload', payload)
       } else {
         payload = {
           ...data,
-          village: [data.village],
+          village: normalizeVillage(data.village),
           role: [data.role],
         };
         url = "/api/auth/signup";
       }
+
+      // console.log('payload', payload)
+
       const response = await axiosPrivate.post(
         url,
         await e(JSON.stringify(payload)),
@@ -383,6 +431,37 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
     event.target.value = value.replace(/[^a-zA-Z0-9_@. ]/g, '');
   };
 
+  const normalizeVillage = (
+    village: string | string[]
+  ): string[] => {
+    if (Array.isArray(village)) return village;
+    if (village.trim().length === 0) return [];
+    return [village];
+  };
+
+  const areSameIds = (a: number[], b: number[]) => {
+    if (a.length !== b.length) return false;
+
+    const setA = new Set(a);
+    for (const id of b) {
+      if (!setA.has(id)) return false;
+    }
+    return true;
+  };
+
+
+  useEffect(() => {
+    if (isEdit && currentRow?.role?.includes("NAIB TEHSILDAR")) {
+      // 1. Fetch all villages for the tehsil
+      fetchVillage(currentRow?.tehsilid?.toString());
+
+      // 2. Preload SELECTED village IDs (IMPORTANT)
+      form.setValue(
+        "village",
+        currentRow?.villageid?.map(String) // ✅ IDs, not names
+      );
+    }
+  }, [isEdit, currentRow]);
 
 
   return (
@@ -537,6 +616,37 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                 />
               )}
 
+              {/* Multi-Select Villages for NT */}
+              {!isEdit && selectedRole === "NAIB_TEHSILDAR" && (
+                <FormField
+                  control={form.control}
+                  name="village"
+                  render={({ field }) => (
+                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
+                      <FormLabel className="col-span-2 text-right">
+                        Village
+                      </FormLabel>
+
+                      <FormControl>
+                        <div className="col-span-4">
+                          <MultiSelect
+                            values={villages.map((v) => ({
+                              key: v.villId.toString(),
+                              value: `${v.villNameE} / ${v.villNameU}`,
+                            }))}
+                            value={Array.isArray(field.value) ? field.value : []}
+                            onChange={field.onChange}
+                            placeholder="Select villages"
+                          />
+                        </div>
+                      </FormControl>
+
+                      <FormMessage className="col-span-4 col-start-3" />
+                    </FormItem>
+                  )}
+                />
+              )}
+
               {/* Other Fields */}
               {[
                 { name: "username", placeholder: "user_name", editable: false },
@@ -577,6 +687,38 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                   />
                 );
               })}
+
+              {/* Multi-Select Villages for NT - Edit Mode */}
+              {isEdit && currentRow?.role?.includes("NAIB TEHSILDAR") && (
+                <FormField
+                  control={form.control}
+                  name="village"
+                  render={({ field }) => (
+                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
+                      <FormLabel className="col-span-2 text-right">
+                        Village
+                      </FormLabel>
+
+                      <FormControl>
+                        <div className="col-span-4">
+                          <MultiSelect
+                            values={villages.map((v) => ({
+                              key: v.villId.toString(),
+                              value: `${v.villNameE} / ${v.villNameU}`,
+                            }))}
+                            value={Array.isArray(field.value) ? field.value : []}
+                            onChange={field.onChange}
+                            placeholder="Select villages"
+                          />
+                        </div>
+                      </FormControl>
+
+                      <FormMessage className="col-span-4 col-start-3" />
+                    </FormItem>
+                  )}
+                />
+              )}
+
 
 
               {/* Password Fields */}

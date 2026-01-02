@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.bisag.JKRevenue.DTO.VillageMultiSelectRequest;
+import org.bisag.JKRevenue.DTO.VillageOption;
 import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.JamabandiErrorMaster;
@@ -180,6 +182,24 @@ public class ApiController {
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
+		}
+	}
+
+	@PostMapping("/get-village-by-tehsil-multi")
+	public ResponseEntity<String> getVillageByTehsilMulti(@RequestBody String d) throws Exception {
+		try {
+
+			VillageMultiSelectRequest request = Json.deserialize(VillageMultiSelectRequest.class, d);
+			List<VillageOption> villages = villageMasterService.getVillageByTehsilMultiSelect(
+					request.getDistrict(),
+					request.getTehsil(),
+					request.isEdit(),
+					request.isEdit() ? request.getUserId() : null);
+			// System.out.println("villages "+villages.size());
+			return ResponseEntity.ok(Json.serialize(villages));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting villages"));
 		}
 	}
 
@@ -906,7 +926,8 @@ public class ApiController {
 	}
 
 	@PostMapping("/update-profile")
-	public ResponseEntity<?> updateUserProfile(@RequestBody String request, HttpServletRequest httpRequest) throws Exception {
+	public ResponseEntity<?> updateUserProfile(@RequestBody String request, HttpServletRequest httpRequest)
+			throws Exception {
 
 		UpdateProfileRequest updateProfileRequest = Json.deserialize(UpdateProfileRequest.class, request);
 
