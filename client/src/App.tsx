@@ -53,7 +53,8 @@ const roleRoutes = [
     routes: [
       { path: "", element: <Dashboard /> },
       { path: "users", element: <UsersData /> },
-      { path: "mutation", element: <Mutation /> }
+      { path: "mutation", element: <Mutation /> },
+      { path: "reports", element: <ReportMIS /> },
     ],
   },
   {

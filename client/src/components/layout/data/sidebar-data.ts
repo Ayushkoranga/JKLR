@@ -144,6 +144,11 @@ export function getSidebarData(): SidebarData {
           url: urls.users,
           icon: IconUsers,
         },
+        {
+          title: 'Reports',
+          url: urls.reports,
+          icon: IconFileAnalytics,
+        },
        
       ]
       : []),
