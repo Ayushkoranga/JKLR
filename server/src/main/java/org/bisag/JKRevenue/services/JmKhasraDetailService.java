@@ -2,9 +2,11 @@ package org.bisag.JKRevenue.services;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -12,6 +14,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.bisag.JKRevenue.DTO.JamabandiHistoryDto;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.Role;
@@ -28,6 +37,8 @@ import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
 import org.bisag.JKRevenue.models.mutation.MutationSoilDetail;
+import org.bisag.JKRevenue.reports.ExportColumn;
+import org.bisag.JKRevenue.reports.JamabandiExportSchema;
 import org.bisag.JKRevenue.repository.BacklogMutationRepository;
 import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
 import org.bisag.JKRevenue.repository.JkMutationRepository;
@@ -39,13 +50,17 @@ import org.bisag.JKRevenue.repository.JmMutationDetailRepository;
 import org.bisag.JKRevenue.repository.JmSoilDetailRepository;
 import org.bisag.JKRevenue.repository.MutationSoilDetailRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
+import org.bisag.JKRevenue.utils.Json;
 import org.bisag.JKRevenue.utils.TransliterationUtil;
 import org.json.JSONArray;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -55,6 +70,29 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import jakarta.persistence.EntityManager;
+
+import org.apache.poi.ss.formula.functions.T;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
+
+
+import com.itextpdf.text.Document;
+import com.itextpdf.text.PageSize;
+import com.itextpdf.text.Paragraph;
+import com.itextpdf.text.Phrase;
+import com.itextpdf.text.pdf.PdfWriter;
+
+import com.itextpdf.text.pdf.BaseFont;
+import com.itextpdf.text.pdf.PdfPCell;
+import com.itextpdf.text.pdf.PdfPTable;
+import com.itextpdf.text.Element;
+
+import java.util.function.Function;
 
 @Service
 public class JmKhasraDetailService {
@@ -812,5 +850,485 @@ public class JmKhasraDetailService {
             throw new RuntimeException("Error getting Khasra");
         }
     }
+
+
+    public Map<String, Object> getJamabandiByStatus(JsonNode json, User user) {
+
+        Map<String, Object> response = new HashMap<>();
+        try {
+            int page = json.path("page").asInt(0);
+            int size = json.path("size").asInt(10);
+            int draw = json.path("draw").asInt(1);
+
+            // ---------------- STATUS (single or array) ----------------
+            List<String> statuses = new ArrayList<>();
+            JsonNode statusNode = json.path("selectedData").path("status");
+
+            if (statusNode.isArray()) {
+                for (JsonNode s : statusNode) {
+                    statuses.add(s.asText());
+                }
+            } else {
+                statuses.add(statusNode.asText());
+            }
+
+            // ---------------- REQUESTED VILLAGE (FROM UI) ----------------
+            Long requestedDistrictId = json.path("selectedData").path("district").asLong(0);
+            Long requestedTehsilId   = json.path("selectedData").path("tehsil").asLong(0);
+            Long requestedVillageId = json.path("selectedData").path("village").asLong(0);
+
+
+            // ---------------- RESOLVE VILLAGES BY ROLE ----------------
+            List<Long> villages = resolveVillages( user, requestedDistrictId, requestedTehsilId, requestedVillageId);
+            boolean filterByVillage = !villages.isEmpty();
+
+            // ---------------- LANGUAGE ----------------
+            JsonNode langNode = json.path("selectedData").path("lang");
+            String lang = (langNode.isMissingNode() || langNode.asText().isEmpty())
+                    ? "en_in"
+                    : langNode.asText();
+
+            String convertTo = "ur_in";
+            boolean transrev = "en_in".equals(lang);
+
+            // ---------------- FETCH DATA ----------------
+            List<JamabandiSummaryDto> result =
+                    jmKhasraDetailRepository.findAllJamabandiByStatus(villages, statuses, filterByVillage);
+
+            // ---------------- TRANSLITERATION ----------------
+            List<Map<String, Object>> map = objectMapper.convertValue(result, new TypeReference<List<Map<String, Object>>>() {});
+
+            List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
+
+            // ---------------- RESPONSE ----------------
+            response.put("draw", draw);
+            response.put("data", modified);
+            response.put("recordsTotal", result.size());
+            response.put("recordsFiltered", result.size());
+            response.put("statusCode", "1");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.put("statusCode", "0");
+            response.put("message", "Error fetching jamabandi by status");
+        }
+
+        return response;
+    }
+
+
+    private List<Long> resolveVillages(
+        User user,
+        Long districtId,
+        Long tehsilId,
+        Long villageId
+    ) {
+
+        if (hasRole(user, ERole.ROLE_PATWARI)) {
+            return List.of(user.getVillageId());
+        }
+
+        if (hasRole(user, ERole.ROLE_TEHSILDAR) || hasRole(user, ERole.ROLE_NAIB_TEHSILDAR)) {
+            if (villageId != null && villageId > 0) {
+                return List.of(villageId);
+            }
+            return jkVillageService.getVillageListByTehsil(user.getTehsilId());
+        }
+
+        if (hasRole(user, ERole.ROLE_MASTER_ADMIN )|| (hasRole(user, ERole.ROLE_SUPER_ADMIN))) {
+            if (villageId != null && villageId > 0) {
+                return List.of(villageId);
+            }
+            if (tehsilId != null && tehsilId > 0) {
+                return jkVillageService.getVillageListByTehsil(tehsilId);
+            }
+            if (districtId != null && districtId > 0) {
+                return jkVillageService.getVillageListByDistrict(districtId);
+            }
+            return Collections.emptyList();
+        }
+        return Collections.emptyList();
+    }
+
+
+    private boolean hasRole(User user, ERole role) {
+        return user.getRoles()
+                .stream()
+                .anyMatch(r -> r.getName() == role);
+    }
+
+
+    // excel and pdf download -NIKHIL 17122025
+    public byte[] exportJamabandiExcel(JsonNode json, User user) {
+        List<JamabandiSummaryDto> data = getFilteredData(json, user);
+        JsonNode langNode = json.path("selectedData").path("lang");
+        String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ? "en_in" : langNode.asText();
+        String convertTo = "ur_in";
+        boolean transrev = "en_in".equals(lang) ? true : false;
+        List<Map<String, Object>> map = objectMapper.convertValue(data,
+                new TypeReference<List<Map<String, Object>>>() {
+                });
+        List<Map<String, Object>>  modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
+        return generateExcel(modified);
+    }
+
+    public byte[] exportJamabandiPdf(JsonNode json, User user) {
+        List<JamabandiSummaryDto> data = getFilteredData(json, user);
+        JsonNode langNode = json.path("selectedData").path("lang");
+        String lang = (langNode.isMissingNode() || langNode.asText().isEmpty())
+                ? "en_in"
+                : langNode.asText();
+        String convertTo = "ur_in";
+        boolean transrev = "en_in".equals(lang);
+        List<Map<String, Object>> map = objectMapper.convertValue(data, new TypeReference<>() {});
+        List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
+        return generatePdf(modified);
+    }
+
+
+    private List<JamabandiSummaryDto> getFilteredData(JsonNode json, User user) {
+        List<String> statuses = new ArrayList<>();
+        JsonNode statusNode = json.path("status");
+
+        if (statusNode.isArray()) {
+            for (JsonNode s : statusNode) {
+                statuses.add(s.asText());
+            }
+        } else {
+            statuses.add(statusNode.asText());
+        }
+
+        JsonNode selectedData = json.path("selectedData");
+
+        Long districtId = selectedData.path("district").asLong(0);
+        Long tehsilId   = selectedData.path("tehsil").asLong(0);
+        Long villageId  = selectedData.path("village").asLong(0);
+
+        List<Long> villages = resolveVillages( user, districtId, tehsilId, villageId);
+        boolean filterByVillage = !villages.isEmpty();
+        return jmKhasraDetailRepository.findAllJamabandiByStatus(villages, statuses,filterByVillage);
+    }
+
+    private byte[] generateExcel(List<Map<String, Object>> data) {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Jamabandi Report");
+            int totalColumns = createExcelHeaders(sheet, workbook, JamabandiExportSchema.COLUMNS);
+
+            // 2️⃣ Data cell style
+            CellStyle dataStyle = workbook.createCellStyle();
+            dataStyle.setBorderBottom(BorderStyle.THIN);
+            dataStyle.setBorderTop(BorderStyle.THIN);
+            dataStyle.setBorderLeft(BorderStyle.THIN);
+            dataStyle.setBorderRight(BorderStyle.THIN);
+            dataStyle.setVerticalAlignment(VerticalAlignment.TOP);
+
+            int rowIndex = 3; // DATA starts after headers
+
+            // 3️⃣ Write data rows
+            for ( Map<String, Object> dto : data) {
+                Row row = sheet.createRow(rowIndex++);
+                int colIndex = 0;
+                for (ExportColumn<Map<String, Object>> col : JamabandiExportSchema.COLUMNS) {
+                    Cell cell = row.createCell(colIndex++);
+                    String value = col.valueGetter().apply(dto);
+                    cell.setCellValue(value == null ? "" : value);
+                    cell.setCellStyle(dataStyle);
+                }
+            }
+
+            // 4️⃣ Auto-size columns
+            for (int i = 0; i < totalColumns; i++) {
+                sheet.autoSizeColumn(i);
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Excel export failed", e);
+        }
+    }
+
+
+    private <T> void mergeSameHeaders(
+        Sheet sheet,
+        List<ExportColumn<T>> columns,
+        int rowIndex,
+        Function<ExportColumn<T>, String> extractor
+    ) {
+        int start = 0;
+
+        while (start < columns.size()) {
+            String value = extractor.apply(columns.get(start));
+            int end = start;
+
+            while (end + 1 < columns.size()
+                    && Objects.equals(
+                        extractor.apply(columns.get(end + 1)),
+                        value
+                    )) {
+                end++;
+            }
+
+            if (end > start && value != null && !value.isBlank()) {
+                sheet.addMergedRegion(
+                    new CellRangeAddress(rowIndex, rowIndex, start, end)
+                );
+            }
+            start = end + 1;
+        }
+    }
+
+    private <T> void mergeVerticalIfBottomEmpty(Sheet sheet, List<ExportColumn<T>> columns) {
+        for (int i = 0; i < columns.size(); i++) {
+            if (columns.get(i).bottomHeader() == null || columns.get(i).bottomHeader().isBlank()) {
+                sheet.addMergedRegion(
+                    new CellRangeAddress(1, 2, i, i)
+                );
+            }
+        }
+    }
+
+
+    private <T> int createExcelHeaders(
+    Sheet sheet,
+    Workbook workbook,
+    List<ExportColumn<T>> columns
+    ) {
+        Row topRow = sheet.createRow(0);
+        Row midRow = sheet.createRow(1);
+        Row bottomRow = sheet.createRow(2);
+
+        CellStyle headerStyle = workbook.createCellStyle();
+        Font headerFont = workbook.createFont();
+        headerFont.setBold(true);
+        headerStyle.setFont(headerFont);
+        headerStyle.setAlignment(HorizontalAlignment.CENTER);
+        headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        headerStyle.setBorderBottom(BorderStyle.THIN);
+        headerStyle.setBorderTop(BorderStyle.THIN);
+        headerStyle.setBorderLeft(BorderStyle.THIN);
+        headerStyle.setBorderRight(BorderStyle.THIN);
+
+        int colIndex = 0;
+        for (ExportColumn<T> col : columns) {
+
+            Cell topCell = topRow.createCell(colIndex);
+            topCell.setCellValue(col.topHeader());
+            topCell.setCellStyle(headerStyle);
+
+            Cell midCell = midRow.createCell(colIndex);
+            midCell.setCellValue(col.midHeader());
+            midCell.setCellStyle(headerStyle);
+
+            Cell bottomCell = bottomRow.createCell(colIndex);
+            bottomCell.setCellValue(col.bottomHeader());
+            bottomCell.setCellStyle(headerStyle);
+
+            colIndex++;
+        }
+
+        mergeSameHeaders(sheet, columns, 0, ExportColumn::topHeader);
+        mergeSameHeaders(sheet, columns, 1, ExportColumn::midHeader);
+        mergeVerticalIfBottomEmpty(sheet, columns);
+
+        return colIndex;
+    }
+
+
+
+    private void addPdfHeaders(
+    PdfPTable table,
+    List<ExportColumn<Map<String, Object>>> columns
+    ) {
+
+        com.itextpdf.text.Font headerFont = arabicHeaderFont();
+
+        // ---------- TOP HEADER ----------
+        Map<String, Long> topGroups = columns.stream()
+                .collect(Collectors.groupingBy(
+                        ExportColumn::topHeader,
+                        LinkedHashMap::new,
+                        Collectors.counting()
+                ));
+
+        for (Map.Entry<String, Long> entry : topGroups.entrySet()) {
+            PdfPCell cell = new PdfPCell(
+                new Phrase(safe(entry.getKey()), headerFont)
+            );
+            cell.setColspan(entry.getValue().intValue());
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            cell.setPadding(4f);
+            cell.setNoWrap(true);
+            table.addCell(cell);
+        }
+
+        // ---------- MID HEADER ----------
+        Map<String, Long> midGroups = columns.stream()
+                .collect(Collectors.groupingBy(
+                        ExportColumn::midHeader,
+                        LinkedHashMap::new,
+                        Collectors.counting()
+                ));
+
+        for (Map.Entry<String, Long> entry : midGroups.entrySet()) {
+            PdfPCell cell = new PdfPCell(
+                new Phrase(safe(entry.getKey()), headerFont)
+            );
+            cell.setColspan(entry.getValue().intValue());
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(cell);
+        }
+
+        // ---------- BOTTOM HEADER ----------
+        for (ExportColumn<Map<String, Object>> col : columns) {
+            PdfPCell cell = new PdfPCell(
+                new Phrase(safe(col.bottomHeader()), headerFont)
+            );
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(cell);
+        }
+    }
+
+
+    private String safe(String v) {
+        return v == null ? "" : v;
+    }
+
+
+    private byte[] generatePdf(List<Map<String, Object>> data) {
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+            Document document = new Document(PageSize.A4.rotate());
+            PdfWriter.getInstance(document, out);
+            document.open();
+
+            if (data == null || data.isEmpty()) {
+                document.add(new Paragraph("No records found for selected filters."));
+                document.close();
+                return out.toByteArray();
+            }
+
+            int columnCount = JamabandiExportSchema.COLUMNS.size();
+            PdfPTable table = new PdfPTable(columnCount);
+            table.setWidthPercentage(100);
+
+            float[] widths = new float[columnCount];
+            Arrays.fill(widths, 1f);
+            table.setWidths(widths);
+
+            // Headers
+            addPdfHeaders(table, JamabandiExportSchema.COLUMNS);
+            table.setHeaderRows(3);
+
+            // Data rows
+            for (Map<String, Object> row : data) {
+                for (ExportColumn<Map<String, Object>> col : JamabandiExportSchema.COLUMNS) {
+                    String value = col.valueGetter().apply(row);
+                    PdfPCell cell = new PdfPCell(
+                            new Phrase(value == null ? "" : value)
+                    );
+                    table.addCell(cell);
+                }
+            }
+
+            document.add(table);   // ✅ This creates the page
+            document.close();
+            return out.toByteArray();
+
+        } catch (Exception e) {
+            throw new RuntimeException("PDF export failed", e);
+        }
+    }
+
+    private static com.itextpdf.text.Font arabicHeaderFont;
+    private synchronized com.itextpdf.text.Font arabicHeaderFont() {
+
+        if (arabicHeaderFont != null) {
+            return arabicHeaderFont;
+        }
+
+        try {
+            InputStream is = getClass()
+                .getClassLoader()
+                .getResourceAsStream("fonts/NotoNaskhArabic-Regular.ttf");
+
+            if (is == null) {
+                throw new IllegalStateException("Arabic font not found in classpath");
+            }
+
+            byte[] fontBytes = is.readAllBytes();
+
+            BaseFont bf = BaseFont.createFont(
+                "NotoNaskhArabic-Regular.ttf",
+                BaseFont.IDENTITY_H,
+                BaseFont.EMBEDDED,
+                true,
+                fontBytes,
+                null
+            );
+
+            arabicHeaderFont = new com.itextpdf.text.Font(
+                bf, 12, com.itextpdf.text.Font.BOLD
+            );
+
+            return arabicHeaderFont;
+
+        } catch (Exception e) {
+            throw new RuntimeException("Unable to load Arabic font", e);
+        }
+    }
+
+    public Map<String, Object> getDistrictLevelCounts() {
+        return jmKhasraDetailRepository.getDistrictLevelCounts();
+    }
+
+
+    public Map<String, Object> getTehsilLevelCounts(Long districtId) {
+        return jmKhasraDetailRepository.getTehsilLevelCounts(districtId);
+    }
+
+
+    public Map<String, Object> getVillageLevelCounts(Long districtId, Long tehsilId) {
+        return jmKhasraDetailRepository.getVillageLevelCounts(districtId, tehsilId);
+    }
+
+
+    public Map<String, Object> getMISReport(
+            String reportType,
+            Long districtId,
+            Long tehsilId,
+            int pageIndex,
+            int pageSize) {
+
+        int offset = pageIndex * pageSize;
+        Map<String, Object> res = new HashMap<>();
+
+        switch (reportType) {
+
+            case "DISTRICT":
+                res.put("rows", jmKhasraDetailRepository.getDistrictMISReport(pageSize, offset));
+                res.put("total", jmKhasraDetailRepository.getDistrictMISReportCount());
+                break;
+
+            case "TEHSIL":
+                res.put("rows", jmKhasraDetailRepository.getTehsilMISReport(districtId, pageSize, offset));
+                res.put("total", jmKhasraDetailRepository.getTehsilMISReportCount(districtId));
+                break;
+
+            case "VILLAGE":
+                res.put("rows", jmKhasraDetailRepository.getVillageMISReport(districtId, tehsilId, pageSize, offset));
+                res.put("total", jmKhasraDetailRepository.getVillageMISReportCount(districtId, tehsilId));
+                break;
+
+            default:
+                throw new IllegalArgumentException("Invalid reportType");
+        }
+
+        return res;
+    }
+
+
+
 
 }

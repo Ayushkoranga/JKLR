@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.bisag.JKRevenue.DTO.ExportRequest;
 import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.JamabandiErrorMaster;
@@ -21,6 +22,7 @@ import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.enums.AuditAction;
+import org.bisag.JKRevenue.models.enums.ExportType;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
@@ -32,6 +34,7 @@ import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.services.ActionHistoryService;
 import org.bisag.JKRevenue.services.BacklogMutationService;
 import org.bisag.JKRevenue.services.DistrictMasterService;
+import org.bisag.JKRevenue.services.ExportService;
 import org.bisag.JKRevenue.services.JamabandiErrorMasterService;
 import org.bisag.JKRevenue.services.JamabandiSubErrorService;
 import org.bisag.JKRevenue.services.JkMutationService;
@@ -52,7 +55,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -67,6 +72,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -131,6 +137,9 @@ public class ApiController {
 
 	@Autowired
 	JamabandiSubErrorService jamabandiSubErrorService;
+
+	@Autowired
+	ExportService exportService;
 
 	@PostMapping("/get-all-users")
 	@Auditable(action = AuditAction.READ, entityType = "User")
@@ -880,6 +889,63 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/get-jamabandi-by-status")
+	public ResponseEntity<String> getJamabandiByStatus(@RequestBody String req, Principal p) throws Exception {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			Map<String, Object> res = jmKhasraDetailService.getJamabandiByStatus(json, user);
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			 ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
+	@PostMapping("/export-jamabandi-by-status")
+	public ResponseEntity<byte[]> exportJamabandi(@RequestBody String req, Principal p ) {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+
+			ExportType exportType = ExportType.valueOf(json.get("exportType").asText().toUpperCase());
+
+			byte[] fileBytes;
+
+			switch (exportType) {
+				case EXCEL:
+					fileBytes = jmKhasraDetailService.exportJamabandiExcel(json, user);
+					break;
+
+				case PDF:
+					fileBytes = jmKhasraDetailService.exportJamabandiPdf(json, user);
+					break;
+
+				default:
+					return ResponseEntity.badRequest().build();
+			}
+
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentDisposition(
+					ContentDisposition.attachment()
+							.filename("Jamabandi_" + exportType.name().toLowerCase() +
+									(exportType == ExportType.EXCEL ? ".xlsx" : ".pdf"))
+							.build()
+			);
+
+			headers.setContentType(
+					exportType == ExportType.EXCEL
+							? MediaType.APPLICATION_OCTET_STREAM
+							: MediaType.APPLICATION_PDF
+			);
+			return new ResponseEntity<>(fileBytes, headers, HttpStatus.OK);
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest().build();
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+		}
+	}
 	@PostMapping("/get-master-error-type")
 	public ResponseEntity<String> getMasterErrorType() throws Exception {
 		try {
@@ -922,4 +988,27 @@ public class ApiController {
 				new MessageResponse("User profile updated successfully!"));
 	}
 
+// @PostMapping("/export")
+// public void export(@RequestBody String req,HttpServletResponse response) throws Exception {
+// 	JsonNode json = Json.deserialize(JsonNode.class, req);
+// 	ObjectMapper objectMapper = new ObjectMapper();
+
+// 	ExportRequest exportRequest =objectMapper.treeToValue(json, ExportRequest.class);
+
+// 	//System.out.println("exportttttt "+exportRequest);
+//     if ("EXCEL".equals(exportRequest.getFormat())) {
+//         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+//         response.setHeader("Content-Disposition","attachment; filename=" + exportRequest.getReportKey() + ".xlsx");
+//         exportService.exportExcel(exportRequest, response.getOutputStream());
+//     } else {
+//         response.setContentType("application/pdf");
+//         response.setHeader( "Content-Disposition","attachment; filename=" + exportRequest.getReportKey() + ".pdf" );
+//         exportService.exportPdf(exportRequest, response.getOutputStream());
+//     }
+// }
+
+	
 }
+
+
+

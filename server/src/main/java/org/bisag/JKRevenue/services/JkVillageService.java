@@ -23,5 +23,13 @@ public class JkVillageService {
         }
     }
 
+    public List<Long> getVillageListByDistrict(Long districtId) {
+        try {
+            return jkJkVillageRepository.getVillageListByDistrict(districtId);
+        } catch (Exception ex) {
+            throw new RuntimeException("Error getting villages by district", ex);
+        }
+    }
+
 
 }

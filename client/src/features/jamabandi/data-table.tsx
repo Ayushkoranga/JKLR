@@ -221,7 +221,7 @@ export function DataTable<TData, TValue>({
                   <div className="flex items-center justify-center space-x-2">
                     <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
                     <span className="text-gray-700 dark:text-gray-300 text-sm font-medium">
-                      Processing data transliteration. This may take a moment.
+                    Processing data. This may take a moment.
                     </span>
                   </div>
                 </td>
