@@ -40,4 +40,18 @@ public class VillageMasterService {
         }
     }
 
+    public List<VillageOption> getAssignedVillages(
+            long districtId,
+            long tehsilId,
+            Long userId) {
+        try {
+            return villageMasterRepository.findAssignedVillagesForNaibTehsildarOrGirdawar(
+                    districtId,
+                    tehsilId,
+                    userId);
+        } catch (Exception ex) {
+            throw new RuntimeException("Error getting villages", ex);
+        }
+    }
+
 }

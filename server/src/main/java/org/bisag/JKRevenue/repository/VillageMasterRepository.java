@@ -10,39 +10,59 @@ import org.springframework.data.repository.query.Param;
 
 public interface VillageMasterRepository extends JpaRepository<VillageMaster, Long> {
 
-    List<VillageMaster> findByTehId(long tehsil);
+  List<VillageMaster> findByTehId(long tehsil);
 
-    List<VillageMaster> findByTehIdOrderByVillNameEAsc(long tehsil);
+  List<VillageMaster> findByTehIdOrderByVillNameEAsc(long tehsil);
 
-    @Query(value = """
-                SELECT v.vill_id, v.vill_name_e, v.vill_name_u
-                FROM vw_jk_district_tehsil_village v
-                WHERE v.dist_id = :districtId
-                  AND v.teh_id = :tehsilId
-                  AND (
-                        (:isEdit = false AND v.vill_id NOT IN (
-                            SELECT unnest(u.village_id)
-                            FROM users u
-                            JOIN user_roles ur ON u.id = ur.user_id
-                            JOIN roles r ON r.id = ur.role_id
-                            WHERE r.name = 'ROLE_NAIB_TEHSILDAR'
-                        ))
-                        OR
-                        (:isEdit = true AND v.vill_id NOT IN (
-                            SELECT unnest(u.village_id)
-                            FROM users u
-                            JOIN user_roles ur ON u.id = ur.user_id
-                            JOIN roles r ON r.id = ur.role_id
-                            WHERE r.name = 'ROLE_NAIB_TEHSILDAR'
-                              AND u.id <> :userId
-                        ))
-                  )
-                ORDER BY v.vill_name_e ASC
-            """, nativeQuery = true)
-    List<VillageOption> findVillagesForNaibTehsildar(
-            @Param("districtId") long districtId,
-            @Param("tehsilId") long tehsilId,
-            @Param("isEdit") boolean isEdit,
-            @Param("userId") Long userId);
+  @Query(value = """
+          SELECT v.vill_id, v.vill_name_e, v.vill_name_u
+          FROM vw_jk_district_tehsil_village v
+          WHERE v.dist_id = :districtId
+            AND v.teh_id = :tehsilId
+            AND (
+                  (:isEdit = false AND v.vill_id NOT IN (
+                      SELECT unnest(u.village_id)
+                      FROM users u
+                      JOIN user_roles ur ON u.id = ur.user_id
+                      JOIN roles r ON r.id = ur.role_id
+                      WHERE r.name IN ('ROLE_NAIB_TEHSILDAR', 'ROLE_GIRDAWAR')
+                  ))
+                  OR
+                  (:isEdit = true AND v.vill_id NOT IN (
+                      SELECT unnest(u.village_id)
+                      FROM users u
+                      JOIN user_roles ur ON u.id = ur.user_id
+                      JOIN roles r ON r.id = ur.role_id
+                      WHERE r.name IN ('ROLE_NAIB_TEHSILDAR', 'ROLE_GIRDAWAR')
+                        AND u.id <> :userId
+                  ))
+            )
+          ORDER BY v.vill_name_e ASC
+      """, nativeQuery = true)
+  List<VillageOption> findVillagesForNaibTehsildar(
+      @Param("districtId") long districtId,
+      @Param("tehsilId") long tehsilId,
+      @Param("isEdit") boolean isEdit,
+      @Param("userId") Long userId);
+
+  @Query(value = """
+          SELECT v.vill_id, v.vill_name_e, v.vill_name_u
+          FROM vw_jk_district_tehsil_village v
+          WHERE v.dist_id = :districtId
+            AND v.teh_id = :tehsilId
+            AND v.vill_id IN (
+                  SELECT unnest(u.village_id)
+                  FROM users u
+                  JOIN user_roles ur ON u.id = ur.user_id
+                  JOIN roles r ON r.id = ur.role_id
+                  WHERE r.name IN ('ROLE_NAIB_TEHSILDAR', 'ROLE_GIRDAWAR')
+                    AND u.id = :userId
+            )
+          ORDER BY v.vill_name_e ASC
+      """, nativeQuery = true)
+  List<VillageOption> findAssignedVillagesForNaibTehsildarOrGirdawar(
+      @Param("districtId") long districtId,
+      @Param("tehsilId") long tehsilId,
+      @Param("userId") long userId);
 
 }

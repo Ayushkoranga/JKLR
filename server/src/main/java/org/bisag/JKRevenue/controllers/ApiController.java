@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.bisag.JKRevenue.DTO.VillageMultiSelectRequest;
@@ -19,10 +20,12 @@ import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.JamabandiErrorMaster;
 import org.bisag.JKRevenue.models.JamabandiSubError;
+import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.enums.AuditAction;
+import org.bisag.JKRevenue.models.enums.ERole;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
@@ -172,8 +175,20 @@ public class ApiController {
 	}
 
 	@PostMapping("/get-village-by-tehsil")
-	public ResponseEntity<String> getVillage(@RequestBody String d) throws Exception {
+	public ResponseEntity<String> getVillage(@RequestBody String d, Principal p) throws Exception {
 		try {
+			User user = userService.getCurrentUser(p.getName());
+			Set<Role> roles = user.getRoles();
+			boolean isNaibORGirdawar = roles.stream()
+					.map(Role::getName)
+					.anyMatch(r -> r == ERole.ROLE_NAIB_TEHSILDAR || r == ERole.ROLE_GIRDAWAR);
+			if (isNaibORGirdawar) {
+				List<VillageOption> villages = villageMasterService.getAssignedVillages(
+						user.getDistrictId(),
+						user.getTehsilId(),
+						user.getId());
+				return ResponseEntity.ok(Json.serialize(villages));
+			}
 
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			List<VillageMaster> villages = villageMasterService.getVillageBytehsil(jsonData.get("tehsil").asLong());

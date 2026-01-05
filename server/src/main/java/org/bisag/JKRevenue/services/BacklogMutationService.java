@@ -4,12 +4,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
@@ -67,10 +69,13 @@ public class BacklogMutationService {
 
             for (Role r : roles) {
                 userRole = r.getName();
-                if (userRole.equals(ERole.ROLE_TEHSILDAR) || userRole.equals(ERole.ROLE_NAIB_TEHSILDAR)) {
+                if (userRole.equals(ERole.ROLE_TEHSILDAR)) {
                     villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
-                } else if (userRole.equals(ERole.ROLE_PATWARI)) {
-                    villages = Collections.singletonList(user.getVillageId());
+                } else if (userRole.equals(ERole.ROLE_NAIB_TEHSILDAR) || userRole.equals(ERole.ROLE_GIRDAWAR)
+                        || userRole.equals(ERole.ROLE_PATWARI)) {
+                    Long[] villId = user.getVillageId();
+                    villages = Arrays.stream(villId).collect(Collectors.toList());
+                    // villages = Collections.singletonList(user.getVillageId());
                 }
             }
             Map<String, Object> jamabandiCount = backlogMutationRepository.getMutationCount(villages);
@@ -99,7 +104,8 @@ public class BacklogMutationService {
             List<Map<String, Object>> newOwner = newOwnersRepository.findNewOwnersByMutationId(mutationId);
             List<Map<String, Object>> mutSoilDet = mutationSoilDetailRepository.findMutationByMutationId(mutationId);
             List<DeductedSoilArea> dedSoilArea = deductedSoilAreaRepository.findByMutationId(mutationId);
-            List<Map<String, Object>> cultivators = mutationCultivatorsRepository.findCultivatorsByMutationId(mutationId);
+            List<Map<String, Object>> cultivators = mutationCultivatorsRepository
+                    .findCultivatorsByMutationId(mutationId);
 
             mutationRecord.put("mutData", mutData);
             mutationRecord.put("newOwner", newOwner);
@@ -136,13 +142,14 @@ public class BacklogMutationService {
 
             JmKhewatDetail jmKhewtObj = jmKhewatDetailRepository.findById(existing.getOldKhewatId()).get();
 
-            if(!String.valueOf(MutationStatus.MUTATION_APPROVED).equals(status) && !String.valueOf(MutationStatus.MUTATION_REJECTED).equals(status)){
+            if (!String.valueOf(MutationStatus.MUTATION_APPROVED).equals(status)
+                    && !String.valueOf(MutationStatus.MUTATION_REJECTED).equals(status)) {
                 jmKhewtObj.setStatus(String.valueOf(MutationStatus.MUTATION_UNDER_PROCESS));
             } else {
                 jmKhewtObj.setStatus("");
             }
 
-           // jmKhewatDetailRepository.save(jmKhewtObj);
+            // jmKhewatDetailRepository.save(jmKhewtObj);
 
             if (!"MUTATION_SUBMITTED".equals(status) && !"MUTATION_EDITED".equals(status)) {
                 // System.out.println("status "+status);
@@ -159,9 +166,8 @@ public class BacklogMutationService {
             String newOwner = mutationNode.path("new_owners").asText();
             String remark = "Seller Owners: " + newOwner;
 
-              JsonNode oldKhasraArea=mutationNode.path("old_khasra_area");
-              boolean isCalculationExceedKhasra = mutationNode.path("is_calculation_exceed_khasra").asBoolean();
-
+            JsonNode oldKhasraArea = mutationNode.path("old_khasra_area");
+            boolean isCalculationExceedKhasra = mutationNode.path("is_calculation_exceed_khasra").asBoolean();
 
             // Update core fields
             existing.setOwnerSelectedStr(mutationNode.path("owner_selected_str").asText());
