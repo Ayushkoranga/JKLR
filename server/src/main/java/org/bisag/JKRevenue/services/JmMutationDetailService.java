@@ -216,11 +216,7 @@ public class JmMutationDetailService {
           //  BigDecimal oldKhasraKanal = new BigDecimal(oldKhasraArea.path("kanal").asText("0"));
            // BigDecimal oldKhasraMarla = new BigDecimal(oldKhasraArea.path("marla").asText("0"));
 
-            JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findById(mutationNode.path("old_khewat_id").asText())
-                    .get();
-            // JmKhewatDetail jmKhewtObj =
-            // jmKhewatDetailRepository.findById(existing.getOldKhewatId()).get();
-            jmKhDt.setStatus(String.valueOf(MutationStatus.MUTATION_UNDER_PROCESS));
+          
 
             BacklogMutation backlogMutation = BacklogMutation.builder()
                     // .oldKhewatNo(mutNature=="TRANSACTIONAL" ?
@@ -268,6 +264,12 @@ public class JmMutationDetailService {
                     .build();
 
             BacklogMutation jmMutDet = jmMutationBacklogRepository.save(backlogMutation);
+
+              JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findById(mutationNode.path("old_khewat_id").asText()).get();
+            // JmKhewatDetail jmKhewtObj =
+            // jmKhewatDetailRepository.findById(existing.getOldKhewatId()).get();
+            jmKhDt.setStatus(String.valueOf(MutationStatus.MUTATION_UNDER_PROCESS));
+            jmKhewatDetailRepository.save(jmKhDt);
 
             BigDecimal sumNewKanal = BigDecimal.ZERO;
             BigDecimal sumNewMarla = BigDecimal.ZERO;

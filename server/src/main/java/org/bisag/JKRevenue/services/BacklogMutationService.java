@@ -25,6 +25,7 @@ import org.bisag.JKRevenue.models.mutation.MutationSoilDetail;
 import org.bisag.JKRevenue.models.mutation.NewOwners;
 import org.bisag.JKRevenue.repository.BacklogMutationRepository;
 import org.bisag.JKRevenue.repository.DeductedSoilAreaRepository;
+import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.MutationCultivatorsRepository;
 import org.bisag.JKRevenue.repository.MutationSoilDetailRepository;
@@ -60,6 +61,9 @@ public class BacklogMutationService {
 
     @Autowired
     JmKhewatDetailRepository jmKhewatDetailRepository;
+
+      @Autowired
+    JmKhasraDetailRepository jmKhasraDetailRepository;
 
     public Map<String, Object> getMutationCount(User user) {
         try {
@@ -140,14 +144,15 @@ public class BacklogMutationService {
 
             String officerRemark = mutationNode.path("officer_remark").asText();
 
-            JmKhewatDetail jmKhewtObj = jmKhewatDetailRepository.findById(existing.getOldKhewatId()).get();
+          
+         
+            // JmKhewatDetail jmKhewtObj = jmKhewatDetailRepository.findById(existing.getOldKhewatId()).get();
 
-            if (!String.valueOf(MutationStatus.MUTATION_APPROVED).equals(status)
-                    && !String.valueOf(MutationStatus.MUTATION_REJECTED).equals(status)) {
-                jmKhewtObj.setStatus(String.valueOf(MutationStatus.MUTATION_UNDER_PROCESS));
-            } else {
-                jmKhewtObj.setStatus("");
-            }
+            // if(!String.valueOf(MutationStatus.MUTATION_APPROVED).equals(status) && !String.valueOf(MutationStatus.MUTATION_REJECTED).equals(status)){
+            //     jmKhewtObj.setStatus(String.valueOf(MutationStatus.MUTATION_UNDER_PROCESS));
+            // } else {
+            //     jmKhewtObj.setStatus("");
+            // }
 
             // jmKhewatDetailRepository.save(jmKhewtObj);
 
@@ -311,6 +316,13 @@ public class BacklogMutationService {
             }
 
             mutationCultivatorsRepository.saveAll(culArr);
+
+            boolean isAllKhewatApproved = backlogMutationRepository.isAllKhasraApprovedInKhewat(existing.getOldKhewatId());
+            if(isAllKhewatApproved){
+               JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(existing.getOldKhewatId());
+               finalKhewat.setStatus("");
+               jmKhewatDetailRepository.save(finalKhewat);
+            }
 
             // --- Response ---
             mutationMap.put("statusCode", "1");
