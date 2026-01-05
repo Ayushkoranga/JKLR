@@ -102,12 +102,12 @@ public class JmKhewatKhataService {
         }
     }
 
-    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId, String status, String remark,
-            String updatedByName) {
-        JamabandiHistory history = new JamabandiHistory();
-        history.fromJson(json, userId, status, remark, updatedByName);
-        return history;
-    }
+    // private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId, String status, String remark,
+    //         String updatedByName) {
+    //     JamabandiHistory history = new JamabandiHistory();
+    //     history.fromJson(json, userId, status, remark, updatedByName);
+    //     return history;
+    // }
 
     // public Map<String, String> insertKhewatKhataRecord(JsonNode json, User user) {
     //     Map<String, String> khKhataMap = new HashMap<>();

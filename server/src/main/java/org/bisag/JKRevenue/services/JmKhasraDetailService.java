@@ -339,16 +339,18 @@ public class JmKhasraDetailService {
             List<String> soilTypes = new ArrayList<>();
             List<JmSoilDetail> updatedSoilDet = new ArrayList<>();
 
+            
+
             // ✅ Save history before any update (if not exists)
             List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraId(khasraId);
             if (existingHistory.isEmpty()) {
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L, "", "", ""));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), "", "",user));
             }
 
             // Decide if rollback or normal update
             if ("JAMABANDI_REJECTED".equals(status)) {
 
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(),status, remark, user.getName()));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId),status, remark, user));
                 // Rollback from first history
                 List<JamabandiHistory> firstHistory = jamabandiHistoryRepository.findFirstEntryByKhasrId(khasraId);
                 JsonNode mutationJson = mapper.readTree(firstHistory.get(0).getMutJson());
@@ -368,8 +370,7 @@ public class JmKhasraDetailService {
                 jmKhewat.setOwnerStr(firstHistory.get(0).getOwner_str());
                 jmKhewat.setTarafPattiNm(firstHistory.get(0).getTaraf_patti_nm());
               //  jmKhewat.setKhewatRemark(remark);
-                jmKhewat.setStatus("");
-
+              
                 // rollback Khata
                 jmKhata.setKhataNo(firstHistory.get(0).getKhata_no());
                 jmKhata.setOldKhataNo(firstHistory.get(0).getOld_khata_no());
@@ -451,9 +452,9 @@ public class JmKhasraDetailService {
                 jmKhewat.setKhewatNo(jamabandi.path("khewatNo").asText());
                 jmKhewat.setOwnerStr(jamabandi.path("ownerStr").asText());
                 jmKhewat.setTarafPattiNm(jamabandi.path("patti").asText());
+                jmKhewat.setStatus(String.valueOf(JamabandiStatus.JAMABANDI_UNDER_PROCESS));
               //  jmKhewat.setKhewatRemark(remark);
-                String khewatStatus=status!="JAMABANDI_APPROVED" ? String.valueOf(JamabandiStatus.JAMABANDI_UNDER_PROCESS) : "";  
-                jmKhewat.setStatus(khewatStatus);
+               
 
                 if (!jmKhata.getKhataNo().trim().equals(jamabandi.path("khataNo").asText().trim())) {
                     boolean isKhataExist = jmKhewatKhataRepository.checkKhataInVillage(jmKhata.getVillageId(),
@@ -517,18 +518,23 @@ public class JmKhasraDetailService {
             mutationDetailRepository.saveAll(updatedMutations);
             jmSoilDetailRepository.saveAll(updatedSoilDet);
 
+             boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(khewatId);
+            if(isAllKhewatApproved){
+               JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(khewatId);
+               finalKhewat.setStatus("");
+               jmKhewatDetailRepository.save(finalKhewat);
+            }
+         
             // Recalculate totals
             List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
-            BigDecimal totalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal totalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
             jmKhasra.setAreaKanal(totalKanal);
             jmKhasra.setAreaMarla(totalMarla);
             jmKhasraDetailRepository.save(jmKhasra);
 
             if (!"JAMABANDI_REJECTED".equals(status)) {
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(), status, remark,user.getName()));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark,user));
             }
             // ✅ Save history after update/rollback
             // if(!"JAMABANDI_REJECTED".equals(status)){
@@ -577,10 +583,9 @@ public class JmKhasraDetailService {
         return jamabandiData;
     }
 
-    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId, String status, String remark,
-            String updatedByName) {
+    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark,User userData) {
         JamabandiHistory history = new JamabandiHistory();
-        history.fromJson(json, userId, status, remark, updatedByName);
+        history.fromJson(json, status, remark, userData);
         return history;
     }
 

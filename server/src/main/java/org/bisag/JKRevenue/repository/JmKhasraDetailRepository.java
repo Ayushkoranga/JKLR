@@ -54,7 +54,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                     SELECT json_agg(
                         json_build_object(
                             'updatedDate', h.updated_date,
-                            'updatedBy', reg.name,
+                            'updatedBy', h.updated_by_name,
                             'role', CASE
                                     WHEN reg.role ='PATWARI' THEN 'Maker'
                                     WHEN reg.role = 'NAIB TEHSILDAR' THEN 'Checker'
@@ -267,7 +267,10 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
     List<Map<String, Object>> getDataByKhewatId(String khewatId, String khataId);
 
     @Query(value = """
-            SELECT MAX(NULLIF(split_part(khasra_no, '/', 1), '')::numeric) AS max_khasra
+            SELECT MAX( NULLIF(
+        regexp_replace(split_part(khasra_no, '/', 1), '[^0-9.]', '', 'g'),
+        ''
+    )::numeric) AS max_khasra
             FROM jm_khasra_detail
             WHERE village_id =:villId;
                             """, nativeQuery = true)
@@ -610,6 +613,16 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         @Param("districtId") Long districtId,
         @Param("tehsilId") Long tehsilId
     );
+
+    @Query(value="""
+            SELECT NOT EXISTS (
+    SELECT 1
+    FROM jm_khasra_detail
+    WHERE khewat_id =:khewatId
+      AND status IS DISTINCT FROM 'JAMABANDI_APPROVED'
+)
+            """,nativeQuery = true)
+    boolean isAllKhasraApprovedInKhewat(String khewatId);
 
 
 
