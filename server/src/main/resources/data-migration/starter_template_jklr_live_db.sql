@@ -168,3 +168,61 @@ ORDER BY khewat.khewat_no ASC, khasra.khasra_no;
 alter table if exists jm_khasra_detail add column is_area_exceed boolean;
 
 UPDATE jm_khasra_detail SET is_area_exceed = false;
+
+
+-- CREATED VIEW FOR SUPERADMIN DASHBOARD 
+
+CREATE VIEW vw_jamabandi_village_base AS
+SELECT
+    v.dist_id,
+    v.dist_name_e,
+    v.teh_id,
+    v.teh_name_e,
+    v.vill_id,
+    v.vill_name_e,
+
+    COUNT(DISTINCT kd.khewat_id) AS total_khewats,
+    COUNT(DISTINCT CASE WHEN k.status = 'JAMABANDI_EDITED' THEN kd.khewat_id END) AS edited_khewats,
+
+    COUNT(DISTINCT kh.kh_khata_id) AS total_khatas,
+    COUNT(DISTINCT CASE WHEN k.status = 'JAMABANDI_EDITED' THEN kh.kh_khata_id END) AS edited_khatas,
+
+    COUNT(DISTINCT k.khasra_id) AS total_khasras,
+    COUNT(DISTINCT CASE WHEN k.status = 'JAMABANDI_EDITED' THEN k.khasra_id END) AS edited_khasras,
+
+    COUNT(*) FILTER (
+        WHERE k.status IN (
+            'JAMABANDI_EDITED',
+            'JAMABANDI_RESUBMITTED',
+            'JAMABANDI_UNDER_VERIFICATION'
+        )
+    ) AS pending_checker,
+
+    COUNT(*) FILTER (WHERE k.status = 'JAMABANDI_VERIFIED') AS pending_approver,
+
+    COUNT(*) FILTER (
+        WHERE k.status IN (
+            'JAMABANDI_EDITED',
+            'JAMABANDI_RESUBMITTED',
+            'JAMABANDI_UNDER_VERIFICATION',
+            'JAMABANDI_VERIFIED'
+        )
+    ) AS total_pending,
+
+    COUNT(*) FILTER (WHERE k.status = 'JAMABANDI_RESUBMITTED') AS total_resubmitted,
+    COUNT(*) FILTER (WHERE k.status = 'JAMABANDI_APPROVED') AS total_approved_freezed,
+    COUNT(*) FILTER (WHERE k.status = 'JAMABANDI_REJECTED') AS total_rejected,
+    COUNT(*) FILTER (WHERE k.status = 'JAMABANDI_SUBMITTED') AS total_submitted
+
+FROM jm_khasra_detail k
+JOIN vw_jk_district_tehsil_village v
+  ON v.vill_id = k.village_id
+LEFT JOIN jm_khewat_detail kd
+  ON kd.khewat_id = k.khewat_id
+LEFT JOIN jm_khewat_khata kh
+  ON kh.kh_khata_id = k.kh_khata_id
+WHERE k.status IS NOT NULL
+GROUP BY
+    v.dist_id, v.dist_name_e,
+    v.teh_id, v.teh_name_e,
+    v.vill_id, v.vill_name_e;

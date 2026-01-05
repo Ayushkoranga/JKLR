@@ -18,6 +18,8 @@ import Settings from "./features/settings/Settings";
 import Mutation from "@/features/mutation/page/Mutation";
 import FileManager from "./components/FileManager/FileManager";
 import Analytics from "./components/Analytics/Analytics";
+import StatusReport from "./features/reports/StatusReport";
+import ReportMIS from "./features/reports/reportMIS";
 import { RoleRedirectGuard } from "./RoleRedirectGuard";
 
 const ROLES = {
@@ -41,6 +43,8 @@ const roleRoutes = [
       { path: "tasks", element: <AdminTasks /> },
       { path: "chats", element: <Chats /> },
       { path: "fileManager", element: <FileManager /> },
+      { path: "status-report", element: <StatusReport /> },
+      { path: "reports", element: <ReportMIS /> },
     ],
   },
   {
@@ -50,7 +54,7 @@ const roleRoutes = [
       { path: "", element: <Dashboard /> },
       { path: "users", element: <UsersData /> },
       { path: "mutation", element: <Mutation /> },
-
+      { path: "reports", element: <ReportMIS /> },
     ],
   },
   {
@@ -60,6 +64,7 @@ const roleRoutes = [
       { path: "", element: <Dashboard /> },
       { path: "users", element: <UsersData /> },
       { path: "mutation", element: <Mutation /> },
+      // { path: "status-report", element: <StatusReport /> },
 
     ],
   },
@@ -67,7 +72,8 @@ const roleRoutes = [
     role: ROLES.TEHSILDAR,
     basePath: "tehsildar",
     routes: [{ path: "", element: <Dashboard /> },
-    { path: "mutation", element: <Mutation /> },
+      { path: "mutation", element: <Mutation /> },
+      // { path: "status-report", element: <StatusReport /> },
 
     ],
 
@@ -76,7 +82,8 @@ const roleRoutes = [
     role: ROLES.NAIB_TEHSILDAR,
     basePath: "naibTehsildar",
     routes: [{ path: "", element: <Dashboard /> },
-    { path: "mutation", element: <Mutation /> },
+      { path: "mutation", element: <Mutation /> },
+      // { path: "status-report", element: <StatusReport /> },
     ],
   },
   {
@@ -85,6 +92,7 @@ const roleRoutes = [
     routes: [
       { path: "", element: <Dashboard /> },
       { path: "mutation", element: <Mutation /> },
+      // { path: "status-report", element: <StatusReport /> },
     ],
   },
 ];

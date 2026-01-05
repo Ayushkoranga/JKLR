@@ -15,6 +15,8 @@ import { Command } from 'lucide-react'
 import { type SidebarData } from '../types'
 import useAuth from '@/hooks/useAuth'
 import type { AuthType } from '@/context/AuthProvider'
+import { IconFileAnalytics } from '@tabler/icons-react'
+import { report } from 'process'
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -43,6 +45,7 @@ export function getSidebarData(): SidebarData {
   const hasRole = (role: string) => roles.includes(role)
 
   //  console.log("auth  ",auth)
+
 
   const dashboardUrl =
     roles.find((role) => roleDashboardMap[role])
@@ -84,6 +87,7 @@ export function getSidebarData(): SidebarData {
     tasks: `${dashboardUrl}/tasks`,
     chats: `${dashboardUrl}/chats`,
     analytics: `${dashboardUrl}/analytics`,
+    reports: `${dashboardUrl}/reports`,
   }
 
 
@@ -126,6 +130,11 @@ export function getSidebarData(): SidebarData {
         url: urls.chats,
         icon: IconMessage,
       },
+      {
+        title: 'Reports',
+        url: urls.reports,
+        icon: IconFileAnalytics,
+      },
     ] : []),
 
     ...(isSuperAdmin
@@ -135,6 +144,12 @@ export function getSidebarData(): SidebarData {
           url: urls.users,
           icon: IconUsers,
         },
+        {
+          title: 'Reports',
+          url: urls.reports,
+          icon: IconFileAnalytics,
+        },
+       
       ]
       : []),
 

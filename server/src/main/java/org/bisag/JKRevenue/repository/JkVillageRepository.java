@@ -14,4 +14,11 @@ public interface JkVillageRepository extends JpaRepository<JkVillage,Long> {
             nativeQuery = true)
     List<Long> getVillageListByTehsil(Long tehsilId);
 
+     @Query(value="""
+            select vill_id from jk_village where dist_id=:districtId
+            """,
+            nativeQuery = true)
+    List<Long> getVillageListByDistrict(Long districtId);
+
+
 }
