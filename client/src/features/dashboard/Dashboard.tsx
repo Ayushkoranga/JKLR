@@ -6,6 +6,7 @@ import { LanguageDropdownButton } from "@/components/LanguageDropdownButton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
+import { ExportButton } from "@/features/reports/exportUtil";
 
 import {
   Select,
@@ -1114,6 +1115,13 @@ const Dashboard = () => {
 
                       <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                         {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
+                        <ExportButton
+                          reportKey="JAMABANDI"
+                          format="EXCEL"
+                          columns={jamabandiColumns}
+                          filters={{ village: selectedVillage }}
+                          apiEndPoint={"/api/v1/get-jamabandi"}
+                        />
 
                         {selectedKhewat.id && (
                           <DataTable

@@ -208,13 +208,16 @@ public class ApiController {
 	}
 
 	@PostMapping("/get-jamabandi")
-	public ResponseEntity<String> getJamabandi(@RequestBody String req, Principal p) throws Exception {
+	public ResponseEntity<String> getJamabandi(@RequestBody String req, Principal p,HttpServletResponse response) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
-			// System.out.println("user "+user.getRoles());
+			System.out.println("user "+user.getRoles());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user);
+			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user, response);
+			 if (response.isCommitted()) {
+				return null;
+			}
 			// transliteration(res);
 			// System.out.println("dsfddfdfd " +res);
 			// json.get("filter").get("village").asLong());
@@ -225,6 +228,9 @@ public class ApiController {
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
+
+
+
 
 	// @PostMapping("/get-jklr-transliteration")
 	// public JSONArray transliteration(@RequestBody Map<String, Object> req) {
