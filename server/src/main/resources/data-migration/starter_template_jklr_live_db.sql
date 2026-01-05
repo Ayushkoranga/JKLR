@@ -5,7 +5,7 @@ ALTER TABLE roles DROP CONSTRAINT roles_name_check;
 DROP MATERIALIZED VIEW jm_khasra_summary_mv;
 
 INSERT INTO roles (name)
-VALUES ('ROLE_MASTER_ADMIN'), ('ROLE_SUPER_ADMIN'), ('ROLE_DISTRICT_ADMIN'), ('ROLE_TEHSILDAR'), ('ROLE_NAIB_TEHSILDAR'), ('ROLE_PATWARI'), ('ROLE_USER');
+VALUES ('ROLE_MASTER_ADMIN'), ('ROLE_SUPER_ADMIN'), ('ROLE_DISTRICT_ADMIN'), ('ROLE_TEHSILDAR'), ('ROLE_NAIB_TEHSILDAR'), ('ROLE_PATWARI'), ('ROLE_USER'), ('ROLE_GIRDAWAR');
 
 CREATE INDEX IF NOT EXISTS idx_users_district_id ON users(district_id);
 CREATE INDEX IF NOT EXISTS idx_users_tehsil_id ON users(tehsil_id);
@@ -70,19 +70,21 @@ ORDER BY
 );
 
 -- View for district_tehsil_village master table
-CREATE VIEW vw_jk_district_tehsil_village AS
-SELECT
-    jkd.dist_id,
+CREATE OR REPLACE VIEW public.vw_jk_district_tehsil_village
+ AS
+ SELECT jkd.dist_id,
     jkd.dist_name_e,
     jkt.teh_id,
     jkt.teh_name_e,
     jkv.vill_id,
-    jkv.vill_name_e
-FROM jk_district jkd
-INNER JOIN jk_tehsil jkt
-    ON jkd.dist_id = jkt.dist_id
-INNER JOIN jk_village jkv
-    ON jkt.teh_id = jkv.teh_id;
+    jkv.vill_name_e,
+    jkv.vill_name_u
+   FROM jk_district jkd
+     JOIN jk_tehsil jkt ON jkd.dist_id = jkt.dist_id
+     JOIN jk_village jkv ON jkt.teh_id::numeric = jkv.teh_id;
+ALTER TABLE public.vw_jk_district_tehsil_village
+    OWNER TO postgres;
+
 
 -- set status JAMABANDI_SUBMITTED in jm_khasra_detail
 UPDATE jm_khasra_detail SET status = 'JAMABANDI_SUBMITTED';
