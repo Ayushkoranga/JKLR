@@ -224,12 +224,26 @@ public class JmKhasraDetailService {
 
             String reportKey = json.has("reportKey") ? json.get("reportKey").asText() : "";
 
-            Long villId = json.get("selectedData").get("village").asLong();
-            String khewatId = json.get("selectedData").get("khewat").asText();
-            String khataId = json.get("selectedData").get("khata").asText();
-            String khasraId = json.get("selectedData").get("khasra").asText();
-            JsonNode langNode = json.path("selectedData").path("lang");
-            String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ? "en_in" : langNode.asText();
+            Long villId;
+            String khewatId= null;
+            String khataId=null;
+            String khasraId=null;
+            JsonNode langNode = null;
+            if (!reportKey.isEmpty()) {
+                villId = json.get("filters").get("village").asLong();
+            } else {
+                JsonNode selectedData = json.path("selectedData");
+                villId   = selectedData.path("village").asLong();
+                khewatId = selectedData.path("khewat").asText(null);
+                khataId  = selectedData.path("khata").asText(null);
+                khasraId = selectedData.path("khasra").asText(null);
+                langNode = selectedData.path("lang");
+            }
+            
+            String lang = (langNode == null || langNode.isMissingNode() || langNode.asText().isEmpty())
+                            ? "en_in"
+                            : langNode.asText();
+            //String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ? "en_in" : langNode.asText();
             // System.out.println("lang : " + lang);
             String convertTo = "ur_in";
             boolean transrev = "en_in".equals(lang) ? true : false;
@@ -254,6 +268,7 @@ public class JmKhasraDetailService {
                 List<Map<String, Object>> result = objectMapper.convertValue( filterData, new TypeReference<List<Map<String, Object>>>() {} );
 
                 List<Map<String, Object>> processed = groupByKhasraAndKhataBackend(result);
+                System.out.println(processed.size() + " processed size");
                 exportService.export(json, processed, httpResponse);
                 return null;
             }
@@ -279,10 +294,18 @@ public class JmKhasraDetailService {
             response.put("statusCode", "1");
 
         } catch (Exception e) {
+            boolean isExport =
+                json != null &&
+                json.has("reportKey") &&
+                !json.get("reportKey").asText().isEmpty();
+
             response.put("statusCode", "0");
-            response.put("result", response);
-            System.out.println(e);
-           // e.printStackTrace();
+            if (!isExport) {
+                response.put("result", response);
+            } else {
+                response.put("message", "Export failed");
+            }
+            e.printStackTrace();
         }
         return response;
     }
