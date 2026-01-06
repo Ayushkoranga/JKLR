@@ -1121,14 +1121,13 @@ const Dashboard = () => {
                           filters={{ village: selectedVillage }}
                           apiEndPoint={"/api/v1/get-jamabandi"}
                         />
-
+                        
                         <ExportButton
                           reportKey="JAMABANDI"
                           format="PDF"
                           filters={{ village: selectedVillage }}
                           apiEndPoint={"/api/v1/get-jamabandi"}
                         />
-
                         {selectedKhewat.id && (
                           <DataTable
                             columns={jamabandiColumns}

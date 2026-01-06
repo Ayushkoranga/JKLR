@@ -682,7 +682,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                     '[]'::json
                 ) AS action_list,
                 khewat.status as khewat_status
-
             FROM jm_khasra_detail khasra
             LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
             LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
@@ -699,7 +698,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                     FROM jamabandi_history h
                     WHERE h.khasra_id = khasra.khasra_id
                 )
-
             WHERE
                 khewat.village_id = :villId
                 AND (:khewatId IS NULL OR :khewatId = '' OR khasra.khewat_id = :khewatId)
@@ -710,7 +708,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                     :searchText IS NULL OR :searchText = '' OR
                     LOWER(CAST(khasra.khasra_id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText))
                 )
-
             GROUP BY
                 khasra.khewat_id,
                 khewat.khewat_no,

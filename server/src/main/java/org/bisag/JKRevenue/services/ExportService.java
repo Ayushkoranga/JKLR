@@ -1,9 +1,13 @@
 package org.bisag.JKRevenue.services;
 
 import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -12,6 +16,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.bisag.JKRevenue.DTO.ExportColumn;
 import org.bisag.JKRevenue.DTO.ExportRequest;
+import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.repository.KhasraDetailDashboardRepository;
 import org.bisag.JKRevenue.utils.Json;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,8 +54,6 @@ public class ExportService {
         ObjectMapper objectMapper = new ObjectMapper();
 
         ExportRequest exportRequest = objectMapper.treeToValue(json, ExportRequest.class);
-
-        // System.out.println("exportttttt "+exportRequest);
         if ("EXCEL".equals(exportRequest.getFormat())) {
             response.setContentType(
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -65,7 +68,6 @@ public class ExportService {
             } else {
                 exportExcel(exportRequest, data, response.getOutputStream());
             }
-
             return;
         } else {
             response.setContentType("application/pdf");
@@ -73,7 +75,6 @@ public class ExportService {
                 "Content-Disposition",
                 "attachment; filename=" + exportRequest.getReportKey() + ".pdf"
             );
-
             if ("JAMABANDI".equals(exportRequest.getReportKey())) {
                 exportPdfWithGroupedHeaders(exportRequest, data, response.getOutputStream());
             } else {
@@ -105,9 +106,7 @@ public class ExportService {
         int colIndex = 0;
 
         for (ExportColumn col : columns) {
-
             int span = countLeafColumns(col);
-
             // Parent header
             parentRow.createCell(colIndex).setCellValue(col.getHeader());
 
@@ -452,6 +451,235 @@ public class ExportService {
             colIdx += span;
         }
     }
+
+
+    private int intSafe(BigDecimal val) {
+        return val == null ? 0 : val.intValue();
+    }
+
+
+    // public List<Map<String, Object>> buildJamabandiExportMaps(List<JamabandiSummaryDto> rawRows ) {
+    //     List<Map<String, Object>> finalRows = new ArrayList<>();
+
+    //     if (rawRows == null || rawRows.isEmpty()) {
+    //         return finalRows;
+    //     }
+
+    //     Map<String, Map<String, Map<String, List<JamabandiSummaryDto>>>> grouped =
+    //             rawRows.stream().collect(
+    //                     Collectors.groupingBy(
+    //                             JamabandiSummaryDto::getKhewatId,
+    //                             LinkedHashMap::new,
+    //                             Collectors.groupingBy(
+    //                                     JamabandiSummaryDto::getKhataId,
+    //                                     LinkedHashMap::new,
+    //                                     Collectors.groupingBy(
+    //                                             JamabandiSummaryDto::getId,
+    //                                             LinkedHashMap::new,
+    //                                             Collectors.toList()
+    //                                     )
+    //                             )
+    //                     )
+    //             );
+
+    //     for (var khewatEntry : grouped.entrySet()) {
+
+    //         int khewatKanal = 0;
+    //         int khewatMarla = 0;
+
+    //         for (var khataEntry : khewatEntry.getValue().entrySet()) {
+
+    //             int khataKanal = 0;
+    //             int khataMarla = 0;
+
+    //             for (var khasraEntry : khataEntry.getValue().entrySet()) {
+
+    //                 List<JamabandiSummaryDto> soils = khasraEntry.getValue();
+
+    //                 int khasraKanal = 0;
+    //                 int khasraMarla = 0;
+
+    //                 List<Map<String, Object>> soilDetails = new ArrayList<>();
+
+    //                 for (JamabandiSummaryDto s : soils) {
+    //                     int kanal = intSafe(s.getArea_kanal());
+    //                     int marla = intSafe(s.getArea_marla());
+
+    //                     khasraKanal += kanal;
+    //                     khasraMarla += marla;
+
+    //                     Map<String, Object> soilMap = new HashMap<>();
+    //                     soilMap.put("qism_zameen", s.getQism_zameen());
+    //                     soilMap.put("area_kanal", kanal);
+    //                     soilMap.put("area_marla", marla);
+
+    //                     soilDetails.add(soilMap);
+    //                 }
+
+    //                 JamabandiSummaryDto base = soils.get(0);
+
+    //                 Map<String, Object> row = new HashMap<>();
+    //                 row.put("rowType", "DATA");
+    //                 row.put("khewat_no", base.getKhewat_no());
+    //                 row.put("khata_no", base.getKhata_no());
+    //                 row.put("khasra_no", base.getKhasra_no());
+    //                 row.put("soil_details", soilDetails);
+    //                 row.put("total_kanal", khasraKanal);
+    //                 row.put("total_marla", khasraMarla);
+    //                 row.put("owner_str", base.getOwner_str());
+    //                 row.put("kast_str", base.getKast_str());
+    //                 row.put("taraf_patti_nm", base.getTaraf_patti_nm());
+
+    //                 finalRows.add(row);
+
+    //                 khataKanal += khasraKanal;
+    //                 khataMarla += khasraMarla;
+    //             }
+
+    //             // KHATA TOTAL ROW
+    //             Map<String, Object> khataTotal = new HashMap<>();
+    //             khataTotal.put("rowType", "KHATA_TOTAL");
+    //             khataTotal.put("label", "Total Area For Khata");
+    //             khataTotal.put("total_kanal", khataKanal);
+    //             khataTotal.put("total_marla", khataMarla);
+    //             finalRows.add(khataTotal);
+
+    //             khewatKanal += khataKanal;
+    //             khewatMarla += khataMarla;
+    //         }
+
+    //         // KHEWAT TOTAL ROW
+    //         Map<String, Object> khewatTotal = new HashMap<>();
+    //         khewatTotal.put("rowType", "KHEWAT_TOTAL");
+    //         khewatTotal.put("label", "Total Area For Khewat");
+    //         khewatTotal.put("total_kanal", khewatKanal);
+    //         khewatTotal.put("total_marla", khewatMarla);
+    //         finalRows.add(khewatTotal);
+    //     }
+
+    //     return finalRows;
+    // }
+
+    public List<Map<String, Object>> buildJamabandiExportMaps(
+            List<JamabandiSummaryDto> rawRows
+    ) {
+
+        List<Map<String, Object>> rows = new ArrayList<>();
+
+        if (rawRows == null || rawRows.isEmpty()) {
+            return rows;
+        }
+
+        Map<String, Map<String, Map<String, List<JamabandiSummaryDto>>>> grouped =
+            rawRows.stream().collect(
+                Collectors.groupingBy(
+                    JamabandiSummaryDto::getKhewatId,
+                    LinkedHashMap::new,
+                    Collectors.groupingBy(
+                        JamabandiSummaryDto::getKhataId,
+                        LinkedHashMap::new,
+                        Collectors.groupingBy(
+                            JamabandiSummaryDto::getId,
+                            LinkedHashMap::new,
+                            Collectors.toList()
+                        )
+                    )
+                )
+            );
+
+        for (var khewat : grouped.values()) {
+            int khewatKanal = 0;
+            int khewatMarla = 0;
+
+            for (var khata : khewat.values()) {
+
+                int khataKanal = 0;
+                int khataMarla = 0;
+
+                for (var khasra : khata.values()) {
+
+                    int khasraKanal = 0;
+                    int khasraMarla = 0;
+
+                    JamabandiSummaryDto base = khasra.get(0);
+                    for (JamabandiSummaryDto s : khasra) {
+
+                        int kanal = intSafe(s.getArea_kanal());
+                        int marla = intSafe(s.getArea_marla());
+
+                        khasraKanal += kanal;
+                        khasraMarla += marla;
+
+                        Map<String, Object> row = new LinkedHashMap<>();
+                        row.put("khewat_no", base.getKhewat_no());
+                        row.put("khata_no", base.getKhata_no());
+                        row.put("khasra_no", base.getKhasra_no());
+                        row.put("qism_zameen", s.getQism_zameen());
+                        row.put("area_kanal", kanal);
+                        row.put("area_marla", marla);
+
+                        row.put("isKhataTotalRow", false);
+                        row.put("isKhewatTotalRow", false);
+                        row.put("totalKanal", "");
+                        row.put("totalMarla", "");
+
+                        rows.add(row);
+                    }
+
+                    Map<String, Object> khasraTotal = new LinkedHashMap<>();
+                    khasraTotal.put("khewat_no", base.getKhewat_no());
+                    khasraTotal.put("khata_no", base.getKhata_no());
+                    khasraTotal.put("khasra_no", "TOTAL");
+                    khasraTotal.put("qism_zameen", "Total Area For Khasra");
+                    khasraTotal.put("area_kanal", khasraKanal);
+                    khasraTotal.put("area_marla", khasraMarla);
+                    khasraTotal.put("totalKanal", khasraKanal);
+                    khasraTotal.put("totalMarla", khasraMarla);
+                    khasraTotal.put("isKhataTotalRow", false);
+                    khasraTotal.put("isKhewatTotalRow", false);
+
+                    rows.add(khasraTotal);
+
+                    khataKanal += khasraKanal;
+                    khataMarla += khasraMarla;
+                }
+
+                Map<String, Object> khataTotal = new LinkedHashMap<>();
+                khataTotal.put("khewat_no", "");
+                khataTotal.put("khata_no", "TOTAL");
+                khataTotal.put("khasra_no", "");
+                khataTotal.put("qism_zameen", "Total Area For Khata");
+                khataTotal.put("area_kanal", khataKanal);
+                khataTotal.put("area_marla", khataMarla);
+                khataTotal.put("totalKanal", khataKanal);
+                khataTotal.put("totalMarla", khataMarla);
+                khataTotal.put("isKhataTotalRow", true);
+                khataTotal.put("isKhewatTotalRow", false);
+
+                rows.add(khataTotal);
+
+                khewatKanal += khataKanal;
+                khewatMarla += khataMarla;
+            }
+
+            Map<String, Object> khewatTotal = new LinkedHashMap<>();
+            khewatTotal.put("khewat_no", "TOTAL");
+            khewatTotal.put("khata_no", "");
+            khewatTotal.put("khasra_no", "");
+            khewatTotal.put("qism_zameen", "Total Area For Khewat");
+            khewatTotal.put("area_kanal", khewatKanal);
+            khewatTotal.put("area_marla", khewatMarla);
+            khewatTotal.put("totalKanal", khewatKanal);
+            khewatTotal.put("totalMarla", khewatMarla);
+            khewatTotal.put("isKhataTotalRow", false);
+            khewatTotal.put("isKhewatTotalRow", true);
+
+            rows.add(khewatTotal);
+        }
+        return rows;
+    }
+
+
 
 
 
