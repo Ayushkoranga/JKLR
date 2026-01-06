@@ -273,9 +273,7 @@ public class JmKhasraDetailService {
                 return null;
             }
 
-            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, khewatId,
-                    khataId, khasraId);
-
+            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, khewatId, khataId, khasraId);
             boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
 
             List<Map<String, Object>> modified = new ArrayList<>();
@@ -1562,8 +1560,10 @@ public class JmKhasraDetailService {
 
                 Map<String, Object> khataTotalRow = new HashMap<>();
                 khataTotalRow.put("isKhataTotalRow", true);
+                khataTotalRow.put("khasra_no", "Total Area For Khata");
                 khataTotalRow.put("totalKanal", norm.get("kanal"));
                 khataTotalRow.put("totalMarla", norm.get("marla"));
+                khataTotalRow.put("soil_details", Collections.emptyList());
                 khataTotalRow.put("fullRow", true);
 
                 result.add(khataTotalRow);
@@ -1572,21 +1572,20 @@ public class JmKhasraDetailService {
 
             // ===================== Push Khewat total =====================
             if (khewatChange) {
-
                 Map<String, Double> norm = normalizeArea(
-                        khewatKanalTotal,
-                        khewatMarlaTotal
+                    khewatKanalTotal,
+                    khewatMarlaTotal
                 );
 
                 Map<String, Object> khewatTotalRow = new HashMap<>();
                 khewatTotalRow.put("isKhewatTotalRow", true);
                 khewatTotalRow.put("khewat_no", currentKhewatNo);
+                khewatTotalRow.put("khasra_no", "Total Area For Khewat");
                 khewatTotalRow.put("totalKanal", norm.get("kanal"));
                 khewatTotalRow.put("totalMarla", norm.get("marla"));
+                khewatTotalRow.put("soil_details", Collections.emptyList());
                 khewatTotalRow.put("fullRow", true);
-
                 result.add(khewatTotalRow);
-
                 khewatKanalTotal = 0;
                 khewatMarlaTotal = 0;
             }

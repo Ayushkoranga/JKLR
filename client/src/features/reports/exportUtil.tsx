@@ -10,7 +10,7 @@ import { e } from "@/components/utils/crypto";
   
   export type ExportRequest = {
     reportKey: string;     // identifies query on backend
-    columns: any;
+    columns?: any;
     filters: Record<string, any>;
     format: "EXCEL" | "PDF";
     apiEndPoint:string
@@ -18,7 +18,7 @@ import { e } from "@/components/utils/crypto";
 
   type ExportButtonProps = {
     reportKey: string;
-    columns: any;
+    columns?: any;
     filters: Record<string, any>;
     format: "EXCEL" | "PDF";
     apiEndPoint:string
@@ -33,7 +33,16 @@ import { e } from "@/components/utils/crypto";
   }: ExportButtonProps) => {
     const handleExport = async () => {
 
-      const params =  { reportKey, columns, filters, format }
+      //const params =  { reportKey, columns, filters, format }
+      const params: any = {
+        reportKey,
+        filters,
+        format,
+      };
+
+      if (columns) {
+        params.columns = columns;
+      }
 
       const res = await axiosPrivate.post(
         apiEndPoint,

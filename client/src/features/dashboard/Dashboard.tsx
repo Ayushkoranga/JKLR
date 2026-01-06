@@ -1118,7 +1118,13 @@ const Dashboard = () => {
                         <ExportButton
                           reportKey="JAMABANDI"
                           format="EXCEL"
-                          columns={jamabandiColumns}
+                          filters={{ village: selectedVillage }}
+                          apiEndPoint={"/api/v1/get-jamabandi"}
+                        />
+
+                        <ExportButton
+                          reportKey="JAMABANDI"
+                          format="PDF"
                           filters={{ village: selectedVillage }}
                           apiEndPoint={"/api/v1/get-jamabandi"}
                         />
