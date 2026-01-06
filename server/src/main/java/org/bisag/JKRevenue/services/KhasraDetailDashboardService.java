@@ -120,8 +120,6 @@ public class KhasraDetailDashboardService {
 
     if (!reportKey.isEmpty()) {
 
-     // String filters = json.has("filters") ? json.get("filters").get("reportType").asText() : "";
-     
       List<Map<String, Object>>  filterData = khasraDetailDashboardRepository.getErrorReport("", null,distId,tehId,villId,masterError,subError).getContent();
   
     //  System.out.println("filterData  "+filterData);
@@ -151,7 +149,7 @@ public class KhasraDetailDashboardService {
       Long tehId = jsonData.path("param").path("tehId").asLong(0);
       Long villId = jsonData.path("param").path("villId").asLong(0);
 
-      System.out.println("distId " + distId + " tehId " + tehId + " villId " + villId);
+   //   System.out.println("distId " + distId + " tehId " + tehId + " villId " + villId);
 
       Map<String, Object> data = khasraDetailDashboardRepository.getProgressOverViewReport(distId, tehId, villId);
       return data;
