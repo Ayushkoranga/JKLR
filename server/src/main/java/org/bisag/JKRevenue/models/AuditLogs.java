@@ -9,7 +9,6 @@ import lombok.*;
 @Entity
 @Table(name = "user_audit_trail", indexes = {
         @Index(name = "idx_audit_user_time", columnList = "user_id, timestamp"),
-        @Index(name = "idx_audit_geo_time", columnList = "district, tehsil, village, timestamp"),
         @Index(name = "idx_audit_action", columnList = "action")
 })
 @Data

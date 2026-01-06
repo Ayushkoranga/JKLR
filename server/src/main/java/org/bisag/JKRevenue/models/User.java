@@ -99,8 +99,8 @@ public class User {
 	@Column
 	private Long tehsilId;
 
-	@Column(name = "village_id", columnDefinition = "bigint[]")
-	private Long[] villageId;
+	// @Column(name = "village_id", columnDefinition = "bigint[]")
+	// private Long[] villageId;
 
 	// @Column
 	// private Long villageId;
@@ -136,6 +136,10 @@ public class User {
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
 	private Set<Role> roles = new HashSet<>();
+
+	@OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+	@JoinColumn(name = "user_id")
+	private Set<AssignedVillage> assignedVillages = new HashSet<>();
 
 	@Column(nullable = false)
 	private boolean isDashboardVisible = false;
