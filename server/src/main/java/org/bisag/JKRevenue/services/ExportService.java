@@ -4,9 +4,11 @@ import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
@@ -168,9 +170,7 @@ public class ExportService {
         PdfPTable table = new PdfPTable(flatColumns.size());
         table.setWidthPercentage(100);
 
-        // =========================
-        // MAIN HEADER ROW
-        // =========================
+      
         for (ExportColumn col : columns) {
             int span = countLeafColumns(col);
 
@@ -182,9 +182,6 @@ public class ExportService {
             table.addCell(cell);
         }
 
-        // =========================
-        // CHILD HEADER ROW
-        // =========================
         for (ExportColumn col : columns) {
             if (col.getColumns() != null && !col.getColumns().isEmpty()) {
                 for (ExportColumn child : col.getColumns()) {
@@ -199,9 +196,6 @@ public class ExportService {
             }
         }
 
-        // =========================
-        // DATA ROWS
-        // =========================
         for (Map<String, Object> row : data) {
             for (ExportColumn col : flatColumns) {
                 Object val = row.get(col.getAccessorKey());
@@ -236,66 +230,6 @@ public class ExportService {
         return count;
     }
 
-    private void renderExcelHeaderRow(
-        Sheet sheet,
-        List<ExportColumn> cols,
-        int level,
-        int startCol,
-        int maxLevel
-    ) {
-        Row row = sheet.getRow(level);
-        if (row == null) {
-            row = sheet.createRow(level);
-        }
-
-        int colIdx = startCol;
-
-        for (ExportColumn col : cols) {
-            int span = countLeafColumns(col);
-
-            row.createCell(colIdx).setCellValue(col.getHeader());
-
-            if (col.getColumns() != null && !col.getColumns().isEmpty()) {
-
-                if (span > 1) {
-                    sheet.addMergedRegion(
-                        new CellRangeAddress(
-                            level,
-                            level,
-                            colIdx,
-                            colIdx + span - 1
-                        )
-                    );
-                }
-
-                renderExcelHeaderRow(
-                    sheet,
-                    col.getColumns(),
-                    level + 1,
-                    colIdx,
-                    maxLevel
-                );
-
-            } else {
-                // 🔑 vertical merge ONLY ONCE
-                if (level < maxLevel - 1) {
-                    sheet.addMergedRegion(
-                        new CellRangeAddress(
-                            level,
-                            maxLevel - 1,
-                            colIdx,
-                            colIdx
-                        )
-                    );
-                }
-            }
-
-            colIdx += span;
-        }
-    }
-
-
-
     private List<ExportColumn> flattenColumnsSafe(List<ExportColumn> columns) {
         List<ExportColumn> flat = new ArrayList<>();
         if (columns == null) return flat;
@@ -309,51 +243,7 @@ public class ExportService {
         }
         return flat;
     }
-
-    // public void exportExcelJamabandi(
-    //         ExportRequest req,
-    //         List<Map<String, Object>> data,
-    //         OutputStream os
-    // ) throws Exception {
-
-    //     List<ExportColumn> columns = JamabandiDashboardSchema.columns();
-    //     List<ExportColumn> flatColumns = flattenColumnsSafe(columns);
-
-    //     SXSSFWorkbook wb = new SXSSFWorkbook(100);
-    //     Sheet sheet = wb.createSheet("Jamabandi");
-
-    //     // 1️⃣ Arabic numbers row
-    //     renderArabicHeaderRow(sheet, columns);
-    //     renderExcelGroupTitleRow(sheet, columns);
-
-    //     renderExcelLeafHeaderRow(sheet, columns);
-
-    //     // 2️⃣ Group + leaf headers
-    //    // renderExcelGroupedHeaders(sheet, columns);
-
-    //     // 3️⃣ Styles
-    //     CellStyle normalStyle = wb.createCellStyle();
-    //     CellStyle totalStyle = wb.createCellStyle();
-    //     totalStyle.setAlignment(HorizontalAlignment.RIGHT);
-    //     totalStyle.setBorderTop(BorderStyle.THIN);
-
-    //     // 4️⃣ BODY (already built)
-    //     int startRow = 3;
-    //     writeJamabandiExcelBody(
-    //         sheet,
-    //         startRow,
-    //         data,
-    //         flatColumns,
-    //         normalStyle,
-    //         totalStyle
-    //     );
-
-    //     wb.write(os);
-    //     os.flush();
-    //     wb.dispose();
-    //     wb.close();
-    // }
-
+ 
 
     public void exportExcelJamabandi(
         ExportRequest req,
@@ -361,12 +251,14 @@ public class ExportService {
         OutputStream os
     ) throws Exception {
 
-         
         List<ExportColumn> columns = JamabandiDashboardSchema.columns();
         List<ExportColumn> flatColumns = flattenColumnsSafe(columns);
         SXSSFWorkbook wb = new SXSSFWorkbook(100);
         Sheet sheet = wb.createSheet("Jamabandi");
         ((SXSSFSheet) sheet).trackAllColumnsForAutoSizing();
+
+        sheet.setDisplayGridlines(false);
+        sheet.setPrintGridlines(false);
 
         CellStyle headerStyle = wb.createCellStyle();
         Font headerFont = wb.createFont();
@@ -387,38 +279,77 @@ public class ExportService {
         headerTopStyle.cloneStyleFrom(headerStyle);
         headerTopStyle.setFillForegroundColor(IndexedColors.GREY_40_PERCENT.getIndex());
 
- 
-        // renderArabicHeaderRow(sheet, columns);      // Row 0
-        // renderExcelGroupTitleRow(sheet, columns);   // Row 1
-        // renderExcelLeafHeaderRow(sheet, columns);   // Row 2
-
         renderArabicHeaderRow(sheet, columns, headerTopStyle);
         renderExcelGroupTitleRow(sheet, columns, headerTopStyle);
         renderExcelLeafHeaderRow(sheet, columns, headerStyle);
-
-
-
         CellStyle normalStyle = wb.createCellStyle();
+        normalStyle.setAlignment(HorizontalAlignment.LEFT);
+        normalStyle.setVerticalAlignment(VerticalAlignment.CENTER);
 
+        // KEEP vertical (column) borders
+        normalStyle.setBorderLeft(BorderStyle.THIN);
+        normalStyle.setBorderRight(BorderStyle.THIN);
+
+        // REMOVE horizontal (row) borders
+        normalStyle.setBorderTop(BorderStyle.NONE);
+        normalStyle.setBorderBottom(BorderStyle.NONE);
         CellStyle totalStyle = wb.createCellStyle();
         totalStyle.setBorderTop(BorderStyle.THIN);
         totalStyle.setAlignment(HorizontalAlignment.RIGHT);
         int rowNum = 3;
 
+        // Khasra total – Light Blue
+        CellStyle khasraTotalStyle = wb.createCellStyle();
+        khasraTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_CORNFLOWER_BLUE.getIndex());
+        khasraTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        khasraTotalStyle.setBorderTop(BorderStyle.THIN);
+        khasraTotalStyle.setBorderBottom(BorderStyle.THIN);
+        khasraTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
+        Font khasraFont = wb.createFont();
+        khasraFont.setBold(true);
+        khasraTotalStyle.setFont(khasraFont);
+
+        // Khata total – Light Green
+        CellStyle khataTotalStyle = wb.createCellStyle();
+        khataTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+        khataTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        khataTotalStyle.setBorderTop(BorderStyle.THIN);
+        khataTotalStyle.setBorderBottom(BorderStyle.THIN);
+        khataTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
+        Font khataFont = wb.createFont();
+        khataFont.setBold(true);
+        khataTotalStyle.setFont(khataFont);
+
+        // Khewat total – Light Orange
+        CellStyle khewatTotalStyle = wb.createCellStyle();
+        khewatTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_ORANGE.getIndex());
+        khewatTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        khewatTotalStyle.setBorderTop(BorderStyle.MEDIUM);
+        khewatTotalStyle.setBorderBottom(BorderStyle.MEDIUM);
+        khewatTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
+        Font khewatFont = wb.createFont();
+        khewatFont.setBold(true);
+        khewatTotalStyle.setFont(khewatFont);
+
         for (Map<String, Object> row : data) {
             Row excelRow = sheet.createRow(rowNum++);
             int colIdx = 0;
-
-            boolean isTotalRow =
-                Boolean.TRUE.equals(row.get("isKhataTotalRow")) ||
-                Boolean.TRUE.equals(row.get("isKhewatTotalRow"));
-
+            boolean isKhasraTotal = Boolean.TRUE.equals(row.get("isKhasraTotalRow"));
+            boolean isKhataTotal = Boolean.TRUE.equals(row.get("isKhataTotalRow"));
+            boolean isKhewatTotal = Boolean.TRUE.equals(row.get("isKhewatTotalRow"));
             for (ExportColumn col : flatColumns) {
                 Cell cell = excelRow.createCell(colIdx++);
                 Object value = row.get(col.getAccessorKey());
-
                 cell.setCellValue(value == null ? "" : value.toString());
-                cell.setCellStyle(isTotalRow ? totalStyle : normalStyle);
+                if (isKhewatTotal) {
+                    cell.setCellStyle(khewatTotalStyle);
+                } else if (isKhataTotal) {
+                    cell.setCellStyle(khataTotalStyle);
+                } else if (isKhasraTotal) {
+                    cell.setCellStyle(khasraTotalStyle);
+                } else {
+                    cell.setCellStyle(normalStyle);
+                }
             }
         }
         for (int i = 0; i < flatColumns.size(); i++) {
@@ -429,22 +360,6 @@ public class ExportService {
         wb.dispose();
         wb.close();
     }
-
-
-
-    // public List<Map<String, Object>> fetchData(ExportRequest req) {
-    // return switch (req.getReportKey()) {
-
-    // //JsonNode json=new JsonNode();
-
-    // case "MIS" ->
-    // khasraDetailDashboardRepository.getDistrictAnalyticReport("",null).getContent();
-    // // case "USER_LIST" -> userRepo.fetchUsers(req.getFilters());
-    // default -> throw new IllegalArgumentException("Invalid reportKey");
-    // };
-
-    // }
-
      
 
     private int maxDepth(List<ExportColumn> cols) {
@@ -487,23 +402,17 @@ public class ExportService {
     List<Map<String, Object>> data,
     OutputStream os
     ) throws Exception {
-
         List<ExportColumn> columns = req.getColumns();
         List<ExportColumn> flatColumns = flattenColumns(columns);
-
         Document doc = new Document(PageSize.A4.rotate());
         PdfWriter.getInstance(doc, os);
         doc.open();
-
         PdfPTable table = new PdfPTable(flatColumns.size());
         table.setWidthPercentage(100);
-
         int depth = maxDepth(columns);
-
         for (int level = 0; level < depth; level++) {
             renderPdfHeaderRow(table, columns, level, depth);
         }
-
         // DATA ROWS
         for (Map<String, Object> row : data) {
             for (ExportColumn col : flatColumns) {
@@ -511,82 +420,9 @@ public class ExportService {
                 table.addCell(val == null ? "" : val.toString());
             }
         }
-
         doc.add(table);
         doc.close();
     }
-
-
-    // private void renderArabicHeaderRow(Sheet sheet, List<ExportColumn> columns) {
-    //     Row row = sheet.createRow(0);
-    //     int colIdx = 0;
-    //     int groupNo = columns.size();
-    //     for (ExportColumn col : columns) {
-    //         int span = countLeafColumns(col);
-    //         row.createCell(colIdx).setCellValue(col.getHeader());
-    //         //row.createCell(colIdx).setCellValue(toArabic(groupNo--));
-    //         if (span > 1) {
-    //             sheet.addMergedRegion(
-    //                 new CellRangeAddress(0, 0, colIdx, colIdx + span - 1)
-    //             );
-    //         }
-    //         colIdx += span;
-    //     }
-    // }
-
-    // private void renderExcelGroupTitleRow(
-    //     Sheet sheet,
-    //     List<ExportColumn> columns
-    // ) {
-    //     Row row = sheet.createRow(1);
-    //     int colIdx = 0;
-
-    //     for (ExportColumn group : columns) {
-    //         int span = countLeafColumns(group);
-
-    //         String title = "";
-    //         if (group.getColumns() != null && !group.getColumns().isEmpty()) {
-    //             title = group.getColumns().get(0).getHeader(); // MID header
-    //         }
-
-    //         row.createCell(colIdx).setCellValue(title);
-
-    //         if (span > 1) {
-    //             sheet.addMergedRegion(
-    //                 new CellRangeAddress(1, 1, colIdx, colIdx + span - 1)
-    //             );
-    //         }
-
-    //         colIdx += span;
-    //     }
-    // }
-
-
-    // private void renderExcelLeafHeaderRow(
-    //     Sheet sheet,
-    //     List<ExportColumn> columns
-    // ) {
-    //     Row row = sheet.createRow(2);
-    //     int colIdx = 0;
-
-    //     for (ExportColumn group : columns) {
-    //         if (group.getColumns() != null) {
-    //             for (ExportColumn mid : group.getColumns()) {
-    //                 if (mid.getColumns() != null) {
-    //                     for (ExportColumn leaf : mid.getColumns()) {
-    //                         row.createCell(colIdx++)
-    //                             .setCellValue(leaf.getHeader());
-    //                     }
-    //                 } else {
-    //                     row.createCell(colIdx++)
-    //                         .setCellValue(mid.getHeader());
-    //                 }
-    //             }
-    //         } else {
-    //             row.createCell(colIdx++).setCellValue("");
-    //         }
-    //     }
-    // }
 
     private void renderArabicHeaderRow(
             Sheet sheet,
@@ -599,11 +435,9 @@ public class ExportService {
         int colIdx = 0;
         for (ExportColumn col : columns) {
             int span = countLeafColumns(col);
-
             Cell cell = row.createCell(colIdx);
             cell.setCellValue(col.getHeader());
             cell.setCellStyle(style);
-
             if (span > 1) {
                 sheet.addMergedRegion(
                     new CellRangeAddress(0, 0, colIdx, colIdx + span - 1)
@@ -620,20 +454,16 @@ public class ExportService {
     ) {
         Row row = sheet.createRow(1);
         row.setHeightInPoints(22);
-
         int colIdx = 0;
         for (ExportColumn group : columns) {
             int span = countLeafColumns(group);
-
             String title = "";
             if (group.getColumns() != null && !group.getColumns().isEmpty()) {
                 title = group.getColumns().get(0).getHeader();
             }
-
             Cell cell = row.createCell(colIdx);
             cell.setCellValue(title);
             cell.setCellStyle(style);
-
             if (span > 1) {
                 sheet.addMergedRegion(
                     new CellRangeAddress(1, 1, colIdx, colIdx + span - 1)
@@ -676,22 +506,18 @@ public class ExportService {
     }
 
 
-
-
     private int intSafe(BigDecimal val) {
         return val == null ? 0 : val.intValue();
     }
 
-
-    public List<Map<String, Object>> buildJamabandiExportMaps(
-            List<JamabandiSummaryDto> rawRows
-    ) {
-
+    public List<Map<String, Object>> buildJamabandiExportMaps(List<JamabandiSummaryDto> rawRows) {
         List<Map<String, Object>> rows = new ArrayList<>();
-
         if (rawRows == null || rawRows.isEmpty()) {
             return rows;
         }
+        Set<String> printedKhasraNo = new HashSet<>();
+        Set<String> printedKhewatOwner = new HashSet<>();
+        Set<String> printedKhataCultivator = new HashSet<>();
 
         Map<String, Map<String, Map<String, List<JamabandiSummaryDto>>>> grouped =
             rawRows.stream().collect(
@@ -713,259 +539,148 @@ public class ExportService {
         for (var khewat : grouped.values()) {
             int khewatKanal = 0;
             int khewatMarla = 0;
-
             for (var khata : khewat.values()) {
-
                 int khataKanal = 0;
                 int khataMarla = 0;
-
                 for (var khasra : khata.values()) {
-
                     int khasraKanal = 0;
                     int khasraMarla = 0;
-
                     JamabandiSummaryDto base = khasra.get(0);
-                    for (JamabandiSummaryDto s : khasra) {
+                    String khasraKey = base.getKhasra_no();
+                    String khewatKey = base.getKhewat_no();
+                    String khataKey  = base.getKhewat_no() + "_" + base.getKhata_no();
 
+                    for (JamabandiSummaryDto s : khasra) {
                         int kanal = intSafe(s.getArea_kanal());
                         int marla = intSafe(s.getArea_marla());
-
+                        int[] norm = normalizeArea(kanal, marla);
+                        kanal = norm[0];
+                        marla = norm[1];
                         khasraKanal += kanal;
                         khasraMarla += marla;
-
                         Map<String, Object> row = new LinkedHashMap<>();
-                        row.put("khewat_no", base.getKhewat_no());
-                        row.put("khata_no", base.getKhata_no());
-                        row.put("khasra_no", base.getKhasra_no());
+                        
+                        if (printedKhasraNo.add(khasraKey)) {
+                            row.put("khasra_no", base.getKhasra_no());
+                            row.put("old_khasra_no", base.getOld_khasra_no());
+                            row.put("status", resolveStatusLabel(base.getStatus()));
+                            String newKhewat = base.getKhewat_no();
+                            String oldKhewat = base.getOld_khewat_no();
+                            String displayKhewat = (oldKhewat != null && !oldKhewat.isBlank())
+                                                    ? newKhewat + "/" + oldKhewat
+                                                    : newKhewat;
+                            row.put("khewat_no", displayKhewat);
+
+                            String newKhata = base.getKhata_no();
+                            String oldKhata = base.getOld_khata_no(); 
+                            String displayKhata = (oldKhata != null && !oldKhata.isBlank())
+                                                    ? newKhata + "/" + oldKhata
+                                                    : newKhata;
+                            row.put("khata_no", displayKhata);
+                            row.put("mutation_type_list", base.getMutation_type_list());
+                            row.put("mutation_no_list", base.getMutation_no_list());
+                            System.out.println("Displaying Khata No: " + displayKhata);
+                        } else {
+                            row.put("khewat_no", "");
+                            row.put("khata_no", "");
+                            row.put("status", "");
+                            row.put("khasra_no", "");
+                            row.put("old_khasra_no", "");
+                            row.put("mutation_type_list", "");
+                            row.put("mutation_no_list", "");
+                        }
+                        
+                        if (printedKhewatOwner.add(khewatKey)) {
+                            row.put("owner_str", base.getOwner_str());
+                            row.put("taraf_patti_nm", base.getTaraf_patti_nm());
+                        } else {
+                            row.put("owner_str", "");
+                            row.put("taraf_patti_nm", "");
+                        }
+                        if (printedKhataCultivator.add(khataKey)) {
+                            row.put("kast_str", base.getKast_str());
+                        } else {
+                            row.put("kast_str", "");
+                        }
+
                         row.put("qism_zameen", s.getQism_zameen());
                         row.put("area_kanal", kanal);
-                        row.put("area_marla", marla);
-
+                        row.put("area_marla", marla); 
+                        row.put("irrigation_source", base.getIrrigation_source());
+                        row.put("remarks", base.getKhasra_remark());
                         row.put("isKhataTotalRow", false);
                         row.put("isKhewatTotalRow", false);
+                        row.put("isKhasraTotalRow", false);
                         row.put("totalKanal", "");
                         row.put("totalMarla", "");
-
                         rows.add(row);
                     }
-
+                    int[] khasraNorm = normalizeArea(khasraKanal, khasraMarla);
                     Map<String, Object> khasraTotal = new LinkedHashMap<>();
-                    khasraTotal.put("khewat_no", base.getKhewat_no());
-                    khasraTotal.put("khata_no", base.getKhata_no());
-                    khasraTotal.put("khasra_no", "TOTAL");
                     khasraTotal.put("qism_zameen", "Total Area For Khasra");
-                    khasraTotal.put("area_kanal", khasraKanal);
-                    khasraTotal.put("area_marla", khasraMarla);
-                    khasraTotal.put("totalKanal", khasraKanal);
-                    khasraTotal.put("totalMarla", khasraMarla);
+                    khasraTotal.put("area_kanal", khasraNorm[0]);
+                    khasraTotal.put("area_marla", khasraNorm[1]);
+                    khasraTotal.put("totalKanal", khasraNorm[0]);
+                    khasraTotal.put("totalMarla", khasraNorm[1]);
+                    khasraTotal.put("isKhasraTotalRow", true);
                     khasraTotal.put("isKhataTotalRow", false);
                     khasraTotal.put("isKhewatTotalRow", false);
-
                     rows.add(khasraTotal);
-
-                    khataKanal += khasraKanal;
-                    khataMarla += khasraMarla;
+                    khataKanal += khasraNorm[0];
+                    khataMarla += khasraNorm[1];
                 }
-
+               
+                int[] khataNorm = normalizeArea(khataKanal, khataMarla);
                 Map<String, Object> khataTotal = new LinkedHashMap<>();
-                khataTotal.put("khewat_no", "");
-                khataTotal.put("khata_no", "TOTAL");
-                khataTotal.put("khasra_no", "");
                 khataTotal.put("qism_zameen", "Total Area For Khata");
-                khataTotal.put("area_kanal", khataKanal);
-                khataTotal.put("area_marla", khataMarla);
-                khataTotal.put("totalKanal", khataKanal);
-                khataTotal.put("totalMarla", khataMarla);
+                khataTotal.put("area_kanal", khataNorm[0]);
+                khataTotal.put("area_marla", khataNorm[1]);
+                khataTotal.put("totalKanal", khataNorm[0]);
+                khataTotal.put("totalMarla", khataNorm[1]);
                 khataTotal.put("isKhataTotalRow", true);
+                khataTotal.put("isKhasraTotalRow", false);
                 khataTotal.put("isKhewatTotalRow", false);
-
                 rows.add(khataTotal);
-
-                khewatKanal += khataKanal;
-                khewatMarla += khataMarla;
+                khewatKanal += khataNorm[0];
+                khewatMarla += khataNorm[1];
             }
-
+            
+            int[] khewatNorm = normalizeArea(khewatKanal, khewatMarla);
             Map<String, Object> khewatTotal = new LinkedHashMap<>();
-            khewatTotal.put("khewat_no", "TOTAL");
-            khewatTotal.put("khata_no", "");
-            khewatTotal.put("khasra_no", "");
             khewatTotal.put("qism_zameen", "Total Area For Khewat");
-            khewatTotal.put("area_kanal", khewatKanal);
-            khewatTotal.put("area_marla", khewatMarla);
-            khewatTotal.put("totalKanal", khewatKanal);
-            khewatTotal.put("totalMarla", khewatMarla);
-            khewatTotal.put("isKhataTotalRow", false);
+            khewatTotal.put("area_kanal", khewatNorm[0]);
+            khewatTotal.put("area_marla", khewatNorm[1]);
+            khewatTotal.put("totalKanal", khewatNorm[0]);
+            khewatTotal.put("totalMarla", khewatNorm[1]);
             khewatTotal.put("isKhewatTotalRow", true);
-
+            khewatTotal.put("isKhataTotalRow", false);
+            khewatTotal.put("isKhasraTotalRow", false);
             rows.add(khewatTotal);
         }
         return rows;
     }
 
-
-    // private int writeJamabandiExcelBody(
-    //     Sheet sheet,
-    //     int startRow,
-    //     List<Map<String, Object>> exportRows,
-    //     List<ExportColumn> flatColumns,
-    //     CellStyle normalStyle,
-    //     CellStyle totalStyle
-    // ) {
-    //     int rowNum = startRow;
-
-    //     for (Map<String, Object> row : exportRows) {
-
-    //         String rowType = (String) row.get("rowType");
-
-    //         // =========================
-    //         // DATA ROW (with soils)
-    //         // =========================
-    //         if ("DATA".equals(rowType)) {
-
-    //             List<Map<String, Object>> soils =
-    //                 (List<Map<String, Object>>) row.getOrDefault("soil_details", List.of());
-
-    //             // 1️⃣ Soil rows
-    //             for (Map<String, Object> soil : soils) {
-    //                 Row excelRow = sheet.createRow(rowNum++);
-    //                 int colIdx = 0;
-
-    //                 for (ExportColumn col : flatColumns) {
-    //                     Cell cell = excelRow.createCell(colIdx++);
-
-    //                     Object value;
-    //                     switch (col.getAccessorKey()) {
-    //                         case "qism_zameen" -> value = soil.get("qism_zameen");
-    //                         case "area_kanal" -> value = soil.get("area_kanal");
-    //                         case "area_marla" -> value = soil.get("area_marla");
-    //                         default -> value = row.get(col.getAccessorKey());
-    //                     }
-
-    //                     cell.setCellValue(value == null ? "" : value.toString());
-    //                     cell.setCellStyle(normalStyle);
-    //                 }
-    //             }
-
-    //             // 2️⃣ Total area for Khasra
-    //             Row totalRow = sheet.createRow(rowNum++);
-    //             int colIdx = 0;
-
-    //             for (ExportColumn col : flatColumns) {
-    //                 Cell cell = totalRow.createCell(colIdx++);
-
-    //                 Object value;
-    //                 switch (col.getAccessorKey()) {
-    //                     case "qism_zameen" -> value = "Total Area For Khasra";
-    //                     case "area_kanal" -> value = row.get("total_kanal");
-    //                     case "area_marla" -> value = row.get("total_marla");
-    //                     default -> value = "";
-    //                 }
-
-    //                 cell.setCellValue(value == null ? "" : value.toString());
-    //                 cell.setCellStyle(totalStyle);
-    //             }
-    //         }
-
-    //         // =========================
-    //         // KHATA TOTAL ROW
-    //         // =========================
-    //         else if ("KHATA_TOTAL".equals(rowType)) {
-    //             Row excelRow = sheet.createRow(rowNum++);
-    //             int colIdx = 0;
-
-    //             for (ExportColumn col : flatColumns) {
-    //                 Cell cell = excelRow.createCell(colIdx++);
-
-    //                 Object value;
-    //                 switch (col.getAccessorKey()) {
-    //                     case "qism_zameen" -> value = "Total Area For Khata";
-    //                     case "area_kanal" -> value = row.get("total_kanal");
-    //                     case "area_marla" -> value = row.get("total_marla");
-    //                     default -> value = "";
-    //                 }
-
-    //                 cell.setCellValue(value == null ? "" : value.toString());
-    //                 cell.setCellStyle(totalStyle);
-    //             }
-    //         }
-
-    //         // =========================
-    //         // KHEWAT TOTAL ROW
-    //         // =========================
-    //         else if ("KHEWAT_TOTAL".equals(rowType)) {
-    //             Row excelRow = sheet.createRow(rowNum++);
-    //             int colIdx = 0;
-
-    //             for (ExportColumn col : flatColumns) {
-    //                 Cell cell = excelRow.createCell(colIdx++);
-
-    //                 Object value;
-    //                 switch (col.getAccessorKey()) {
-    //                     case "qism_zameen" -> value = "Total Area For Khewat";
-    //                     case "area_kanal" -> value = row.get("total_kanal");
-    //                     case "area_marla" -> value = row.get("total_marla");
-    //                     default -> value = "";
-    //                 }
-
-    //                 cell.setCellValue(value == null ? "" : value.toString());
-    //                 cell.setCellStyle(totalStyle);
-    //             }
-    //         }
-    //     }
-
-    //     return rowNum;
-    // }
-
-
-    private void renderExcelGroupedHeaders(
-            Sheet sheet,
-            List<ExportColumn> columns
-    ) {
-        Row groupRow = sheet.createRow(1);
-        Row leafRow  = sheet.createRow(2);
-
-        int colIdx = 0;
-
-        for (ExportColumn group : columns) {
-            int span = countLeafColumns(group);
-
-            // GROUP HEADER
-            groupRow.createCell(colIdx).setCellValue(group.getHeader());
-
-            if (span > 1) {
-                sheet.addMergedRegion(
-                    new CellRangeAddress(1, 1, colIdx, colIdx + span - 1)
-                );
-            }
-
-            // CHILD HEADERS
-            if (group.getColumns() != null) {
-                for (ExportColumn mid : group.getColumns()) {
-
-                    if (mid.getColumns() != null) {
-                        for (ExportColumn leaf : mid.getColumns()) {
-                            leafRow.createCell(colIdx++)
-                                .setCellValue(leaf.getHeader());
-                        }
-                    } else {
-                        leafRow.createCell(colIdx++)
-                            .setCellValue(mid.getHeader());
-                    }
-                }
-            } else {
-                // vertical merge
-                sheet.addMergedRegion(
-                    new CellRangeAddress(1, 2, colIdx, colIdx)
-                );
-                colIdx++;
-            }
-        }
+    private String resolveStatusLabel(String status) {
+        if (status == null) return "";
+        return switch (status) {
+            case "JAMABANDI_APPROVED" -> "Approved";
+            case "JAMABANDI_REJECTED" -> "Rejected";
+            case "JAMABANDI_SUBMITTED" -> "Pending";
+            case "JAMABANDI_VERIFIED" -> "Verified";
+            case "JAMABANDI_RESUBMITTED" -> "Resubmitted";
+            case "JAMABANDI_CLARIFICATION_REQUIRED" -> "Clarification Required";
+            case "JAMABANDI_EDITED", "JAMABANDI_UNDER_VERIFICATION" -> "Edited";
+            default -> status;
+        };
     }
 
-
-
-
-
+    private int[] normalizeArea(int kanal, int marla) {
+        if (marla >= 20) {
+            kanal = kanal + (marla / 20);
+            marla = marla % 20;
+        }
+        return new int[]{kanal, marla};
+    }
 
 
 }

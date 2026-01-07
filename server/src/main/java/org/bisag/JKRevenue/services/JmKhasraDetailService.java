@@ -22,7 +22,6 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.bisag.JKRevenue.DTO.JamabandiExportRow;
 import org.bisag.JKRevenue.DTO.JamabandiHistoryDto;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.Role;
@@ -30,7 +29,6 @@ import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
 import org.bisag.JKRevenue.models.enums.JamabandiStatus;
 import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
-import org.bisag.JKRevenue.models.jamabandi.JkMutation;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
@@ -158,38 +156,20 @@ public class JmKhasraDetailService {
     ExportService exportService;
 
 
-    private void handleJamabandiExport(
-            JsonNode json,
-            User user,
-            HttpServletResponse response
-    ) throws Exception {
-
+    private void handleJamabandiExport(JsonNode json, User user, HttpServletResponse response) throws Exception {
         if (!json.has("filters") || !json.get("filters").has("village")) {
             throw new IllegalArgumentException("Village is required for Jamabandi export");
         }
         Long villageId = json.get("filters").get("village").asLong();
-
         for (Role r : user.getRoles()) {
             if (r.getName().equals(ERole.ROLE_PATWARI)) {
                 villageId = user.getVillageId();
                 break;
             }
         }
-        List<JamabandiSummaryDto> rawRows =
-                jmKhasraDetailRepository.exportJamabandiByVillage(
-                        "",
-                        villageId,
-                        null,
-                        null,
-                        null
-                );
-
+        List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageId, null, null, null);
         List<Map<String, Object>> exportRows = exportService.buildJamabandiExportMaps(rawRows);
-        exportService.export(
-                json,
-                exportRows,
-                response
-        );
+        exportService.export(json, exportRows, response);   
     }
 
     private boolean isExportRequest(JsonNode json) {
