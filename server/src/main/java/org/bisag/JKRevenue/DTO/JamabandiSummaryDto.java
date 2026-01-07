@@ -2,8 +2,6 @@ package org.bisag.JKRevenue.DTO;
 
 import java.math.BigDecimal;
 
-import com.fasterxml.jackson.databind.JsonNode;
-
 public interface JamabandiSummaryDto {
 
    String getId();
