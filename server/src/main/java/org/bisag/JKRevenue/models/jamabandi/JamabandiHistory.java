@@ -4,9 +4,15 @@ import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
 
+import org.bisag.JKRevenue.models.User;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -89,7 +95,14 @@ public class JamabandiHistory {
     @Column(length = 200)
     private String errorDescription; 
 
-     public void fromJson(JsonNode data,Long userId,String status,String remark,String updatedByName) {
+	@Size(max = 50)
+    private String updatedByEmail;
+   
+	@Size(max = 10)
+	@Column(length = 10)
+	private String updatedByMobile;
+
+     public void fromJson(JsonNode data,String status,String remark,User userData) {
       
         this.khasraId = getString(data, "id");
         this.khewat_no = getString(data, "khewat_no");
@@ -117,8 +130,10 @@ public class JamabandiHistory {
         this.old_khata_no = getString(data, "old_khata_no");
         this.soilJson=getString(data, "soilJson");
         this.mutJson=getString(data, "mutJson");
-        this.updatedBy = userId;
-        this.updatedByName=updatedByName;
+        this.updatedBy = userData.getId();
+        this.updatedByName=userData.getName();
+        this.updatedByEmail=userData.getEmail();
+        this.updatedByMobile=userData.getMobile();
         this.masterErrorId=getLong(data, "master_error_id");
         this.subErrorId=getLong(data, "sub_error_id");
         this.errorDescription=getString(data, "error_description");
