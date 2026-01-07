@@ -27,8 +27,8 @@ public class UserDto {
     private Long districtid;
     private String tehsil;
     private Long tehsilid;
-    private String[] village;
-    private Long[] villageid;
+    private String village;
+    private String villageid;
     private String role;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
     private Date createdon;

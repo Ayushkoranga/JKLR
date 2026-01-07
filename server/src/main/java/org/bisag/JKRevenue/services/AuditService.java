@@ -141,7 +141,8 @@ public class AuditService {
         }
     }
 
-    public AuditEvent captureBeforeAfterDiff(User before, User after, HttpServletRequest httpRequest)
+    public AuditEvent captureBeforeAfterDiff(User before, User after, String beforeVillages, String afterVillages,
+            HttpServletRequest httpRequest)
             throws JsonProcessingException {
         // Capture the "before" state
         Map<String, Object> beforeState = new HashMap<>();
@@ -191,12 +192,10 @@ public class AuditService {
                     afterState.put("password", "PASSWORD_CHANGED");
                 });
 
-        Optional.ofNullable(before.getVillageId())
-                .filter(value -> !value.equals(after.getVillageId()))
-                .ifPresent(value -> {
-                    beforeState.put("villageId", before.getVillageId());
-                    afterState.put("villageId", after.getVillageId());
-                });
+        if (beforeVillages != null && !beforeVillages.equals(afterVillages)) {
+            beforeState.put("villages", beforeVillages);
+            afterState.put("villages", afterVillages);
+        }
         afterState.put("identifier", "AFTER");
 
         // Create an array-like structure with two elements: beforeState and afterState

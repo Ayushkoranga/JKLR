@@ -3,5 +3,6 @@
     "java.dependency.packagePresentation": "hierarchical",
     "java.configuration.updateBuildConfiguration": "automatic",
     "java.compile.nullAnalysis.mode": "automatic",
-    "tabnine.completionsLoadingIndicatorEnabled": true
+    "tabnine.completionsLoadingIndicatorEnabled": true,
+    "java.debug.settings.onBuildFailureProceed": true
 }

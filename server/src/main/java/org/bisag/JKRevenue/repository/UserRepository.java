@@ -125,23 +125,23 @@ public interface UserRepository extends JpaRepository<User, Long> {
   // @Param("villageIds") Long[] villageIds,
   // @Param("roleName") ERole roleName);
 
-  @Query(value = """
-      SELECT EXISTS (
-          SELECT 1
-          FROM users u
-          JOIN user_roles ur ON u.id = ur.user_id
-          JOIN roles r ON r.id = ur.role_id
-          WHERE u.district_id = :districtId
-            AND u.tehsil_id = :tehsilId
-            AND u.village_id && CAST(:villageIds AS bigint[])
-            AND r.name = :roleName
-      )
-      """, nativeQuery = true)
-  boolean existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
-      @Param("districtId") Long districtId,
-      @Param("tehsilId") Long tehsilId,
-      @Param("villageIds") Long[] villageIds,
-      @Param("roleName") String roleName
-  );
+//   @Query(value = """
+//       SELECT EXISTS (
+//           SELECT 1
+//           FROM users u
+//           JOIN user_roles ur ON u.id = ur.user_id
+//           JOIN roles r ON r.id = ur.role_id
+//           WHERE u.district_id = :districtId
+//             AND u.tehsil_id = :tehsilId
+//             AND u.village_id && CAST(:villageIds AS bigint[])
+//             AND r.name = :roleName
+//       )
+//       """, nativeQuery = true)
+//   boolean existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
+//       @Param("districtId") Long districtId,
+//       @Param("tehsilId") Long tehsilId,
+//       @Param("villageIds") Long[] villageIds,
+//       @Param("roleName") String roleName
+//   );
 
 }

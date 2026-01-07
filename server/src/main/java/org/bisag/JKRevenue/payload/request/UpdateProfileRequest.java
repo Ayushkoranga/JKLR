@@ -1,5 +1,7 @@
 package org.bisag.JKRevenue.payload.request;
 
+import java.util.Set;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.validation.constraints.NotNull;
@@ -16,7 +18,7 @@ public class UpdateProfileRequest {
     private String firstname;
     private String middlename;
     private String lastname;
-    private Long[] village;
+    private Set<Long> village;
     private String email;
     private String mobile;
     private String password;

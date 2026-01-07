@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -30,6 +31,7 @@ import org.bisag.JKRevenue.DTO.LineChartPoint;
 import org.bisag.JKRevenue.audit.AuditEvent;
 import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.crypto.Crypto;
+import org.bisag.JKRevenue.models.AssignedVillage;
 import org.bisag.JKRevenue.models.RefreshToken;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
@@ -41,6 +43,7 @@ import org.bisag.JKRevenue.payload.request.ProfileUpdateRequest;
 import org.bisag.JKRevenue.payload.request.SignupRequest;
 import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.payload.response.UserInfoResponse;
+import org.bisag.JKRevenue.repository.AssignedVillageRepository;
 import org.bisag.JKRevenue.repository.RoleRepository;
 import org.bisag.JKRevenue.repository.TokenBlacklistRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
@@ -110,6 +113,9 @@ public class AuthController {
 
 	@Autowired
 	UserRepository userRepository;
+
+	@Autowired
+	AssignedVillageRepository assignedVillageRepository;
 
 	@Autowired
 	RoleRepository roleRepository;
@@ -222,11 +228,14 @@ public class AuthController {
 		SignupRequest signUpRequest = Json.deserialize(SignupRequest.class, request);
 
 		// Create Village Id array
-		Long[] villageIds = signUpRequest.getVillage() == null
-				? new Long[] {}
+		List<Long> villageIds = signUpRequest.getVillage() == null
+				? Collections.emptyList()
 				: signUpRequest.getVillage().stream()
+						.distinct()
 						.sorted()
-						.toArray(Long[]::new);
+						.toList();
+
+		System.out.println("villageIds: " + villageIds);
 
 		if (userRepository.existsByUsername(signUpRequest.getUsername())) {
 			return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -260,10 +269,8 @@ public class AuthController {
 		// Ensure no user exists with the same district_id and tehsil_id and role for
 		// 'NAIB TEHSILDAR'
 		if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
-			if (villageIds.length > 0 &&
-					userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
-							signUpRequest.getDistrict(),
-							signUpRequest.getTehsil(),
+			if (!villageIds.isEmpty() &&
+					assignedVillageRepository.existsAssignedVillageForRole(
 							villageIds,
 							ERole.ROLE_NAIB_TEHSILDAR.name())) {
 				return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -275,10 +282,8 @@ public class AuthController {
 		// Ensure no user exists with the same district_id, tehsil_id, and village_id
 		// for 'PATWARI'
 		if (signUpRequest.getRole().contains("PATWARI")) {
-			if (villageIds.length > 0 &&
-					userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
-							signUpRequest.getDistrict(),
-							signUpRequest.getTehsil(),
+			if (!villageIds.isEmpty() &&
+					assignedVillageRepository.existsAssignedVillageForRole(
 							villageIds,
 							ERole.ROLE_PATWARI.name())) {
 
@@ -292,10 +297,8 @@ public class AuthController {
 		// Ensure no user exists with the same district_id, tehsil_id, and village_id
 		// for 'GIRDAWAR'
 		if (signUpRequest.getRole().contains("GIRDAWAR")) {
-			if (villageIds.length > 0 &&
-					userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
-							signUpRequest.getDistrict(),
-							signUpRequest.getTehsil(),
+			if (!villageIds.isEmpty() &&
+					assignedVillageRepository.existsAssignedVillageForRole(
 							villageIds,
 							ERole.ROLE_GIRDAWAR.name())) {
 
@@ -408,7 +411,7 @@ public class AuthController {
 						roles.add(naibTehsilRole);
 						user.setDistrictId(signUpRequest.getDistrict());
 						user.setTehsilId(signUpRequest.getTehsil());
-						user.setVillageId(villageIds);
+						// user.setVillageId(villageIds);
 					}
 					case "PATWARI" -> {
 						Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)
@@ -422,7 +425,7 @@ public class AuthController {
 						roles.add(patwariRole);
 						user.setDistrictId(signUpRequest.getDistrict());
 						user.setTehsilId(signUpRequest.getTehsil());
-						user.setVillageId(villageIds);
+						// user.setVillageId(villageIds);
 
 					}
 					case "GIRDAWAR" -> {
@@ -437,7 +440,7 @@ public class AuthController {
 						roles.add(girdawarRole);
 						user.setDistrictId(signUpRequest.getDistrict());
 						user.setTehsilId(signUpRequest.getTehsil());
-						user.setVillageId(villageIds);
+						// user.setVillageId(villageIds);
 
 					}
 					default -> {
@@ -458,6 +461,19 @@ public class AuthController {
 		user.setRoles(roles);
 		userRepository.save(user);
 
+		if (!villageIds.isEmpty()) {
+			Set<AssignedVillage> assignedVillages = villageIds.stream()
+					.map(villageId -> {
+						AssignedVillage av = new AssignedVillage();
+						av.setUserId(user.getId());
+						av.setVillageId(villageId);
+						return av;
+					})
+					.collect(Collectors.toSet());
+
+			assignedVillageRepository.saveAll(assignedVillages);
+		}
+
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 	}
 
@@ -473,11 +489,12 @@ public class AuthController {
 			executor.submit(() -> {
 				try {
 					// Create Village Id array
-					Long[] villageIds = signUpRequest.getVillage() == null
-							? new Long[] {}
+					List<Long> villageIds = signUpRequest.getVillage() == null
+							? Collections.emptyList()
 							: signUpRequest.getVillage().stream()
+									.distinct()
 									.sorted()
-									.toArray(Long[]::new);
+									.toList();
 
 					// === Duplicate checks ===
 					if (userRepository.existsByUsername(signUpRequest.getUsername())) {
@@ -506,10 +523,8 @@ public class AuthController {
 					// Ensure no user exists with the same district_id and tehsil_id and role for
 					// 'NAIB TEHSILDAR'
 					if (signUpRequest.getRole().contains("NAIB_TEHSILDAR")) {
-						if (villageIds.length > 0 &&
-								userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
-										signUpRequest.getDistrict(),
-										signUpRequest.getTehsil(),
+						if (!villageIds.isEmpty() &&
+								assignedVillageRepository.existsAssignedVillageForRole(
 										villageIds,
 										ERole.ROLE_NAIB_TEHSILDAR.name())) {
 							errors.add(
@@ -519,10 +534,8 @@ public class AuthController {
 					}
 
 					if (signUpRequest.getRole().contains("PATWARI")) {
-						if (villageIds.length > 0 &&
-								userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
-										signUpRequest.getDistrict(),
-										signUpRequest.getTehsil(),
+						if (!villageIds.isEmpty() &&
+								assignedVillageRepository.existsAssignedVillageForRole(
 										villageIds,
 										ERole.ROLE_PATWARI.name())) {
 							errors.add("PATWARI already exists for village: " + villageIds);
@@ -532,10 +545,8 @@ public class AuthController {
 					}
 
 					if (signUpRequest.getRole().contains("GIRDAWAR")) {
-						if (villageIds.length > 0 &&
-								userRepository.existsByDistrictIdAndTehsilIdAndVillageIdsAndRole(
-										signUpRequest.getDistrict(),
-										signUpRequest.getTehsil(),
+						if (!villageIds.isEmpty() &&
+								assignedVillageRepository.existsAssignedVillageForRole(
 										villageIds,
 										ERole.ROLE_GIRDAWAR.name())) {
 							errors.add("GIRDAWAR already exists for village: " + villageIds);
@@ -631,7 +642,7 @@ public class AuthController {
 									roles.add(naibTehsilRole);
 									user.setDistrictId(signUpRequest.getDistrict());
 									user.setTehsilId(signUpRequest.getTehsil());
-									user.setVillageId(villageIds);
+									// user.setVillageId(villageIds);
 								}
 								case "PATWARI" -> {
 									Role patwariRole = roleRepository.findByName(ERole.ROLE_PATWARI)
@@ -643,7 +654,7 @@ public class AuthController {
 									roles.add(patwariRole);
 									user.setDistrictId(signUpRequest.getDistrict());
 									user.setTehsilId(signUpRequest.getTehsil());
-									user.setVillageId(villageIds);
+									// user.setVillageId(villageIds);
 								}
 								case "GIRDAWAR" -> {
 									Role girdawarRole = roleRepository.findByName(ERole.ROLE_GIRDAWAR)
@@ -657,7 +668,7 @@ public class AuthController {
 									roles.add(girdawarRole);
 									user.setDistrictId(signUpRequest.getDistrict());
 									user.setTehsilId(signUpRequest.getTehsil());
-									user.setVillageId(villageIds);
+									// user.setVillageId(villageIds);
 
 								}
 								default -> {

@@ -17,16 +17,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.DTO.UserDto;
 import org.bisag.JKRevenue.DTO.UserFilterDTO;
 import org.bisag.JKRevenue.audit.AuditEvent;
 import org.bisag.JKRevenue.crypto.Crypto;
+import org.bisag.JKRevenue.models.AssignedVillage;
 import org.bisag.JKRevenue.models.RegOTP;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.payload.request.UpdateProfileRequest;
 import org.bisag.JKRevenue.payload.response.MessageResponse;
+import org.bisag.JKRevenue.repository.AssignedVillageRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.services.FileValidation.ImageValidationService;
 import org.bisag.JKRevenue.utils.Json;
@@ -85,6 +88,9 @@ public class UserService {
 
     @Autowired
     private AuditService auditService;
+
+    @Autowired
+    AssignedVillageRepository assignedVillageRepository;
 
     private static final Random RANDOM = new Random();
     private static int IMAGE_WIDTH = 0;
@@ -399,6 +405,16 @@ public class UserService {
         User beforeUser = new User();
         User afterUser = new User();
 
+        // Create Village Id array
+        List<Long> villageIds = dto.getVillage() == null
+                ? Collections.emptyList()
+                : dto.getVillage().stream()
+                        .distinct()
+                        .sorted()
+                        .toList();
+
+        System.out.println("update profile villageIds :: " + villageIds);
+
         // Only update fields that are present (PATCH-style)
         if (dto.getFirstname() != null) {
             beforeUser.setFirstname(user.getFirstname());
@@ -436,18 +452,34 @@ public class UserService {
             afterUser.setPassword("PASSWORD_CHANGED");
         }
 
-        if (isNT && dto.getVillage() != null && dto.getVillage().length > 0) {
-            beforeUser.setVillageId(user.getVillageId());
-            user.setVillageId(dto.getVillage());
-            afterUser.setVillageId(dto.getVillage());
+        String beforeVillages = assignedVillageRepository.findAllByUserId(user.getId()).stream()
+                .map(av -> av.getVillageId().toString())
+                .sorted()
+                .collect(Collectors.joining(","));
+        if (isNT && dto.getVillage() != null && !dto.getVillage().isEmpty()) {
+            assignedVillageRepository.deleteByUserId(user.getId());
+            Set<AssignedVillage> assignedVillages = dto.getVillage().stream()
+                    .map(villageId -> {
+                        AssignedVillage av = new AssignedVillage();
+                        av.setUserId(user.getId());
+                        av.setVillageId(villageId);
+                        return av;
+                    })
+                    .collect(Collectors.toSet());
+            assignedVillageRepository.saveAll(assignedVillages);
         }
+        String afterVillages = villageIds.stream()
+                .map(String::valueOf)
+                .sorted()
+                .collect(Collectors.joining(","));
 
         user.setUpdaterId(optionalUser.get().getId());
 
         userRepository.save(user);
 
         // Capture the before/after diff and create the audit event
-        AuditEvent auditEvent = auditService.captureBeforeAfterDiff(beforeUser, afterUser, httpRequest);
+        AuditEvent auditEvent = auditService.captureBeforeAfterDiff(beforeUser, afterUser, beforeVillages,
+                afterVillages, httpRequest);
 
         // Optionally, publish the audit event (asynchronously or synchronously)
         auditService.publish(auditEvent);
