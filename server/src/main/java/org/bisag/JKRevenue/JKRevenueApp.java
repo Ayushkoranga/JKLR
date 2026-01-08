@@ -1,14 +1,21 @@
 package org.bisag.JKRevenue;
 
-import org.bisag.JKRevenue.utils.Console;
+import java.util.List;
+import java.util.Map;
+
+import org.bisag.JKRevenue.services.ElasticService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.event.EventListener;
+import org.springframework.data.elasticsearch.aot.SpringDataElasticsearchRuntimeHints;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.scheduling.annotation.EnableAsync;
+
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
+
 import org.springframework.context.annotation.Configuration;
 
 import jakarta.annotation.PreDestroy;
@@ -29,6 +36,12 @@ public class JKRevenueApp extends SpringBootServletInitializer {
 	@Autowired
 	private RedisConnectionFactory redisConnectionFactory;
 
+	@Autowired
+	private ElasticsearchClient elasticsearchClient;
+
+	@Autowired
+	private ElasticService elasticService;
+
 	private final long startTime = System.currentTimeMillis();
 
 	public static void main(String[] args) {
@@ -40,6 +53,7 @@ public class JKRevenueApp extends SpringBootServletInitializer {
 		logTomcatInfo();
 		logServerInfo();
 		logRedisInfo();
+		logElasticSearchInfo();
 		logServerMetaInfo();
 	}
 
@@ -64,6 +78,40 @@ public class JKRevenueApp extends SpringBootServletInitializer {
 			System.out.println(pingOutput);
 		} catch (Exception e) {
 			System.out.println(RED + "[NOT STARTED] Redis Server is not running" + RESET);
+		}
+	}
+
+	private void logElasticSearchInfo() {
+		try {
+			// 1️⃣ Ping (new Java client)
+			var pingResponse = elasticsearchClient.ping();
+
+			if (!pingResponse.value()) {
+				System.out.println(YELLOW + "[UNEXPECTED] Elasticsearch ping returned false" + RESET);
+				return;
+			}
+
+			// 2️⃣ Cluster info
+			var info = elasticsearchClient.info();
+
+			System.out.println(GREEN +
+					"[STARTED] Elasticsearch Server is running\n" +
+					"          Cluster   : " + info.clusterName() + "\n" +
+					"          Node      : " + info.name() + "\n" +
+					"          Version   : " + info.version().number() +
+					" (" + info.version().buildType() + ")\n" +
+					"          ClusterID : " + info.clusterUuid()
+					+ RESET);
+
+			long total = elasticService.countDocuments("pg-view-khasra-with-totals");
+			System.out.println("Total docs in Elasticsearch: " + total);
+
+			// Search top 10 documents
+			List<Map> docs = elasticService.searchDocuments("pg-view-khasra-with-totals", null, Map.class, 10);
+			docs.forEach(System.out::println);
+
+		} catch (Exception e) {
+			System.out.println(RED + "[NOT STARTED] Elasticsearch Server is not running" + RESET);
 		}
 	}
 
