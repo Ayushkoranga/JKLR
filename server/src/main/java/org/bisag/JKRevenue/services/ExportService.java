@@ -45,6 +45,7 @@ import com.itextpdf.text.Phrase;
 import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
 import com.itextpdf.text.pdf.PdfWriter;
+ 
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -53,6 +54,9 @@ public class ExportService {
 
     @Autowired
     KhasraDetailDashboardRepository khasraDetailDashboardRepository;
+
+    @Autowired
+    ExportPdfService exportPdfService;
 
     public void export(JsonNode json, List<Map<String, Object>> data, HttpServletResponse response) throws Exception {
         ObjectMapper objectMapper = new ObjectMapper();
@@ -80,17 +84,11 @@ public class ExportService {
                 "attachment; filename=" + exportRequest.getReportKey() + ".pdf"
             );
             if ("JAMABANDI".equals(exportRequest.getReportKey())) {
-                exportPdfWithGroupedHeaders(exportRequest, data, response.getOutputStream());
+                exportPdfService.exportPdfWithGroupedHeaders(exportRequest, data, response.getOutputStream());
             } else {
                 exportPdf(exportRequest, data, response.getOutputStream());
             }
         }
-
-        // } else {
-        //     response.setContentType("application/pdf");
-        //     response.setHeader("Content-Disposition", "attachment; filename=" + exportRequest.getReportKey() + ".pdf");
-        //     exportPdf(exportRequest, data, response.getOutputStream());
-        // }
     }
 
     public void exportExcel(ExportRequest req,
@@ -207,7 +205,7 @@ public class ExportService {
         doc.close();
     }
 
-    private List<ExportColumn> flattenColumns(List<ExportColumn> columns) {
+    public List<ExportColumn> flattenColumns(List<ExportColumn> columns) {
         List<ExportColumn> flat = new ArrayList<>();
         for (ExportColumn col : columns) {
             if (col.getColumns() != null && !col.getColumns().isEmpty()) {
@@ -219,7 +217,7 @@ public class ExportService {
         return flat;
     }
 
-    private int countLeafColumns(ExportColumn col) {
+    public int countLeafColumns(ExportColumn col) {
         if (col.getColumns() == null || col.getColumns().isEmpty()) {
             return 1;
         }
@@ -230,7 +228,7 @@ public class ExportService {
         return count;
     }
 
-    private List<ExportColumn> flattenColumnsSafe(List<ExportColumn> columns) {
+    public List<ExportColumn> flattenColumnsSafe(List<ExportColumn> columns) {
         List<ExportColumn> flat = new ArrayList<>();
         if (columns == null) return flat;
 
@@ -244,13 +242,7 @@ public class ExportService {
         return flat;
     }
  
-
-    public void exportExcelJamabandi(
-        ExportRequest req,
-        List<Map<String, Object>> data,
-        OutputStream os
-    ) throws Exception {
-
+    public void exportExcelJamabandi(ExportRequest req, List<Map<String, Object>> data, OutputStream os ) throws Exception {
         List<ExportColumn> columns = JamabandiDashboardSchema.columns();
         List<ExportColumn> flatColumns = flattenColumnsSafe(columns);
         SXSSFWorkbook wb = new SXSSFWorkbook(100);
@@ -361,69 +353,6 @@ public class ExportService {
         wb.close();
     }
      
-
-    private int maxDepth(List<ExportColumn> cols) {
-        int max = 1;
-        for (ExportColumn c : cols) {
-            if (c.getColumns() != null) {
-                max = Math.max(max, 1 + maxDepth(c.getColumns()));
-            }
-        }
-        return max;
-    }
-
-    private int renderPdfHeaderRow(
-        PdfPTable table,
-        List<ExportColumn> cols,
-        int level,
-        int maxLevel
-    ) {
-        for (ExportColumn col : cols) {
-            int span = countLeafColumns(col);
-
-            PdfPCell cell = new PdfPCell(new Phrase(col.getHeader()));
-            cell.setHorizontalAlignment(PdfPCell.ALIGN_CENTER);
-            cell.setVerticalAlignment(PdfPCell.ALIGN_MIDDLE);
-
-            if (col.getColumns() != null && !col.getColumns().isEmpty()) {
-                cell.setColspan(span);
-            } else {
-                cell.setRowspan(maxLevel - level + 1);
-            }
-
-            table.addCell(cell);
-        }
-        return 0;
-    }
-
-
-    public void exportPdfWithGroupedHeaders(
-    ExportRequest req,
-    List<Map<String, Object>> data,
-    OutputStream os
-    ) throws Exception {
-        List<ExportColumn> columns = req.getColumns();
-        List<ExportColumn> flatColumns = flattenColumns(columns);
-        Document doc = new Document(PageSize.A4.rotate());
-        PdfWriter.getInstance(doc, os);
-        doc.open();
-        PdfPTable table = new PdfPTable(flatColumns.size());
-        table.setWidthPercentage(100);
-        int depth = maxDepth(columns);
-        for (int level = 0; level < depth; level++) {
-            renderPdfHeaderRow(table, columns, level, depth);
-        }
-        // DATA ROWS
-        for (Map<String, Object> row : data) {
-            for (ExportColumn col : flatColumns) {
-                Object val = row.get(col.getAccessorKey());
-                table.addCell(val == null ? "" : val.toString());
-            }
-        }
-        doc.add(table);
-        doc.close();
-    }
-
     private void renderArabicHeaderRow(
             Sheet sheet,
             List<ExportColumn> columns,
@@ -505,7 +434,6 @@ public class ExportService {
         }
     }
 
-
     private int intSafe(BigDecimal val) {
         return val == null ? 0 : val.intValue();
     }
@@ -579,7 +507,6 @@ public class ExportService {
                             row.put("khata_no", displayKhata);
                             row.put("mutation_type_list", base.getMutation_type_list());
                             row.put("mutation_no_list", base.getMutation_no_list());
-                            System.out.println("Displaying Khata No: " + displayKhata);
                         } else {
                             row.put("khewat_no", "");
                             row.put("khata_no", "");

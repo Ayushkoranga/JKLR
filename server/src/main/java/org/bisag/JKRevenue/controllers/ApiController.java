@@ -218,13 +218,8 @@ public class ApiController {
 			 if (httpResponse.isCommitted()) {
 				return null;
 			}
-			// transliteration(res);
-			// System.out.println("dsfddfdfd " +res);
-			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			// ex.printStackTrace();
-			System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}

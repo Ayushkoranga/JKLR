@@ -89,14 +89,12 @@ public class JamabandiDashboardSchema {
             new ExportColumn(null, "٢", List.of(
                 new ExportColumn(null, "Khata No", List.of(
                     new ExportColumn("khata_no", "", null)
-                    //new ExportColumn("old_khata_no", "Old", null)
                 ))
             )),
  
             new ExportColumn(null, "١", List.of(
                 new ExportColumn(null, "Khewat No", List.of(
                     new ExportColumn("khewat_no", "", null)
-                    //new ExportColumn("old_khewat_no", "Old", null)
                 ))
             )),
  
