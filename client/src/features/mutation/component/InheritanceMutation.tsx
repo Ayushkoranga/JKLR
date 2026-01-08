@@ -175,6 +175,8 @@ export default function BacklogInheritanceMutationForm({
                 return;
             }
 
+            
+
             // All validations passed, prepare data for submission
             formData.append("owner_selected_str", ['Owner_str', 'Both'].includes(strTypeSelected) ? selectedOwners?.label || "" : "");
             formData.append("kast_selected_str", ['Kast_str', 'Both'].includes(strTypeSelected) ? selectedCultivators?.label || "" : "");
@@ -207,9 +209,16 @@ export default function BacklogInheritanceMutationForm({
                 data["mutation_id"] = mutationRecord?.id;
 
             }
+
+    const ownerSeller=selectedOwners?.label || "";
+    const kastSeller=selectedCultivators?.label || "";
+
+    const seller=strTypeSelected=="Both" ? ownerSeller+","+kastSeller : (strTypeSelected=="Owner_str" ? ownerSeller : kastSeller);
+    data["seller"] = seller;
+    data["buyer"] = newOwnerString;
             //  data["btn_action"] = action;
 
-          //  console.log("data", data)
+            console.log("data", data)
             //setIsSubmitted(true); // disable form immediately
 
             try {
@@ -230,7 +239,7 @@ export default function BacklogInheritanceMutationForm({
                         const result = JSON.parse(await d(res.data));
                         toast.success(result?.message || "Mutation saved successfully!");
                         // optionally call onSuccess
-                        onSuccess?.();
+                       onSuccess?.();
                     }
                 } else {
 

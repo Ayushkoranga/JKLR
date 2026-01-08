@@ -858,7 +858,8 @@ export default function BacklogMutationForm({
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-
+ const cleanText = (value: string) =>
+        value.replace(/\s+/g, " ").trim();
 
   // ---------- Submit (includes soil_wise_deductions) ----------
   const handleMutationEntrySubmit = async (ee: React.FormEvent<HTMLFormElement>) => {
@@ -934,6 +935,8 @@ export default function BacklogMutationForm({
         return;
       }
 
+      const newOwners=getOwnerString();
+
       // Attach dropdown + computed fields manually
       data["district_id"] = districtId;
       data["tehsil_id"] = tehsilId;
@@ -955,7 +958,7 @@ export default function BacklogMutationForm({
       //  data["owner_str"] = selectedOwners.map((ow => ow.label)) || "NA";
       // data["kast_str"] = selectedCultivators?.label || "NA";
       data["updated_kast_str"] = ['Kast_str', 'Both'].includes(strTypeSelected) ? getUpdatedCultivatorString(originalKastString) : "NA";
-      data["new_owners"] = getOwnerString();
+      data["new_owners"] = newOwners;
       data["mutation_nature"] = "TRANSACTIONAL";
 
       //  const originalOwnerStr = originalOwnerString;
@@ -994,7 +997,13 @@ export default function BacklogMutationForm({
        // return;
       }
 
+    const ownerSeller= soilCalcValuesByOwner.filter(e=>e.ownerId).map(e=>cleanText(`${e.ownerId}`)).join(",")
+    const kastSeller=getModifiedCultivators().filter(e => e.isEdited).map(e => cleanText(`${e.name} ${e.originalShare}`)).join(",");
 
+    const seller=strTypeSelected=="Both" ? ownerSeller+","+kastSeller : (strTypeSelected=="Owner_str" ? ownerSeller : kastSeller);
+  
+    data["seller"] = seller;
+    data["buyer"] = newOwners;
 
       // const modified = getModifiedCultivators();
 

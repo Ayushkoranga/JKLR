@@ -422,7 +422,7 @@ public class ApiController {
 			// System.out.println("JSON: " + json);
 
 			// Step 1: Insert new record in Backlog Mutation
-			var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user);
+			var backlogMutationInsertion = backlogMutationService.insertBacklogMutation(json, user);
 			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
 				return ResponseEntity.badRequest()
 						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
@@ -636,7 +636,7 @@ public class ApiController {
 			// System.out.println("user "+user.getRoles());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = jmMutationDetailService.getBacklogMutation(json);
+			Map<String, Object> res = backlogMutationService.getBacklogMutation(json);
 			// System.out.println("dsfddfdfd " +
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));

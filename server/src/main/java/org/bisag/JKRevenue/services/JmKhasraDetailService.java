@@ -80,7 +80,6 @@ import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 
-
 import com.itextpdf.text.Document;
 import com.itextpdf.text.PageSize;
 import com.itextpdf.text.Paragraph;
@@ -142,7 +141,7 @@ public class JmKhasraDetailService {
     @Autowired
     UserRepository userRepository;
 
-     @Autowired
+    @Autowired
     MutationSoilDetailRepository mutationSoilDetailRepository;
 
     @Autowired
@@ -265,12 +264,10 @@ public class JmKhasraDetailService {
             response.put("statusCode", "0");
             response.put("result", response);
             System.out.println(e);
-           // e.printStackTrace();
+            // e.printStackTrace();
         }
         return response;
     }
-
-    
 
     public Map<String, Object> getJamabandiCount(User user) {
         try {
@@ -321,7 +318,7 @@ public class JmKhasraDetailService {
             String remark = jamabandi.path("remark").asText();
             Long masterError = jamabandi.path("selectedMasterError").asLong();
             Long subError = jamabandi.path("selectedSubError").asLong();
-            String errorDesc=jamabandi.path("errorDescription").asText();
+            String errorDesc = jamabandi.path("errorDescription").asText();
 
             // Fetch entities
             JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
@@ -330,7 +327,7 @@ public class JmKhasraDetailService {
             // List<JmMutationDetail> khasraMutations =
             // jmMutationDetailRepository.findByKhasraId(khasraId);
 
-         //   User userData = userRepository.findById(user.getId()).get();
+            // User userData = userRepository.findById(user.getId()).get();
 
             List<JmMutationDetail> updatedMutations = new ArrayList<>();
             List<String> mutNumbers = new ArrayList<>();
@@ -342,13 +339,14 @@ public class JmKhasraDetailService {
             // ✅ Save history before any update (if not exists)
             List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraId(khasraId);
             if (existingHistory.isEmpty()) {
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), 0L, "", "", ""));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), "", "", user));
             }
 
             // Decide if rollback or normal update
             if ("JAMABANDI_REJECTED".equals(status)) {
 
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(),status, remark, user.getName()));
+                jamabandiHistoryRepository
+                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user));
                 // Rollback from first history
                 List<JamabandiHistory> firstHistory = jamabandiHistoryRepository.findFirstEntryByKhasrId(khasraId);
                 JsonNode mutationJson = mapper.readTree(firstHistory.get(0).getMutJson());
@@ -367,8 +365,7 @@ public class JmKhasraDetailService {
                 jmKhewat.setOldKhewatNo(firstHistory.get(0).getOld_khewat_no());
                 jmKhewat.setOwnerStr(firstHistory.get(0).getOwner_str());
                 jmKhewat.setTarafPattiNm(firstHistory.get(0).getTaraf_patti_nm());
-              //  jmKhewat.setKhewatRemark(remark);
-                jmKhewat.setStatus("");
+                // jmKhewat.setKhewatRemark(remark);
 
                 // rollback Khata
                 jmKhata.setKhataNo(firstHistory.get(0).getKhata_no());
@@ -376,22 +373,23 @@ public class JmKhasraDetailService {
                 jmKhata.setKastStr(firstHistory.get(0).getKast_str());
 
                 // rollback mutations
-                if(!mutationJson.isEmpty()){
+                if (!mutationJson.isEmpty()) {
                     for (JsonNode mtDet : mutationJson) {
-                        JmMutationDetail jmMutDet = mutationDetailRepository.findByMutdtlId(mtDet.path("mutdtl_id").asText());
+                        JmMutationDetail jmMutDet = mutationDetailRepository
+                                .findByMutdtlId(mtDet.path("mutdtl_id").asText());
                         if (jmMutDet != null) {
                             jmMutDet.setMutNo(mtDet.path("mut_no").asText());
                             jmMutDet.setMutType(mtDet.path("mut_type").asText());
                             updatedMutations.add(jmMutDet);
-    
+
                             mutNumbers.add(mtDet.path("mut_no").asText());
                             mutTypeList.add(mtDet.path("mut_type_e").asText());
                         }
                     }
-                }else{
-                  //  System.out.println("inside delete mutation");
-                  //  mutNumbers.add("");
-                   // mutTypeList.add("");
+                } else {
+                    // System.out.println("inside delete mutation");
+                    // mutNumbers.add("");
+                    // mutTypeList.add("");
                     mutationDetailRepository.deleteByKhasraId(khasraId);
                 }
 
@@ -451,9 +449,8 @@ public class JmKhasraDetailService {
                 jmKhewat.setKhewatNo(jamabandi.path("khewatNo").asText());
                 jmKhewat.setOwnerStr(jamabandi.path("ownerStr").asText());
                 jmKhewat.setTarafPattiNm(jamabandi.path("patti").asText());
-              //  jmKhewat.setKhewatRemark(remark);
-                String khewatStatus=status!="JAMABANDI_APPROVED" ? String.valueOf(JamabandiStatus.JAMABANDI_UNDER_PROCESS) : "";  
-                jmKhewat.setStatus(khewatStatus);
+                jmKhewat.setStatus(String.valueOf(JamabandiStatus.JAMABANDI_UNDER_PROCESS));
+                // jmKhewat.setKhewatRemark(remark);
 
                 if (!jmKhata.getKhataNo().trim().equals(jamabandi.path("khataNo").asText().trim())) {
                     boolean isKhataExist = jmKhewatKhataRepository.checkKhataInVillage(jmKhata.getVillageId(),
@@ -470,23 +467,25 @@ public class JmKhasraDetailService {
                 jmKhata.setKastStr(jamabandi.path("kastStr").asText());
 
                 // Update mutations
-                JsonNode  mutationNode = jamabandi.path("selectedMutationType");
-              //  System.out.println("mutationNode  "+mutationNode);
-                if(!mutationNode.isEmpty()){
-                for (JsonNode mtDet : mutationNode) {
-                    JmMutationDetail jmMutDet = mutationDetailRepository.findByMutdtlId(mtDet.path("mutdtl_id").asText());
-                    if (jmMutDet != null) {
-                        jmMutDet.setMutNo(mtDet.path("mut_no").asText());
-                        jmMutDet.setMutType(mtDet.path("mut_type").asText());
-                        updatedMutations.add(jmMutDet);
+                JsonNode mutationNode = jamabandi.path("selectedMutationType");
+                // System.out.println("mutationNode "+mutationNode);
+                if (!mutationNode.isEmpty()) {
+                    for (JsonNode mtDet : mutationNode) {
+                        JmMutationDetail jmMutDet = mutationDetailRepository
+                                .findByMutdtlId(mtDet.path("mutdtl_id").asText());
+                        if (jmMutDet != null) {
+                            jmMutDet.setMutNo(mtDet.path("mut_no").asText());
+                            jmMutDet.setMutType(mtDet.path("mut_type").asText());
+                            updatedMutations.add(jmMutDet);
 
-                        mutNumbers.add(mtDet.path("mut_no").asText());
-                        mutTypeList.add(mtDet.path("mut_type_e").asText());
-                    }else{
-                        jmMutationDetailService.insertMutationDtlRecord(mtDet.path("mut_no").asText(), mtDet.path("mut_type").asText(), khasraId);
+                            mutNumbers.add(mtDet.path("mut_no").asText());
+                            mutTypeList.add(mtDet.path("mut_type_e").asText());
+                        } else {
+                            jmMutationDetailService.insertMutationDtlRecord(mtDet.path("mut_no").asText(),
+                                    mtDet.path("mut_type").asText(), khasraId);
+                        }
                     }
                 }
-            }
 
                 // Update soils
                 for (JsonNode slDt : jamabandi.path("selectedSoilType")) {
@@ -517,6 +516,13 @@ public class JmKhasraDetailService {
             mutationDetailRepository.saveAll(updatedMutations);
             jmSoilDetailRepository.saveAll(updatedSoilDet);
 
+            boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(khewatId);
+            if (isAllKhewatApproved) {
+                JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(khewatId);
+                finalKhewat.setStatus("");
+                jmKhewatDetailRepository.save(finalKhewat);
+            }
+
             // Recalculate totals
             List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
             BigDecimal totalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull)
@@ -528,7 +534,8 @@ public class JmKhasraDetailService {
             jmKhasraDetailRepository.save(jmKhasra);
 
             if (!"JAMABANDI_REJECTED".equals(status)) {
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), user.getId(), status, remark,user.getName()));
+                jamabandiHistoryRepository
+                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user));
             }
             // ✅ Save history after update/rollback
             // if(!"JAMABANDI_REJECTED".equals(status)){
@@ -577,10 +584,9 @@ public class JmKhasraDetailService {
         return jamabandiData;
     }
 
-    private JamabandiHistory createHistoryFromJson(JsonNode json, Long userId, String status, String remark,
-            String updatedByName) {
+    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData) {
         JamabandiHistory history = new JamabandiHistory();
-        history.fromJson(json, userId, status, remark, updatedByName);
+        history.fromJson(json, status, remark, userData);
         return history;
     }
 
@@ -749,36 +755,38 @@ public class JmKhasraDetailService {
                     khewatId,
                     new BigDecimal(villId)).get(0).getKhewatPeriod();
 
-            String newOwner = mutation.getNewOwners();
-            String remark = "Seller Owners: " + newOwner;
+            // String newOwner = mutation.getNewOwners();
+            // String remark = "Seller Owners: " + newOwner;
 
-            // List<MutationSoilDetail> mutSilDet=mutationSoilDetailRepository.findByMutationId(mutation.getId());
+            String remark = mutation.getRemarks();
+            // List<MutationSoilDetail>
+            // mutSilDet=mutationSoilDetailRepository.findByMutationId(mutation.getId());
 
             // List<JmSoilDetail> newSoilDet = new ArrayList<>();
             // for (MutationSoilDetail newSlDt : mutSilDet) {
 
-            //     if (newSlDt!=null) {
-            //         BigDecimal newKanal = newSlDt.getAreaKanal();
-            //         BigDecimal newMarla = newSlDt.getAreaMarla();
-            //         BigDecimal newMarabba = newSlDt.getAreaSqftMarabba();
+            // if (newSlDt!=null) {
+            // BigDecimal newKanal = newSlDt.getAreaKanal();
+            // BigDecimal newMarla = newSlDt.getAreaMarla();
+            // BigDecimal newMarabba = newSlDt.getAreaSqftMarabba();
 
-            //         BigDecimal newTotalSqFt = newKanal.multiply(new BigDecimal("20"))
-            //                 .add(newMarla)
-            //                 .multiply(new BigDecimal("272"));
+            // BigDecimal newTotalSqFt = newKanal.multiply(new BigDecimal("20"))
+            // .add(newMarla)
+            // .multiply(new BigDecimal("272"));
 
-            //         JmSoilDetail newSoilAreaData = JmSoilDetail.builder()
-            //                 .soilTypId(newSlDt.getSoilTypId())
-            //                 .areaKanal(newKanal)
-            //                 .areaMarla(newMarla)
-            //                 .areaSqft(newTotalSqFt)
-            //                 .areaSqftMarabba(newMarabba)
-            //                 .villId(new BigDecimal(villId))
-            //                 .build();
+            // JmSoilDetail newSoilAreaData = JmSoilDetail.builder()
+            // .soilTypId(newSlDt.getSoilTypId())
+            // .areaKanal(newKanal)
+            // .areaMarla(newMarla)
+            // .areaSqft(newTotalSqFt)
+            // .areaSqftMarabba(newMarabba)
+            // .villId(new BigDecimal(villId))
+            // .build();
 
-            //          jmSoilDetailRepository.save(newSoilAreaData);
-            //         //newSoilDet.add(newSoilAreaData);
+            // jmSoilDetailRepository.save(newSoilAreaData);
+            // //newSoilDet.add(newSoilAreaData);
 
-            //     }
+            // }
             // }
 
             JmKhasraDetail jmKhasraDetail = JmKhasraDetail.builder()
@@ -786,8 +794,8 @@ public class JmKhasraDetailService {
                     .khKhataId(newKhKahataID)
                     .khasraNo(mutation.getNewKhasraNo())
                     .oldKhasraNo(mutation.getOldKhasraNo())
-                  // .areaKanal(new BigDecimal(khasraNode.path("area_kanal").asText("0")))
-                   //.areaMarla(new BigDecimal(khasraNode.path("area_marla").asText("0")))
+                    // .areaKanal(new BigDecimal(khasraNode.path("area_kanal").asText("0")))
+                    // .areaMarla(new BigDecimal(khasraNode.path("area_marla").asText("0")))
                     .createBy(user.getId().toString())
                     .updateBy(user.getId().toString())
                     .khewatPeriod(khewatPeriod)
@@ -824,14 +832,14 @@ public class JmKhasraDetailService {
 
     public Long getMaxKhasra(Long villId) {
         try {
-           
-            Long maxKhasra=0L;
-            Long mutDet= backlogMutationRepository.getMaxKhasra(villId);
-            System.out.println("mutDet "+mutDet);
-            if(mutDet!=null){
-             maxKhasra=mutDet;
-            }else{
-               maxKhasra=jmKhasraDetailRepository.getMaxKhasra(villId);
+
+            Long maxKhasra = 0L;
+            Long mutDet = backlogMutationRepository.getMaxKhasra(villId);
+            System.out.println("mutDet " + mutDet);
+            if (mutDet != null) {
+                maxKhasra = mutDet;
+            } else {
+                maxKhasra = jmKhasraDetailRepository.getMaxKhasra(villId);
             }
 
             return maxKhasra;
@@ -850,7 +858,6 @@ public class JmKhasraDetailService {
             throw new RuntimeException("Error getting Khasra");
         }
     }
-
 
     public Map<String, Object> getJamabandiByStatus(JsonNode json, User user) {
 
@@ -874,12 +881,11 @@ public class JmKhasraDetailService {
 
             // ---------------- REQUESTED VILLAGE (FROM UI) ----------------
             Long requestedDistrictId = json.path("selectedData").path("district").asLong(0);
-            Long requestedTehsilId   = json.path("selectedData").path("tehsil").asLong(0);
+            Long requestedTehsilId = json.path("selectedData").path("tehsil").asLong(0);
             Long requestedVillageId = json.path("selectedData").path("village").asLong(0);
 
-
             // ---------------- RESOLVE VILLAGES BY ROLE ----------------
-            List<Long> villages = resolveVillages( user, requestedDistrictId, requestedTehsilId, requestedVillageId);
+            List<Long> villages = resolveVillages(user, requestedDistrictId, requestedTehsilId, requestedVillageId);
             boolean filterByVillage = !villages.isEmpty();
 
             // ---------------- LANGUAGE ----------------
@@ -892,11 +898,13 @@ public class JmKhasraDetailService {
             boolean transrev = "en_in".equals(lang);
 
             // ---------------- FETCH DATA ----------------
-            List<JamabandiSummaryDto> result =
-                    jmKhasraDetailRepository.findAllJamabandiByStatus(villages, statuses, filterByVillage);
+            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandiByStatus(villages, statuses,
+                    filterByVillage);
 
             // ---------------- TRANSLITERATION ----------------
-            List<Map<String, Object>> map = objectMapper.convertValue(result, new TypeReference<List<Map<String, Object>>>() {});
+            List<Map<String, Object>> map = objectMapper.convertValue(result,
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
 
             List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
@@ -916,13 +924,11 @@ public class JmKhasraDetailService {
         return response;
     }
 
-
     private List<Long> resolveVillages(
-        User user,
-        Long districtId,
-        Long tehsilId,
-        Long villageId
-    ) {
+            User user,
+            Long districtId,
+            Long tehsilId,
+            Long villageId) {
 
         if (hasRole(user, ERole.ROLE_PATWARI)) {
             return List.of(user.getVillageId());
@@ -935,7 +941,7 @@ public class JmKhasraDetailService {
             return jkVillageService.getVillageListByTehsil(user.getTehsilId());
         }
 
-        if (hasRole(user, ERole.ROLE_MASTER_ADMIN )|| (hasRole(user, ERole.ROLE_SUPER_ADMIN))) {
+        if (hasRole(user, ERole.ROLE_MASTER_ADMIN) || (hasRole(user, ERole.ROLE_SUPER_ADMIN))) {
             if (villageId != null && villageId > 0) {
                 return List.of(villageId);
             }
@@ -950,13 +956,11 @@ public class JmKhasraDetailService {
         return Collections.emptyList();
     }
 
-
     private boolean hasRole(User user, ERole role) {
         return user.getRoles()
                 .stream()
                 .anyMatch(r -> r.getName() == role);
     }
-
 
     // excel and pdf download -NIKHIL 17122025
     public byte[] exportJamabandiExcel(JsonNode json, User user) {
@@ -968,7 +972,7 @@ public class JmKhasraDetailService {
         List<Map<String, Object>> map = objectMapper.convertValue(data,
                 new TypeReference<List<Map<String, Object>>>() {
                 });
-        List<Map<String, Object>>  modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
+        List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
         return generateExcel(modified);
     }
 
@@ -980,11 +984,11 @@ public class JmKhasraDetailService {
                 : langNode.asText();
         String convertTo = "ur_in";
         boolean transrev = "en_in".equals(lang);
-        List<Map<String, Object>> map = objectMapper.convertValue(data, new TypeReference<>() {});
+        List<Map<String, Object>> map = objectMapper.convertValue(data, new TypeReference<>() {
+        });
         List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
         return generatePdf(modified);
     }
-
 
     private List<JamabandiSummaryDto> getFilteredData(JsonNode json, User user) {
         List<String> statuses = new ArrayList<>();
@@ -1001,12 +1005,12 @@ public class JmKhasraDetailService {
         JsonNode selectedData = json.path("selectedData");
 
         Long districtId = selectedData.path("district").asLong(0);
-        Long tehsilId   = selectedData.path("tehsil").asLong(0);
-        Long villageId  = selectedData.path("village").asLong(0);
+        Long tehsilId = selectedData.path("tehsil").asLong(0);
+        Long villageId = selectedData.path("village").asLong(0);
 
-        List<Long> villages = resolveVillages( user, districtId, tehsilId, villageId);
+        List<Long> villages = resolveVillages(user, districtId, tehsilId, villageId);
         boolean filterByVillage = !villages.isEmpty();
-        return jmKhasraDetailRepository.findAllJamabandiByStatus(villages, statuses,filterByVillage);
+        return jmKhasraDetailRepository.findAllJamabandiByStatus(villages, statuses, filterByVillage);
     }
 
     private byte[] generateExcel(List<Map<String, Object>> data) {
@@ -1025,7 +1029,7 @@ public class JmKhasraDetailService {
             int rowIndex = 3; // DATA starts after headers
 
             // 3️⃣ Write data rows
-            for ( Map<String, Object> dto : data) {
+            for (Map<String, Object> dto : data) {
                 Row row = sheet.createRow(rowIndex++);
                 int colIndex = 0;
                 for (ExportColumn<Map<String, Object>> col : JamabandiExportSchema.COLUMNS) {
@@ -1048,13 +1052,11 @@ public class JmKhasraDetailService {
         }
     }
 
-
     private <T> void mergeSameHeaders(
-        Sheet sheet,
-        List<ExportColumn<T>> columns,
-        int rowIndex,
-        Function<ExportColumn<T>, String> extractor
-    ) {
+            Sheet sheet,
+            List<ExportColumn<T>> columns,
+            int rowIndex,
+            Function<ExportColumn<T>, String> extractor) {
         int start = 0;
 
         while (start < columns.size()) {
@@ -1063,16 +1065,14 @@ public class JmKhasraDetailService {
 
             while (end + 1 < columns.size()
                     && Objects.equals(
-                        extractor.apply(columns.get(end + 1)),
-                        value
-                    )) {
+                            extractor.apply(columns.get(end + 1)),
+                            value)) {
                 end++;
             }
 
             if (end > start && value != null && !value.isBlank()) {
                 sheet.addMergedRegion(
-                    new CellRangeAddress(rowIndex, rowIndex, start, end)
-                );
+                        new CellRangeAddress(rowIndex, rowIndex, start, end));
             }
             start = end + 1;
         }
@@ -1082,18 +1082,15 @@ public class JmKhasraDetailService {
         for (int i = 0; i < columns.size(); i++) {
             if (columns.get(i).bottomHeader() == null || columns.get(i).bottomHeader().isBlank()) {
                 sheet.addMergedRegion(
-                    new CellRangeAddress(1, 2, i, i)
-                );
+                        new CellRangeAddress(1, 2, i, i));
             }
         }
     }
 
-
     private <T> int createExcelHeaders(
-    Sheet sheet,
-    Workbook workbook,
-    List<ExportColumn<T>> columns
-    ) {
+            Sheet sheet,
+            Workbook workbook,
+            List<ExportColumn<T>> columns) {
         Row topRow = sheet.createRow(0);
         Row midRow = sheet.createRow(1);
         Row bottomRow = sheet.createRow(2);
@@ -1134,12 +1131,9 @@ public class JmKhasraDetailService {
         return colIndex;
     }
 
-
-
     private void addPdfHeaders(
-    PdfPTable table,
-    List<ExportColumn<Map<String, Object>>> columns
-    ) {
+            PdfPTable table,
+            List<ExportColumn<Map<String, Object>>> columns) {
 
         com.itextpdf.text.Font headerFont = arabicHeaderFont();
 
@@ -1148,13 +1142,11 @@ public class JmKhasraDetailService {
                 .collect(Collectors.groupingBy(
                         ExportColumn::topHeader,
                         LinkedHashMap::new,
-                        Collectors.counting()
-                ));
+                        Collectors.counting()));
 
         for (Map.Entry<String, Long> entry : topGroups.entrySet()) {
             PdfPCell cell = new PdfPCell(
-                new Phrase(safe(entry.getKey()), headerFont)
-            );
+                    new Phrase(safe(entry.getKey()), headerFont));
             cell.setColspan(entry.getValue().intValue());
             cell.setHorizontalAlignment(Element.ALIGN_CENTER);
             cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
@@ -1168,13 +1160,11 @@ public class JmKhasraDetailService {
                 .collect(Collectors.groupingBy(
                         ExportColumn::midHeader,
                         LinkedHashMap::new,
-                        Collectors.counting()
-                ));
+                        Collectors.counting()));
 
         for (Map.Entry<String, Long> entry : midGroups.entrySet()) {
             PdfPCell cell = new PdfPCell(
-                new Phrase(safe(entry.getKey()), headerFont)
-            );
+                    new Phrase(safe(entry.getKey()), headerFont));
             cell.setColspan(entry.getValue().intValue());
             cell.setHorizontalAlignment(Element.ALIGN_CENTER);
             table.addCell(cell);
@@ -1183,18 +1173,15 @@ public class JmKhasraDetailService {
         // ---------- BOTTOM HEADER ----------
         for (ExportColumn<Map<String, Object>> col : columns) {
             PdfPCell cell = new PdfPCell(
-                new Phrase(safe(col.bottomHeader()), headerFont)
-            );
+                    new Phrase(safe(col.bottomHeader()), headerFont));
             cell.setHorizontalAlignment(Element.ALIGN_CENTER);
             table.addCell(cell);
         }
     }
 
-
     private String safe(String v) {
         return v == null ? "" : v;
     }
-
 
     private byte[] generatePdf(List<Map<String, Object>> data) {
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -1226,13 +1213,12 @@ public class JmKhasraDetailService {
                 for (ExportColumn<Map<String, Object>> col : JamabandiExportSchema.COLUMNS) {
                     String value = col.valueGetter().apply(row);
                     PdfPCell cell = new PdfPCell(
-                            new Phrase(value == null ? "" : value)
-                    );
+                            new Phrase(value == null ? "" : value));
                     table.addCell(cell);
                 }
             }
 
-            document.add(table);   // ✅ This creates the page
+            document.add(table); // ✅ This creates the page
             document.close();
             return out.toByteArray();
 
@@ -1242,6 +1228,7 @@ public class JmKhasraDetailService {
     }
 
     private static com.itextpdf.text.Font arabicHeaderFont;
+
     private synchronized com.itextpdf.text.Font arabicHeaderFont() {
 
         if (arabicHeaderFont != null) {
@@ -1250,8 +1237,8 @@ public class JmKhasraDetailService {
 
         try {
             InputStream is = getClass()
-                .getClassLoader()
-                .getResourceAsStream("fonts/NotoNaskhArabic-Regular.ttf");
+                    .getClassLoader()
+                    .getResourceAsStream("fonts/NotoNaskhArabic-Regular.ttf");
 
             if (is == null) {
                 throw new IllegalStateException("Arabic font not found in classpath");
@@ -1260,17 +1247,15 @@ public class JmKhasraDetailService {
             byte[] fontBytes = is.readAllBytes();
 
             BaseFont bf = BaseFont.createFont(
-                "NotoNaskhArabic-Regular.ttf",
-                BaseFont.IDENTITY_H,
-                BaseFont.EMBEDDED,
-                true,
-                fontBytes,
-                null
-            );
+                    "NotoNaskhArabic-Regular.ttf",
+                    BaseFont.IDENTITY_H,
+                    BaseFont.EMBEDDED,
+                    true,
+                    fontBytes,
+                    null);
 
             arabicHeaderFont = new com.itextpdf.text.Font(
-                bf, 12, com.itextpdf.text.Font.BOLD
-            );
+                    bf, 12, com.itextpdf.text.Font.BOLD);
 
             return arabicHeaderFont;
 
@@ -1283,16 +1268,13 @@ public class JmKhasraDetailService {
         return jmKhasraDetailRepository.getDistrictLevelCounts();
     }
 
-
     public Map<String, Object> getTehsilLevelCounts(Long districtId) {
         return jmKhasraDetailRepository.getTehsilLevelCounts(districtId);
     }
 
-
     public Map<String, Object> getVillageLevelCounts(Long districtId, Long tehsilId) {
         return jmKhasraDetailRepository.getVillageLevelCounts(districtId, tehsilId);
     }
-
 
     public Map<String, Object> getMISReport(
             String reportType,
@@ -1327,8 +1309,5 @@ public class JmKhasraDetailService {
 
         return res;
     }
-
-
-
 
 }
