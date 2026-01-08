@@ -319,8 +319,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     if (result?.statusCode === "1") {
                         toast.success(result?.message);
                         setOpen(false)
-
-                        // window.location.reload();
                     } else {
                         toast.error(result?.message);
                     }

@@ -153,8 +153,9 @@ public class JmKhewatDetailService {
             // System.out.println("owegKastStr "+egKastStr);
             khewatData.setOwnerStr(egKastStr);
             // khewatData.setOwnerStr(mutation.getUpdatedOwnerStr());
-            String remark = "Original Owner: " + mutation.getOwnerSelectedStr() + "  Inherited To: " + newOwner
-                    + "  Mutation Date: " + mutation.getMutationDate();
+            // String remark = "Original Owner: " + mutation.getOwnerSelectedStr() + "  Inherited To: " + newOwner
+            //         + "  Mutation Date: " + mutation.getMutationDate();
+            String remark=mutation.getRemarks();
             khewatData.setKhewatRemark(remark);
             // khewatData.setKhewatRemark(mutation.getRemarks());
             jmKhewatDetailRepository.save(khewatData);

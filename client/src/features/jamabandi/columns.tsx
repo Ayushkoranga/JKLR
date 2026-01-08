@@ -124,6 +124,34 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     header: " ",
     columns: [
       {
+        header: "Select",
+        columns: [
+          {
+            id: "freeze_select",
+            cell: ({ row }) => {
+              const status = row.original.status;
+              if (status !== "JAMABANDI_APPROVED") {
+                return null;
+              }
+
+              return (
+                <input
+                  type="checkbox"
+                  data-jamabandi-id={row.original.id}
+                  className="h-4 w-4 cursor-pointer"
+                />
+              );
+            },
+            size: 40,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    header: " ",
+    columns: [
+      {
         header: "Action",
         columns: [
           {
@@ -152,6 +180,8 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
               switch (rowStatus) {
                 case "JAMABANDI_APPROVED":
                   return "Freezed";
+                case "JAMABANDI_REOPENED":
+                  return "Unfreezed";
                 case "JAMABANDI_EDITED":
                   return "Edited";
                 case "JAMABANDI_SUBMITTED":

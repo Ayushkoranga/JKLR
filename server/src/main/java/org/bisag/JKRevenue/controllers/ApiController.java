@@ -284,6 +284,31 @@ public class ApiController {
 		}
 	}
 
+
+	@PostMapping("/update-jamabandi-status")
+	//@RateLimited(key = "forms", perUser = true, perIp = true)
+	@Auditable(action = AuditAction.UPDATE, entityType = "Jamabandi")
+	public ResponseEntity<String> updateJamabandiStatus(
+			@RequestBody String req,
+			Principal principal
+	) throws Exception {
+		try {
+			User user = userService.getCurrentUser(principal.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			jmKhasraDetailService.updateJamabandiStatus(json, user);
+
+			Map<String, String> res = new HashMap<>();
+			res.put("statusCode", "1");
+			res.put("message", "Jamabandi status updated successfully");
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest()
+					.body(Json.serialize("Failed to update jamabandi status"));
+		}
+	}
+	
+
 	@PostMapping("/get-history-by-khasra")
 	public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req) throws Exception {
 		try {
@@ -423,7 +448,7 @@ public class ApiController {
 			// System.out.println("JSON: " + json);
 
 			// Step 1: Insert new record in Backlog Mutation
-			var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user);
+			var backlogMutationInsertion = backlogMutationService.insertBacklogMutation(json, user);
 			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
 				return ResponseEntity.badRequest()
 						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
@@ -637,7 +662,7 @@ public class ApiController {
 			// System.out.println("user "+user.getRoles());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = jmMutationDetailService.getBacklogMutation(json);
+			Map<String, Object> res = backlogMutationService.getBacklogMutation(json);
 			// System.out.println("dsfddfdfd " +
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));

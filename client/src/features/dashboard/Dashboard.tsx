@@ -29,6 +29,7 @@ import { Label } from "@/components/ui/label";
 import ReactSelect from "react-select";
 import { motion } from "framer-motion";
 import DocumentTitle from "@/components/DocumentTitle";
+import { se } from "date-fns/locale";
 
 interface ServerData<T> {
   data: T[];
@@ -75,7 +76,7 @@ async function getJamabandi({
 
   const res = await axiosPrivate.post(`/api/v1/get-jamabandi`, await e(params));
   const parsed = JSON.parse(await d(res.data));
-  //console.log('DATA', parsed);
+  console.log('DATA', parsed);
   return {
     data: parsed.data,
     total: parsed.recordsTotal,
@@ -268,6 +269,9 @@ const Dashboard = () => {
     khasrano: string;
     khasraid: string;
   };
+
+  const [selectedJamabandiIds, setSelectedJamabandiIds] = useState<string[]>([]);
+
 
   const [khewatBubble, setKhewatBubble] = useState<{ no: string; kanal: number, marla: number } | null>(null);
   const [iskhewatUnderProcess, setIskhewatUnderProcess] = useState(false);
@@ -585,6 +589,82 @@ const Dashboard = () => {
   const [isLoading, setIsLoading] = useState(false); // Track loading state for the table
 
   const lastBubbleKhewatRef = useRef<string | null>(null);
+
+    useEffect(() => {
+    const handler = (e: Event) => {
+      const target = e.target as HTMLInputElement;
+      if (
+        target.tagName !== "INPUT" ||
+        target.type !== "checkbox" ||
+        !target.dataset.jamabandiId
+      ) {
+        return;
+      }
+      const id = target.dataset.jamabandiId; 
+      if (!id) return;
+
+      setSelectedJamabandiIds(prev =>
+        target.checked
+          ? [...prev, id]
+          : prev.filter(x => x !== id)
+      );
+    };
+
+    document.addEventListener("change", handler);
+    return () => document.removeEventListener("change", handler);
+  }, []);
+
+
+
+  const handleEnableEditing = async () => {
+    console.log("Selected Jamabandi IDs:", selectedJamabandiIds);
+    if (selectedJamabandiIds.length === 0) {
+      alert("Please select at least one Jamabandi record.");
+      return;
+    }
+
+    try {
+      const payload = {
+        jamabandiIds: selectedJamabandiIds,
+        newStatus: "JAMABANDI_REOPENED",
+      };
+
+      await axiosPrivate.post(
+        "/api/v1/update-jamabandi-status",
+        await e(payload)
+      );
+
+      // clear selection
+      setSelectedJamabandiIds([]);
+
+      // refresh table
+      setIsLoading(true);
+      getJamabandi({
+        pageIndex,
+        pageSize,
+        sorting,
+        filters,
+        globalFilter,
+        filterStatus,
+        selectedData,
+      }).then(res => {
+        const processed = groupByKhasraAndKhata(
+          res.data,
+          setKhewatBubble,
+          setIskhewatUnderProcess,
+          lastBubbleKhewatRef
+        );
+        setJamabandis(processed);
+        setTotal(res.total);
+      }).finally(() => setIsLoading(false));
+
+    } catch (error) {
+      console.error("Enable Editing failed", error);
+      alert("Failed to enable editing. Please try again.");
+    }
+  };
+
+
 
   // For server-side
   useEffect(() => {
@@ -1115,22 +1195,34 @@ const Dashboard = () => {
 
                       <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                         {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
-                        <ExportButton
-                          reportKey="JAMABANDI"
-                          format="EXCEL"
-                          filters={{ village: selectedVillage }}
-                          apiEndPoint={"/api/v1/get-jamabandi"}
-                        />
-                        
-                        <ExportButton
-                          reportKey="JAMABANDI"
-                          format="PDF"
-                          filters={{ village: selectedVillage }}
-                          apiEndPoint={"/api/v1/get-jamabandi"}
-                        />
+                          <div className="mb-3 flex flex-wrap items-center gap-3">
+                            <ExportButton
+                              reportKey="JAMABANDI"
+                              format="EXCEL"
+                              filters={{ village: selectedVillage }}
+                              apiEndPoint={"/api/v1/get-jamabandi"}
+                            />
+
+                            <ExportButton
+                              reportKey="JAMABANDI"
+                              format="PDF"
+                              filters={{ village: selectedVillage }}
+                              apiEndPoint={"/api/v1/get-jamabandi"}
+                            />
+
+                            {isTehsildar && (
+                              <button
+                                className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                                onClick={handleEnableEditing}
+                              >
+                                Enable Editing
+                              </button>
+                            )}
+                          </div>
                         {selectedKhewat.id && (
                           <DataTable
-                            columns={jamabandiColumns}
+                           columns={jamabandiColumns}
+                            //columns={jamabandiColumns(selectedJamabandiIds, setSelectedJamabandiIds)}
                             data={jamabandis}
                             pageCount={Math.ceil(total / pageSize)}
                             totalRows={total}
