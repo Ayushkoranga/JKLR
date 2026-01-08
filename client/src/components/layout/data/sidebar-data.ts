@@ -155,11 +155,11 @@ export function getSidebarData(): SidebarData {
 
     ...(isDistrictAdmin
       ? [
-        {
-          title: 'Create Users',
-          url: urls.users,
-          icon: IconUsers,
-        },
+        // {
+        //   title: 'Create Users',
+        //   url: urls.users,
+        //   icon: IconUsers,
+        // },
       ]
       : []),
 

@@ -19,6 +19,8 @@ import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.itextpdf.layout.properties.VerticalAlignment;
 import com.itextpdf.io.font.PdfEncodings;
+import com.itextpdf.layout.element.Text;
+ 
 
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -96,7 +98,6 @@ public class ExportPdfService {
                             .setBaseDirection(BaseDirection.RIGHT_TO_LEFT))
                     .setBackgroundColor(headerDark)
                     .setBorder(new SolidBorder(1));
-
             table.addHeaderCell(cell);
         }
 
@@ -132,7 +133,6 @@ public class ExportPdfService {
                             .setTextAlignment(TextAlignment.CENTER))
                     .setBackgroundColor(headerLight)
                     .setBorder(new SolidBorder(1));
-
             table.addHeaderCell(cell);
         }
 
@@ -161,16 +161,45 @@ public class ExportPdfService {
             }
 
             for (ExportColumn col : flatColumns) {
-                String text = row.get(col.getAccessorKey()) == null
-                        ? ""
-                        : row.get(col.getAccessorKey()).toString();
+
+                Object rawVal = row.get(col.getAccessorKey());
+                String value = rawVal == null ? "" : rawVal.toString();
+
+                Paragraph p = new Paragraph()
+                        .setTextAlignment(TextAlignment.CENTER)
+                        .setFontSize(8.5f);
+
+                // ONLY for khewat_no & khata_no
+                if (
+                    ("khewat_no".equals(col.getAccessorKey()) ||
+                    "khata_no".equals(col.getAccessorKey()))
+                    && value.contains("\n-\n")
+                ) {
+
+                    String[] parts = value.split("\n-\n", 2);
+
+                    // NEW value (normal)
+                    p.add(new Text(parts[0]).setFont(font));
+
+                    // separator
+                    p.add(new Text("\n-\n").setFont(font));
+
+                    // OLD value (RED)
+                    p.add(
+                        new Text(parts[1])
+                            .setFont(font)
+                            .setFontColor(new DeviceRgb(200, 0, 0))
+                    );
+
+                } else {
+                    // Normal rendering for all other columns
+                    p.add(new Text(value).setFont(font));
+                }
 
                 Cell cell = new Cell()
-                        .add(new Paragraph(text)
-                                .setFont(font)
-                                .setFontSize(8.5f))
+                        .add(p)
                         .setVerticalAlignment(VerticalAlignment.MIDDLE)
-                        .setTextAlignment(TextAlignment.LEFT);
+                        .setTextAlignment(TextAlignment.CENTER);
 
                 if (bgColor != null) {
                     cell.setBackgroundColor(bgColor);
@@ -186,6 +215,7 @@ public class ExportPdfService {
 
                 table.addCell(cell);
             }
+
         }
 
         document.add(table);

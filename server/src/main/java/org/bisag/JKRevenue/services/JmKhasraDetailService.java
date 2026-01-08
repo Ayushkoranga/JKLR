@@ -1219,7 +1219,6 @@ public class JmKhasraDetailService {
                     bf, 12, com.itextpdf.text.Font.BOLD);
 
             return arabicHeaderFont;
-
         } catch (Exception e) {
             throw new RuntimeException("Unable to load Arabic font", e);
         }
