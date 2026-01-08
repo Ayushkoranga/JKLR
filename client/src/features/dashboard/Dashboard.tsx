@@ -301,6 +301,7 @@ const Dashboard = () => {
   }>({ id: "", no: "" });
 
   const [selectedLanguage, setSelectedLanguage] = useState(""); // chosen language
+  const [isVillageFreezed, setIsVillageFreezed] = useState(false)
 
   const [selectedData, setSelectedData] = useState({
     district: "",
@@ -492,6 +493,7 @@ const Dashboard = () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
       if (response?.status === 200) {
+
         const result = JSON.parse(await d(response.data));
 
         const districtId = result.districtId?.toString() || "";
@@ -518,6 +520,9 @@ const Dashboard = () => {
           fetchTehsil(districtId);
           fetchVillages(tehsilId);
           fetchKhewatByVillage(villId)
+
+          const villageFrezzedresponse = await axiosPrivate.post("/api/v1/get-isVillage-freezed", await e({ villageId: villId }));
+          setIsVillageFreezed(JSON.parse(await d(villageFrezzedresponse.data)))
 
         }
       }
@@ -674,161 +679,161 @@ const Dashboard = () => {
                   </CardContent>
                 </Card>
 
-              <Card 
-              // onClick={() => {
-              //           const roleBase = location.pathname.split("/")[1];
-              //           const url = `/${roleBase}/status-report?status=approved`;
-              //           window.open(url, "_blank");
-              //         }}
-                    className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Approved
-                  </CardTitle>
-                  <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
-                    <Check />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.approved_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card
+                  // onClick={() => {
+                  //           const roleBase = location.pathname.split("/")[1];
+                  //           const url = `/${roleBase}/status-report?status=approved`;
+                  //           window.open(url, "_blank");
+                  //         }}
+                  className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Approved
+                    </CardTitle>
+                    <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
+                      <Check />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.approved_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
 
-              <Card 
-              // onClick={() => {
-              //       const roleBase = location.pathname.split("/")[1];
-              //       const url = `/${roleBase}/status-report?status=rejected`;
-              //       window.open(url, "_blank");
-              //     }}
-                className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Rejected
-                  </CardTitle>
-                  <div className="bg-red-100 dark:bg-gray-800 text-red-600 dark:text-red-400 p-2 rounded-full">
-                    <X />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.rejected_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card
+                  // onClick={() => {
+                  //       const roleBase = location.pathname.split("/")[1];
+                  //       const url = `/${roleBase}/status-report?status=rejected`;
+                  //       window.open(url, "_blank");
+                  //     }}
+                  className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Rejected
+                    </CardTitle>
+                    <div className="bg-red-100 dark:bg-gray-800 text-red-600 dark:text-red-400 p-2 rounded-full">
+                      <X />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.rejected_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card
-              //  onClick={() => {
-              //           const roleBase = location.pathname.split("/")[1];
-              //           const url = `/${roleBase}/status-report?status=pending`;
-              //           window.open(url, "_blank");
-              //         }}
-                    className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Pending
-                  </CardTitle>
-                  <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
-                    <Info />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.submitted_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card
+                  //  onClick={() => {
+                  //           const roleBase = location.pathname.split("/")[1];
+                  //           const url = `/${roleBase}/status-report?status=pending`;
+                  //           window.open(url, "_blank");
+                  //         }}
+                  className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Pending
+                    </CardTitle>
+                    <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
+                      <Info />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.submitted_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card 
-              // onClick={() => {
-              //           const roleBase = location.pathname.split("/")[1];
-              //           const url = `/${roleBase}/status-report?status=verified`;
-              //           window.open(url, "_blank");
-              //         }}
-                    className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Verified
-                  </CardTitle>
-                  <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
-                    <User2 />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.verified_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card
+                  // onClick={() => {
+                  //           const roleBase = location.pathname.split("/")[1];
+                  //           const url = `/${roleBase}/status-report?status=verified`;
+                  //           window.open(url, "_blank");
+                  //         }}
+                  className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Verified
+                    </CardTitle>
+                    <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
+                      <User2 />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.verified_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card 
-              // onClick={() => {
-              //           const roleBase = location.pathname.split("/")[1];
-              //           const url = `/${roleBase}/status-report?status=edited`;
-              //           window.open(url, "_blank");
-              //         }}
-                    className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Edited/Submitted
-                  </CardTitle>
-                  <div className="bg-blue-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400 p-2 rounded-full">
-                    <PenBox />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.edited_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card
+                  // onClick={() => {
+                  //           const roleBase = location.pathname.split("/")[1];
+                  //           const url = `/${roleBase}/status-report?status=edited`;
+                  //           window.open(url, "_blank");
+                  //         }}
+                  className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Edited/Submitted
+                    </CardTitle>
+                    <div className="bg-blue-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400 p-2 rounded-full">
+                      <PenBox />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.edited_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card
-              //  onClick={() => {
-              //           const roleBase = location.pathname.split("/")[1];
-              //           const url = `/${roleBase}/status-report?status=resubmitted`;
-              //           window.open(url, "_blank");
-              //         }}
-                    className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Re-Submitted
-                  </CardTitle>
-                  <div className="bg-sky-100 dark:bg-gray-800 text-sky-600 dark:text-sky-400 p-2 rounded-full">
-                    <Send />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.resubmitted_count}
-                  </div>
-                </CardContent>
-              </Card>
+                <Card
+                  //  onClick={() => {
+                  //           const roleBase = location.pathname.split("/")[1];
+                  //           const url = `/${roleBase}/status-report?status=resubmitted`;
+                  //           window.open(url, "_blank");
+                  //         }}
+                  className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Re-Submitted
+                    </CardTitle>
+                    <div className="bg-sky-100 dark:bg-gray-800 text-sky-600 dark:text-sky-400 p-2 rounded-full">
+                      <Send />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.resubmitted_count}
+                    </div>
+                  </CardContent>
+                </Card>
 
-              <Card
-              //  onClick={() => {
-              //           const roleBase = location.pathname.split("/")[1];
-              //           const url = `/${roleBase}/status-report?status=clarification`;
-              //           window.open(url, "_blank");
-              //         }}
-                    className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                    Sent For Clarification
-                  </CardTitle>
-                  <div className="bg-violet-100 dark:bg-gray-800 text-violet-600 dark:text-violet-400 p-2 rounded-full">
-                    <BookAlert />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                    {counts?.clarificationrequired_count}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                <Card
+                  //  onClick={() => {
+                  //           const roleBase = location.pathname.split("/")[1];
+                  //           const url = `/${roleBase}/status-report?status=clarification`;
+                  //           window.open(url, "_blank");
+                  //         }}
+                  className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                      Sent For Clarification
+                    </CardTitle>
+                    <div className="bg-violet-100 dark:bg-gray-800 text-violet-600 dark:text-violet-400 p-2 rounded-full">
+                      <BookAlert />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                      {counts?.clarificationrequired_count}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
 
               {/* Main heading & Datatable rendering */}
               <div className="grid grid-cols-1 gap-4">
@@ -1115,19 +1120,24 @@ const Dashboard = () => {
 
                       <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                         {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
-                        <ExportButton
-                          reportKey="JAMABANDI"
-                          format="EXCEL"
-                          filters={{ village: selectedVillage }}
-                          apiEndPoint={"/api/v1/get-jamabandi"}
-                        />
-                        
-                        <ExportButton
-                          reportKey="JAMABANDI"
-                          format="PDF"
-                          filters={{ village: selectedVillage }}
-                          apiEndPoint={"/api/v1/get-jamabandi"}
-                        />
+                        {isVillageFreezed &&
+                          <div className="flex items-center gap-2">
+                            <ExportButton
+                              reportKey="JAMABANDI"
+                              format="EXCEL"
+                              filters={{ village: selectedVillage }}
+                              apiEndPoint={"/api/v1/get-jamabandi"}
+                            />
+
+
+                            <ExportButton
+                              reportKey="JAMABANDI"
+                              format="PDF"
+                              filters={{ village: selectedVillage }}
+                              apiEndPoint={"/api/v1/get-jamabandi"}
+                            />
+                          </div>
+                        }
                         {selectedKhewat.id && (
                           <DataTable
                             columns={jamabandiColumns}

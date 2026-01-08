@@ -192,6 +192,20 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/get-isVillage-freezed")
+	public ResponseEntity<String> getIsVillageFreezed(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			System.out.println("jsonData   "+jsonData);
+			boolean data = jmKhasraDetailService.getIsVillageFreezed(jsonData.get("villageId").asLong());
+			System.out.println("data   "+data);
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
 	@PostMapping("/get-loggedin-user")
 	public ResponseEntity<String> getLoggedInUser(Principal p) throws Exception {
 		try {

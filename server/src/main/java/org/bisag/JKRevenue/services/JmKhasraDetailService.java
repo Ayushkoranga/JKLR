@@ -1284,6 +1284,10 @@ public class JmKhasraDetailService {
         return res;
     }
 
+    public boolean getIsVillageFreezed(long villId) {
+       return jmKhasraDetailRepository.getIsVillageFreezed(villId);
+    }
+
 
     // public List<Map<String, Object>> groupByKhasraAndKhataBackend(
     //     List<Map<String, Object>> data
