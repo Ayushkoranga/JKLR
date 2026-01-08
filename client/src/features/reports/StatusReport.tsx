@@ -347,7 +347,6 @@ const StatusReport = () => {
                     </Select>
                 </div>
                 </div>
-                
                 <div className="-mx-4 flex-1 overflow-auto px-4 py-1">
                     <div className="flex items-center justify-end gap-2 mb-3">
                         <Button
@@ -358,7 +357,6 @@ const StatusReport = () => {
                             <FileDown className="mr-2 h-4 w-4" />
                             Export Excel
                         </Button>
-
                         <Button
                             variant="outline"
                             size="sm"
@@ -375,6 +373,7 @@ const StatusReport = () => {
                         totalRows={total}
                         state={tableState}
                         isLoading={isLoading}
+                        isPaginated={true}
                         onSortingChange={setSorting}
                         onColumnFiltersChange={setColumnFilters}
                         onGlobalFilterChange={setGlobalFilter}

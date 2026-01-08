@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +29,6 @@ import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
 import org.bisag.JKRevenue.models.enums.JamabandiStatus;
 import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
-import org.bisag.JKRevenue.models.jamabandi.JkMutation;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
@@ -50,31 +50,21 @@ import org.bisag.JKRevenue.repository.JmMutationDetailRepository;
 import org.bisag.JKRevenue.repository.JmSoilDetailRepository;
 import org.bisag.JKRevenue.repository.MutationSoilDetailRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
-import org.bisag.JKRevenue.utils.Json;
 import org.bisag.JKRevenue.utils.TransliterationUtil;
-import org.json.JSONArray;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import jakarta.persistence.EntityManager;
-
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.poi.ss.formula.functions.T;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
@@ -90,7 +80,6 @@ import com.itextpdf.text.pdf.BaseFont;
 import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
 import com.itextpdf.text.Element;
-
 import java.util.function.Function;
 
 @Service
@@ -149,122 +138,94 @@ public class JmKhasraDetailService {
 
     @Autowired
     JmMutationDetailService jmMutationDetailService;
+ 
+    @Autowired
+    ExportService exportService;
 
-    // public Map<String, Object> getJamabandi(JsonNode json, User user) {
-    // Map<String, Object> response = new HashMap<>();
-    // // System.out.println("json "+json);
-    // try {
-    // int page = json.has("page") ? json.get("page").asInt() : 0;
-    // int size = json.has("size") ? json.get("size").asInt() : 10;
-    // int draw = json.has("draw") ? json.get("draw").asInt() : 1;
-    // String search = json.has("search") ? json.get("search").asText() : "";
-    // // String status = json.has("status") ? json.get("status").asText() : "";
-    // Long villId = json.get("selectedData").get("village").asLong();
-    // // Long villId= 5686L;
 
-    // Set<Role> roles = user.getRoles();
-    // ERole userRole = null;
+    private void handleJamabandiExport(JsonNode json, User user, HttpServletResponse response) throws Exception {
+        if (!json.has("filters") || !json.get("filters").has("village")) {
+            throw new IllegalArgumentException("Village is required for Jamabandi export");
+        }
+        Long villageId = json.get("filters").get("village").asLong();
+        for (Role r : user.getRoles()) {
+            if (r.getName().equals(ERole.ROLE_PATWARI)) {
+                villageId = user.getVillageId();
+                break;
+            }
+        }
+        List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageId, null, null, null);
+        List<Map<String, Object>> exportRows = exportService.buildJamabandiExportMaps(rawRows);
+        exportService.export(json, exportRows, response);  
+    }
 
-    // for (Role r : roles) {
-    // userRole = r.getName();
-    // if (userRole.equals(ERole.ROLE_PATWARI)) {
-    // villId = user.getVillageId();
-    // }
-    // }
+    private boolean isExportRequest(JsonNode json) {
+        return json != null
+            && json.has("reportKey")
+            && !json.get("reportKey").asText().isEmpty();
+    }
 
-    // String sortDirection = json.get("sortDirection").asText();
-    // String sortField = json.get("sortField").asText();
-    // PageRequest pageable = PageRequest.of(page, size,
-    // Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-    // // boolean checkEmpty = status.isBlank();
-
-    // Page<JamabandiSummaryDto> result =
-    // jmKhasraDetailRepository.findAllJamabandi(search, villId, pageable);
-
-    // boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
-    // Map<String, Object> output = null;
-    // if (isMasterAdmin) {
-    // Map<String, Object> forTransliteration = Map.of(
-    // "data", objectMapper.convertValue(result.getContent(), List.class));
-    // output = transliterationUtil.transliterationJson(forTransliteration);
-    // // System.out.println("OUTPUT: " + output.get("afterData"));
-    // }
-
-    // response.put("draw", draw);
-    // // response.put("data", result.getContent());
-    // response.put("data", isMasterAdmin ? output.get("afterData") :
-    // result.getContent());
-    // response.put("recordsTotal", result.getTotalElements());
-    // response.put("recordsFiltered", result.getTotalElements());
-    // response.put("statusCode", "1");
-
-    // } catch (Exception e) {
-    // response.put("statusCode", "0");
-    // response.put("result", response);
-    // e.printStackTrace();
-    // }
-    // return response;
-    // }
-
-    public Map<String, Object> getJamabandi(JsonNode json, User user) {
+    public Map<String, Object> getJamabandi(JsonNode json, User user, HttpServletResponse httpResponse) {
         Map<String, Object> response = new HashMap<>();
         try {
+            if (isExportRequest(json)) {
+                handleJamabandiExport(json, user, httpResponse);
+                return null;  
+            }
 
-            // System.out.println("json " + json);
             int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
 
-            Long villId = json.get("selectedData").get("village").asLong();
-            String khewatId = json.get("selectedData").get("khewat").asText();
-            String khataId = json.get("selectedData").get("khata").asText();
-            String khasraId = json.get("selectedData").get("khasra").asText();
-            JsonNode langNode = json.path("selectedData").path("lang");
-            String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ? "en_in" : langNode.asText();
-            // System.out.println("lang : " + lang);
+            JsonNode selectedData = json.path("selectedData");
+
+            Long villId   = selectedData.path("village").asLong();
+            String khewatId = selectedData.path("khewat").asText(null);
+            String khataId  = selectedData.path("khata").asText(null);
+            String khasraId = selectedData.path("khasra").asText(null);
+            JsonNode langNode = selectedData.path("lang");
+
+            String lang =
+                (langNode == null || langNode.isMissingNode() || langNode.asText().isEmpty())
+                    ? "en_in"
+                    : langNode.asText();
+
             String convertTo = "ur_in";
-            boolean transrev = "en_in".equals(lang) ? true : false;
-            // boolean transrev = json.has("transRev") ? json.get("transRev").asBoolean() :
-            // true;
+            boolean transrev = "en_in".equals(lang);
 
-            Set<Role> roles = user.getRoles();
-            ERole userRole = null;
-
-            for (Role r : roles) {
-                userRole = r.getName();
-                if (userRole.equals(ERole.ROLE_PATWARI)) {
+            // role handling
+            for (Role r : user.getRoles()) {
+                if (r.getName().equals(ERole.ROLE_PATWARI)) {
                     villId = user.getVillageId();
+                    break;
                 }
             }
 
-            PageRequest pageable = PageRequest.of(page, size, Sort.unsorted());
+            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, khewatId, khataId, khasraId );
+            List<Map<String, Object>> map =
+                objectMapper.convertValue(
+                    result,
+                    new TypeReference<List<Map<String, Object>>>() {}
+                );
 
-            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, khewatId,
-                    khataId, khasraId);
+            List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
-            boolean isMasterAdmin = userRole.equals(ERole.ROLE_MASTER_ADMIN);
-
-            List<Map<String, Object>> modified = new ArrayList<>();
-            // if (isMasterAdmin) {
-            List<Map<String, Object>> map = objectMapper.convertValue(result,
-                    new TypeReference<List<Map<String, Object>>>() {
-                    });
-            modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
-            // }
-
+            // response
             response.put("draw", draw);
-            // response.put("data", isMasterAdmin ? modified : result.getContent());
             response.put("data", modified);
             response.put("recordsTotal", result.size());
             response.put("recordsFiltered", result.size());
             response.put("statusCode", "1");
-
         } catch (Exception e) {
+            boolean isExport = isExportRequest(json);
             response.put("statusCode", "0");
-            response.put("result", response);
-            System.out.println(e);
-            // e.printStackTrace();
+            if (!isExport) {
+                response.put("result", response);
+            } else {
+                response.put("message", "Export failed");
+            }
+            e.printStackTrace();
         }
         return response;
     }
@@ -1309,5 +1270,171 @@ public class JmKhasraDetailService {
 
         return res;
     }
+
+
+
+    private static Map<String, Double> normalizeArea(double kanal, double marla) {
+        if (marla >= 20) {
+            kanal = kanal + Math.floor(marla / 20);
+            marla = marla % 20;
+        }
+        Map<String, Double> res = new HashMap<>();
+        res.put("kanal", kanal);
+        res.put("marla", marla);
+        return res;
+    }
+
+
+    // public List<Map<String, Object>> groupByKhasraAndKhataBackend(
+    //     List<Map<String, Object>> data
+    // ) {
+
+    //     List<Map<String, Object>> result = new ArrayList<>();
+
+    //     Set<String> seenOwners = new HashSet<>();
+    //     Set<String> seenKhata = new HashSet<>();
+
+    //     List<Map<String, Object>> khataRows = new ArrayList<>();
+
+    //     double khewatKanalTotal = 0;
+    //     double khewatMarlaTotal = 0;
+
+    //     String currentKhewatNo = null;
+
+    //     for (int i = 0; i < data.size(); i++) {
+
+    //         Map<String, Object> row = data.get(i);
+    //         Map<String, Object> next = (i + 1 < data.size()) ? data.get(i + 1) : null;
+
+    //         currentKhewatNo = String.valueOf(row.get("khewat_no"));
+
+    //         double kanal = row.get("area_kanal") == null ? 0
+    //                 : Double.parseDouble(row.get("area_kanal").toString());
+
+    //         double marla = row.get("area_marla") == null ? 0
+    //                 : Double.parseDouble(row.get("area_marla").toString());
+
+    //         Map<String, Double> normalized = normalizeArea(kanal, marla);
+    //         kanal = normalized.get("kanal");
+    //         marla = normalized.get("marla");
+
+    //         // ===================== Khasra merge =====================
+    //         Map<String, Object> existing = null;
+    //         for (Map<String, Object> r : khataRows) {
+    //             if (Objects.equals(r.get("khasra_no"), row.get("khasra_no"))) {
+    //                 existing = r;
+    //                 break;
+    //             }
+    //         }
+
+    //         if (existing != null) {
+
+    //             List<Map<String, Object>> soilDetails =
+    //                     (List<Map<String, Object>>) existing.get("soil_details");
+
+    //             Map<String, Object> soil = new HashMap<>();
+    //             soil.put("qism_zameen", row.get("qism_zameen"));
+    //             soil.put("area_kanal", kanal);
+    //             soil.put("area_marla", marla);
+    //             soilDetails.add(soil);
+
+    //             double totalKanal = (double) existing.get("totalKanal") + kanal;
+    //             double totalMarla = (double) existing.get("totalMarla") + marla;
+
+    //             Map<String, Double> norm = normalizeArea(totalKanal, totalMarla);
+    //             existing.put("totalKanal", norm.get("kanal"));
+    //             existing.put("totalMarla", norm.get("marla"));
+
+    //         } else {
+
+    //             String ownerKey = row.get("khewat_no") + "_" + row.get("owner_str");
+    //             boolean showOwner = !seenOwners.contains(ownerKey);
+    //             if (showOwner) seenOwners.add(ownerKey);
+
+    //             String khataKey = String.valueOf(row.get("khata_no"));
+    //             boolean showKhata = !seenKhata.contains(khataKey);
+    //             if (showKhata) seenKhata.add(khataKey);
+
+    //             Map<String, Object> newRow = new HashMap<>(row);
+
+    //             List<Map<String, Object>> soilDetails = new ArrayList<>();
+    //             Map<String, Object> soil = new HashMap<>();
+    //             soil.put("qism_zameen", row.get("qism_zameen"));
+    //             soil.put("area_kanal", kanal);
+    //             soil.put("area_marla", marla);
+    //             soilDetails.add(soil);
+
+    //             newRow.put("soil_details", soilDetails);
+    //             newRow.put("totalKanal", kanal);
+    //             newRow.put("totalMarla", marla);
+    //             newRow.put("showOwner", showOwner);
+    //             newRow.put("showKhata", showKhata);
+
+    //             khataRows.add(newRow);
+    //         }
+
+    //         // ===================== Khewat totals =====================
+    //         khewatKanalTotal += kanal;
+    //         khewatMarlaTotal += marla;
+
+    //         boolean khataChange = next == null
+    //                 || !Objects.equals(row.get("khataId"), next.get("khataId"));
+
+    //         boolean khewatChange = next == null
+    //                 || !Objects.equals(row.get("khewat_no"), next.get("khewat_no"));
+
+    //         // ===================== Push Khata total =====================
+    //         if (khataChange) {
+
+    //             double sumKanal = 0;
+    //             double sumMarla = 0;
+
+    //             for (Map<String, Object> r : khataRows) {
+    //                 sumKanal += (double) r.get("totalKanal");
+    //                 sumMarla += (double) r.get("totalMarla");
+    //             }
+
+    //             Map<String, Double> norm = normalizeArea(sumKanal, sumMarla);
+
+    //             result.addAll(khataRows);
+
+    //             Map<String, Object> khataTotalRow = new HashMap<>();
+    //             khataTotalRow.put("isKhataTotalRow", true);
+    //             khataTotalRow.put("khasra_no", "Total Area For Khata");
+    //             khataTotalRow.put("totalKanal", norm.get("kanal"));
+    //             khataTotalRow.put("totalMarla", norm.get("marla"));
+    //             khataTotalRow.put("soil_details", Collections.emptyList());
+    //             khataTotalRow.put("fullRow", true);
+
+    //             result.add(khataTotalRow);
+    //             khataRows.clear();
+    //         }
+
+    //         // ===================== Push Khewat total =====================
+    //         if (khewatChange) {
+    //             Map<String, Double> norm = normalizeArea(
+    //                 khewatKanalTotal,
+    //                 khewatMarlaTotal
+    //             );
+
+    //             Map<String, Object> khewatTotalRow = new HashMap<>();
+    //             khewatTotalRow.put("isKhewatTotalRow", true);
+    //             khewatTotalRow.put("khewat_no", currentKhewatNo);
+    //             khewatTotalRow.put("khasra_no", "Total Area For Khewat");
+    //             khewatTotalRow.put("totalKanal", norm.get("kanal"));
+    //             khewatTotalRow.put("totalMarla", norm.get("marla"));
+    //             khewatTotalRow.put("soil_details", Collections.emptyList());
+    //             khewatTotalRow.put("fullRow", true);
+    //             result.add(khewatTotalRow);
+    //             khewatKanalTotal = 0;
+    //             khewatMarlaTotal = 0;
+    //         }
+    //     }
+
+    //     return result;
+    // }
+
+
+
 
 }

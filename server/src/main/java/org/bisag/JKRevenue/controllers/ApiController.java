@@ -208,23 +208,24 @@ public class ApiController {
 	}
 
 	@PostMapping("/get-jamabandi")
-	public ResponseEntity<String> getJamabandi(@RequestBody String req, Principal p) throws Exception {
+	public ResponseEntity<String> getJamabandi(@RequestBody String req, Principal p,HttpServletResponse httpResponse) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
-			// System.out.println("user "+user.getRoles());
+		//	System.out.println("user "+user.getRoles());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user);
-			// transliteration(res);
-			// System.out.println("dsfddfdfd " +res);
-			// json.get("filter").get("village").asLong());
+			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user, httpResponse);
+			 if (httpResponse.isCommitted()) {
+				return null;
+			}
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			// ex.printStackTrace();
-			System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
+
+
+
 
 	// @PostMapping("/get-jklr-transliteration")
 	// public JSONArray transliteration(@RequestBody Map<String, Object> req) {
@@ -689,7 +690,7 @@ public class ApiController {
 	}
 
 	@PostMapping("/trasliterate-text")
-	public ResponseEntity<String> trasliterateText(@RequestBody String req, Principal p) throws Exception {
+	public ResponseEntity<String> trasliterateText(@RequestBody String req, Principal p, HttpServletResponse response) throws Exception {
 		try {
 			// System.out.println("user ");
 
@@ -697,7 +698,7 @@ public class ApiController {
 			// System.out.println("user "+user.getRoles());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user);
+			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user, response);
 			// transliteration(res);
 			// Map<String, Object> res =transliterationUtil.transliterationText("غلام حسن 0
 			// کنال 8 مرلہ 169 مربع فٹ , غلام رسول 0 کنال 8 مرلہ 169 مربع فٹ پسران نبہ ,
