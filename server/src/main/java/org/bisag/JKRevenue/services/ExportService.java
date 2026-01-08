@@ -494,19 +494,28 @@ public class ExportService {
                             row.put("status", resolveStatusLabel(base.getStatus()));
                             String newKhewat = base.getKhewat_no();
                             String oldKhewat = base.getOld_khewat_no();
+                            // String displayKhewat = (oldKhewat != null && !oldKhewat.isBlank())
+                            //                         ? newKhewat + "-" + oldKhewat
+                            //                         : newKhewat;
+                            // row.put("khewat_no", displayKhewat);
+
                             String displayKhewat = (oldKhewat != null && !oldKhewat.isBlank())
-                                                    ? newKhewat + "/" + oldKhewat
-                                                    : newKhewat;
-                            row.put("khewat_no", displayKhewat);
+                                                        ? newKhewat + "\n" + "-" + "\n" + oldKhewat
+                                                        : newKhewat;
+                                                row.put("khewat_no", displayKhewat);
 
                             String newKhata = base.getKhata_no();
                             String oldKhata = base.getOld_khata_no(); 
                             String displayKhata = (oldKhata != null && !oldKhata.isBlank())
-                                                    ? newKhata + "/" + oldKhata
+                                                    ? newKhata + "\n" + "-" + "\n" + oldKhata
                                                     : newKhata;
-                            row.put("khata_no", displayKhata);
+                            row.put("khata_no", displayKhata); 
                             row.put("mutation_type_list", base.getMutation_type_list());
                             row.put("mutation_no_list", base.getMutation_no_list());
+
+                            row.put("old_khewat_no", oldKhewat); 
+                            row.put("old_khata_no", oldKhata);         
+
                         } else {
                             row.put("khewat_no", "");
                             row.put("khata_no", "");
@@ -515,6 +524,8 @@ public class ExportService {
                             row.put("old_khasra_no", "");
                             row.put("mutation_type_list", "");
                             row.put("mutation_no_list", "");
+                            row.put("old_khewat_no", ""); 
+                            row.put("old_khata_no", "");   
                         }
                         
                         if (printedKhewatOwner.add(khewatKey)) {
