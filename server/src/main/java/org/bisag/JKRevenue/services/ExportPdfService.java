@@ -8,18 +8,17 @@ import com.itextpdf.kernel.font.PdfFontFactory;
 import com.itextpdf.kernel.geom.PageSize;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
-import com.itextpdf.kernel.pdf.canvas.draw.SolidLine;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
 import com.itextpdf.layout.borders.SolidBorder;
 import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.properties.BaseDirection;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.itextpdf.layout.properties.VerticalAlignment;
-
-import lombok.AllArgsConstructor;
+import com.itextpdf.io.font.PdfEncodings;
 
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -37,59 +36,71 @@ import com.itextpdf.io.font.constants.StandardFonts;
 @Service
 public class ExportPdfService {
 
-    public void exportPdfWithGroupedHeaders(ExportRequest req, List<Map<String, Object>> data, OutputStream os ) throws Exception {
-         
+    public void exportPdfWithGroupedHeaders(
+            ExportRequest req,
+            List<Map<String, Object>> data,
+            OutputStream os
+    ) throws Exception {
+
         PdfWriter writer = new PdfWriter(os);
         PdfDocument pdf = new PdfDocument(writer);
         Document document = new Document(pdf, PageSize.LEGAL.rotate());
-        document.setMargins(40, 20, 35, 20); // extra space for header & footer
+        document.setMargins(40, 20, 35, 20);
 
         PdfFont regularFont = PdfFontFactory.createFont(StandardFonts.HELVETICA);
         PdfFont boldFont = PdfFontFactory.createFont(StandardFonts.HELVETICA_BOLD);
 
-        // REGISTER HEADER + FOOTER
-        pdf.addEventHandler(
-            PdfDocumentEvent.END_PAGE,
-            new PdfHeaderFooterEventHandler(boldFont, regularFont)
+        // ✅ Arabic-supporting font
+        PdfFont arabicFont = PdfFontFactory.createFont(
+                "fonts/NotoNaskhArabic-Regular.ttf",
+                PdfEncodings.IDENTITY_H
         );
- 
-        
-         
+
+        // Header + Footer
+        pdf.addEventHandler(
+                PdfDocumentEvent.END_PAGE,
+                new PdfHeaderFooterEventHandler(boldFont, regularFont)
+        );
+
         Color headerDark = new DeviceRgb(200, 200, 200);
         Color headerLight = new DeviceRgb(220, 220, 220);
         Color khasraBlue = new DeviceRgb(220, 230, 250);
         Color khataGreen = new DeviceRgb(220, 245, 220);
         Color khewatOrange = new DeviceRgb(255, 235, 205);
 
-       
         List<ExportColumn> columns = JamabandiDashboardSchema.columns();
         List<ExportColumn> flatColumns = flattenColumnsSafe(columns);
 
-        
-        float[] columnWidths = new float[] {
-            4, 10, 6, 6, 6, 5, 6, 4, 4,
-            5, 5, 6, 8, 9, 8, 4, 4, 5
+        float[] columnWidths = {
+                4, 10, 6, 6, 6, 5, 6, 4, 4,
+                5, 5, 6, 8, 9, 8, 4, 4, 5
         };
 
-        Table table = new Table(UnitValue.createPercentArray(columnWidths)).useAllAvailableWidth();
+        Table table = new Table(UnitValue.createPercentArray(columnWidths))
+                .useAllAvailableWidth();
         table.setFixedLayout();
-        table.setSkipFirstHeader(false); 
-        //table.setKeepTogether(true);
+        table.setSkipFirstHeader(false);
 
+        /* ================= ROW 1: Arabic Numbers (١٢, ١١, …) ================= */
         for (ExportColumn col : columns) {
             int span = countLeafColumns(col);
+            String header = col.getHeader();
+
+            boolean isArabic = header != null && header.matches(".*[٠-٩١٢٣٤٥٦٧٨٩].*");
 
             Cell cell = new Cell(1, span)
-                    .add(new Paragraph(col.getHeader())
-                            .setFont(boldFont)
+                    .add(new Paragraph(header)
+                            .setFont(isArabic ? arabicFont : boldFont)
                             .setFontSize(9)
-                            .setTextAlignment(TextAlignment.CENTER))
+                            .setTextAlignment(TextAlignment.CENTER)
+                            .setBaseDirection(BaseDirection.RIGHT_TO_LEFT))
                     .setBackgroundColor(headerDark)
                     .setBorder(new SolidBorder(1));
 
             table.addHeaderCell(cell);
         }
 
+        /* ================= ROW 2: Group Titles ================= */
         for (ExportColumn group : columns) {
             int span = countLeafColumns(group);
             String title = "";
@@ -98,17 +109,21 @@ public class ExportPdfService {
                 title = group.getColumns().get(0).getHeader();
             }
 
+            boolean isArabic = title != null && title.matches(".*[٠-٩١٢٣٤٥٦٧٨٩].*");
+
             Cell cell = new Cell(1, span)
                     .add(new Paragraph(title)
-                            .setFont(boldFont)
+                            .setFont(isArabic ? arabicFont : boldFont)
                             .setFontSize(9)
-                            .setTextAlignment(TextAlignment.CENTER))
+                            .setTextAlignment(TextAlignment.CENTER)
+                            .setBaseDirection(BaseDirection.RIGHT_TO_LEFT))
                     .setBackgroundColor(headerDark)
                     .setBorder(new SolidBorder(1));
 
             table.addHeaderCell(cell);
         }
 
+        /* ================= ROW 3: Leaf Headers (English only) ================= */
         for (ExportColumn col : flatColumns) {
             Cell cell = new Cell()
                     .add(new Paragraph(col.getHeader())
@@ -121,6 +136,7 @@ public class ExportPdfService {
             table.addHeaderCell(cell);
         }
 
+        /* ================= DATA ROWS ================= */
         for (Map<String, Object> row : data) {
             boolean isKhasraTotal = Boolean.TRUE.equals(row.get("isKhasraTotalRow"));
             boolean isKhataTotal = Boolean.TRUE.equals(row.get("isKhataTotalRow"));
@@ -145,8 +161,10 @@ public class ExportPdfService {
             }
 
             for (ExportColumn col : flatColumns) {
-                Object val = row.get(col.getAccessorKey());
-                String text = val == null ? "" : val.toString();
+                String text = row.get(col.getAccessorKey()) == null
+                        ? ""
+                        : row.get(col.getAccessorKey()).toString();
+
                 Cell cell = new Cell()
                         .add(new Paragraph(text)
                                 .setFont(font)
@@ -154,17 +172,8 @@ public class ExportPdfService {
                         .setVerticalAlignment(VerticalAlignment.MIDDLE)
                         .setTextAlignment(TextAlignment.LEFT);
 
-                // Background
                 if (bgColor != null) {
                     cell.setBackgroundColor(bgColor);
-                }
-
-                // Vertical borders always
-                cell.setBorderLeft(new SolidBorder(0.5f));
-                cell.setBorderRight(new SolidBorder(0.5f));
-
-                // Horizontal borders only for totals
-                if (bgColor != null) {
                     cell.setBorderTop(new SolidBorder(borderWidth));
                     cell.setBorderBottom(new SolidBorder(borderWidth));
                 } else {
@@ -172,14 +181,18 @@ public class ExportPdfService {
                     cell.setBorderBottom(Border.NO_BORDER);
                 }
 
+                cell.setBorderLeft(new SolidBorder(0.5f));
+                cell.setBorderRight(new SolidBorder(0.5f));
+
                 table.addCell(cell);
             }
         }
+
         document.add(table);
         document.close();
     }
 
-
+    /* ================= HELPERS ================= */
 
     public static List<ExportColumn> flattenColumnsSafe(List<ExportColumn> columns) {
         List<ExportColumn> flat = new ArrayList<>();
@@ -205,5 +218,4 @@ public class ExportPdfService {
         }
         return count;
     }
-    
 }
