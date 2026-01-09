@@ -42,9 +42,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
   Optional<User> findByMobile(String mobile);
 
   @Query(value = """
-       SELECT ur.id, ur.name, ur.firstname, ur.middlename, ur.lastname, ur.username, ur.email, ur.mobile,
+       SELECT ur.id, ur.name, ur.firstname, ur.middlename, ur.lastname, ur.username, ur.email, ur.mobile, ur.role,
        ur.district, ur.district_id AS districtId, ur.tehsil, ur.tehsil_id AS tehsilId, ur.village, ur.village_id AS villageId,
-       ur.role, ur.createdon, ur.updatedon
+       ur.createdon, ur.updatedon
        FROM registrations ur
        WHERE (
            :searchText IS NULL OR :searchText = '' OR

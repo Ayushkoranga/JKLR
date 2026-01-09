@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { type User } from '../data/schema'
+import { toast } from 'sonner'
 
 interface Props {
   open: boolean
@@ -19,10 +20,25 @@ export function UsersDeleteDialog({ open, onOpenChange, currentRow }: Props) {
   const [value, setValue] = useState('')
 
   const handleDelete = () => {
-    if (value.trim() !== currentRow.username) return
+    let isMatch = value.trim() == currentRow.username;
+    if (!isMatch) return
+    try {
+      let payload: any;
+      let url: string;
+
+      if (!isMatch) {
+        console.log('hello', true)
+      } else {
+        toast.error("Access denied. Unauthorized attempt detected. This activity will be logged.");
+
+      }
+
+    } catch (error) {
+
+    }
 
     onOpenChange(false)
-    showSubmittedData(currentRow, 'The following user has been deleted:')
+    // showSubmittedData(currentRow, 'The following user has been deleted:')
   }
 
   return (

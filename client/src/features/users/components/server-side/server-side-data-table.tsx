@@ -10,6 +10,7 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table"
+
 import {
   Table,
   TableBody,
@@ -20,27 +21,38 @@ import {
 } from "@/components/ui/table"
 
 import { exportToExcel, exportToPDF } from "@/utils/export"
-
 import { useGenericDialog } from "./GenericDialogProvider"
 import { GenerticDataTableToolbar } from "./GenerticDataTableToolbar"
 import { DataTableColumnHeader } from "../data-table-column-header"
 import { DataTablePagination } from "../data-table-pagination"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
 import { Button } from "@/components/ui/button"
 import { DotsHorizontalIcon } from "@radix-ui/react-icons"
 import { IconEdit, IconTrash } from "@tabler/icons-react"
 
+/* ---------------- TYPES ---------------- */
+
+type DataRow = Record<string, any>
 
 interface ServerData {
-  data: unknown[]
+  data: DataRow[]
   total: number
   columns: string[]
 }
 
 export type Filter = {
-  district: string,
-  tehsil: string,
-  village: string,
+  district: string
+  tehsil: string
+  village: string
   role: string[]
 }
 
@@ -50,68 +62,57 @@ interface DataTableProps {
     pageSize: number
     sorting: SortingState
     filters: Filter
-    globalFilter: string // ✅ add this
-
+    globalFilter: string
   }) => Promise<ServerData>
   testFilter: Filter
 }
 
-export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
+/* ---------------- COMPONENT ---------------- */
 
-  const handleExportExcel = async () => {
-    const res = await fetchData({
-      pageIndex: 0,
-      pageSize: total, // fetch ALL rows
-      sorting,
-      filters: testFilter,
-      globalFilter,
-    })
+export function ServerSideDataTable({
+  fetchData,
+  testFilter,
+}: DataTableProps) {
+  const { setOpen, setCurrentRow } = useGenericDialog<DataRow>()
 
-    exportToExcel(res.data, "users.xlsx")
-  }
-
-  const handleExportPDF = async () => {
-    const res = await fetchData({
-      pageIndex: 0,
-      pageSize: total,
-      sorting,
-      filters: testFilter,
-      globalFilter,
-    })
-
-    exportToPDF(res.columns, res.data, "users.pdf")
-  }
-
-
-  const [data, setData] = useState<unknown[]>([])
+  const [data, setData] = useState<DataRow[]>([])
   const [total, setTotal] = useState(0)
-  const [columns, setColumns] = useState<ColumnDef<unknown>[]>([])
+  const [columns, setColumns] = useState<ColumnDef<DataRow>[]>([])
 
   const [rowSelection, setRowSelection] = useState({})
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [globalFilter, setGlobalFilter] = useState('') // ✅ add this
-  const [debouncedGlobalFilter, setDebouncedGlobalFilter] = useState(globalFilter)
+  const [columnVisibility, setColumnVisibility] =
+    useState<VisibilityState>({
+      id: false,
+      districtid: false,
+      tehsilid: false,
+      villageid: false,
+    })
+
+  const [columnFilters, setColumnFilters] =
+    useState<ColumnFiltersState>([])
+  const [globalFilter, setGlobalFilter] = useState("")
+  const [debouncedGlobalFilter, setDebouncedGlobalFilter] =
+    useState("")
   const [sorting, setSorting] = useState<SortingState>([])
   const [pageIndex, setPageIndex] = useState(0)
   const [pageSize, setPageSize] = useState(10)
 
-  const { setOpen, setCurrentRow } = useGenericDialog<unknown>()
-
-  // Debounce the search input
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedGlobalFilter(globalFilter);
-    }, 500); // 500ms delay
-
-    return () => {
-      clearTimeout(handler); // cleanup if user types again within delay
-    };
-  }, [globalFilter]);
+  /* ---------------- debounce search ---------------- */
 
   useEffect(() => {
-    // 🔹 extract role filter
-    const roleFilter = columnFilters.find(f => f.id === 'role')?.value as string[] | undefined
+    const t = setTimeout(
+      () => setDebouncedGlobalFilter(globalFilter),
+      500
+    )
+    return () => clearTimeout(t)
+  }, [globalFilter])
+
+  /* ---------------- fetch data ---------------- */
+
+  useEffect(() => {
+    const roleFilter = columnFilters.find(
+      (f) => f.id === "role"
+    )?.value as string[] | undefined
 
     fetchData({
       pageIndex,
@@ -119,152 +120,251 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
       sorting,
       filters: {
         ...testFilter,
-        role: roleFilter ?? [], // ✅ send selected roles
+        role: roleFilter ?? [],
       },
-      globalFilter: debouncedGlobalFilter, // ✅ pass it
+      globalFilter: debouncedGlobalFilter,
     }).then((res) => {
       setData(res.data)
       setTotal(res.total)
 
-      if (res.columns?.length) {
+      if (!res.columns?.length) return
 
-        const generatedColumns: ColumnDef<unknown>[] = [];
+      const generatedColumns: ColumnDef<DataRow>[] = []
 
-        // 1. Add serial number (S.No.) column
-        generatedColumns.push({
-          accessorKey: "sno",
-          header: "S.No.",
-          cell: ({ row, table }) => {
-            const pageIndex = table.getState().pagination.pageIndex;
-            const pageSize = table.getState().pagination.pageSize;
-            return row.index + 1 + pageIndex * pageSize;
-          },
-        });
+      /* -------- Actions column -------- */
+      generatedColumns.push({
+        id: "actions",
+        size: 65,
+        meta: { sticky: "left" },
+        header: "Action",
+        cell: ({ row }) => (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="flex h-8 w-8 p-0"
+              >
+                <DotsHorizontalIcon className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
 
-        // 2. Add dynamic columns from the response
-        const dynamicColumns = res.columns.map((col): ColumnDef<unknown> => ({
-          accessorKey: col,
-          header: ({ column }) => (
-            <DataTableColumnHeader
-              column={column}
-              title={col.charAt(0).toUpperCase() + col.slice(1)}
-            />
-          ),
-          cell: (info) => String(info.getValue() ?? ""),
-        }));
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onClick={() => {
+                  setCurrentRow(row.original)
+                  setOpen("edit")
+                }}
+              >
+                Edit
+                <DropdownMenuShortcut>
+                  <IconEdit size={16} />
+                </DropdownMenuShortcut>
+              </DropdownMenuItem>
 
-        generatedColumns.push(...dynamicColumns);
+              <DropdownMenuSeparator />
 
-        // // 3. Add Actions column
-        generatedColumns.push({
-          id: "actions",
-          header: "Actions",
-          cell: ({ row }) => {
-            const original = row.original
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setCurrentRow(row.original)
+                  setOpen("delete")
+                }}
+                className="text-red-500 focus:text-red-500"
+              >
+                Delete
+                <DropdownMenuShortcut>
+                  <IconTrash size={16} />
+                </DropdownMenuShortcut>
+              </DropdownMenuItem>
 
-            return (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="flex h-8 w-8 p-0"
-                    onClick={(e) => e.stopPropagation()} // ✅ prevent row click
-                  >
-                    <DotsHorizontalIcon className="h-4 w-4" />
-                    <span className="sr-only">Open menu</span>
-                  </Button>
-                </DropdownMenuTrigger>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
+      })
 
-                <DropdownMenuContent align="end" className="w-[160px]">
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setCurrentRow(original)
-                      setOpen("edit")
-                    }}
-                  >
-                    Edit
-                    <DropdownMenuShortcut>
-                      <IconEdit size={16} />
-                    </DropdownMenuShortcut>
-                  </DropdownMenuItem>
+      /* -------- S.No column -------- */
+      generatedColumns.push({
+        accessorKey: "sno",
+        size: 50,
+        minSize: 50,
+        maxSize: 60,
+        header: "S.No.",
+        cell: ({ row, table }) => {
+          const { pageIndex, pageSize } =
+            table.getState().pagination
+          return row.index + 1 + pageIndex * pageSize
+        },
+      })
 
-                  {/* <DropdownMenuSeparator />
+      /* -------- Dynamic columns -------- */
+      generatedColumns.push(
+        ...res.columns.map(
+          (col): ColumnDef<DataRow> => {
+            const isVillage = col === "village"
+            const isEmail = col === "email"
+            const isMobile = col === "mobile"
 
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setCurrentRow(original)
-                      setOpen("delete")
-                    }}
-                    className="text-red-500 focus:text-red-500"
-                  >
-                    Delete
-                    <DropdownMenuShortcut>
-                      <IconTrash size={16} />
-                    </DropdownMenuShortcut>
-                  </DropdownMenuItem> */}
+            return {
+              accessorKey: col,
 
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )
-          },
-        })
-        // 4. Set columns to state
-        setColumns(generatedColumns);
-      }
+              size: isVillage ? 280 : isEmail ? 250 : isMobile ? 120 : 160,
+              minSize: isVillage ? 240 : isEmail ? 250 : isMobile ? 120 : 120,
+              maxSize: isVillage ? 320 : isEmail ? 250 : isMobile ? 130 : 300,
+
+              header: ({ column }) => (
+                <DataTableColumnHeader
+                  column={column}
+                  title={col.charAt(0).toUpperCase() + col.slice(1)}
+                />
+              ),
+
+              cell: ({ getValue }) => (
+                <div className="w-full break-words whitespace-normal">
+                  {String(getValue() ?? "")}
+                </div>
+              ),
+            }
+          }
+        )
+      )
+
+
+      setColumns(generatedColumns)
     })
-  }, [pageIndex, pageSize, sorting, columnFilters, testFilter, debouncedGlobalFilter, fetchData, setCurrentRow, setOpen])
+  }, [
+    pageIndex,
+    pageSize,
+    sorting,
+    columnFilters,
+    testFilter,
+    debouncedGlobalFilter,
+    fetchData,
+    setCurrentRow,
+    setOpen,
+  ])
 
-  const table = useReactTable({
+  /* ---------------- table ---------------- */
+
+  const table = useReactTable<DataRow>({
     data,
     columns,
+    getCoreRowModel: getCoreRowModel(),
+    columnResizeMode: "onChange",
     pageCount: Math.ceil(total / pageSize),
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    manualGlobalFilter: true,
     state: {
       sorting,
       columnVisibility,
       rowSelection,
       columnFilters,
-      globalFilter, // ✅
+      globalFilter,
       pagination: { pageIndex, pageSize },
     },
-    manualPagination: true,
-    manualSorting: true,
-    manualFiltering: true,
-    manualGlobalFilter: true, // ✅
     onPaginationChange: (updater) => {
       const next =
-        typeof updater === "function" ? updater({ pageIndex, pageSize }) : updater
+        typeof updater === "function"
+          ? updater({ pageIndex, pageSize })
+          : updater
       setPageIndex(next.pageIndex ?? 0)
       setPageSize(next.pageSize ?? 10)
     },
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
-    onGlobalFilterChange: setGlobalFilter, // ✅
+    onGlobalFilterChange: setGlobalFilter,
     onColumnVisibilityChange: setColumnVisibility,
-    getCoreRowModel: getCoreRowModel(),
   })
+
+  /* ---------------- render ---------------- */
 
   return (
     <div className="space-y-4">
-      {/* <GenerticDataTableToolbar table={table} /> */}
       <GenerticDataTableToolbar
         table={table}
-        onExportExcel={handleExportExcel}
-        onExportPDF={handleExportPDF}
+        onExportExcel={async () => {
+          const res = await fetchData({
+            pageIndex: 0,
+            pageSize: total,
+            sorting,
+            filters: testFilter,
+            globalFilter,
+          })
+          exportToExcel(res.data, "users.xlsx")
+        }}
+        onExportPDF={async () => {
+          const res = await fetchData({
+            pageIndex: 0,
+            pageSize: total,
+            sorting,
+            filters: testFilter,
+            globalFilter,
+          })
+          exportToPDF(res.columns, res.data, "users.pdf")
+        }}
       />
 
-      <div className="overflow-hidden rounded-md border">
-        <Table>
+      <div className="overflow-x-auto rounded-md border border-gray-300 dark:border-zinc-700">
+        <Table
+          className="
+    w-full table-fixed border-collapse
+
+    /* header vertical lines */
+    [&_th]:border-b
+    [&_th]:border-r
+    [&_th:last-child]:border-r-0
+    [&_th]:border-gray-300
+    dark:[&_th]:border-zinc-700
+
+    /* body vertical lines */
+    [&_td]:border-b
+    [&_td]:border-r
+    [&_td:last-child]:border-r-0
+    [&_td]:border-gray-200
+    dark:[&_td]:border-zinc-700
+
+    /* header background */
+    [&_thead]:bg-gray-100
+    dark:[&_thead]:bg-zinc-800
+
+    /* zebra rows */
+    [&_tbody_tr:nth-child(even)]:bg-gray-50
+    dark:[&_tbody_tr:nth-child(even)]:bg-zinc-900
+
+    /* hover */
+    [&_tbody_tr:hover]:bg-gray-100
+    dark:[&_tbody_tr:hover]:bg-zinc-800
+
+    /* wrapping */
+    [&_td]:break-words [&_td]:whitespace-normal
+  "
+        >
+
           <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())}
+            {table.getHeaderGroups().map((group) => (
+              <TableRow key={group.id}>
+                {group.headers.map((header) => (
+                  <TableHead
+                    key={header.id}
+                    style={{
+                      width: header.getSize(),
+                      left: header.column.columnDef.meta?.sticky === "left" ? 0 : undefined,
+                    }}
+                    className={`
+    px-3 py-2 text-left
+    ${header.column.columnDef.meta?.sticky === "left"
+                        ? "sticky left-0 z-20 bg-gray-100 dark:bg-zinc-800"
+                        : ""
+                      }
+  `}
+                  >
+
+                    {flexRender(
+                      header.column.columnDef.header,
+                      header.getContext()
+                    )}
                   </TableHead>
                 ))}
               </TableRow>
@@ -272,22 +372,39 @@ export function ServerSideDataTable({ fetchData, testFilter }: DataTableProps) {
           </TableHeader>
 
           <TableBody>
-            {data.length > 0 ? (
+            {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  className="cursor-pointer hover:bg-muted/30 transition-colors"
-                >
+                <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    <TableCell
+                      key={cell.id}
+                      style={{
+                        width: cell.column.getSize(),
+                        left: cell.column.columnDef.meta?.sticky === "left" ? 0 : undefined,
+                      }}
+                      className={`
+    px-3 py-2 align-top
+    ${cell.column.columnDef.meta?.sticky === "left"
+                          ? "sticky left-0 z-10 bg-white dark:bg-zinc-900"
+                          : ""
+                        }
+  `}
+                    >
+
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
                   No results.
                 </TableCell>
               </TableRow>

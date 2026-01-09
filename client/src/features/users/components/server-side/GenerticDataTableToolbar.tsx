@@ -46,58 +46,58 @@ export function GenerticDataTableToolbar<TData>({
         table.getState().columnFilters.length > 0 ||
         !!table.getState().globalFilter
 
-    const districtCol = table.getColumn('district');
-    const tehsilCol = table.getColumn('tehsil');
-    const villageCol = table.getColumn('village');
+    // const districtCol = table.getColumn('district');
+    // const tehsilCol = table.getColumn('tehsil');
+    // const villageCol = table.getColumn('village');
 
-    const [districts, setDistricts] = useState<District[]>([]); // list from API
-    const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
+    // const [districts, setDistricts] = useState<District[]>([]); // list from API
+    // const [selectedDistrict, setSelectedDistrict] = useState<string>(""); // chosen district
 
-    const [tehsils, setTehsils] = useState<Tehsil[]>([]);
-    const [selectedTehsils, setSelectedTehsils] = useState<string>(""); // chosen tehsil
+    // const [tehsils, setTehsils] = useState<Tehsil[]>([]);
+    // const [selectedTehsils, setSelectedTehsils] = useState<string>(""); // chosen tehsil
 
-    const [villages, setVillages] = useState<village[]>([]);
-    const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village 
+    // const [villages, setVillages] = useState<village[]>([]);
+    // const [selectedVillage, setSelectedVillages] = useState<string>(""); // chosen village 
 
-    const fetchDistricts = async () => {
-        try {
-            const response = await axiosPrivate.post("/api/v1/get-districts");
-            if (response?.status === 200) {
-                const result = JSON.parse(await d(response.data));
-                //   console.log(result)
-                setDistricts(result); // assuming response.data is an array
-            }
-        } catch (error) {
-            console.error("Failed to fetch districts:", error);
-        }
-    };
+    // const fetchDistricts = async () => {
+    //     try {
+    //         const response = await axiosPrivate.post("/api/v1/get-districts");
+    //         if (response?.status === 200) {
+    //             const result = JSON.parse(await d(response.data));
+    //             //   console.log(result)
+    //             setDistricts(result); // assuming response.data is an array
+    //         }
+    //     } catch (error) {
+    //         console.error("Failed to fetch districts:", error);
+    //     }
+    // };
 
-    // Update fetch functions to return data
-    const fetchTehsil = async (districtId: string): Promise<Tehsil[]> => {
-        try {
-            const param = { district: districtId };
-            const response = await axiosPrivate.post("/api/v1/get-tehsil-by-district", await e(param));
-            if (response?.status === 200) {
-                return JSON.parse(await d(response.data));
-            }
-        } catch (err) {
-            console.error("Failed to fetch Tehsil:", err);
-        }
-        return [];
-    };
+    // // Update fetch functions to return data
+    // const fetchTehsil = async (districtId: string): Promise<Tehsil[]> => {
+    //     try {
+    //         const param = { district: districtId };
+    //         const response = await axiosPrivate.post("/api/v1/get-tehsil-by-district", await e(param));
+    //         if (response?.status === 200) {
+    //             return JSON.parse(await d(response.data));
+    //         }
+    //     } catch (err) {
+    //         console.error("Failed to fetch Tehsil:", err);
+    //     }
+    //     return [];
+    // };
 
-    const fetchVillages = async (tehsilId: string): Promise<village[]> => {
-        try {
-            const param = { tehsil: tehsilId };
-            const response = await axiosPrivate.post("/api/v1/get-village-by-tehsil", await e(param));
-            if (response?.status === 200) {
-                return JSON.parse(await d(response.data));
-            }
-        } catch (err) {
-            console.error("Failed to fetch Village:", err);
-        }
-        return [];
-    };
+    // const fetchVillages = async (tehsilId: string): Promise<village[]> => {
+    //     try {
+    //         const param = { tehsil: tehsilId };
+    //         const response = await axiosPrivate.post("/api/v1/get-village-by-tehsil", await e(param));
+    //         if (response?.status === 200) {
+    //             return JSON.parse(await d(response.data));
+    //         }
+    //     } catch (err) {
+    //         console.error("Failed to fetch Village:", err);
+    //     }
+    //     return [];
+    // };
 
     // useEffect(() => {
     //     fetchDistricts();
