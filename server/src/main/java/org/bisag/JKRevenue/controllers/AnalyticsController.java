@@ -145,7 +145,6 @@ public class AnalyticsController {
 	public ResponseEntity<String> getDetailedAnalyticReport(@RequestBody(required = false) String d,HttpServletResponse response) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			System.out.println("JSON: " + jsonData);
 			Map<String, Object> data = khasraDetailDashboardService.getDetailedAnalyticReport(jsonData,response);
             if (response.isCommitted()) {
                 // Excel already written → DO NOT return JSON

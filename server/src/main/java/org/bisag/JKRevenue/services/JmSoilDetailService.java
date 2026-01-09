@@ -41,199 +41,67 @@ public class JmSoilDetailService {
     @Autowired
     DeductedSoilAreaRepository deductedSoilAreaRepository;
 
-        // public Map<String, String> insertSoilRecord(JsonNode json, User user, String
-        // khasraId) {
-        // Map<String, String> khasraMap = new HashMap<>();
+        public Map<String, String> insertJamabandiSoilRecord(JsonNode soilNode, User user, String khasraId, BigDecimal villId) {
+        Map<String, String> khasraMap = new HashMap<>();
 
-        // try {
-        // JsonNode soilNode = json.path("mutation");
-        // JsonNode NewSoilArea = soilNode.path("new_soil_area");
+        try {
+    
+        BigDecimal newKanal = new BigDecimal(soilNode.path("area_kanal").asText("0"));
+        BigDecimal newMarla = new BigDecimal(soilNode.path("area_marla").asText("0"));
+        BigDecimal newMarabba = new BigDecimal(soilNode.path("marabbaFoot").asText("0"));
 
-        // List<JmSoilDetail> newSoilDet = new ArrayList<>();
-        // JmSoilDetail saveSoilDetail=new JmSoilDetail();
+        BigDecimal newTotalSqFt = newKanal.multiply(new BigDecimal("20")).add(newMarla).multiply(new BigDecimal("272"));
 
-        // for (JsonNode newSlDt : NewSoilArea) {
+        JmSoilDetail newSoilAreaData = JmSoilDetail.builder()
+        .soilTypId(soilNode.path("soil_id").asText())
+        .areaKanal(newKanal)
+        .areaMarla(newMarla)
+        .areaSqft(newTotalSqFt)
+        .areaSqftMarabba(newMarabba)
+        .villId(villId)
+        .khasraId(khasraId)
+        .build();
 
-        // if (!newSlDt.isEmpty()) {
-        // BigDecimal newKanal = new BigDecimal(newSlDt.path("kanal").asText("0"));
-        // BigDecimal newMarla = new BigDecimal(newSlDt.path("marla").asText("0"));
-        // BigDecimal newMarabba = new
-        // BigDecimal(newSlDt.path("marabbaFoot").asText("0"));
+        JmSoilDetail saveSoilDetail =jmSoilDetailRepository.save(newSoilAreaData);
 
-        // BigDecimal newTotalSqFt = newKanal.multiply(new BigDecimal("20"))
-        // .add(newMarla)
-        // .multiply(new BigDecimal("272"));
+        BigDecimal finalKanal = new BigDecimal(0);
+        BigDecimal finalMarla = new BigDecimal(0);
+        BigDecimal finalMarabba = new BigDecimal(0);
 
-        // JmSoilDetail newSoilAreaData = JmSoilDetail.builder()
-        // .soilTypId(newSlDt.path("soilId").asText())
-        // .areaKanal(newKanal)
-        // .areaMarla(newMarla)
-        // .areaSqft(newTotalSqFt)
-        // .areaSqftMarabba(newMarabba)
-        // .villId(new BigDecimal(soilNode.path("village_id").asText("0")))
-        // .khasraId(khasraId)
-        // .build();
+    
+        if (saveSoilDetail!=null) {
 
-        // saveSoilDetail = jmSoilDetailRepository.save(newSoilAreaData);
-        // // newSoilDet.add(newSoilAreaData);
+        // Recalculate totals
+        List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
 
-        // }
-        // }
+        finalKanal =jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+        finalMarla =jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+        finalMarabba = jmSoDet.stream().map(JmSoilDetail::getAreaSqftMarabba).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // // System.out.println("newSoilDet "+newSoilDet);
+        JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
+        jmKhasra.setAreaKanal(finalKanal);
+        jmKhasra.setAreaMarla(finalMarla);
+        jmKhasra.setAreaSqftMarabba(finalMarabba);
 
-        // // List<JmSoilDetail> saveSoilDetail =
-        // jmSoilDetailRepository.saveAll(newSoilDet);
+        jmKhasraDetailRepository.save(jmKhasra);
+      
+        }
 
-        // // BigDecimal kanal = new
-        // BigDecimal(soilNode.path("area_kanal").asText("0"));
-        // // BigDecimal marla = new
-        // BigDecimal(soilNode.path("area_marla").asText("0"));
+        // System.out.println("totalSoilArea "+totalSoilArea);
 
-        // // // Convert everything to Marla first (1 Kanal = 20 Marla)
-        // // BigDecimal kanalToMarla = kanal.multiply(new BigDecimal("20")).add(marla);
+        khasraMap.put("message", "Soil Created Successfully!");
+        khasraMap.put("finalKanal", finalKanal.toString());
+        khasraMap.put("finalMarla", finalMarla.toString());
+        khasraMap.put("finalMarabba", finalMarabba.toString());
+        khasraMap.put("statusCode", "1");
 
-        // // // Convert Marla to Sq Ft (1 Marla = 272 sq ft)
-        // // BigDecimal marlaToSqFt = new BigDecimal("272");
-        // // BigDecimal totalSqFt = kanalToMarla.multiply(marlaToSqFt);
+        } catch (Exception ex) {
+        ex.printStackTrace();
+        throw new RuntimeException("Error saving soil: " + ex.getMessage(), ex);
+        }
 
-        // // JmSoilDetail jmKhasraDetail = JmSoilDetail.builder()
-        // // .soilTypId(soilNode.path("soil_type_id").asText())
-        // // .areaKanal(kanal)
-        // // .areaMarla(marla)
-        // // .villId(new BigDecimal(soilNode.path("village_id").asText("0")))
-        // // .khasraId(khasraId)
-        // // .areaSqft(totalSqFt)
-        // // .build();
-
-        // // JmSoilDetail saveSoilDetail = jmSoilDetailRepository.save(jmKhasraDetail);
-        // BigDecimal finalKanal = new BigDecimal(0);
-        // BigDecimal finalMarla = new BigDecimal(0);
-        // BigDecimal finalMarabba = new BigDecimal(0);
-
-        // // Map<String, Object> totalSoilArea = new HashMap<>();
-        // // if (saveSoilDetail.size() > 0) {
-        // if (saveSoilDetail!=null) {
-
-        // // Recalculate totals
-        // List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
-
-        // finalKanal =
-        // jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull)
-        // .reduce(BigDecimal.ZERO, BigDecimal::add);
-        // finalMarla =
-        // jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull)
-        // .reduce(BigDecimal.ZERO, BigDecimal::add);
-        // finalMarabba = jmSoDet.stream().map(JmSoilDetail::getAreaSqftMarabba)
-        // .filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        // JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
-        // jmKhasra.setAreaKanal(finalKanal);
-        // jmKhasra.setAreaMarla(finalMarla);
-        // jmKhasra.setAreaSqftMarabba(finalMarabba);
-
-        // JmKhasraDetail saveKhasra = jmKhasraDetailRepository.save(jmKhasra);
-
-        // // totalSoilArea.put("newKanal", finalKanal);
-        // // totalSoilArea.put("newMarla", finalMarla);
-        // // totalSoilArea.put("newMarabba", finalMarabba);
-
-        // // update old soil
-        // if (saveKhasra != null &&
-        // !soilNode.path("updation_string").asText().equals("Kast_str")) {
-
-        // JsonNode soilJson = soilNode.path("consolidate_deductions");
-        // List<JmSoilDetail> updatedSoilDet = new ArrayList<>();
-
-        // for (JsonNode slDt : soilJson) {
-
-        // Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository
-        // .findById(slDt.get("soilId").asText());
-        // if (jmSoilDet.isPresent()) {
-        // BigDecimal dKanal = new BigDecimal(
-        // slDt.path("deducted_Kanal").asText("0"));
-        // BigDecimal dMarla = new BigDecimal(
-        // slDt.path("deducted_Marla").asText("0"));
-        // BigDecimal dMarabba = new BigDecimal(
-        // slDt.path("deducted_Marabba").asText("0"));
-
-        // BigDecimal origKanal = jmSoilDet.get().getAreaKanal();
-        // BigDecimal origMarla = jmSoilDet.get().getAreaMarla();
-        // BigDecimal origMarabba = jmSoilDet.get().getAreaSqftMarabba();
-
-        // BigDecimal afterDeductKanal = origKanal.subtract(dKanal);
-        // BigDecimal afterDeductMarla = origMarla.subtract(dMarla);
-        // BigDecimal afterDeductMarabba = origMarabba
-        // .compareTo(BigDecimal.ZERO) != 0
-        // ? origMarabba.subtract(dMarabba)
-        // : dMarabba;
-
-        // BigDecimal dTotalSqFt = afterDeductKanal
-        // .multiply(new BigDecimal("20"))
-        // .add(afterDeductMarla)
-        // .multiply(new BigDecimal("272"));
-
-        // // jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
-        // jmSoilDet.get().setAreaKanal(afterDeductKanal);
-        // jmSoilDet.get().setAreaMarla(afterDeductMarla);
-        // jmSoilDet.get().setAreaSqft(dTotalSqFt);
-        // jmSoilDet.get().setAreaSqftMarabba(afterDeductMarabba);
-
-        // updatedSoilDet.add(jmSoilDet.get());
-
-        // }
-        // }
-
-        // jmSoilDetailRepository.saveAll(updatedSoilDet);
-
-        // String first = soilNode.path("new_khasra_no").asText().split("/")[0];
-        // String newKhasra = String.valueOf(Integer.parseInt(first) + 1);
-        // String updatedKhasra = newKhasra.trim() + "/"
-        // + soilNode.path("old_khasra_no").asText().trim();
-
-        // JmKhasraDetail updateJmKhasra = jmKhasraDetailRepository
-        // .findByKhasraId(soilNode.path("old_khasra_id").asText());
-        // // Recalculate totals
-        // List<JmSoilDetail> updateJmSoDet = jmSoilDetailRepository
-        // .findByKhasraId(soilNode.path("old_khasra_id").asText());
-        // BigDecimal updatFinalKanal = updateJmSoDet.stream()
-        // .map(JmSoilDetail::getAreaKanal)
-        // .filter(Objects::nonNull)
-        // .reduce(BigDecimal.ZERO, BigDecimal::add);
-        // BigDecimal updateFinalMarla = updateJmSoDet.stream()
-        // .map(JmSoilDetail::getAreaMarla)
-        // .filter(Objects::nonNull)
-        // .reduce(BigDecimal.ZERO, BigDecimal::add);
-        // BigDecimal updateFinalMarabba = updateJmSoDet.stream()
-        // .map(JmSoilDetail::getAreaSqftMarabba)
-        // .filter(Objects::nonNull)
-        // .reduce(BigDecimal.ZERO, BigDecimal::add);
-        // updateJmKhasra.setAreaKanal(updatFinalKanal);
-        // updateJmKhasra.setAreaMarla(updateFinalMarla);
-        // updateJmKhasra.setAreaSqftMarabba(updateFinalMarabba);
-        // updateJmKhasra.setKhasraNo(updatedKhasra);
-        // updateJmKhasra.setUpdateDate(Calendar.getInstance().getTime());
-        // updateJmKhasra.setUpdateBy(user.getId().toString());
-        // jmKhasraDetailRepository.save(updateJmKhasra);
-
-        // }
-        // }
-
-        // // System.out.println("totalSoilArea "+totalSoilArea);
-
-        // khasraMap.put("message", "Soil Created Successfully!");
-        // khasraMap.put("finalKanal", finalKanal.toString());
-        // khasraMap.put("finalMarla", finalMarla.toString());
-        // khasraMap.put("finalMarabba", finalMarabba.toString());
-        // khasraMap.put("statusCode", "1");
-
-        // } catch (Exception ex) {
-        // ex.printStackTrace();
-        // throw new RuntimeException("Error saving soil: " + ex.getMessage(), ex);
-        // }
-
-        // return khasraMap;
-        // }
+        return khasraMap;
+        }
 
         public Map<String, String> insertSoilRecord(BacklogMutation mutation, User user, String khasraId) {
                 Map<String, String> khasraMap = new HashMap<>();

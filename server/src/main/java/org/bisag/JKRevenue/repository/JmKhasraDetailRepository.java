@@ -79,7 +79,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 '[]'::json
             ) AS action_list,
                         khewat.status as khewat_status
-
                         FROM jm_khasra_detail khasra
                         LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
                         LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id

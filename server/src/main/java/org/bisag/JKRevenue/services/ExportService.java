@@ -25,6 +25,8 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
+import org.apache.poi.xssf.usermodel.XSSFFont;
+import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.bisag.JKRevenue.DTO.ExportColumn;
 import org.bisag.JKRevenue.DTO.ExportRequest;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
@@ -242,9 +244,121 @@ public class ExportService {
         return flat;
     }
  
-    public void exportExcelJamabandi(ExportRequest req, List<Map<String, Object>> data, OutputStream os ) throws Exception {
+    // public void exportExcelJamabandi(ExportRequest req, List<Map<String, Object>> data, OutputStream os ) throws Exception {
+    //     List<ExportColumn> columns = JamabandiDashboardSchema.columns();
+    //     List<ExportColumn> flatColumns = flattenColumnsSafe(columns);
+    //     SXSSFWorkbook wb = new SXSSFWorkbook(100);
+    //     Sheet sheet = wb.createSheet("Jamabandi");
+    //     ((SXSSFSheet) sheet).trackAllColumnsForAutoSizing();
+
+    //     sheet.setDisplayGridlines(false);
+    //     sheet.setPrintGridlines(false);
+
+    //     CellStyle headerStyle = wb.createCellStyle();
+    //     Font headerFont = wb.createFont();
+    //     headerFont.setBold(true);
+    //     headerFont.setFontHeightInPoints((short) 11);
+    //     headerStyle.setFont(headerFont);
+    //     headerStyle.setAlignment(HorizontalAlignment.CENTER);
+    //     headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+    //     headerStyle.setBorderTop(BorderStyle.THIN);
+    //     headerStyle.setBorderBottom(BorderStyle.THIN);
+    //     headerStyle.setBorderLeft(BorderStyle.THIN);
+    //     headerStyle.setBorderRight(BorderStyle.THIN);
+    //     headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+    //     headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+    //     // Slightly darker for top rows
+    //     CellStyle headerTopStyle = wb.createCellStyle();
+    //     headerTopStyle.cloneStyleFrom(headerStyle);
+    //     headerTopStyle.setFillForegroundColor(IndexedColors.GREY_40_PERCENT.getIndex());
+
+    //     renderArabicHeaderRow(sheet, columns, headerTopStyle);
+    //     renderExcelGroupTitleRow(sheet, columns, headerTopStyle);
+    //     renderExcelLeafHeaderRow(sheet, columns, headerStyle);
+    //     CellStyle normalStyle = wb.createCellStyle();
+    //     normalStyle.setAlignment(HorizontalAlignment.LEFT);
+    //     normalStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+
+    //     // KEEP vertical (column) borders
+    //     normalStyle.setBorderLeft(BorderStyle.THIN);
+    //     normalStyle.setBorderRight(BorderStyle.THIN);
+
+    //     // REMOVE horizontal (row) borders
+    //     normalStyle.setBorderTop(BorderStyle.NONE);
+    //     normalStyle.setBorderBottom(BorderStyle.NONE);
+    //     CellStyle totalStyle = wb.createCellStyle();
+    //     totalStyle.setBorderTop(BorderStyle.THIN);
+    //     totalStyle.setAlignment(HorizontalAlignment.RIGHT);
+    //     int rowNum = 3;
+
+    //     // Khasra total – Light Blue
+    //     CellStyle khasraTotalStyle = wb.createCellStyle();
+    //     khasraTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_CORNFLOWER_BLUE.getIndex());
+    //     khasraTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+    //     khasraTotalStyle.setBorderTop(BorderStyle.THIN);
+    //     khasraTotalStyle.setBorderBottom(BorderStyle.THIN);
+    //     khasraTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
+    //     Font khasraFont = wb.createFont();
+    //     khasraFont.setBold(true);
+    //     khasraTotalStyle.setFont(khasraFont);
+
+    //     // Khata total – Light Green
+    //     CellStyle khataTotalStyle = wb.createCellStyle();
+    //     khataTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+    //     khataTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+    //     khataTotalStyle.setBorderTop(BorderStyle.THIN);
+    //     khataTotalStyle.setBorderBottom(BorderStyle.THIN);
+    //     khataTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
+    //     Font khataFont = wb.createFont();
+    //     khataFont.setBold(true);
+    //     khataTotalStyle.setFont(khataFont);
+
+    //     // Khewat total – Light Orange
+    //     CellStyle khewatTotalStyle = wb.createCellStyle();
+    //     khewatTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_ORANGE.getIndex());
+    //     khewatTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+    //     khewatTotalStyle.setBorderTop(BorderStyle.MEDIUM);
+    //     khewatTotalStyle.setBorderBottom(BorderStyle.MEDIUM);
+    //     khewatTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
+    //     Font khewatFont = wb.createFont();
+    //     khewatFont.setBold(true);
+    //     khewatTotalStyle.setFont(khewatFont);
+
+    //     for (Map<String, Object> row : data) {
+    //         Row excelRow = sheet.createRow(rowNum++);
+    //         int colIdx = 0;
+    //         boolean isKhasraTotal = Boolean.TRUE.equals(row.get("isKhasraTotalRow"));
+    //         boolean isKhataTotal = Boolean.TRUE.equals(row.get("isKhataTotalRow"));
+    //         boolean isKhewatTotal = Boolean.TRUE.equals(row.get("isKhewatTotalRow"));
+    //         for (ExportColumn col : flatColumns) {
+    //             Cell cell = excelRow.createCell(colIdx++);
+    //             Object value = row.get(col.getAccessorKey());
+    //             cell.setCellValue(value == null ? "" : value.toString());
+    //             if (isKhewatTotal) {
+    //                 cell.setCellStyle(khewatTotalStyle);
+    //             } else if (isKhataTotal) {
+    //                 cell.setCellStyle(khataTotalStyle);
+    //             } else if (isKhasraTotal) {
+    //                 cell.setCellStyle(khasraTotalStyle);
+    //             } else {
+    //                 cell.setCellStyle(normalStyle);
+    //             }
+    //         }
+    //     }
+    //     for (int i = 0; i < flatColumns.size(); i++) {
+    //         sheet.autoSizeColumn(i);
+    //     }
+    //     wb.write(os);
+    //     os.flush();
+    //     wb.dispose();
+    //     wb.close();
+    // }
+ 
+    public void exportExcelJamabandi(ExportRequest req, List<Map<String, Object>> data, OutputStream os) throws Exception {
         List<ExportColumn> columns = JamabandiDashboardSchema.columns();
         List<ExportColumn> flatColumns = flattenColumnsSafe(columns);
+
         SXSSFWorkbook wb = new SXSSFWorkbook(100);
         Sheet sheet = wb.createSheet("Jamabandi");
         ((SXSSFSheet) sheet).trackAllColumnsForAutoSizing();
@@ -252,6 +366,7 @@ public class ExportService {
         sheet.setDisplayGridlines(false);
         sheet.setPrintGridlines(false);
 
+        // Header styles (unchanged)
         CellStyle headerStyle = wb.createCellStyle();
         Font headerFont = wb.createFont();
         headerFont.setBold(true);
@@ -266,7 +381,6 @@ public class ExportService {
         headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
         headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
-        // Slightly darker for top rows
         CellStyle headerTopStyle = wb.createCellStyle();
         headerTopStyle.cloneStyleFrom(headerStyle);
         headerTopStyle.setFillForegroundColor(IndexedColors.GREY_40_PERCENT.getIndex());
@@ -274,83 +388,104 @@ public class ExportService {
         renderArabicHeaderRow(sheet, columns, headerTopStyle);
         renderExcelGroupTitleRow(sheet, columns, headerTopStyle);
         renderExcelLeafHeaderRow(sheet, columns, headerStyle);
+
         CellStyle normalStyle = wb.createCellStyle();
         normalStyle.setAlignment(HorizontalAlignment.LEFT);
         normalStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-
-        // KEEP vertical (column) borders
+        normalStyle.setWrapText(true);
         normalStyle.setBorderLeft(BorderStyle.THIN);
         normalStyle.setBorderRight(BorderStyle.THIN);
-
-        // REMOVE horizontal (row) borders
         normalStyle.setBorderTop(BorderStyle.NONE);
         normalStyle.setBorderBottom(BorderStyle.NONE);
-        CellStyle totalStyle = wb.createCellStyle();
-        totalStyle.setBorderTop(BorderStyle.THIN);
-        totalStyle.setAlignment(HorizontalAlignment.RIGHT);
+
+        CellStyle khasraTotalStyle = createTotalStyle(wb, IndexedColors.LIGHT_CORNFLOWER_BLUE, BorderStyle.THIN);
+        CellStyle khataTotalStyle = createTotalStyle(wb, IndexedColors.LIGHT_GREEN, BorderStyle.THIN);
+        CellStyle khewatTotalStyle = createTotalStyle(wb, IndexedColors.LIGHT_ORANGE, BorderStyle.MEDIUM);
+
+        // Red font for OLD value (denominator)
+        XSSFFont redFont = (XSSFFont) wb.createFont();
+        redFont.setColor(IndexedColors.RED.getIndex());
+
         int rowNum = 3;
-
-        // Khasra total – Light Blue
-        CellStyle khasraTotalStyle = wb.createCellStyle();
-        khasraTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_CORNFLOWER_BLUE.getIndex());
-        khasraTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-        khasraTotalStyle.setBorderTop(BorderStyle.THIN);
-        khasraTotalStyle.setBorderBottom(BorderStyle.THIN);
-        khasraTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
-        Font khasraFont = wb.createFont();
-        khasraFont.setBold(true);
-        khasraTotalStyle.setFont(khasraFont);
-
-        // Khata total – Light Green
-        CellStyle khataTotalStyle = wb.createCellStyle();
-        khataTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
-        khataTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-        khataTotalStyle.setBorderTop(BorderStyle.THIN);
-        khataTotalStyle.setBorderBottom(BorderStyle.THIN);
-        khataTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
-        Font khataFont = wb.createFont();
-        khataFont.setBold(true);
-        khataTotalStyle.setFont(khataFont);
-
-        // Khewat total – Light Orange
-        CellStyle khewatTotalStyle = wb.createCellStyle();
-        khewatTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_ORANGE.getIndex());
-        khewatTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-        khewatTotalStyle.setBorderTop(BorderStyle.MEDIUM);
-        khewatTotalStyle.setBorderBottom(BorderStyle.MEDIUM);
-        khewatTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
-        Font khewatFont = wb.createFont();
-        khewatFont.setBold(true);
-        khewatTotalStyle.setFont(khewatFont);
 
         for (Map<String, Object> row : data) {
             Row excelRow = sheet.createRow(rowNum++);
             int colIdx = 0;
+
             boolean isKhasraTotal = Boolean.TRUE.equals(row.get("isKhasraTotalRow"));
             boolean isKhataTotal = Boolean.TRUE.equals(row.get("isKhataTotalRow"));
             boolean isKhewatTotal = Boolean.TRUE.equals(row.get("isKhewatTotalRow"));
+
             for (ExportColumn col : flatColumns) {
                 Cell cell = excelRow.createCell(colIdx++);
-                Object value = row.get(col.getAccessorKey());
-                cell.setCellValue(value == null ? "" : value.toString());
-                if (isKhewatTotal) {
-                    cell.setCellStyle(khewatTotalStyle);
-                } else if (isKhataTotal) {
-                    cell.setCellStyle(khataTotalStyle);
-                } else if (isKhasraTotal) {
-                    cell.setCellStyle(khasraTotalStyle);
+                String accessorKey = col.getAccessorKey();
+                Object rawValue = row.get(accessorKey);
+                String value = (rawValue == null) ? "" : rawValue.toString();
+
+                CellStyle cellStyle = isKhewatTotal ? khewatTotalStyle :
+                                    isKhataTotal ? khataTotalStyle :
+                                    isKhasraTotal ? khasraTotalStyle : normalStyle;
+
+                // Special handling for khewat_no / khata_no with old value
+                if (("khewat_no".equals(accessorKey) || "khata_no".equals(accessorKey))
+                        && value.contains("\n-")) {
+
+                    // CORRECT SPLIT: real newline + - + real newline
+                    String[] parts = value.split("\\r?\\n-\\r?\\n", 2);
+
+                    XSSFRichTextString richText = new XSSFRichTextString();
+
+                    // Default font
+                    XSSFFont defaultXFont = (XSSFFont) wb.getFontAt((short) 0);
+
+                    // New value (normal)
+                    richText.append(parts[0], defaultXFont);
+
+                    // Separator (normal)
+                    richText.append("\n-\n", defaultXFont);
+
+                    // Old value / denominator → RED
+                    if (parts.length > 1) {
+                        richText.append(parts[1], redFont);
+                    }
+
+                    cell.setCellValue(richText);
                 } else {
-                    cell.setCellStyle(normalStyle);
+                    cell.setCellValue(value);
                 }
+
+                cell.setCellStyle(cellStyle);
             }
         }
+
         for (int i = 0; i < flatColumns.size(); i++) {
             sheet.autoSizeColumn(i);
         }
+
         wb.write(os);
         os.flush();
         wb.dispose();
         wb.close();
+    }
+    
+    /**
+     * Helper to create total cell styles (extracted for cleanliness)
+     */
+    private CellStyle createTotalStyle(SXSSFWorkbook wb, IndexedColors color, BorderStyle border) {
+        CellStyle style = wb.createCellStyle();
+        style.setFillForegroundColor(color.getIndex());
+        style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        style.setBorderTop(border);
+        style.setBorderBottom(border);
+        style.setAlignment(HorizontalAlignment.RIGHT);
+        style.setVerticalAlignment(VerticalAlignment.CENTER);
+        style.setWrapText(true);
+
+        Font boldFont = wb.createFont();
+        boldFont.setBold(true);
+        style.setFont(boldFont);
+
+        return style;
     }
      
     private void renderArabicHeaderRow(
@@ -502,7 +637,7 @@ public class ExportService {
                             String displayKhewat = (oldKhewat != null && !oldKhewat.isBlank())
                                                         ? newKhewat + "\n" + "-" + "\n" + oldKhewat
                                                         : newKhewat;
-                                                row.put("khewat_no", displayKhewat);
+                            row.put("khewat_no", displayKhewat);
 
                             String newKhata = base.getKhata_no();
                             String oldKhata = base.getOld_khata_no(); 

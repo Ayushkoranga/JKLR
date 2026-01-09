@@ -153,9 +153,12 @@ public class JamabandiHistory {
     }
 
     private BigDecimal getBigDecimal(JsonNode node, String field) {
-        BigDecimal bd = new BigDecimal(node.get(field).asText());
-        return node.hasNonNull(field) ? bd : null;
+        if (!node.hasNonNull(field)) {
+            return BigDecimal.ZERO;
+        }
+        return node.get(field).decimalValue();
     }
+    
 
     // private Long getLong(JsonNode node, String field) {
     //     return node.hasNonNull(field) ? node.get(field).asLong() : null;

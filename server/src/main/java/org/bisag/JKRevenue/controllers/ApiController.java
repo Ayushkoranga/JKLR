@@ -196,9 +196,7 @@ public class ApiController {
 	public ResponseEntity<String> getIsVillageFreezed(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			System.out.println("jsonData   "+jsonData);
 			boolean data = jmKhasraDetailService.getIsVillageFreezed(jsonData.get("villageId").asLong());
-			System.out.println("data   "+data);
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();
@@ -209,11 +207,7 @@ public class ApiController {
 	@PostMapping("/get-loggedin-user")
 	public ResponseEntity<String> getLoggedInUser(Principal p) throws Exception {
 		try {
-
 			User user = userService.getCurrentUser(p.getName());
-
-			// System.out.println(user);
-
 			return ResponseEntity.ok(Json.serialize(user));
 		} catch (Exception ex) {
 			ex.printStackTrace();
@@ -297,6 +291,27 @@ public class ApiController {
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
+
+
+	@PostMapping("/update-jamabandi-status")
+	//@RateLimited(key = "forms", perUser = true, perIp = true)
+	@Auditable(action = AuditAction.UPDATE, entityType = "Jamabandi")
+	public ResponseEntity<String> updateJamabandiStatus(@RequestBody String req,Principal principal) throws Exception {
+		try {
+			User user = userService.getCurrentUser(principal.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			jmKhasraDetailService.updateJamabandiStatus(json, user);
+
+			Map<String, String> res = new HashMap<>();
+			res.put("statusCode", "1");
+			res.put("message", "Jamabandi status updated successfully");
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Failed to update jamabandi status"));
+		}
+	}
+	
 
 	@PostMapping("/get-history-by-khasra")
 	public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req) throws Exception {

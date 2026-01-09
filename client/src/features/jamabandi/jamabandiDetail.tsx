@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import ReactSelect from "react-select";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
+import FullScreenLoader from "@/components/loader/FullScreenLoader";
 
 
 // ---- Types
@@ -73,7 +74,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
-    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number }[]>([]);
+    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number }[]>([ {
+        soil_id: "",
+        soil_name_u: "",
+        soil_name_e: "",
+        soildetid: "",
+        area_kanal: 0,
+        area_marla: 0,
+    }]);
     const [selectedMutationType, setSelectedMutationType] = useState<{ mut_no: string; mut_type: string; mutdtl_id: string; mut_type_e: string }[]>([]);
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
     const [isKastStrExist, setIsKastStrExist] = useState<boolean>(false);
@@ -138,7 +146,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setkhataId(result.khata.kh_khata_id)
                 setKhasraNo(result.khasra.khasra_no || "");
                 setKhataNo(result.khata.khata_no || "");
-                //   setAreaKanal(result.soilType[0].area_kanal?.toString() || "");
+                //  setAreaKanal(result.soilType[0].area_kanal?.toString() || "");
                 //  setAreaMarla(result.soilType[0].area_marla?.toString() || "");
                 setOwnerStr(result.khewat.owner_str || "");
                 setPatti(result.khewat.taraf_patti_nm || "");
@@ -213,6 +221,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
 
     useEffect(() => {
+
         // ----- resolve master error once
         if (
             pendingMasterErrorId &&
@@ -249,7 +258,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         masterError,
         subError,
         selectedMasterError,
-        selectedSubError,
+        selectedSubError
     ]);
 
     // ---- Handlers
@@ -282,6 +291,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
     // "kasht ahad 1/1 hissa dar"
 
+    const [isButtonClicked, setIsButtonClicked] = useState(false);
 
     const handleSave = useCallback(
         async (action: string) => {
@@ -312,6 +322,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
             //  console.log("payload  ", payload)
             try {
+                setIsButtonClicked(true); //disable button 
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
 
                 if (res?.status === 200) {
@@ -319,8 +330,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     if (result?.statusCode === "1") {
                         toast.success(result?.message);
                         setOpen(false)
-
-                        // window.location.reload();
                     } else {
                         toast.error(result?.message);
                     }
@@ -479,7 +488,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         {(
-                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED", "JAMABANDI_REJECTED"].includes(record.status)) ||
+                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED", "JAMABANDI_REJECTED", "JAMABANDI_REOPENED"].includes(record.status)) ||
                             (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION"].includes(record.status)) ||
                             (isTehsildar && ["JAMABANDI_VERIFIED"].includes(record.status))
                             // ) && (
@@ -496,9 +505,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
             {/* Details Dialog */}
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent
+            
+             <DialogContent
                     className="sm:max-w-[90vw] max-h-[80vh] overflow-y-auto"  // ✅ added height + scroll
                 >
+                    <FullScreenLoader />
                     <DialogHeader className="sticky top-0 bg-white mx-2 z-10">
                         <DialogTitle>Record Details</DialogTitle>
                         <DialogDescription>Khasra ID: {record.id}</DialogDescription>
@@ -585,7 +596,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 {/* )} */}
 
                                 {/* Soil Type */}
-                                <div className="flex flex-col gap-4 col-span-2">
+                                {/* <div className="flex flex-col gap-4 col-span-2">
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Soil Type</label>
                                     {selectedSoilType.map((soil, index) => (
                                         <div key={index} className="flex gap-4 items-center">
@@ -687,7 +698,146 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                             </div>
                                         </div>
                                     ))}
-                                </div>
+                                </div> */}
+
+{/* Soil Type */}
+<div className="flex flex-col gap-4 col-span-2">
+    <label className="block text-sm font-medium text-gray-700 mb-1">
+        Soil Type
+    </label>
+
+    {(selectedSoilType.length > 0 ? selectedSoilType : [null]).map(
+        (soil, index) => (
+            <div key={index} className="flex gap-4 items-center">
+
+                <ReactSelect
+                    options={soilType.map((s) => ({
+                        value: s.soilId,
+                        label: s.soilNameE,
+                    }))}
+                    value={
+                        soil?.soil_id
+                            ? { value: soil.soil_id, label: soil.soil_name_e }
+                            : null
+                    }
+                    onChange={(option) => {
+                        if (!option) return;
+
+                        setSelectedSoilType((prev: any) => {
+                            const updated = prev.length ? [...prev] : [{}];
+
+                            updated[index] = {
+                                ...updated[index],
+                                soil_id: option.value,
+                                soil_name_e: option.label,
+                            };
+
+                            return updated;
+                        });
+                    }}
+                    isDisabled={!isEditable}
+                    placeholder="Select Soil Type"
+                    className="w-60"
+                    classNamePrefix="react-select"
+                    menuPlacement="auto"
+                />
+
+                {/* Area (Kanal) */}
+                <div className="flex flex-col">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Area (Kanal)
+                    </label>
+                    <Input
+                        type="number"
+                        min={0}
+                        value={soil?.area_kanal ?? ""}
+                        onChange={(e) => {
+                            const raw = e.target.value;
+
+                            setSelectedSoilType((prev: any) => {
+                                const updated = prev.length ? [...prev] : [{}];
+
+                                updated[index] = {
+                                    ...updated[index],
+                                    area_kanal: raw === "" ? 0 : Number(raw),
+                                };
+
+                                return updated;
+                            });
+                        }}
+                        disabled={!isEditable}
+                        placeholder="Area (Kanal)"
+                    />
+                </div>
+
+                {/* Area (Marla) */}
+                <div className="flex flex-col">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Area (Marla)
+                    </label>
+                    <Input
+                        type="number"
+                        min={0}
+                        max={19}
+                        value={soil?.area_marla ?? ""}
+                        onChange={(e) => {
+                            const raw = e.target.value;
+
+                            setSelectedSoilType((prev: any) => {
+                                const updated = prev.length ? [...prev] : [{}];
+
+                                updated[index] = {
+                                    ...updated[index],
+                                    area_marla:
+                                        raw === "" ? 0 : Math.min(Number(raw), 19),
+                                };
+
+                                return updated;
+                            });
+                        }}
+                        disabled={!isEditable}
+                        placeholder="Area (Marla)"
+                    />
+                </div>
+
+                {/* ➕ / ➖ buttons */}
+                {!soil?.soildetid && 
+                <div className="flex gap-2 mt-6">
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setSelectedSoilType((prev: any) => [
+                                ...prev,
+                                {},
+                            ])
+                        }
+                        disabled={!isEditable}
+                        className="px-2 py-1 border rounded"
+                    >
+                        +
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setSelectedSoilType((prev: any) =>
+                                prev.length === 1
+                                    ? prev
+                                    : prev.filter((_: any, i: number) => i !== index)
+                            )
+                        }
+                        disabled={!isEditable || selectedSoilType.length === 1}
+                        className="px-2 py-1 border rounded"
+                    >
+                        −
+                    </button>
+                </div>
+}
+
+            </div>
+        )
+    )}
+</div>
 
 
                                 {/* Mutation Type */}
@@ -851,6 +1001,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 </div>
 
                                 {/* Action Buttons */}
+                                <fieldset className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10" disabled={isButtonClicked}>
                                 <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
                                     {isTehsildar &&
                                         <div>
@@ -897,7 +1048,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                 </div>
                                             )}
 
-                                            {["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_REJECTED"].includes(jamabandiStatus) && (
+                                            {["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_REJECTED", "JAMABANDI_REOPENED"].includes(jamabandiStatus) && (
                                                 <div>
                                                     <Button
                                                         type="button"
@@ -911,6 +1062,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     )}
 
                                 </div>
+                                </fieldset>
                             </form>
 
                         )}
