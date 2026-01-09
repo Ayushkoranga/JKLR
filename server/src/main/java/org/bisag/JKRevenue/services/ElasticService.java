@@ -7,7 +7,12 @@ import co.elastic.clients.elasticsearch.core.*;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import org.springframework.stereotype.Service;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -15,6 +20,8 @@ import java.util.stream.Collectors;
 public class ElasticService {
 
     private final ElasticsearchClient client;
+
+    private static final String ELASTICSEARCH_SQL_URL = "http://192.168.0.58:9200/_sql?format=json";
 
     public ElasticService(ElasticsearchClient client) {
         this.client = client;
@@ -197,5 +204,51 @@ public class ElasticService {
         map.put("version", response.version().number());
         map.put("buildType", response.version().buildType());
         return map;
+    }
+
+    public Map<String,Object> sampleSQL(){
+  Map<String, Object> map = new HashMap<>();
+    try {
+            // Example SQL query
+            String sqlQuery = "{ \"query\": \"SELECT count(*) FROM vw_khasra_with_totals LIMIT 5\" }";
+
+            // Create URL object
+            URL url = new URL(ELASTICSEARCH_SQL_URL);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+
+            // Configure connection
+            conn.setRequestMethod("POST");             // SQL endpoint requires POST
+            conn.setRequestProperty("Content-Type", "application/json");
+            conn.setDoOutput(true);
+
+            // Write SQL query to request body
+            try (OutputStream os = conn.getOutputStream()) {
+                byte[] input = sqlQuery.getBytes("utf-8");
+                os.write(input, 0, input.length);
+            }
+
+            // Read response
+            int responseCode = conn.getResponseCode();
+            if (responseCode == 200) {
+                try (BufferedReader br = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream(), "utf-8"))) {
+                    StringBuilder response = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        response.append(line.trim());
+                    }
+                    System.out.println("Response from Elasticsearch:");
+                    System.out.println(response.toString());
+                }
+            } else {
+                System.out.println("Error: HTTP " + responseCode);
+            }
+
+            conn.disconnect();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+  return map;
     }
 }
