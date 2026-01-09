@@ -62,8 +62,8 @@ const roleRoutes = [
     basePath: "districtAdmin",
     routes: [
       { path: "", element: <Dashboard /> },
-      { path: "users", element: <UsersData /> },
-      { path: "mutation", element: <Mutation /> },
+      // { path: "users", element: <UsersData /> },
+      // { path: "mutation", element: <Mutation /> },
       // { path: "status-report", element: <StatusReport /> },
 
     ],

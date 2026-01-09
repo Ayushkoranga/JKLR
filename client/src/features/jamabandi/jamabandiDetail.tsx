@@ -477,7 +477,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         {(
-                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED", "JAMABANDI_REJECTED"].includes(record.status)) ||
+                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED", "JAMABANDI_REJECTED", "JAMABANDI_REOPENED"].includes(record.status)) ||
                             (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION"].includes(record.status)) ||
                             (isTehsildar && ["JAMABANDI_VERIFIED"].includes(record.status))
                             // ) && (
@@ -895,7 +895,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                 </div>
                                             )}
 
-                                            {["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_REJECTED"].includes(jamabandiStatus) && (
+                                            {["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_REJECTED", "JAMABANDI_REOPENED"].includes(jamabandiStatus) && (
                                                 <div>
                                                     <Button
                                                         type="button"

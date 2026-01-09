@@ -32,7 +32,7 @@ public class KhasraDetailDashboardService {
       Long tehId = jsonData.path("param").path("tehId").asLong(0);
       Long villId = jsonData.path("param").path("villId").asLong(0);
 
-      System.out.println("distId " + distId + " tehId " + tehId + " villId " + villId);
+    //  System.out.println("distId " + distId + " tehId " + tehId + " villId " + villId);
 
       List<Map<String, Object>> data = khasraDetailDashboardRepository.getDistTehVillCountReport(distId, tehId, villId);
       return data;

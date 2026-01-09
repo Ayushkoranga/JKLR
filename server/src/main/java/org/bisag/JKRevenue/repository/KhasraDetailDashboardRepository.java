@@ -51,7 +51,7 @@ FROM (
             END
         ) AS non_approved_count
 
-    FROM khasra_detail_dashboard
+    FROM vw_khasra_with_totals
     WHERE dist_id IS NOT NULL and (0=:distId or dist_id=:distId) and (0=:tehId or teh_id=:tehId) and (0=:villId or vill_id=:villId)
     GROUP BY GROUPING SETS (
         (dist_id),
@@ -67,56 +67,69 @@ ORDER BY level_name
     @Query(
         value = """
             SELECT
-                k.dist_name_e AS district_name,
-                COUNT(DISTINCT kd.khewat_id) AS total_khewats,
-                COUNT(DISTINCT CASE
-                    WHEN k.status IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION')
-                    THEN kd.khewat_id
-                END) AS total_khewats_edited,
-                COUNT(DISTINCT kh.kh_khata_id) AS total_khatas,
-                COUNT(DISTINCT CASE
-                    WHEN k.status IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION')
-                    THEN kh.kh_khata_id
-                END) AS total_khatas_edited,
-                COUNT(DISTINCT k.khasra_id) AS total_khasras,
-                COUNT(DISTINCT CASE
-                    WHEN k.status = 'JAMABANDI_EDITED'
-                    THEN k.khasra_id
-                END) AS total_khasras_edited,
-                COUNT(DISTINCT CASE
-                    WHEN k.status = 'JAMABANDI_UNDER_VERIFICATION'
-                    THEN k.khasra_id
-                END) AS total_khasras_directly_submitted,
-                COUNT(CASE
-                    WHEN k.status IN ('JAMABANDI_EDITED','JAMABANDI_RESUBMITTED','JAMABANDI_UNDER_VERIFICATION')
-                    THEN 1
-                END) AS khasra_pending_checker,
-                COUNT(CASE
-                    WHEN k.status = 'JAMABANDI_VERIFIED'
-                    THEN 1
-                END) AS khasra_pending_approver,
-                COUNT(CASE
-                    WHEN k.status NOT IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION')
-                    THEN 1
-                END) AS total_pending,
-                COUNT(CASE
-                    WHEN k.status = 'JAMABANDI_REJECTED'
-                    THEN 1
-                END) AS total_rejected,
-                COUNT(CASE
-                    WHEN k.status = 'JAMABANDI_RESUBMITTED'
-                    THEN 1
-                END) AS total_resubmitted,
-                COUNT(CASE
-                    WHEN k.status = 'JAMABANDI_APPROVED'
-                    THEN 1
-                END) AS total_approved_freezed
-            FROM khasra_detail_dashboard k
-            LEFT JOIN jm_khewat_detail kd ON kd.khewat_id = k.khewat_id
-            LEFT JOIN jm_khewat_khata kh ON kh.kh_khata_id = k.kh_khata_id
-            WHERE k.dist_id is not null and (0=:distId or k.dist_id=:distId) 
-            GROUP BY k.dist_name_e
-            ORDER BY k.dist_name_e
+	v.dist_name_e                                   AS district_name,
+    COUNT(DISTINCT kd.khewat_id)                    AS total_khewats,
+    COUNT(DISTINCT CASE 
+        WHEN k.status !='JAMABANDI_SUBMITTED' 
+        THEN kd.khewat_id 
+    END)                                            AS total_khewats_edited,
+    COUNT(DISTINCT kh.kh_khata_id)                  AS total_khatas,
+    COUNT(DISTINCT CASE 
+        WHEN k.status !='JAMABANDI_SUBMITTED' 
+        THEN kh.kh_khata_id 
+    END)                                            AS total_khatas_edited,
+    COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
+    COUNT(DISTINCT CASE 
+        WHEN k.status !='JAMABANDI_SUBMITTED'
+        THEN k.khasra_id 
+    END)                                            AS total_khasras_edited,
+	 COUNT(DISTINCT CASE 
+        WHEN k.status in ('JAMABANDI_SUBMITTED') 
+        THEN k.khasra_id 
+    END)                                            AS total_khasras_pending_maker,
+   
+    COUNT(CASE 
+        WHEN k.status IN ('JAMABANDI_APPROVED','JAMABANDI_VERIFIED','JAMABANDI_REJECTED')  
+        THEN 1 
+    END)                                            AS khasra_checked_by_checker,
+    COUNT(CASE 
+        WHEN k.status IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION','JAMABANDI_RESUBMITTED') 
+        THEN 1 
+    END)                                            AS total_pending_checker,
+	COUNT(CASE 
+        WHEN k.status = 'JAMABANDI_APPROVED' 
+        THEN 1 
+    END)                                            AS total_approved_by_approver,
+	 COUNT(CASE 
+        WHEN k.status = 'JAMABANDI_VERIFIED' 
+        THEN 1 
+    END)                                            AS total_pending_approver,
+    COUNT(CASE 
+        WHEN k.status = 'JAMABANDI_CLARIFICATION_REQUIRED' 
+        THEN 1 
+    END)                                            AS total_sought_clarification_by_checker,
+    COUNT(CASE 
+        WHEN k.status = 'JAMABANDI_RESUBMITTED' 
+        THEN 1 
+    END)                                            AS total_resubmitted_by_maker,
+	 COUNT(CASE 
+        WHEN k.status <> 'JAMABANDI_APPROVED' 
+        THEN 1 
+    END)                                            AS total_pending,
+	 COUNT(CASE 
+        WHEN k.status = 'JAMABANDI_REJECTED' 
+        THEN 1 
+    END)                                            AS total_rejected
+FROM vw_khasra_with_totals k
+LEFT JOIN jm_khewat_detail kd
+       ON kd.khewat_id = k.khewat_id
+LEFT JOIN jm_khewat_khata kh
+       ON kh.kh_khata_id = k.kh_khata_id
+LEFT JOIN vw_jk_district_tehsil_village v
+       ON v.vill_id = k.vill_id
+WHERE k.dist_id is not null and (0=:distId or k.dist_id=:distId)
+GROUP BY v.dist_name_e
+ORDER BY v.dist_name_e;
             """,
        
         nativeQuery = true
@@ -124,128 +137,141 @@ ORDER BY level_name
     Page<Map<String, Object>> getDistrictAnalyticReport(String search, PageRequest pageable, Long distId);
 
     @Query(value="""
-            SELECT
-	k.dist_name_e                               AS district_name,
-    k.teh_name_e                                    AS tehsil_name,
+              SELECT
+	v.dist_name_e                                   AS district_name,
+    v.teh_name_e                                   AS tehsil_name,
     COUNT(DISTINCT kd.khewat_id)                    AS total_khewats,
     COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') 
+        WHEN k.status !='JAMABANDI_SUBMITTED' 
         THEN kd.khewat_id 
     END)                                            AS total_khewats_edited,
     COUNT(DISTINCT kh.kh_khata_id)                  AS total_khatas,
     COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') 
+        WHEN k.status !='JAMABANDI_SUBMITTED' 
         THEN kh.kh_khata_id 
     END)                                            AS total_khatas_edited,
     COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
-   COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_EDITED') 
+    COUNT(DISTINCT CASE 
+        WHEN k.status !='JAMABANDI_SUBMITTED'
         THEN k.khasra_id 
     END)                                            AS total_khasras_edited,
 	 COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_UNDER_VERIFICATION') 
+        WHEN k.status in ('JAMABANDI_SUBMITTED') 
         THEN k.khasra_id 
-    END)                                            AS total_khasras_directly_submitted,
+    END)                                            AS total_khasras_pending_maker,
+   
     COUNT(CASE 
-        WHEN k.status IN (
-            'JAMABANDI_EDITED',
-            'JAMABANDI_RESUBMITTED',
-            'JAMABANDI_UNDER_VERIFICATION'
-        )
+        WHEN k.status IN ('JAMABANDI_APPROVED','JAMABANDI_VERIFIED','JAMABANDI_REJECTED')  
         THEN 1 
-    END)                                            AS khasra_pending_checker,
+    END)                                            AS khasra_checked_by_checker,
     COUNT(CASE 
+        WHEN k.status IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION','JAMABANDI_RESUBMITTED') 
+        THEN 1 
+    END)                                            AS total_pending_checker,
+	COUNT(CASE 
+        WHEN k.status = 'JAMABANDI_APPROVED' 
+        THEN 1 
+    END)                                            AS total_approved_by_approver,
+	 COUNT(CASE 
         WHEN k.status = 'JAMABANDI_VERIFIED' 
         THEN 1 
-    END)                                            AS khasra_pending_approver,
+    END)                                            AS total_pending_approver,
     COUNT(CASE 
-        WHEN k.status NOT IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') 
+        WHEN k.status = 'JAMABANDI_CLARIFICATION_REQUIRED' 
         THEN 1 
-    END)                                            AS total_pending,
-    COUNT(CASE 
-        WHEN k.status = 'JAMABANDI_REJECTED' 
-        THEN 1 
-    END)                                            AS total_rejected,
+    END)                                            AS total_sought_clarification_by_checker,
     COUNT(CASE 
         WHEN k.status = 'JAMABANDI_RESUBMITTED' 
         THEN 1 
-    END)                                            AS total_resubmitted,
-    COUNT(CASE 
-        WHEN k.status = 'JAMABANDI_APPROVED' 
+    END)                                            AS total_resubmitted_by_maker,
+	 COUNT(CASE 
+        WHEN k.status <> 'JAMABANDI_APPROVED' 
         THEN 1 
-    END)                                            AS total_approved_freezed
-FROM khasra_detail_dashboard k
+    END)                                            AS total_pending,
+	 COUNT(CASE 
+        WHEN k.status = 'JAMABANDI_REJECTED' 
+        THEN 1 
+    END)                                            AS total_rejected
+FROM vw_khasra_with_totals k
 LEFT JOIN jm_khewat_detail kd
        ON kd.khewat_id = k.khewat_id
 LEFT JOIN jm_khewat_khata kh
        ON kh.kh_khata_id = k.kh_khata_id
+LEFT JOIN vw_jk_district_tehsil_village v
+       ON v.vill_id = k.vill_id
 WHERE k.dist_id is not null and (0=:distId or k.dist_id=:distId) and (0=:tehId or k.teh_id=:tehId)
-GROUP BY k.teh_name_e,k.dist_name_e
-ORDER BY k.teh_name_e
+GROUP BY v.dist_name_e,v.teh_name_e
             """,
         nativeQuery = true)
     Page<Map<String, Object>> getTehsilAnalyticReport(String search, PageRequest pageable, Long distId, Long tehId);
 
 @Query(value = """
         SELECT
-       k.dist_name_e                               AS district_name,
-    k.teh_name_e                                    AS tehsil_name,
-    k.vill_name_e                                   AS village_name,
+	v.dist_name_e                                   AS district_name,
+    v.teh_name_e                                   AS tehsil_name,
+    v.vill_name_e                                   AS village_name,
     COUNT(DISTINCT kd.khewat_id)                    AS total_khewats,
     COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') 
+        WHEN k.status !='JAMABANDI_SUBMITTED' 
         THEN kd.khewat_id 
     END)                                            AS total_khewats_edited,
     COUNT(DISTINCT kh.kh_khata_id)                  AS total_khatas,
     COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') 
+        WHEN k.status !='JAMABANDI_SUBMITTED' 
         THEN kh.kh_khata_id 
     END)                                            AS total_khatas_edited,
     COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
     COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_EDITED') 
+        WHEN k.status !='JAMABANDI_SUBMITTED'
         THEN k.khasra_id 
     END)                                            AS total_khasras_edited,
 	 COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_UNDER_VERIFICATION') 
+        WHEN k.status in ('JAMABANDI_SUBMITTED') 
         THEN k.khasra_id 
-    END)                                            AS total_khasras_directly_submitted,
+    END)                                            AS total_khasras_pending_maker,
+   
     COUNT(CASE 
-        WHEN k.status IN (
-            'JAMABANDI_EDITED',
-            'JAMABANDI_RESUBMITTED',
-            'JAMABANDI_UNDER_VERIFICATION'
-        )
+        WHEN k.status IN ('JAMABANDI_APPROVED','JAMABANDI_VERIFIED','JAMABANDI_REJECTED')  
         THEN 1 
-    END)                                            AS khasra_pending_checker,
+    END)                                            AS khasra_checked_by_checker,
     COUNT(CASE 
+        WHEN k.status IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION','JAMABANDI_RESUBMITTED') 
+        THEN 1 
+    END)                                            AS total_pending_checker,
+	COUNT(CASE 
+        WHEN k.status = 'JAMABANDI_APPROVED' 
+        THEN 1 
+    END)                                            AS total_approved_by_approver,
+	 COUNT(CASE 
         WHEN k.status = 'JAMABANDI_VERIFIED' 
         THEN 1 
-    END)                                            AS khasra_pending_approver,
+    END)                                            AS total_pending_approver,
     COUNT(CASE 
-        WHEN k.status NOT IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') 
+        WHEN k.status = 'JAMABANDI_CLARIFICATION_REQUIRED' 
         THEN 1 
-    END)                                            AS total_pending,
-    COUNT(CASE 
-        WHEN k.status = 'JAMABANDI_REJECTED' 
-        THEN 1 
-    END)                                            AS total_rejected,
+    END)                                            AS total_sought_clarification_by_checker,
     COUNT(CASE 
         WHEN k.status = 'JAMABANDI_RESUBMITTED' 
         THEN 1 
-    END)                                            AS total_resubmitted,
-    COUNT(CASE 
-        WHEN k.status = 'JAMABANDI_APPROVED' 
+    END)                                            AS total_resubmitted_by_maker,
+	 COUNT(CASE 
+        WHEN k.status <> 'JAMABANDI_APPROVED' 
         THEN 1 
-    END)                                            AS total_approved_freezed
-FROM khasra_detail_dashboard k
+    END)                                            AS total_pending,
+	 COUNT(CASE 
+        WHEN k.status = 'JAMABANDI_REJECTED' 
+        THEN 1 
+    END)                                            AS total_rejected
+FROM vw_khasra_with_totals k
 LEFT JOIN jm_khewat_detail kd
        ON kd.khewat_id = k.khewat_id
 LEFT JOIN jm_khewat_khata kh
        ON kh.kh_khata_id = k.kh_khata_id
+LEFT JOIN vw_jk_district_tehsil_village v
+       ON v.vill_id = k.vill_id
 WHERE k.dist_id is not null and (0=:distId or k.dist_id=:distId) and (0=:tehId or k.teh_id=:tehId) and (0=:villId or k.vill_id=:villId)
-GROUP BY k.vill_name_e,k.teh_name_e,k.dist_name_e
-ORDER BY k.vill_name_e
+GROUP BY v.vill_name_e,v.dist_name_e,v.teh_name_e
+ORDER BY v.vill_name_e;
         """,
     nativeQuery = true)
     Page<Map<String, Object>> getVillageAnalyticReport(String search, PageRequest pageable, Long distId, Long tehId, Long villId);
@@ -282,7 +308,7 @@ ORDER BY k.vill_name_e
         WHERE k.master_error_id = 4
     ) AS total_other_errors
 
-FROM khasra_detail_dashboard k
+FROM vw_khasra_with_totals k
 WHERE k.master_error_id is not null and (0=:distId or k.dist_id=:distId) and (0=:tehId or k.teh_id=:tehId) and (0=:villId or k.vill_id=:villId) and (0=:masterError or k.master_error_id=:masterError) and (0=:subError or k.sub_error_id=:subError)
 GROUP BY
     k.dist_name_e,
@@ -328,7 +354,7 @@ ORDER BY
         FILTER (WHERE k.status = 'JAMABANDI_APPROVED')
         AS "totalApprovedFreezed"
 
-FROM khasra_detail_dashboard k
+FROM vw_khasra_with_totals k
 LEFT JOIN jm_khewat_detail kd
        ON kd.khewat_id = k.khewat_id
 LEFT JOIN jm_khewat_khata kh

@@ -765,10 +765,14 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         @Param("khasraId") String khasraId
     );
 
-
-
-
-
+    @Query(value = """
+             SELECT NOT EXISTS (
+    SELECT 1
+    FROM jm_khasra_detail
+    WHERE village_id =:villId
+      AND status IS DISTINCT FROM 'JAMABANDI_APPROVED')
+            """,nativeQuery = true)
+    boolean getIsVillageFreezed(long villId);
 
 
 }

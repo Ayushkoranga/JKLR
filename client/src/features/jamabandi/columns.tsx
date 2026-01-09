@@ -96,8 +96,7 @@ function formatDateTime(value?: string) {
   });
 }
 
-
-export const jamabandiColumnsWithSelect = (isTehsildar?: boolean): ColumnDef<Jamabandi>[] => {
+  export const jamabandiColumnsWithSelect = (isTehsildar?: boolean, selectedJamabandiIds: string[] = []): ColumnDef<Jamabandi>[] => {
     if (!isTehsildar) {
       return jamabandiColumns; 
     }
@@ -113,21 +112,24 @@ export const jamabandiColumnsWithSelect = (isTehsildar?: boolean): ColumnDef<Jam
             columns: [
               {
                 id: "freeze_select",
-                cell: ({ row }: { row: Row<Jamabandi> }) => {
+                cell: ({ row }: { row: { original: Jamabandi } }) => {
+                  const { original } = row;
+                  if (original.isKhataTotalRow || original.isKhewatTotalRow) {
+                    return null; // Skip rendering for total/summary rows
+                  }
 
-                   const isApproved = row.original.status === "JAMABANDI_APPROVED";
-                   const isVerified = row.original.status === "JAMABANDI_VERIFIED";
-
+                  const isApproved = original.status === "JAMABANDI_APPROVED";
+                  const isVerified = original.status === "JAMABANDI_VERIFIED";
                   const canUnfreeze = isApproved || isVerified;
-                  //const canUnfreeze = row.original.status === "JAMABANDI_APPROVED";
+
                   return (
                     <input
                       type="checkbox"
-                      data-jamabandi-id={row.original.id}
-                      className={`h-4 w-4 cursor-pointer rounded
-                        ${isVerified ? "border-2 border-green-600" : "border border-gray-400"}
-                      `}
+                      data-jamabandi-id={original.id}
+                      className="h-4 w-4 cursor-pointer"
                       disabled={!canUnfreeze}
+                      checked={selectedJamabandiIds.includes(original.id)}
+                      onChange={() => {}} 
                     />
                   );
                 },
@@ -140,6 +142,49 @@ export const jamabandiColumnsWithSelect = (isTehsildar?: boolean): ColumnDef<Jam
       ...jamabandiColumns.slice(1),
     ];
   };
+
+// export const jamabandiColumnsWithSelect = (isTehsildar?: boolean): ColumnDef<Jamabandi>[] => {
+//     if (!isTehsildar) {
+//       return jamabandiColumns; 
+//     }
+
+//     return [
+//       ...jamabandiColumns.slice(0, 1),  
+      
+//       {
+//         header: " ",
+//         columns: [
+//           {
+//             header: "Select",
+//             columns: [
+//               {
+//                 id: "freeze_select",
+//                 //cell: ({ row }: { row: Row<Jamabandi> }) => {
+//                 cell: ({ row }: { row: { original: Jamabandi } }) => {
+
+//                    const isApproved = row.original.status === "JAMABANDI_APPROVED";
+//                    const isVerified = row.original.status === "JAMABANDI_VERIFIED";
+
+//                   const canUnfreeze = isApproved || isVerified;
+//                   //const canUnfreeze = row.original.status === "JAMABANDI_APPROVED";
+//                   return (
+//                     <input
+//                       type="checkbox"
+//                       data-jamabandi-id={row.original.id}
+//                       className="h-4 w-4 cursor-pointer"
+//                       disabled={!canUnfreeze}
+//                     />
+//                   );
+//                 },
+//                 size: 40,
+//               },
+//             ],
+//           },
+//         ],
+//       },
+//       ...jamabandiColumns.slice(1),
+//     ];
+//   };
 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   // {
@@ -196,7 +241,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                 case "JAMABANDI_APPROVED":
                   return "Freezed";
                 case "JAMABANDI_REOPENED":
-                  return "Unfreezed";
+                  return "Clarificartion Sought By Approver";
                 case "JAMABANDI_EDITED":
                   return "Edited";
                 case "JAMABANDI_SUBMITTED":

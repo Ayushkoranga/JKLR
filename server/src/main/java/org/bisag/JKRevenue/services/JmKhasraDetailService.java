@@ -156,7 +156,7 @@ public class JmKhasraDetailService {
         }
         List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageId, null, null, null);
         List<Map<String, Object>> exportRows = exportService.buildJamabandiExportMaps(rawRows);
-        exportService.export(json, exportRows, response);   
+        exportService.export(json, exportRows, response);  
     }
 
     private boolean isExportRequest(JsonNode json) {
@@ -253,11 +253,9 @@ public class JmKhasraDetailService {
 
     public JsonNode getJamabandiByKhasraId(String khasraId) {
         try {
-
             JamabandiSummaryDto jamabandiByKhasra = jmKhasraDetailRepository.findJamabandiByKhasraId(khasraId);
             ObjectMapper mapper = new ObjectMapper();
             JsonNode jamabandiNode = mapper.valueToTree(jamabandiByKhasra);
-            // System.out.println("jamabandiByKhasra " + jamabandiNode);
             return jamabandiNode;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -348,7 +346,6 @@ public class JmKhasraDetailService {
                         }
                     }
                 } else {
-                    // System.out.println("inside delete mutation");
                     // mutNumbers.add("");
                     // mutTypeList.add("");
                     mutationDetailRepository.deleteByKhasraId(khasraId);
@@ -429,7 +426,6 @@ public class JmKhasraDetailService {
 
                 // Update mutations
                 JsonNode mutationNode = jamabandi.path("selectedMutationType");
-                // System.out.println("mutationNode "+mutationNode);
                 if (!mutationNode.isEmpty()) {
                     for (JsonNode mtDet : mutationNode) {
                         JmMutationDetail jmMutDet = mutationDetailRepository
@@ -598,7 +594,6 @@ public class JmKhasraDetailService {
             List<JamabandiHistoryDto> clarification = jamabandiHistoryRepository.getClarificationByKhasraId(khasraId);
             List<Map<String, Object>> mutDetail = mutationDetailRepository.getDataByKhasraId(khasraId);
 
-            // System.out.println("khasraId " + khasraId);
             Map<String, Object> mutation = new HashMap<>();
             if (!mutDetail.isEmpty()) {
                 mutation = jkMutationRepository.getDataByMutId(mutDetail.get(0).get("mut_type").toString());
@@ -617,7 +612,6 @@ public class JmKhasraDetailService {
             // jamabandi.put("soilDetail", soilDetail);
             jamabandi.put("soilType", soilType);
             jamabandi.put("clarification", clarification);
-            // System.out.println("jamabandiByKhasra "+jamabandiNode);
             return jamabandi;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -796,7 +790,6 @@ public class JmKhasraDetailService {
 
             Long maxKhasra = 0L;
             Long mutDet = backlogMutationRepository.getMaxKhasra(villId);
-            System.out.println("mutDet " + mutDet);
             if (mutDet != null) {
                 maxKhasra = mutDet;
             } else {
@@ -1270,31 +1263,55 @@ public class JmKhasraDetailService {
         return res;
     }
 
+    public boolean getIsVillageFreezed(long villId) {
+       return jmKhasraDetailRepository.getIsVillageFreezed(villId);
+    }
+
     public void updateJamabandiStatus(JsonNode json, User user) {
         JsonNode jamabandiIds = json.path("jamabandiIds");
-        String newStatus = json.path("newStatus").asText();
-        String remark = "Status changed to " + newStatus + " by " + user;
+        String requestedNewStatus = json.path("newStatus").asText(); // Keep original request
+
         if (jamabandiIds.isMissingNode() || !jamabandiIds.isArray()) {
             throw new IllegalArgumentException("Invalid jamabandiIds");
         }
+
+        Set<String> allowedPreviousStatuses = Set.of("JAMABANDI_APPROVED", "JAMABANDI_VERIFIED");
+        String username = user.getUsername(); 
 
         for (JsonNode idNode : jamabandiIds) {
             String khasraId = idNode.asText();
             JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
             if (jmKhasra == null) {
-                continue; 
-            }
-            if (!"JAMABANDI_APPROVED".equals(jmKhasra.getStatus())) {
                 continue;
             }
-            jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), newStatus, remark, user));                       
-            jmKhasra.setStatus(newStatus);
+
+            String currentStatus = jmKhasra.getStatus();
+            if (!allowedPreviousStatuses.contains(currentStatus)) {
+                continue;
+            }
+
+            String finalNewStatus;
+            String remark;
+
+            if ("JAMABANDI_VERIFIED".equals(currentStatus)) {
+                finalNewStatus = "JAMABANDI_APPROVED";
+                remark = "Status auto-upgraded from VERIFIED to APPROVED by " + username;
+            } else {
+                finalNewStatus = requestedNewStatus;
+                remark = "Status changed to " + finalNewStatus + " by " + username;
+            }
+            jamabandiHistoryRepository.save(
+                createHistoryFromJson(
+                    getJamabandiByKhasraId(khasraId),
+                    finalNewStatus,
+                    remark,
+                    user
+                )
+            );
+            jmKhasra.setStatus(finalNewStatus);
             jmKhasraDetailRepository.save(jmKhasra);
         }
     }
-
-
-
 
 
 

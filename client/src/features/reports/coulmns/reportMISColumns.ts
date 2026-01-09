@@ -45,19 +45,18 @@ export const getReportMISColumns = (reportType: string) => {
       { accessorKey: "total_khatas_edited", header: "Khatas Edited" },
       { accessorKey: "total_khasras", header: "Total Khasras" },
       { accessorKey: "total_khasras_edited", header: "Khasras Edited" },
+      {accessorKey: "total_khasras_pending_maker",header: "Khasras Pending At Maker",},
+      { accessorKey: "khasra_checked_by_checker", header: "Khasra Checked By Checker" },
+      { accessorKey: "total_pending_checker", header: "Pending At Checker" },
+      { accessorKey: "total_approved_by_approver", header: "Approved By Approver" },
+      { accessorKey: "total_pending_approver", header: "Pending At Approver" },
+      { accessorKey: "total_sought_clarification_by_checker", header: "Sought Clarification By Checker" },
       {
-        accessorKey: "total_khasras_directly_submitted",
-        header: "Khasra Directly Submitted",
+        accessorKey: "total_resubmitted_by_maker",
+        header: "Resubmitted By Maker",
       },
-      { accessorKey: "khasra_pending_checker", header: "Pending with Checker" },
-      { accessorKey: "khasra_pending_approver", header: "Pending with Approver" },
-      { accessorKey: "total_pending", header: "Total Pending" },
-      { accessorKey: "total_rejected", header: "Rejected" },
-      { accessorKey: "total_resubmitted", header: "Resubmitted" },
-      {
-        accessorKey: "total_approved_freezed",
-        header: "Approved / Freezed",
-      },
+       { accessorKey: "total_pending", header: "Total Pending" },
+        { accessorKey: "total_rejected", header: "Total Rejected" }
     ];
   };
 
