@@ -21,7 +21,7 @@ import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
-import { jamabandiColumns, type Jamabandi } from "@/features/jamabandi/columns";
+import { jamabandiColumns, jamabandiColumnsWithSelect, type Jamabandi } from "@/features/jamabandi/columns";
 import { DataTable } from "@/features/jamabandi/data-table";
 import { InnerHeader } from "@/components/layout/structure/InnerHeader";
 import CreateAnnouncementDialog from "@/components/notifications/CreateAnnouncementDialog";
@@ -316,7 +316,6 @@ const Dashboard = () => {
     lang: selectedLanguage,
   });
 
-  const [mutKhewat, setMutKhewat] = useState<string>(""); // chosen village 
 
 
   const { auth } = useAuth() as { auth: AuthType };
@@ -338,6 +337,7 @@ const Dashboard = () => {
     clarificationrequired_count: 0
   });
 
+ 
   // Access the dialog context
   // const { setOpen } = useGenericDialog<unknown>()
 
@@ -1221,8 +1221,7 @@ const Dashboard = () => {
                           </div>
                         {selectedKhewat.id && (
                           <DataTable
-                           columns={jamabandiColumns}
-                            //columns={jamabandiColumns(selectedJamabandiIds, setSelectedJamabandiIds)}
+                           columns={jamabandiColumnsWithSelect(isTehsildar)}
                             data={jamabandis}
                             pageCount={Math.ceil(total / pageSize)}
                             totalRows={total}
