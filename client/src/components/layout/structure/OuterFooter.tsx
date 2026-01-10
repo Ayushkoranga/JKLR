@@ -26,8 +26,14 @@ export default function OuterFooter() {
     setVisitorCount(count);
   }, []);
 
-  const lastUpdated = "January 08th , 2025";
-  const buildVersion = "1.0.8 R";
+  const formattedDate = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date());
+
+  const lastUpdated = formattedDate;
+  const buildVersion = "1.0.9 R";
 
   return (
     <footer
