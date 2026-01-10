@@ -281,6 +281,9 @@ public class JmKhasraDetailService {
             Long masterError = jamabandi.path("selectedMasterError").asLong();
             Long subError = jamabandi.path("selectedSubError").asLong();
             String errorDesc = jamabandi.path("errorDescription").asText();
+            String khewatRemark = jamabandi.path("khewatRemark").asText();
+            String khataRemark = jamabandi.path("khataRemark").asText();
+            String khasraRemark = jamabandi.path("khasraRemark").asText();
 
             // Fetch entities
             JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
@@ -307,8 +310,7 @@ public class JmKhasraDetailService {
             // Decide if rollback or normal update
             if ("JAMABANDI_REJECTED".equals(status)) {
 
-                jamabandiHistoryRepository
-                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user));
                 // Rollback from first history
                 List<JamabandiHistory> firstHistory = jamabandiHistoryRepository.findFirstEntryByKhasrId(khasraId);
                 JsonNode mutationJson = mapper.readTree(firstHistory.get(0).getMutJson());
@@ -321,18 +323,21 @@ public class JmKhasraDetailService {
                 jmKhasra.setMasterErrorId(firstHistory.get(0).getMasterErrorId());
                 jmKhasra.setSubErrorId(firstHistory.get(0).getSubErrorId());
                 jmKhasra.setErrorDescription(firstHistory.get(0).getErrorDescription());
+                jmKhasra.setKhasraRemark(firstHistory.get(0).getKhasraRemark());
 
                 // rollback Khewat
                 jmKhewat.setKhewatNo(firstHistory.get(0).getKhewat_no());
                 jmKhewat.setOldKhewatNo(firstHistory.get(0).getOld_khewat_no());
                 jmKhewat.setOwnerStr(firstHistory.get(0).getOwner_str());
                 jmKhewat.setTarafPattiNm(firstHistory.get(0).getTaraf_patti_nm());
+                jmKhewat.setKhewatRemark(firstHistory.get(0).getKhewatRemark());
                 // jmKhewat.setKhewatRemark(remark);
 
                 // rollback Khata
                 jmKhata.setKhataNo(firstHistory.get(0).getKhata_no());
                 jmKhata.setOldKhataNo(firstHistory.get(0).getOld_khata_no());
                 jmKhata.setKastStr(firstHistory.get(0).getKast_str());
+                jmKhata.setKhataRemarks(firstHistory.get(0).getKhataRemarks());
 
                 // rollback mutations
                 if (!mutationJson.isEmpty()) {
@@ -397,6 +402,7 @@ public class JmKhasraDetailService {
                 jmKhasra.setMasterErrorId(masterError);
                 jmKhasra.setSubErrorId(subError);
                 jmKhasra.setErrorDescription(errorDesc);
+                jmKhasra.setKhasraRemark(khasraRemark);
 
                 if (!jmKhewat.getKhewatNo().trim().equals(jamabandi.path("khewatNo").asText().trim())) {
 
@@ -415,7 +421,7 @@ public class JmKhasraDetailService {
                 jmKhewat.setOwnerStr(jamabandi.path("ownerStr").asText());
                 jmKhewat.setTarafPattiNm(jamabandi.path("patti").asText());
                 jmKhewat.setStatus(String.valueOf(JamabandiStatus.JAMABANDI_UNDER_PROCESS));
-                // jmKhewat.setKhewatRemark(remark);
+                jmKhewat.setKhewatRemark(khewatRemark);
 
                 if (!jmKhata.getKhataNo().trim().equals(jamabandi.path("khataNo").asText().trim())) {
                     boolean isKhataExist = jmKhewatKhataRepository.checkKhataInVillage(jmKhata.getVillageId(),
@@ -430,6 +436,7 @@ public class JmKhasraDetailService {
 
                 jmKhata.setKhataNo(jamabandi.path("khataNo").asText());
                 jmKhata.setKastStr(jamabandi.path("kastStr").asText());
+                jmKhata.setKhataRemarks(khataRemark);
 
                 // Update mutations
                 JsonNode mutationNode = jamabandi.path("selectedMutationType");
@@ -599,10 +606,8 @@ public class JmKhasraDetailService {
 
             Map<String, Object> jamabandi = new HashMap<>();
             Map<String, Object> khasra = jmKhasraDetailRepository.getDataByKhasraId(khasraId);
-            List<Map<String, Object>> khewat = jmKhewatDetailRepository
-                    .getDataByKhewatId(khasra.get("khewat_id").toString());
-            List<Map<String, Object>> khata = jmKhewatKhataRepository
-                    .getDataByKhKhataId(khasra.get("kh_khata_id").toString());
+            List<Map<String, Object>> khewat = jmKhewatDetailRepository.getDataByKhewatId(khasra.get("khewat_id").toString());
+            List<Map<String, Object>> khata = jmKhewatKhataRepository.getDataByKhKhataId(khasra.get("kh_khata_id").toString());
             List<JamabandiHistoryDto> clarification = jamabandiHistoryRepository.getClarificationByKhasraId(khasraId);
             List<Map<String, Object>> mutDetail = mutationDetailRepository.getDataByKhasraId(khasraId);
 
