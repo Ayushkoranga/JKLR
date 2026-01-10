@@ -30,6 +30,8 @@ import ReactSelect from "react-select";
 import { motion } from "framer-motion";
 import DocumentTitle from "@/components/DocumentTitle";
 import { se } from "date-fns/locale";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 interface ServerData<T> {
   data: T[];
@@ -613,7 +615,7 @@ const Dashboard = () => {
       const id = target.dataset.jamabandiId;
       if (!id) return;
 
-      console.log("Checkbox clicked → ID:", id); // ← Shows exactly which ID was clicked
+    //  console.log("Checkbox clicked → ID:", id); // ← Shows exactly which ID was clicked
 
       setSelectedJamabandiIds((prev) => {
         const isCurrentlyChecked = prev.includes(id);
@@ -623,18 +625,18 @@ const Dashboard = () => {
           : [...prev, id];
 
         // Log the full updated selection after toggle
-        console.log(
-          "New selected IDs (" +
-            newSelected.length +
-            " items):",
-          newSelected
-        );
+        // console.log(
+        //   "New selected IDs (" +
+        //     newSelected.length +
+        //     " items):",
+        //   newSelected
+        // );
 
-        console.log(
-          isCurrentlyChecked ? "UNSELECTED" : "SELECTED",
-          "→",
-          id
-        );
+        // console.log(
+        //   isCurrentlyChecked ? "UNSELECTED" : "SELECTED",
+        //   "→",
+        //   id
+        // );
 
         return newSelected;
       });
@@ -646,7 +648,7 @@ const Dashboard = () => {
 
 
   const handleEnableEditing = async () => {
-    console.log("Selected Jamabandi IDs:", selectedJamabandiIds);
+   // console.log("Selected Jamabandi IDs:", selectedJamabandiIds);
     if (selectedJamabandiIds.length === 0) {
       alert("Please select at least one Jamabandi record.");
       return;
@@ -658,13 +660,12 @@ const Dashboard = () => {
         newStatus: "JAMABANDI_REOPENED",
       };
 
-      await axiosPrivate.post(
-        "/api/v1/update-jamabandi-status",
-        await e(payload)
-      );
+    const response =  await axiosPrivate.post("/api/v1/update-jamabandi-status",await e(payload));
 
+    if (response?.status==200){
+      toast.success("Jamabandi status updated");
+    
       setSelectedJamabandiIds([]);
-
       // refresh table
       setIsLoading(true);
       getJamabandi({
@@ -685,6 +686,8 @@ const Dashboard = () => {
         setJamabandis(processed);
         setTotal(res.total);
       }).finally(() => setIsLoading(false));
+
+    }
 
     } catch (error) {
       console.error("Enable Editing failed", error);
@@ -1239,14 +1242,14 @@ const Dashboard = () => {
                                 />
                               </div>
                             } 
-                            {/* {isTehsildar && (
-                              <button
+                            {isTehsildar && (
+                              <Button
                                 className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
                                 onClick={handleEnableEditing}
                               >
                                 Approve or Re-Open
-                              </button>
-                            )} */}
+                              </Button>
+                            )}
                           </div>
                         {selectedKhewat.id && (
                           <DataTable

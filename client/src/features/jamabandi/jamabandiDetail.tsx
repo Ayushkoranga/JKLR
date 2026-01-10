@@ -328,7 +328,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 khasraRemark:cleanText(khasraRemark)
             };
 
-              console.log("payload  ", payload)
+           //   console.log("payload  ", payload)
             try {
                 setIsButtonClicked(true); //disable button 
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));

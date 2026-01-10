@@ -97,48 +97,48 @@ function formatDateTime(value?: string) {
 }
 
   export const jamabandiColumnsWithSelect = (isTehsildar?: boolean, selectedJamabandiIds: string[] = []): ColumnDef<Jamabandi>[] => {
-    // if (!isTehsildar) {
-    //   return jamabandiColumns; 
-    // }
+    if (!isTehsildar) {
+      return jamabandiColumns; 
+    }
 
     return [
       ...jamabandiColumns.slice(0, 1),  
       
-      // {
-      //   header: " ",
-      //   columns: [
-      //     {
-      //       header: "Select",
-      //       columns: [
-      //         {
-      //           id: "freeze_select",
-      //           cell: ({ row }: { row: { original: Jamabandi } }) => {
-      //             const { original } = row;
-      //             if (original.isKhataTotalRow || original.isKhewatTotalRow) {
-      //               return null; // Skip rendering for total/summary rows
-      //             }
+      {
+        header: " ",
+        columns: [
+          {
+            header: "Select",
+            columns: [
+              {
+                id: "freeze_select",
+                cell: ({ row }: { row: { original: Jamabandi } }) => {
+                  const { original } = row;
+                  if (original.isKhataTotalRow || original.isKhewatTotalRow) {
+                    return null; // Skip rendering for total/summary rows
+                  }
 
-      //             const isApproved = original.status === "JAMABANDI_APPROVED";
-      //             const isVerified = original.status === "JAMABANDI_VERIFIED";
-      //             const canUnfreeze = isApproved || isVerified;
+                  const isApproved = original.status === "JAMABANDI_APPROVED";
+                  const isVerified = original.status === "JAMABANDI_VERIFIED";
+                  const canUnfreeze = isApproved || isVerified;
 
-      //             return (
-      //               <input
-      //                 type="checkbox"
-      //                 data-jamabandi-id={original.id}
-      //                 className="h-4 w-4 cursor-pointer"
-      //                 disabled={!canUnfreeze}
-      //                 checked={selectedJamabandiIds.includes(original.id)}
-      //                 onChange={() => {}} 
-      //               />
-      //             );
-      //           },
-      //           size: 40,
-      //         },
-      //       ],
-      //     },
-      //   ],
-      // },
+                  return (
+                    <input
+                      type="checkbox"
+                      data-jamabandi-id={original.id}
+                      className="h-4 w-4 cursor-pointer"
+                      disabled={!canUnfreeze}
+                      checked={selectedJamabandiIds.includes(original.id)}
+                      onChange={() => {}} 
+                    />
+                  );
+                },
+                size: 40,
+              },
+            ],
+          },
+        ],
+      },
       ...jamabandiColumns.slice(1),
     ];
   };
@@ -241,7 +241,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                 case "JAMABANDI_APPROVED":
                   return "Freezed";
                 case "JAMABANDI_REOPENED":
-                  return "Clarificartion Sought By Approver";
+                  return "Unfreezed";
                 case "JAMABANDI_EDITED":
                   return "Edited";
                 case "JAMABANDI_SUBMITTED":

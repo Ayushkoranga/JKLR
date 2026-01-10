@@ -1285,6 +1285,7 @@ public class JmKhasraDetailService {
     }
 
     public void updateJamabandiStatus(JsonNode json, User user) {
+       
         JsonNode jamabandiIds = json.path("jamabandiIds");
         String requestedNewStatus = json.path("newStatus").asText(); // Keep original request
 
@@ -1312,18 +1313,12 @@ public class JmKhasraDetailService {
 
             if ("JAMABANDI_VERIFIED".equals(currentStatus)) {
                 finalNewStatus = "JAMABANDI_APPROVED";
-                remark = "Status auto-upgraded from VERIFIED to APPROVED by " + username;
+                remark = "Jamabandi approved by tehsildar";
             } else {
                 finalNewStatus = requestedNewStatus;
-                remark = "Status changed to " + finalNewStatus + " by " + username;
+                remark = "Jamabandi re-opened at patwari by tehsildar";
             }
-            jamabandiHistoryRepository.save(
-                createHistoryFromJson(
-                    getJamabandiByKhasraId(khasraId),
-                    finalNewStatus,
-                    remark,
-                    user
-                )
+            jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId),finalNewStatus,remark,user)
             );
             jmKhasra.setStatus(finalNewStatus);
             jmKhasraDetailRepository.save(jmKhasra);
