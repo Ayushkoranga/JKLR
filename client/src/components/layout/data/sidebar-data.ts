@@ -98,14 +98,6 @@ export function getSidebarData(): SidebarData {
       icon: IconLayoutDashboard,
     },
 
-    ...(isAllowed ? [
-      {
-        title: 'Mutation',
-        url: urls.mutation,
-        icon: IconDatabasePlus,
-      }
-    ] : []),
-
     ...(isMasterAdmin ? [
 
       {
@@ -135,6 +127,15 @@ export function getSidebarData(): SidebarData {
         url: urls.reports,
         icon: IconFileAnalytics,
       },
+
+      ...(isAllowed ? [
+      {
+        title: 'Mutation',
+        url: urls.mutation,
+        icon: IconDatabasePlus,
+      }
+    ] : []),
+
     ] : []),
 
     ...(isSuperAdmin
@@ -149,6 +150,14 @@ export function getSidebarData(): SidebarData {
           url: urls.reports,
           icon: IconFileAnalytics,
         },
+
+            ...(isAllowed ? [
+      {
+        title: 'Mutation',
+        url: urls.mutation,
+        icon: IconDatabasePlus,
+      }
+    ] : []),
        
       ]
       : []),
@@ -160,6 +169,11 @@ export function getSidebarData(): SidebarData {
         //   url: urls.users,
         //   icon: IconUsers,
         // },
+         {
+        title: 'Reports',
+        url: urls.reports,
+        icon: IconFileAnalytics,
+      },
       ]
       : []),
 
@@ -170,6 +184,13 @@ export function getSidebarData(): SidebarData {
         //   url: urls.mutation,
         //   icon: IconDatabasePlus,
         // },
+            ...(isAllowed ? [
+      {
+        title: 'Mutation',
+        url: urls.mutation,
+        icon: IconDatabasePlus,
+      }
+    ] : []),
       ]
       : []),
 
@@ -180,18 +201,27 @@ export function getSidebarData(): SidebarData {
         //   url: urls.mutation,
         //   icon: IconDatabasePlus,
         // },
+            ...(isAllowed ? [
+      {
+        title: 'Mutation',
+        url: urls.mutation,
+        icon: IconDatabasePlus,
+      }
+    ] : []),
       ]
       : []),
 
-    // ...(isPatwari
-    //   ? [
-    //     {
-    //       title: 'Mutation',
-    //       url: urls.mutation,
-    //       icon: IconDatabasePlus,
-    //     },
-    //   ]
-    //   : []),
+    ...(isPatwari
+      ? [
+            ...(isAllowed ? [
+      {
+        title: 'Mutation',
+        url: urls.mutation,
+        icon: IconDatabasePlus,
+      }
+    ] : []),
+      ]
+      : []),
   ]
 
   return {
