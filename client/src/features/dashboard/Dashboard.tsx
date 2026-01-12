@@ -323,6 +323,7 @@ const Dashboard = () => {
 
   const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
+  const chkRole = roles.toString();
   const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
   const isTehsildar = roles.includes("ROLE_TEHSILDAR");
   const isPatwari = roles.includes("ROLE_PATWARI");
@@ -601,7 +602,6 @@ const Dashboard = () => {
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       const target = e.target as HTMLInputElement;
-
       if (
         target.tagName !== "INPUT" ||
         target.type !== "checkbox" ||
@@ -610,38 +610,17 @@ const Dashboard = () => {
         return;
       }
 
-      e.preventDefault(); // Prevent native toggle
-
+      e.preventDefault(); 
       const id = target.dataset.jamabandiId;
       if (!id) return;
-
-    //  console.log("Checkbox clicked → ID:", id); // ← Shows exactly which ID was clicked
-
       setSelectedJamabandiIds((prev) => {
         const isCurrentlyChecked = prev.includes(id);
-
         const newSelected = isCurrentlyChecked
           ? prev.filter((x) => x !== id)
           : [...prev, id];
-
-        // Log the full updated selection after toggle
-        // console.log(
-        //   "New selected IDs (" +
-        //     newSelected.length +
-        //     " items):",
-        //   newSelected
-        // );
-
-        // console.log(
-        //   isCurrentlyChecked ? "UNSELECTED" : "SELECTED",
-        //   "→",
-        //   id
-        // );
-
         return newSelected;
       });
     };
-
     document.addEventListener("click", handler);
     return () => document.removeEventListener("click", handler);
   }, []);
@@ -656,8 +635,9 @@ const Dashboard = () => {
 
     try {
       const payload = {
+        role : roles.toString(),
         jamabandiIds: selectedJamabandiIds,
-        newStatus: "JAMABANDI_REOPENED",
+        //newStatus: "JAMABANDI_REOPENED",
       };
 
     const response =  await axiosPrivate.post("/api/v1/update-jamabandi-status",await e(payload));
@@ -1250,10 +1230,18 @@ const Dashboard = () => {
                                 Approve or Re-Open
                               </Button>
                             )}
+                            {isNaibTehsildar && (
+                              <Button
+                                className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                                onClick={handleEnableEditing}
+                              >
+                                Verify
+                              </Button>
+                            )}
                           </div>
                         {selectedKhewat.id && (
                           <DataTable
-                            columns={jamabandiColumnsWithSelect(isTehsildar, selectedJamabandiIds)}
+                            columns={jamabandiColumnsWithSelect(chkRole, selectedJamabandiIds)}
                            //columns={jamabandiColumnsWithSelect(isTehsildar)}
                             data={jamabandis}
                             pageCount={Math.ceil(total / pageSize)}
