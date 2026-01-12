@@ -233,20 +233,53 @@ public class JmKhasraDetailService {
         return response;
     }
 
-    public Map<String, Object> getJamabandiCount(User user) {
+    public Map<String, Object> getJamabandiCount(User user, JsonNode json) {
         try {
+            
             Set<Role> roles = user.getRoles();
             ERole userRole = null;
             List<Long> villages = new ArrayList<>();
 
-            for (Role r : roles) {
-                userRole = r.getName();
-                if (userRole.equals(ERole.ROLE_TEHSILDAR) || userRole.equals(ERole.ROLE_NAIB_TEHSILDAR)) {
-                    villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
-                } else if (userRole.equals(ERole.ROLE_PATWARI)) {
-                    villages = Collections.singletonList(user.getVillageId());
-                }
+                 Long requestedDistrictId = json.path("districtId").asLong(0);
+                  Long requestedTehsilId = json.path("tehsilId").asLong(0);
+                  Long requestedVillageId = json.path("villageId").asLong(0);
+
+            // for (Role r : roles) {
+            //    //   Long requestedDistrictId = json.path("districtId").asLong(0);
+            //     //  Long requestedTehsilId = json.path("tehsilId").asLong(0);
+            //     //  Long requestedVillageId = json.path("villageId").asLong(0);
+            //     userRole = r.getName();
+            //     if (userRole.equals(ERole.ROLE_TEHSILDAR) || userRole.equals(ERole.ROLE_NAIB_TEHSILDAR)) {
+            //         villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
+            //     } else if (userRole.equals(ERole.ROLE_PATWARI)) {
+            //         villages = Collections.singletonList(user.getVillageId());
+            //     }
+            //     else if(userRole.equals(ERole.ROLE_DISTRICT_ADMIN)){
+
+            //         if(requestedTehsilId!=0 && requestedVillageId==0){
+            //         villages = jkVillageService.getVillageListByTehsil(requestedTehsilId);
+            //          System.out.println("requestedTehsilId  "+user.getTehsilId());
+
+            //         }
+            //         else if(requestedVillageId!=0){
+            //             System.out.println("requestedVillageId   "+requestedVillageId);
+            //            villages = List.of(requestedVillageId);
+            //           }
+                    
+            //     }
+            // }
+
+
+            if(requestedDistrictId!=0 && requestedTehsilId==0 && requestedVillageId==0){
+             villages = jkVillageService.getVillageListByDistrict(requestedDistrictId);
+            }else if (requestedTehsilId!=0 && requestedVillageId==0){
+             villages = jkVillageService.getVillageListByTehsil(requestedTehsilId);
+            }else if(requestedVillageId!=0){
+              villages = List.of(requestedVillageId);
             }
+            
+          //  System.out.println("villages  "+villages);
+
             Map<String, Object> jamabandiCount = jmKhasraDetailRepository.findJamabandiCount(villages);
             return jamabandiCount;
         } catch (Exception ex) {

@@ -426,21 +426,21 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             }
         }
 
-        if (isMutExist) {
-            // Mutation Details
-            mutationDetails.forEach((item, index) => {
-                if (!item.mut_no.trim()) {
-                    newErrors[`mutation_${index}`] = "Mutation No is required";
-                    valid = false;
-                }
-            });
+        // if (isMutExist) {
+        //     // Mutation Details
+        //     mutationDetails.forEach((item, index) => {
+        //         if (!item.mut_no.trim()) {
+        //             newErrors[`mutation_${index}`] = "Mutation No is required";
+        //             valid = false;
+        //         }
+        //     });
 
-            // Mutation Type
-            if (!selectedMutationType) {
-                newErrors.selectedMutationType = "Select Mutation Type";
-                valid = false;
-            }
-        }
+        //     // Mutation Type
+        //     if (!selectedMutationType) {
+        //         newErrors.selectedMutationType = "Select Mutation Type";
+        //         valid = false;
+        //     }
+        // }
         if (!selectedSoilType) {
             newErrors.selectedSoilType = "Select Soil Type";
             valid = false;
@@ -451,14 +451,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             valid = false;
         }
 
-        selectedMutationType.forEach((item, index) => {
-            if (item.mut_type && !item.mut_no?.trim()) {
-                // const mutNo=item.mut_no;
-                newErrors.selectedMutationType =
-                    "Selected Mutation No is required";
-                valid = false;
-            }
-        });
+        // selectedMutationType.forEach((item, index) => {
+        //     if (item.mut_type && !item.mut_no?.trim()) {
+        //         // const mutNo=item.mut_no;
+        //         newErrors.selectedMutationType =
+        //             "Selected Mutation No is required";
+        //         valid = false;
+        //     }
+        // });
 
 
         if (isPatwari) {
