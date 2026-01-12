@@ -55,9 +55,9 @@ export function DataTablePagination<TData>({
             </div>
 
             {/* Showing X–Y of Z */}
-            <div className="flex w-[200px] items-center justify-center text-sm font-medium">
+            {/* <div className="flex w-[200px] items-center justify-center text-sm font-medium">
                 Showing {start}–{end} of {totalRows} records
-            </div>
+            </div> */}
 
             {/* Pagination buttons */}
             <div className="flex items-center space-x-2">

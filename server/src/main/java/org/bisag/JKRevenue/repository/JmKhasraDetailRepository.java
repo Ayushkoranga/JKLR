@@ -167,89 +167,93 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
     JmKhasraDetail findByKhasraId(String khasraId);
 
     @Query(value = """
-            SELECT
-            khasra.khasra_id as id,
-            khewat.khewat_no,
-            khewat.old_khewat_no,
-            khewat.taraf_patti_nm,
-            khewat.owner_str,
-            khata.khata_no,
-            khata.old_khata_no,
-            khata.kast_str,
-            khasra.khasra_no,
-            khasra.old_khasra_no,
-            khasra.khet_name,
-            khasra.area_kanal,
-            khasra.area_marla,
-                COALESCE(
-            json_agg(
-            DISTINCT jsonb_build_object(
-            'soil_id', sdetail.soil_typ_id,
-            'soildetid', sdetail.soil_id,
-            'area_kanal', sdetail.area_kanal,
-            'area_marla', sdetail.area_marla
-            )
-                ) FILTER (WHERE sdetail.soil_id IS NOT NULL),
-                    '[]'
-                ) AS soilJson,
-            COALESCE(
-            json_agg(
-            DISTINCT jsonb_build_object(
-            'mut_type', muttype.mut_id,
-            'mut_no', mutdtl.mut_no,
-            'mutdtl_id',mutdtl.mutdtl_id
-            )
-            ) FILTER (WHERE mutdtl.mut_no IS NOT NULL),
-            '[]'
-            ) AS mutJson,
-            string_agg(DISTINCT soiltyp.soil_name_e::text, ', ') AS qism_zameen,
-            string_agg(DISTINCT sdetail.soil_typ_id::text, ', ') AS soil_typ_id_list,
-            string_agg(DISTINCT irrtype.irr_name_e, ', ') AS irrigation_source,
-            string_agg(DISTINCT irrig.irr_typ_id::text, ', ') AS irr_typ_id_list,
-            string_agg(DISTINCT mutdtl.mut_no::text, ', ') AS mutation_no_list,
-            string_agg(DISTINCT muttype.mut_type_e, ', ') AS mutation_type_list,
-            string_agg(DISTINCT muttype.mut_id, ', ') AS mutdtl_id,
-            khasra.khewat_id as khewatId,
-            khata.kh_khata_id as khataId,
-            khasra.status,
-            khasra.master_error_id,
-            khasra.sub_error_id,
-            khasra.error_description
-            FROM jm_khasra_detail khasra
-            LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
-            LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
-            LEFT JOIN jm_soil_detail sdetail ON khasra.khasra_id = sdetail.khasra_id
-            LEFT JOIN jk_soil_typ soiltyp ON sdetail.soil_typ_id = soiltyp.soil_id
-            LEFT JOIN jm_irrigation_detail irrig ON khasra.khasra_id = irrig.khasra_id
-            LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
-            LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
-            LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
-            WHERE  khasra.khasra_id=:khasraId
+                        SELECT
+                        khasra.khasra_id as id,
+                        khewat.khewat_no,
+                        khewat.old_khewat_no,
+                        khewat.taraf_patti_nm,
+                        khewat.owner_str,
+                        khata.khata_no,
+                        khata.old_khata_no,
+                        khata.kast_str,
+                        khasra.khasra_no,
+                        khasra.old_khasra_no,
+                        khasra.khet_name,
+                        khasra.area_kanal,
+                        khasra.area_marla,
+                            COALESCE(
+                        json_agg(
+                        DISTINCT jsonb_build_object(
+                        'soil_id', sdetail.soil_typ_id,
+                        'soildetid', sdetail.soil_id,
+                        'area_kanal', sdetail.area_kanal,
+                        'area_marla', sdetail.area_marla
+                        )
+                            ) FILTER (WHERE sdetail.soil_id IS NOT NULL),
+                                '[]'
+                            ) AS soilJson,
+                        COALESCE(
+                        json_agg(
+                        DISTINCT jsonb_build_object(
+                        'mut_type', muttype.mut_id,
+                        'mut_no', mutdtl.mut_no,
+                        'mutdtl_id',mutdtl.mutdtl_id
+                        )
+                        ) FILTER (WHERE mutdtl.mut_no IS NOT NULL),
+                        '[]'
+                        ) AS mutJson,
+                        string_agg(DISTINCT soiltyp.soil_name_e::text, ', ') AS qism_zameen,
+                        string_agg(DISTINCT sdetail.soil_typ_id::text, ', ') AS soil_typ_id_list,
+                        string_agg(DISTINCT irrtype.irr_name_e, ', ') AS irrigation_source,
+                        string_agg(DISTINCT irrig.irr_typ_id::text, ', ') AS irr_typ_id_list,
+                        string_agg(DISTINCT mutdtl.mut_no::text, ', ') AS mutation_no_list,
+                        string_agg(DISTINCT muttype.mut_type_e, ', ') AS mutation_type_list,
+                        string_agg(DISTINCT muttype.mut_id, ', ') AS mutdtl_id,
+                        khasra.khewat_id as khewatId,
+                        khata.kh_khata_id as khataId,
+                        khasra.status,
+                        khasra.master_error_id,
+                        khasra.sub_error_id,
+                        khasra.error_description,
+                        COALESCE(khewat.khewat_remark, '') AS khewat_remark,
+                        COALESCE(khasra.khasra_remark, '') AS khasra_remark,
+                        COALESCE(khata.khata_remarks, '') AS khata_remark
+                        FROM jm_khasra_detail khasra
+                        LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
+                        LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
+                        LEFT JOIN jm_soil_detail sdetail ON khasra.khasra_id = sdetail.khasra_id
+                        LEFT JOIN jk_soil_typ soiltyp ON sdetail.soil_typ_id = soiltyp.soil_id
+                        LEFT JOIN jm_irrigation_detail irrig ON khasra.khasra_id = irrig.khasra_id
+                        LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
+                        LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
+                        LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
+                        WHERE  khasra.khasra_id=:khasraId
 
-            GROUP BY
-            khasra.khewat_id,
-            khewat.khewat_no,
-            khewat.old_khewat_no,
-            khata.khata_no,
-            khata.old_khata_no,
-            khewat.taraf_patti_nm,
-            khewat.owner_str,
-            khata.kast_str,
-            khasra.khasra_no,
-            khasra.old_khasra_no,
-            khasra.khet_name,
-            khasra.area_kanal,
-            khasra.area_marla,
-            khasra.khasra_id,
-            khata.kh_khata_id
-            ORDER BY khewat.khewat_no ASC, khasra.khasra_no
-                            """, nativeQuery = true)
+                        GROUP BY
+                        khasra.khewat_id,
+                        khewat.khewat_no,
+                        khewat.old_khewat_no,
+                        khata.khata_no,
+                        khata.old_khata_no,
+                        khewat.taraf_patti_nm,
+                        khewat.owner_str,
+                        khata.kast_str,
+                        khasra.khasra_no,
+                        khasra.old_khasra_no,
+                        khasra.khet_name,
+                        khasra.area_kanal,
+                        khasra.area_marla,
+                        khasra.khasra_id,
+                        khata.kh_khata_id,
+                        khewat.khewat_remark
+                        ORDER BY khewat.khewat_no ASC, khasra.khasra_no
+                                        """, nativeQuery = true)
     JamabandiSummaryDto findJamabandiByKhasraId(String khasraId);
 
     List<JmKhasraDetail> findAllByKhKhataId(String khKhataId);
 
     @Query(value = """
-            select khasra_id , khasra_no , area_kanal, area_marla,khewat_id,kh_khata_id,status,master_error_id,sub_error_id,error_description  from jm_khasra_detail where khasra_id=:khasraId
+            select khasra_id , khasra_no , area_kanal, area_marla,khewat_id,kh_khata_id,status,master_error_id,sub_error_id,error_description,khasra_remark  from jm_khasra_detail where khasra_id=:khasraId
             """, nativeQuery = true)
     Map<String, Object> getDataByKhasraId(String khasraId);
 

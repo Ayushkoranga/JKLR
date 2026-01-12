@@ -32,6 +32,8 @@ import DocumentTitle from "@/components/DocumentTitle";
 import { se } from "date-fns/locale";
 import { GreetingWithName } from "@/components/GreetingWithName";
 import { AppTooltip } from "@/components/AppTooltip";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 interface ServerData<T> {
   data: T[];
@@ -327,6 +329,8 @@ const Dashboard = () => {
   const isTehsildar = roles.includes("ROLE_TEHSILDAR");
   const isPatwari = roles.includes("ROLE_PATWARI");
   const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
+  const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
+  const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
 
 
   const [counts, setCounts] = useState({
@@ -466,6 +470,8 @@ const Dashboard = () => {
     }
   };
 
+
+
   const fetchLoggedInUser = async () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
@@ -476,8 +482,8 @@ const Dashboard = () => {
         const districtId = result.districtId?.toString() || "";
         const tehsilId = result.tehsilId?.toString() || "";
         const villId = result.villageId?.toString() || "";
-        // console.log(result)
-        jamabandiCount();
+       // console.log(result)
+      //  jamabandiCount();
         fetchDistricts();
         if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
           result.roles[0].name.includes(role))) {
@@ -501,6 +507,11 @@ const Dashboard = () => {
           const villageFrezzedresponse = await axiosPrivate.post("/api/v1/get-isVillage-freezed", await e({ villageId: villId }));
           setIsVillageFreezed(JSON.parse(await d(villageFrezzedresponse.data)))
 
+        }else if (result.roles[0].name == "ROLE_DISTRICT_ADMIN"){
+
+          setSelectedDistrict(districtId);
+          fetchTehsil(districtId);
+          // fetchVillages(tehsilId);
         }
       }
     } catch (error) {
@@ -510,7 +521,13 @@ const Dashboard = () => {
 
   const jamabandiCount = async () => {
     try {
-      const response = await axiosPrivate.post("/api/v1/get-jamabandi-count");
+       const param = {
+        districtId:selectedDistrict,
+        tehsilId:selectedTehsils,
+        villageId: selectedVillage,
+      };
+      console.log("param ",param)
+      const response = await axiosPrivate.post("/api/v1/get-jamabandi-count",await e(param));
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
         // console.log(result)
@@ -586,7 +603,7 @@ const Dashboard = () => {
       const id = target.dataset.jamabandiId;
       if (!id) return;
 
-      console.log("Checkbox clicked → ID:", id); // ← Shows exactly which ID was clicked
+    //  console.log("Checkbox clicked → ID:", id); // ← Shows exactly which ID was clicked
 
       setSelectedJamabandiIds((prev) => {
         const isCurrentlyChecked = prev.includes(id);
@@ -596,18 +613,18 @@ const Dashboard = () => {
           : [...prev, id];
 
         // Log the full updated selection after toggle
-        console.log(
-          "New selected IDs (" +
-          newSelected.length +
-          " items):",
-          newSelected
-        );
+        // console.log(
+        //   "New selected IDs (" +
+        //     newSelected.length +
+        //     " items):",
+        //   newSelected
+        // );
 
-        console.log(
-          isCurrentlyChecked ? "UNSELECTED" : "SELECTED",
-          "→",
-          id
-        );
+        // console.log(
+        //   isCurrentlyChecked ? "UNSELECTED" : "SELECTED",
+        //   "→",
+        //   id
+        // );
 
         return newSelected;
       });
@@ -619,7 +636,7 @@ const Dashboard = () => {
 
 
   const handleEnableEditing = async () => {
-    console.log("Selected Jamabandi IDs:", selectedJamabandiIds);
+   // console.log("Selected Jamabandi IDs:", selectedJamabandiIds);
     if (selectedJamabandiIds.length === 0) {
       alert("Please select at least one Jamabandi record.");
       return;
@@ -631,13 +648,12 @@ const Dashboard = () => {
         newStatus: "JAMABANDI_REOPENED",
       };
 
-      await axiosPrivate.post(
-        "/api/v1/update-jamabandi-status",
-        await e(payload)
-      );
+    const response =  await axiosPrivate.post("/api/v1/update-jamabandi-status",await e(payload));
 
+    if (response?.status==200){
+      toast.success("Jamabandi status updated");
+    
       setSelectedJamabandiIds([]);
-
       // refresh table
       setIsLoading(true);
       getJamabandi({
@@ -659,12 +675,29 @@ const Dashboard = () => {
         setTotal(res.total);
       }).finally(() => setIsLoading(false));
 
+    }
+
     } catch (error) {
       console.error("Enable Editing failed", error);
       alert("Failed to enable editing. Please try again.");
     }
   };
 
+
+    useEffect(() => {
+  if (!selectedDistrict && !isMasterAdmin && !isSuperAdmin) return;
+  // For roles where tehsil/village may be optional
+  jamabandiCount();
+}, [selectedDistrict, selectedTehsils, selectedVillage]);
+
+
+// const userFetchedRef = useRef(false);
+// useEffect(() => {
+//   if (userFetchedRef.current) return;
+
+//   userFetchedRef.current = true;
+//   fetchLoggedInUser();
+// }, []);
 
 
   // For server-side
@@ -695,8 +728,9 @@ const Dashboard = () => {
         setIsLoading(false);
       });
     }
-  }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage, selectedLanguage, selectedKhewat, selectedKhata, selectedKhasra]);
+  }, [pageIndex, pageSize, sorting, filters, globalFilter,selectedDistrict,selectedTehsils, selectedVillage, selectedLanguage, selectedKhewat, selectedKhata, selectedKhasra]);
 
+  
   return (
     <>
       <DocumentTitle title="Dashboard" />
@@ -991,7 +1025,7 @@ const Dashboard = () => {
                               setSelectedDistrict(value);
                               fetchTehsil(value);
                             }}
-                            disabled={isTehsildar || isPatwari || isNaibTehsildar}
+                            disabled={isTehsildar || isPatwari || isNaibTehsildar || isDistrictAdmin}
                           >
                             <SelectTrigger className="w-full sm:w-48">
                               <SelectValue placeholder="Select District" />
@@ -1213,32 +1247,32 @@ const Dashboard = () => {
 
                       <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                         {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
-                        <div className="mb-3 flex flex-wrap items-center gap-3">
-                          {isVillageFreezed &&
-                            <div className="flex items-center gap-2">
-                              <ExportButton
-                                reportKey="JAMABANDI"
-                                format="EXCEL"
-                                filters={{ village: selectedVillage }}
-                                apiEndPoint={"/api/v1/get-jamabandi"}
-                              />
-                              <ExportButton
-                                reportKey="JAMABANDI"
-                                format="PDF"
-                                filters={{ village: selectedVillage }}
-                                apiEndPoint={"/api/v1/get-jamabandi"}
-                              />
-                            </div>
-                          }
-                          {/* {isTehsildar && (
-                              <button
+                          <div className="mb-3 flex flex-wrap items-center gap-3">
+                            {isVillageFreezed &&
+                              <div className="flex items-center gap-2">
+                                <ExportButton
+                                  reportKey="JAMABANDI"
+                                  format="EXCEL"
+                                  filters={{ village: selectedVillage }}
+                                  apiEndPoint={"/api/v1/get-jamabandi"}
+                                />
+                                <ExportButton
+                                  reportKey="JAMABANDI"
+                                  format="PDF"
+                                  filters={{ village: selectedVillage }}
+                                  apiEndPoint={"/api/v1/get-jamabandi"}
+                                />
+                              </div>
+                            } 
+                            {isTehsildar && (
+                              <Button
                                 className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
                                 onClick={handleEnableEditing}
                               >
                                 Approve or Re-Open
-                              </button>
-                            )} */}
-                        </div>
+                              </Button>
+                            )}
+                          </div>
                         {selectedKhewat.id && (
                           <DataTable
                             columns={jamabandiColumnsWithSelect(isTehsildar, selectedJamabandiIds)}

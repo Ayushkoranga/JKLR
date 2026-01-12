@@ -63,6 +63,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -243,12 +244,16 @@ public class ApiController {
 	// }
 
 	@PostMapping("/get-jamabandi-count")
-	public ResponseEntity<String> getJamabandiCount(Principal p) throws Exception {
+	public ResponseEntity<String> getJamabandiCount(@RequestBody String d, Principal p) throws Exception {
 		try {
-			User user = userService.getCurrentUser(p.getName());
-			// System.out.println("user "+user.getRoles());
 
-			Map<String, Object> res = jmKhasraDetailService.getJamabandiCount(user);
+			User user = userService.getCurrentUser(p.getName());
+
+			JsonNode json = Json.deserialize(JsonNode.class, d);
+
+			// System.out.println("json "+json);
+
+			Map<String, Object> res = jmKhasraDetailService.getJamabandiCount(user,json);
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
 			// ex.printStackTrace();

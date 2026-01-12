@@ -102,6 +102,15 @@ public class JamabandiHistory {
 	@Column(length = 10)
 	private String updatedByMobile;
 
+    @Column(name = "khasra_remark", length = 3000)
+    private String khasraRemark;
+
+    @Column(name = "khata_remarks", length = 1000)
+    private String khataRemarks;
+
+    @Column(name = "khewat_remark", length = 2000)
+    private String khewatRemark;
+
      public void fromJson(JsonNode data,String status,String remark,User userData) {
       
         this.khasraId = getString(data, "id");
@@ -137,6 +146,9 @@ public class JamabandiHistory {
         this.masterErrorId=getLong(data, "master_error_id");
         this.subErrorId=getLong(data, "sub_error_id");
         this.errorDescription=getString(data, "error_description");
+        this.khewatRemark=getString(data, "khewat_remark");
+        this.khataRemarks=getString(data,"khata_remark");
+        this.khasraRemark=getString(data,"khasra_remark");
        
         String statusValue = status;
         if (statusValue != null && !statusValue.equalsIgnoreCase("JAMABANDI_SUBMITTED")) {
