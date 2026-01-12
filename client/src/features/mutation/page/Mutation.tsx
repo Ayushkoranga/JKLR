@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Button } from "@/components/ui/button";
 import ReactSelect from "react-select";
 import BacklogInheritanceMutationForm from "../component/InheritanceMutation";
+import { GreetingWithName } from "@/components/GreetingWithName";
 
 
 interface ServerData<T> {
@@ -61,7 +62,7 @@ async function getBackLogMutationEntry({
 
     const res = await axiosPrivate.post(`/api/v1/get-backlog-mutation`, await e(params));
     const parsed = JSON.parse(await d(res.data));
-     console.log('DATA: ', parsed);
+    console.log('DATA: ', parsed);
     return {
         data: parsed.data,
         total: parsed.recordsTotal,
@@ -114,44 +115,17 @@ const Mutation = () => {
     const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
     const isTehsildar = roles.includes("ROLE_TEHSILDAR");
     const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
- 
+
     const [counts, setCounts] = useState({
-    total_count: 0,
-    approved_count: 0,
-    rejected_count: 0,
-    submitted_count: 0,
-    verified_count: 0,
-    edited_count: 0,
-    resubmitted_count: 0,
-    clarificationrequired_count: 0
-     });
-
-    const getGreetingWithName = (name?: string) => {
-        const hour = new Date().getHours();
-
-        let icon;
-        let greetingText;
-
-        if (hour < 12) {
-            icon = <Sun className="text-yellow-400" size={24} />;
-            greetingText = "Good Morning";
-        } else if (hour < 18) {
-            icon = <CloudSun className="text-blue-400" size={24} />;
-            greetingText = "Good Afternoon";
-        } else {
-            icon = <Moon className="text-indigo-500" size={24} />;
-            greetingText = "Good Evening";
-        }
-
-        return (
-            <span className="flex items-center space-x-2">
-                {icon}
-                <span>
-                    {greetingText}, {name}
-                </span>
-            </span>
-        );
-    };
+        total_count: 0,
+        approved_count: 0,
+        rejected_count: 0,
+        submitted_count: 0,
+        verified_count: 0,
+        edited_count: 0,
+        resubmitted_count: 0,
+        clarificationrequired_count: 0
+    });
 
     const fetchDistricts = async () => {
         try {
@@ -320,7 +294,7 @@ const Mutation = () => {
             <Main>
                 <div className="mb-2 flex items-center justify-between space-y-2">
                     <h1 className="text-2xl font-bold tracking-tight mb-4">
-                        {getGreetingWithName(auth?.name)}
+                        <GreetingWithName name={auth?.name} />
                     </h1>
 
                 </div>
@@ -644,9 +618,9 @@ const Mutation = () => {
                                                     isPaginated={true}
                                                     getRowClassName={(row) =>
                                                         row.areaExceed
-                                                          ? "bg-red-50 text-red-700 hover:bg-red-100 border-l-4 border-red-600"
-                                                          : ""
-                                                      }
+                                                            ? "bg-red-50 text-red-700 hover:bg-red-100 border-l-4 border-red-600"
+                                                            : ""
+                                                    }
                                                     onSortingChange={setSorting}
                                                     onColumnFiltersChange={setFilters}
                                                     onGlobalFilterChange={setGlobalFilter}

@@ -138,13 +138,12 @@ public class JmKhasraDetailService {
 
     @Autowired
     JmMutationDetailService jmMutationDetailService;
- 
+
     @Autowired
     ExportService exportService;
 
     @Autowired
     JmSoilDetailService jmSoilDetailService;
-
 
     private void handleJamabandiExport(JsonNode json, User user, HttpServletResponse response) throws Exception {
         if (!json.has("filters") || !json.get("filters").has("village")) {
@@ -157,15 +156,16 @@ public class JmKhasraDetailService {
                 break;
             }
         }
-        List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageId, null, null, null);
+        List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageId, null, null,
+                null);
         List<Map<String, Object>> exportRows = exportService.buildJamabandiExportMaps(rawRows);
-        exportService.export(json, exportRows, response);  
+        exportService.export(json, exportRows, response);
     }
 
     private boolean isExportRequest(JsonNode json) {
         return json != null
-            && json.has("reportKey")
-            && !json.get("reportKey").asText().isEmpty();
+                && json.has("reportKey")
+                && !json.get("reportKey").asText().isEmpty();
     }
 
     public Map<String, Object> getJamabandi(JsonNode json, User user, HttpServletResponse httpResponse) {
@@ -173,7 +173,7 @@ public class JmKhasraDetailService {
         try {
             if (isExportRequest(json)) {
                 handleJamabandiExport(json, user, httpResponse);
-                return null;  
+                return null;
             }
 
             int page = json.has("page") ? json.get("page").asInt() : 0;
@@ -183,14 +183,13 @@ public class JmKhasraDetailService {
 
             JsonNode selectedData = json.path("selectedData");
 
-            Long villId   = selectedData.path("village").asLong();
+            Long villId = selectedData.path("village").asLong();
             String khewatId = selectedData.path("khewat").asText(null);
-            String khataId  = selectedData.path("khata").asText(null);
+            String khataId = selectedData.path("khata").asText(null);
             String khasraId = selectedData.path("khasra").asText(null);
             JsonNode langNode = selectedData.path("lang");
 
-            String lang =
-                (langNode == null || langNode.isMissingNode() || langNode.asText().isEmpty())
+            String lang = (langNode == null || langNode.isMissingNode() || langNode.asText().isEmpty())
                     ? "en_in"
                     : langNode.asText();
 
@@ -205,12 +204,12 @@ public class JmKhasraDetailService {
                 }
             }
 
-            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, khewatId, khataId, khasraId );
-            List<Map<String, Object>> map =
-                objectMapper.convertValue(
+            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, khewatId,
+                    khataId, khasraId);
+            List<Map<String, Object>> map = objectMapper.convertValue(
                     result,
-                    new TypeReference<List<Map<String, Object>>>() {}
-                );
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
 
             List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
@@ -355,29 +354,30 @@ public class JmKhasraDetailService {
                 }
 
                 // rollback soils
-                if(!soilJson.isEmpty()){
-                for (JsonNode slDt : soilJson) {
-                    Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.get("soildetid").asText());
-                    if (jmSoilDet.isPresent()) {
-                        BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
-                        BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
-                        BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla)
-                                .multiply(new BigDecimal("272"));
+                if (!soilJson.isEmpty()) {
+                    for (JsonNode slDt : soilJson) {
+                        Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository
+                                .findById(slDt.get("soildetid").asText());
+                        if (jmSoilDet.isPresent()) {
+                            BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
+                            BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
+                            BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla)
+                                    .multiply(new BigDecimal("272"));
 
-                        jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
-                        jmSoilDet.get().setAreaKanal(kanal);
-                        jmSoilDet.get().setAreaMarla(marla);
-                        jmSoilDet.get().setAreaSqft(totalSqFt);
+                            jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
+                            jmSoilDet.get().setAreaKanal(kanal);
+                            jmSoilDet.get().setAreaMarla(marla);
+                            jmSoilDet.get().setAreaSqft(totalSqFt);
 
-                        updatedSoilDet.add(jmSoilDet.get());
+                            updatedSoilDet.add(jmSoilDet.get());
 
-                        Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository.findById(slDt.get("soil_id").asText());
-                        soilTypes.add(jkSoilTyp.get().getSoilNameE());
+                            Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository.findById(slDt.get("soil_id").asText());
+                            soilTypes.add(jkSoilTyp.get().getSoilNameE());
+                        }
                     }
+                } else {
+                    jmSoilDetailRepository.deleteByKhasraId(khasraId);
                 }
-            }else{
-                jmSoilDetailRepository.deleteByKhasraId(khasraId);
-            }
 
             } else {
 
@@ -435,7 +435,8 @@ public class JmKhasraDetailService {
                 JsonNode mutationNode = jamabandi.path("selectedMutationType");
                 if (!mutationNode.isEmpty()) {
                     for (JsonNode mtDet : mutationNode) {
-                        JmMutationDetail jmMutDet = mutationDetailRepository.findByMutdtlId(mtDet.path("mutdtl_id").asText());
+                        JmMutationDetail jmMutDet = mutationDetailRepository
+                                .findByMutdtlId(mtDet.path("mutdtl_id").asText());
                         if (jmMutDet != null) {
                             jmMutDet.setMutNo(mtDet.path("mut_no").asText());
                             jmMutDet.setMutType(mtDet.path("mut_type").asText());
@@ -444,39 +445,44 @@ public class JmKhasraDetailService {
                             mutNumbers.add(mtDet.path("mut_no").asText());
                             mutTypeList.add(mtDet.path("mut_type_e").asText());
                         } else {
-                            jmMutationDetailService.insertMutationDtlRecord(mtDet.path("mut_no").asText(),mtDet.path("mut_type").asText(), khasraId);
+                            jmMutationDetailService.insertMutationDtlRecord(mtDet.path("mut_no").asText(),
+                                    mtDet.path("mut_type").asText(), khasraId);
                         }
                     }
                 }
 
                 // Update soils
-                JsonNode soilNode=jamabandi.path("selectedSoilType");
+                JsonNode soilNode = jamabandi.path("selectedSoilType");
                 if (!soilNode.isEmpty()) {
-                for (JsonNode slDt : soilNode) {
-                    if(slDt.get("soildetid")!=null){
-                    Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.get("soildetid").asText());
-                    if (jmSoilDet.isPresent()) {
-                        BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
-                        BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
-                        BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla).multiply(new BigDecimal("272"));
+                    for (JsonNode slDt : soilNode) {
+                        if (slDt.get("soildetid") != null) {
+                            Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository
+                                    .findById(slDt.get("soildetid").asText());
+                            if (jmSoilDet.isPresent()) {
+                                BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
+                                BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
+                                BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla)
+                                        .multiply(new BigDecimal("272"));
 
-                        jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
-                        jmSoilDet.get().setAreaKanal(kanal);
-                        jmSoilDet.get().setAreaMarla(marla);
-                        jmSoilDet.get().setAreaSqft(totalSqFt);
+                                jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
+                                jmSoilDet.get().setAreaKanal(kanal);
+                                jmSoilDet.get().setAreaMarla(marla);
+                                jmSoilDet.get().setAreaSqft(totalSqFt);
 
-                        updatedSoilDet.add(jmSoilDet.get());
+                                updatedSoilDet.add(jmSoilDet.get());
 
-                        Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository.findById(slDt.get("soil_id").asText());
-                        soilTypes.add(jkSoilTyp.get().getSoilNameE());
-                    }
-                }else{
-                      //  System.out.println("new soil detail");
-                        jmSoilDetailService.insertJamabandiSoilRecord(slDt, user, khasraId,jmKhasra.getVillageId());
+                                Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository
+                                        .findById(slDt.get("soil_id").asText());
+                                soilTypes.add(jkSoilTyp.get().getSoilNameE());
+                            }
+                        } else {
+                            // System.out.println("new soil detail");
+                            jmSoilDetailService.insertJamabandiSoilRecord(slDt, user, khasraId,
+                                    jmKhasra.getVillageId());
+                        }
                     }
                 }
             }
-        }
 
             // Save entities
             jmKhasraDetailRepository.save(jmKhasra);
@@ -825,68 +831,95 @@ public class JmKhasraDetailService {
         }
     }
 
-    public Map<String, Object> getJamabandiByStatus(JsonNode json, User user) {
-
+    public Map<String, Object> getJamabandiByStatus(JsonNode json, User user, HttpServletResponse httpResponse) {
         Map<String, Object> response = new HashMap<>();
         try {
-            int page = json.path("page").asInt(0);
-            int size = json.path("size").asInt(10);
-            int draw = json.path("draw").asInt(1);
-
-            // ---------------- STATUS (single or array) ----------------
-            List<String> statuses = new ArrayList<>();
-            JsonNode statusNode = json.path("selectedData").path("status");
-
-            if (statusNode.isArray()) {
-                for (JsonNode s : statusNode) {
-                    statuses.add(s.asText());
-                }
-            } else {
-                statuses.add(statusNode.asText());
+            if (isExportRequest(json)) {
+                handleJamabandiExport(json, user, httpResponse);
+                return null;
             }
 
-            // ---------------- REQUESTED VILLAGE (FROM UI) ----------------
-            Long requestedDistrictId = json.path("selectedData").path("district").asLong(0);
-            Long requestedTehsilId = json.path("selectedData").path("tehsil").asLong(0);
-            Long requestedVillageId = json.path("selectedData").path("village").asLong(0);
+            System.out.println("json: " + json);
 
-            // ---------------- RESOLVE VILLAGES BY ROLE ----------------
-            List<Long> villages = resolveVillages(user, requestedDistrictId, requestedTehsilId, requestedVillageId);
-            boolean filterByVillage = !villages.isEmpty();
+            int page = json.has("page") ? json.get("page").asInt() : 0;
+            int size = json.has("size") ? json.get("size").asInt() : 10;
+            int draw = json.has("draw") ? json.get("draw").asInt() : 1;
+            String search = json.has("search") ? json.get("search").asText() : "";
 
-            // ---------------- LANGUAGE ----------------
-            JsonNode langNode = json.path("selectedData").path("lang");
-            String lang = (langNode.isMissingNode() || langNode.asText().isEmpty())
+            JsonNode selectedData = json.path("selectedData");
+            JsonNode statusNode = selectedData.path("status");
+            List<String> statusList = new ArrayList<>();
+            if (statusNode.isArray() && !statusNode.isEmpty()) {
+                for (JsonNode status : statusNode) {
+                    statusList.add(status.asText());
+                }
+            }
+
+            System.out.println("statusList: " + statusList);
+
+
+            List<Long> villages = new ArrayList<>();
+            String khewatId = selectedData.path("khewat").asText(null);
+            String khataId = selectedData.path("khata").asText(null);
+            String khasraId = selectedData.path("khasra").asText(null);
+            JsonNode langNode = selectedData.path("lang");
+
+            String lang = (langNode == null || langNode.isMissingNode() || langNode.asText().isEmpty())
                     ? "en_in"
                     : langNode.asText();
 
             String convertTo = "ur_in";
             boolean transrev = "en_in".equals(lang);
 
-            // ---------------- FETCH DATA ----------------
-            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandiByStatus(villages, statuses,
-                    filterByVillage);
+            // role handling
 
-            // ---------------- TRANSLITERATION ----------------
-            List<Map<String, Object>> map = objectMapper.convertValue(result,
+            for (Role r : user.getRoles()) {
+                if (r.getName().equals(ERole.ROLE_TEHSILDAR) || r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR)) {
+                    villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
+                    break;
+                } else if (r.getName().equals(ERole.ROLE_PATWARI)) {
+                    villages = Collections.singletonList(user.getVillageId());
+                    break;
+                }
+            }
+
+            System.out.println("villages=================================== " + villages);
+
+            // making it pageable
+            PageRequest pageable = PageRequest.of(page, size);
+
+            Page<JamabandiSummaryDto> pageResult = jmKhasraDetailRepository.findAllJamabandiByStatus(
+                    statusList, villages,
+                    khewatId, khataId,
+                    khasraId, search,
+                    pageable);
+
+            // System.out.println("pageable " + pageable);
+            // System.out.println("pageResult " + pageResult);
+
+            List<Map<String, Object>> map = objectMapper.convertValue(
+                    pageResult.getContent(),
                     new TypeReference<List<Map<String, Object>>>() {
                     });
 
             List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
-            // ---------------- RESPONSE ----------------
             response.put("draw", draw);
             response.put("data", modified);
-            response.put("recordsTotal", result.size());
-            response.put("recordsFiltered", result.size());
+            response.put("recordsTotal", pageResult.getTotalElements());
+            response.put("recordsFiltered", pageResult.getTotalElements());
             response.put("statusCode", "1");
 
         } catch (Exception e) {
-            e.printStackTrace();
+            boolean isExport = isExportRequest(json);
             response.put("statusCode", "0");
-            response.put("message", "Error fetching jamabandi by status");
+            if (!isExport) {
+                response.put("result", response);
+            } else {
+                response.put("message", "Export failed");
+            }
+            e.printStackTrace();
         }
-
         return response;
     }
 
@@ -929,55 +962,60 @@ public class JmKhasraDetailService {
     }
 
     // excel and pdf download -NIKHIL 17122025
-    public byte[] exportJamabandiExcel(JsonNode json, User user) {
-        List<JamabandiSummaryDto> data = getFilteredData(json, user);
-        JsonNode langNode = json.path("selectedData").path("lang");
-        String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ? "en_in" : langNode.asText();
-        String convertTo = "ur_in";
-        boolean transrev = "en_in".equals(lang) ? true : false;
-        List<Map<String, Object>> map = objectMapper.convertValue(data,
-                new TypeReference<List<Map<String, Object>>>() {
-                });
-        List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
-        return generateExcel(modified);
-    }
+    // public byte[] exportJamabandiExcel(JsonNode json, User user) {
+    // List<JamabandiSummaryDto> data = getFilteredData(json, user);
+    // JsonNode langNode = json.path("selectedData").path("lang");
+    // String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ?
+    // "en_in" : langNode.asText();
+    // String convertTo = "ur_in";
+    // boolean transrev = "en_in".equals(lang) ? true : false;
+    // List<Map<String, Object>> map = objectMapper.convertValue(data,
+    // new TypeReference<List<Map<String, Object>>>() {
+    // });
+    // List<Map<String, Object>> modified =
+    // transliterationUtil.processTransliteration(map, convertTo, transrev);
+    // return generateExcel(modified);
+    // }
 
-    public byte[] exportJamabandiPdf(JsonNode json, User user) {
-        List<JamabandiSummaryDto> data = getFilteredData(json, user);
-        JsonNode langNode = json.path("selectedData").path("lang");
-        String lang = (langNode.isMissingNode() || langNode.asText().isEmpty())
-                ? "en_in"
-                : langNode.asText();
-        String convertTo = "ur_in";
-        boolean transrev = "en_in".equals(lang);
-        List<Map<String, Object>> map = objectMapper.convertValue(data, new TypeReference<>() {
-        });
-        List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
-        return generatePdf(modified);
-    }
+    // public byte[] exportJamabandiPdf(JsonNode json, User user) {
+    // List<JamabandiSummaryDto> data = getFilteredData(json, user);
+    // JsonNode langNode = json.path("selectedData").path("lang");
+    // String lang = (langNode.isMissingNode() || langNode.asText().isEmpty())
+    // ? "en_in"
+    // : langNode.asText();
+    // String convertTo = "ur_in";
+    // boolean transrev = "en_in".equals(lang);
+    // List<Map<String, Object>> map = objectMapper.convertValue(data, new
+    // TypeReference<>() {
+    // });
+    // List<Map<String, Object>> modified =
+    // transliterationUtil.processTransliteration(map, convertTo, transrev);
+    // return generatePdf(modified);
+    // }
 
-    private List<JamabandiSummaryDto> getFilteredData(JsonNode json, User user) {
-        List<String> statuses = new ArrayList<>();
-        JsonNode statusNode = json.path("status");
+    // private List<JamabandiSummaryDto> getFilteredData(JsonNode json, User user) {
+    // List<String> statuses = new ArrayList<>();
+    // JsonNode statusNode = json.path("status");
 
-        if (statusNode.isArray()) {
-            for (JsonNode s : statusNode) {
-                statuses.add(s.asText());
-            }
-        } else {
-            statuses.add(statusNode.asText());
-        }
+    // if (statusNode.isArray()) {
+    // for (JsonNode s : statusNode) {
+    // statuses.add(s.asText());
+    // }
+    // } else {
+    // statuses.add(statusNode.asText());
+    // }
 
-        JsonNode selectedData = json.path("selectedData");
+    // JsonNode selectedData = json.path("selectedData");
 
-        Long districtId = selectedData.path("district").asLong(0);
-        Long tehsilId = selectedData.path("tehsil").asLong(0);
-        Long villageId = selectedData.path("village").asLong(0);
+    // Long districtId = selectedData.path("district").asLong(0);
+    // Long tehsilId = selectedData.path("tehsil").asLong(0);
+    // Long villageId = selectedData.path("village").asLong(0);
 
-        List<Long> villages = resolveVillages(user, districtId, tehsilId, villageId);
-        boolean filterByVillage = !villages.isEmpty();
-        return jmKhasraDetailRepository.findAllJamabandiByStatus(villages, statuses, filterByVillage);
-    }
+    // List<Long> villages = resolveVillages(user, districtId, tehsilId, villageId);
+    // boolean filterByVillage = !villages.isEmpty();
+    // return jmKhasraDetailRepository.findAllJamabandiByStatus(villages, statuses,
+    // filterByVillage);
+    // }
 
     private byte[] generateExcel(List<Map<String, Object>> data) {
         try (Workbook workbook = new XSSFWorkbook()) {
@@ -1276,7 +1314,7 @@ public class JmKhasraDetailService {
     }
 
     public boolean getIsVillageFreezed(long villId) {
-       return jmKhasraDetailRepository.getIsVillageFreezed(villId);
+        return jmKhasraDetailRepository.getIsVillageFreezed(villId);
     }
 
     public void updateJamabandiStatus(JsonNode json, User user) {
@@ -1288,7 +1326,7 @@ public class JmKhasraDetailService {
         }
 
         Set<String> allowedPreviousStatuses = Set.of("JAMABANDI_APPROVED", "JAMABANDI_VERIFIED");
-        String username = user.getUsername(); 
+        String username = user.getUsername();
 
         for (JsonNode idNode : jamabandiIds) {
             String khasraId = idNode.asText();
@@ -1313,18 +1351,14 @@ public class JmKhasraDetailService {
                 remark = "Status changed to " + finalNewStatus + " by " + username;
             }
             jamabandiHistoryRepository.save(
-                createHistoryFromJson(
-                    getJamabandiByKhasraId(khasraId),
-                    finalNewStatus,
-                    remark,
-                    user
-                )
-            );
+                    createHistoryFromJson(
+                            getJamabandiByKhasraId(khasraId),
+                            finalNewStatus,
+                            remark,
+                            user));
             jmKhasra.setStatus(finalNewStatus);
             jmKhasraDetailRepository.save(jmKhasra);
         }
     }
-
-
 
 }

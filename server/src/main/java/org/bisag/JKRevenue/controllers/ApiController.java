@@ -920,62 +920,64 @@ public class ApiController {
 	}
 
 	@PostMapping("/get-jamabandi-by-status")
-	public ResponseEntity<String> getJamabandiByStatus(@RequestBody String req, Principal p) throws Exception {
+	public ResponseEntity<String> getJamabandiByStatus(@RequestBody String req, Principal p, HttpServletResponse httpResponse) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = jmKhasraDetailService.getJamabandiByStatus(json, user);
+			Map<String, Object> res = jmKhasraDetailService.getJamabandiByStatus(json, user, httpResponse);
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			 ex.printStackTrace();
+			System.out.println("Exception "+ex);
+			 //ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
 
-	@PostMapping("/export-jamabandi-by-status")
-	public ResponseEntity<byte[]> exportJamabandi(@RequestBody String req, Principal p ) {
-		try {
-			User user = userService.getCurrentUser(p.getName());
-			JsonNode json = Json.deserialize(JsonNode.class, req);
+	// @PostMapping("/export-jamabandi-by-status")
+	// public ResponseEntity<byte[]> exportJamabandi(@RequestBody String req, Principal p ) {
+	// 	try {
+	// 		User user = userService.getCurrentUser(p.getName());
+	// 		JsonNode json = Json.deserialize(JsonNode.class, req);
 
-			ExportType exportType = ExportType.valueOf(json.get("exportType").asText().toUpperCase());
+	// 		ExportType exportType = ExportType.valueOf(json.get("exportType").asText().toUpperCase());
 
-			byte[] fileBytes;
+	// 		byte[] fileBytes;
 
-			switch (exportType) {
-				case EXCEL:
-					fileBytes = jmKhasraDetailService.exportJamabandiExcel(json, user);
-					break;
+	// 		switch (exportType) {
+	// 			case EXCEL:
+	// 				fileBytes = jmKhasraDetailService.exportJamabandiExcel(json, user);
+	// 				break;
 
-				case PDF:
-					fileBytes = jmKhasraDetailService.exportJamabandiPdf(json, user);
-					break;
+	// 			case PDF:
+	// 				fileBytes = jmKhasraDetailService.exportJamabandiPdf(json, user);
+	// 				break;
 
-				default:
-					return ResponseEntity.badRequest().build();
-			}
+	// 			default:
+	// 				return ResponseEntity.badRequest().build();
+	// 		}
 
-			HttpHeaders headers = new HttpHeaders();
-			headers.setContentDisposition(
-					ContentDisposition.attachment()
-							.filename("Jamabandi_" + exportType.name().toLowerCase() +
-									(exportType == ExportType.EXCEL ? ".xlsx" : ".pdf"))
-							.build()
-			);
+	// 		HttpHeaders headers = new HttpHeaders();
+	// 		headers.setContentDisposition(
+	// 				ContentDisposition.attachment()
+	// 						.filename("Jamabandi_" + exportType.name().toLowerCase() +
+	// 								(exportType == ExportType.EXCEL ? ".xlsx" : ".pdf"))
+	// 						.build()
+	// 		);
 
-			headers.setContentType(
-					exportType == ExportType.EXCEL
-							? MediaType.APPLICATION_OCTET_STREAM
-							: MediaType.APPLICATION_PDF
-			);
-			return new ResponseEntity<>(fileBytes, headers, HttpStatus.OK);
-		} catch (IllegalArgumentException e) {
-			return ResponseEntity.badRequest().build();
-		} catch (Exception e) {
-			e.printStackTrace();
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-		}
-	}
+	// 		headers.setContentType(
+	// 				exportType == ExportType.EXCEL
+	// 						? MediaType.APPLICATION_OCTET_STREAM
+	// 						: MediaType.APPLICATION_PDF
+	// 		);
+	// 		return new ResponseEntity<>(fileBytes, headers, HttpStatus.OK);
+	// 	} catch (IllegalArgumentException e) {
+	// 		return ResponseEntity.badRequest().build();
+	// 	} catch (Exception e) {
+	// 		e.printStackTrace();
+	// 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+	// 	}
+	// }
+	
 	@PostMapping("/get-master-error-type")
 	public ResponseEntity<String> getMasterErrorType() throws Exception {
 		try {

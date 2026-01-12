@@ -115,7 +115,7 @@ export function getSidebarData(): SidebarData {
       },
 
       {
-        title: 'Create Users',
+        title: 'Manage Users',
         url: urls.users,
         icon: IconUsers,
       },
@@ -140,7 +140,7 @@ export function getSidebarData(): SidebarData {
     ...(isSuperAdmin
       ? [
         {
-          title: 'Create Users',
+          title: 'Manage Users',
           url: urls.users,
           icon: IconUsers,
         },
