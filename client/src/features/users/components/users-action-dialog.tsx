@@ -359,7 +359,10 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
         if (isEditNaibTehsildar) {
           const newVillageIds = normalizeVillage(data.village).map(Number);
-          const oldVillageIds = currentRow.villageid ?? [];
+          const oldVillageIds = currentRow?.villageid
+            ? currentRow.villageid.split(",").map(Number)
+            : [];
+
 
           if (newVillageIds.length === 0) {
             toast.error("At least one village is required for Naib Tehsildar.");
@@ -454,8 +457,6 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
     if (isEdit && currentRow?.role?.includes("NAIB TEHSILDAR")) {
       // 1. Fetch all villages for the tehsil
       fetchVillage(currentRow?.tehsilid?.toString());
-
-      console.log("currentRow", currentRow);
 
       // 2. Preload SELECTED village IDs (IMPORTANT)
       const villageIds = currentRow?.villageid

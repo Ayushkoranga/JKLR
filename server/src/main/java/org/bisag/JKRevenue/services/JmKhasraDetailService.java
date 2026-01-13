@@ -24,6 +24,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.bisag.JKRevenue.DTO.JamabandiHistoryDto;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
+import org.bisag.JKRevenue.models.AssignedVillage;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
@@ -145,18 +146,40 @@ public class JmKhasraDetailService {
     @Autowired
     JmSoilDetailService jmSoilDetailService;
 
+    @SuppressWarnings("null")
+    private List<Long> getVillageIdsForUser(User user, JsonNode json) {
+        Role role = user.getRoles().stream().findFirst().orElse(null);
+
+        return switch (role != null ? role.getName() : null) {
+            case ERole.ROLE_NAIB_TEHSILDAR,
+                    ERole.ROLE_GIRDAWAR,
+                    ERole.ROLE_PATWARI ->
+                user.getAssignedVillages()
+                        .stream()
+                        .map(AssignedVillage::getVillageId)
+                        .toList();
+            default -> List.of(json.get("filters").get("village").asLong());
+        };
+    }
+
     private void handleJamabandiExport(JsonNode json, User user, HttpServletResponse response) throws Exception {
         if (!json.has("filters") || !json.get("filters").has("village")) {
             throw new IllegalArgumentException("Village is required for Jamabandi export");
         }
-        Long villageId = json.get("filters").get("village").asLong();
+        List<Long> villageIds = new ArrayList<>();
+
         for (Role r : user.getRoles()) {
             if (r.getName().equals(ERole.ROLE_PATWARI)) {
-                villageId = user.getVillageId();
-                break;
+                villageIds = user.getAssignedVillages()
+                        .stream()
+                        .map(AssignedVillage::getVillageId)
+                        .toList();
+            } else {
+                villageIds = List.of(json.get("filters").get("village").asLong());
             }
         }
-        List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageId, null, null,
+        List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageIds, null,
+                null,
                 null);
         List<Map<String, Object>> exportRows = exportService.buildJamabandiExportMaps(rawRows);
         exportService.export(json, exportRows, response);

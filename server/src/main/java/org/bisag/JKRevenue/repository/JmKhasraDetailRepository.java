@@ -3,6 +3,7 @@ package org.bisag.JKRevenue.repository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
@@ -821,7 +822,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             """, nativeQuery = true)
     List<JamabandiSummaryDto> exportJamabandiByVillage(
             @Param("searchText") String searchText,
-            @Param("villId") Long villId,
+            @Param("villageId") List<Long> villageId,
             @Param("khewatId") String khewatId,
             @Param("khataId") String khataId,
             @Param("khasraId") String khasraId);
