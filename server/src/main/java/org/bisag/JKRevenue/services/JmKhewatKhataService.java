@@ -404,8 +404,9 @@ public class JmKhewatKhataService {
           // System.out.println(modified.get(0).get("kast_str"));
            String newOwner = mutation.getNewOwners();
            String egKastStr = modified.get(0).get("kast_str").toString() + ", " + newOwner;
-           String remark = "Original Owner: " + mutation.getKastSelectedStr() + "  Inherited To: " + newOwner+ "  Mutation Date: " + mutation.getMutationDate();
-         //   System.out.println("egKastStr "+egKastStr);
+        //    String remark = "Original Owner: " + mutation.getKastSelectedStr() + "  Inherited To: " + newOwner+ "  Mutation Date: " + mutation.getMutationDate();
+          String remark= mutation.getRemarks();
+        //   System.out.println("egKastStr "+egKastStr);
             jmKhata.setKastStr(egKastStr);
             jmKhata.setKhataRemarks(remark);
           //  jmKhata.setKastStr(mutation.getUpdatedKastStr());

@@ -52,6 +52,7 @@ import org.bisag.JKRevenue.security.jwt.JwtUtils;
 import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.security.services.UserDetailsImpl;
 import org.bisag.JKRevenue.services.AuditService;
+import org.bisag.JKRevenue.services.ElasticService;
 import org.bisag.JKRevenue.services.JsonToExcelService;
 import org.bisag.JKRevenue.services.RedisService;
 import org.bisag.JKRevenue.services.RefreshTokenService;
@@ -985,6 +986,26 @@ public class AuthController {
 				.contentLength(resource.contentLength())
 				.contentType(MediaType.APPLICATION_OCTET_STREAM)
 				.body(resource);
+	}
+
+	@Autowired
+	private ElasticService elasticService;
+
+	@PostMapping("/get-all-documents")
+	public ResponseEntity<List<Map>> getAllDocuments(@RequestBody Map<String, Object> body) throws Exception {
+		try {
+			String index = body.get("index").toString();
+			int batchSize = body.getOrDefault("batchSize", 100) instanceof Number
+					? ((Number) body.get("batchSize")).intValue()
+					: 1000;
+
+			List<Map> docs = elasticService.getAllDocumentsScroll(index, Map.class, batchSize);
+			return ResponseEntity.ok(docs);
+
+		} catch (IOException ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(null);
+		}
 	}
 
 }

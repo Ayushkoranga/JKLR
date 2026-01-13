@@ -55,6 +55,7 @@ const roleRoutes = [
       { path: "users", element: <UsersData /> },
       { path: "mutation", element: <Mutation /> },
       { path: "reports", element: <ReportMIS /> },
+      { path: "status-report", element: <StatusReport /> },
     ],
   },
   {
@@ -62,9 +63,10 @@ const roleRoutes = [
     basePath: "districtAdmin",
     routes: [
       { path: "", element: <Dashboard /> },
-      { path: "users", element: <UsersData /> },
-      { path: "mutation", element: <Mutation /> },
-      // { path: "status-report", element: <StatusReport /> },
+       { path: "reports", element: <ReportMIS /> },
+      // { path: "users", element: <UsersData /> },
+      // { path: "mutation", element: <Mutation /> },
+      { path: "status-report", element: <StatusReport /> },
 
     ],
   },
@@ -72,8 +74,8 @@ const roleRoutes = [
     role: ROLES.TEHSILDAR,
     basePath: "tehsildar",
     routes: [{ path: "", element: <Dashboard /> },
-      { path: "mutation", element: <Mutation /> },
-      // { path: "status-report", element: <StatusReport /> },
+    { path: "mutation", element: <Mutation /> },
+    { path: "status-report", element: <StatusReport /> },
 
     ],
 
@@ -82,8 +84,8 @@ const roleRoutes = [
     role: ROLES.NAIB_TEHSILDAR,
     basePath: "naibTehsildar",
     routes: [{ path: "", element: <Dashboard /> },
-      { path: "mutation", element: <Mutation /> },
-      // { path: "status-report", element: <StatusReport /> },
+    { path: "mutation", element: <Mutation /> },
+    { path: "status-report", element: <StatusReport /> },
     ],
   },
   {
@@ -92,7 +94,7 @@ const roleRoutes = [
     routes: [
       { path: "", element: <Dashboard /> },
       { path: "mutation", element: <Mutation /> },
-      // { path: "status-report", element: <StatusReport /> },
+      { path: "status-report", element: <StatusReport /> },
     ],
   },
 ];

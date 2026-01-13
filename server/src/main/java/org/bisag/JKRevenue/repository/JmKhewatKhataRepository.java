@@ -15,7 +15,7 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
     List<JmKhewatKhata> findAllByKhewatId(String khewatId);
 
     @Query(value = """
-            select kh_khata_id, khata_no,kast_str from jm_khewat_khata where kh_khata_id=:khKhataId
+            select kh_khata_id, khata_no,kast_str,khata_remarks from jm_khewat_khata where kh_khata_id=:khKhataId
             """, nativeQuery = true)
     List<Map<String, Object>> getDataByKhKhataId(String khKhataId);
 

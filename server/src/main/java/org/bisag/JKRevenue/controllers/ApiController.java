@@ -68,6 +68,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -227,14 +228,22 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/get-isVillage-freezed")
+	public ResponseEntity<String> getIsVillageFreezed(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			boolean data = jmKhasraDetailService.getIsVillageFreezed(jsonData.get("villageId").asLong());
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
 	@PostMapping("/get-loggedin-user")
 	public ResponseEntity<String> getLoggedInUser(Principal p) throws Exception {
 		try {
-
 			User user = userService.getCurrentUser(p.getName());
-
-			// System.out.println(user);
-
 			return ResponseEntity.ok(Json.serialize(user));
 		} catch (Exception ex) {
 			ex.printStackTrace();
@@ -243,20 +252,19 @@ public class ApiController {
 	}
 
 	@PostMapping("/get-jamabandi")
-	public ResponseEntity<String> getJamabandi(@RequestBody String req, Principal p) throws Exception {
+	public ResponseEntity<String> getJamabandi(@RequestBody String req, Principal p, HttpServletResponse httpResponse)
+			throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			// System.out.println("user "+user.getRoles());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user);
-			// transliteration(res);
-			// System.out.println("dsfddfdfd " +res);
-			// json.get("filter").get("village").asLong());
+			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user, httpResponse);
+			if (httpResponse.isCommitted()) {
+				return null;
+			}
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			// ex.printStackTrace();
-			System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
@@ -269,12 +277,16 @@ public class ApiController {
 	// }
 
 	@PostMapping("/get-jamabandi-count")
-	public ResponseEntity<String> getJamabandiCount(Principal p) throws Exception {
+	public ResponseEntity<String> getJamabandiCount(@RequestBody String d, Principal p) throws Exception {
 		try {
-			User user = userService.getCurrentUser(p.getName());
-			// System.out.println("user "+user.getRoles());
 
-			Map<String, Object> res = jmKhasraDetailService.getJamabandiCount(user);
+			User user = userService.getCurrentUser(p.getName());
+
+			JsonNode json = Json.deserialize(JsonNode.class, d);
+
+			// System.out.println("json "+json);
+
+			Map<String, Object> res = jmKhasraDetailService.getJamabandiCount(user, json);
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
 			// ex.printStackTrace();
@@ -315,6 +327,25 @@ public class ApiController {
 			// ex.printStackTrace();
 			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+		}
+	}
+
+	@PostMapping("/update-jamabandi-status")
+	// @RateLimited(key = "forms", perUser = true, perIp = true)
+	@Auditable(action = AuditAction.UPDATE, entityType = "Jamabandi")
+	public ResponseEntity<String> updateJamabandiStatus(@RequestBody String req, Principal principal) throws Exception {
+		try {
+			User user = userService.getCurrentUser(principal.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			jmKhasraDetailService.updateJamabandiStatus(json, user);
+
+			Map<String, String> res = new HashMap<>();
+			res.put("statusCode", "1");
+			res.put("message", "Jamabandi status updated successfully");
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Failed to update jamabandi status"));
 		}
 	}
 
@@ -457,7 +488,7 @@ public class ApiController {
 			// System.out.println("JSON: " + json);
 
 			// Step 1: Insert new record in Backlog Mutation
-			var backlogMutationInsertion = jmMutationDetailService.insertBacklogMutation(json, user);
+			var backlogMutationInsertion = backlogMutationService.insertBacklogMutation(json, user);
 			if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
 				return ResponseEntity.badRequest()
 						.body(Json.serialize("Something went wrong while inserting backlog mutation!"));
@@ -671,7 +702,7 @@ public class ApiController {
 			// System.out.println("user "+user.getRoles());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = jmMutationDetailService.getBacklogMutation(json);
+			Map<String, Object> res = backlogMutationService.getBacklogMutation(json);
 			// System.out.println("dsfddfdfd " +
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
@@ -724,7 +755,8 @@ public class ApiController {
 	}
 
 	@PostMapping("/trasliterate-text")
-	public ResponseEntity<String> trasliterateText(@RequestBody String req, Principal p) throws Exception {
+	public ResponseEntity<String> trasliterateText(@RequestBody String req, Principal p, HttpServletResponse response)
+			throws Exception {
 		try {
 			// System.out.println("user ");
 
@@ -732,7 +764,7 @@ public class ApiController {
 			// System.out.println("user "+user.getRoles());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user);
+			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user, response);
 			// transliteration(res);
 			// Map<String, Object> res =transliterationUtil.transliterationText("غلام حسن 0
 			// کنال 8 مرلہ 169 مربع فٹ , غلام رسول 0 کنال 8 مرلہ 169 مربع فٹ پسران نبہ ,
@@ -925,62 +957,67 @@ public class ApiController {
 	}
 
 	@PostMapping("/get-jamabandi-by-status")
-	public ResponseEntity<String> getJamabandiByStatus(@RequestBody String req, Principal p) throws Exception {
+	public ResponseEntity<String> getJamabandiByStatus(@RequestBody String req, Principal p,
+			HttpServletResponse httpResponse) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = jmKhasraDetailService.getJamabandiByStatus(json, user);
+			Map<String, Object> res = jmKhasraDetailService.getJamabandiByStatus(json, user, httpResponse);
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			 ex.printStackTrace();
+			System.out.println("Exception " + ex);
+			// ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
 
-	@PostMapping("/export-jamabandi-by-status")
-	public ResponseEntity<byte[]> exportJamabandi(@RequestBody String req, Principal p ) {
-		try {
-			User user = userService.getCurrentUser(p.getName());
-			JsonNode json = Json.deserialize(JsonNode.class, req);
+	// @PostMapping("/export-jamabandi-by-status")
+	// public ResponseEntity<byte[]> exportJamabandi(@RequestBody String req,
+	// Principal p ) {
+	// try {
+	// User user = userService.getCurrentUser(p.getName());
+	// JsonNode json = Json.deserialize(JsonNode.class, req);
 
-			ExportType exportType = ExportType.valueOf(json.get("exportType").asText().toUpperCase());
+	// ExportType exportType =
+	// ExportType.valueOf(json.get("exportType").asText().toUpperCase());
 
-			byte[] fileBytes;
+	// byte[] fileBytes;
 
-			switch (exportType) {
-				case EXCEL:
-					fileBytes = jmKhasraDetailService.exportJamabandiExcel(json, user);
-					break;
+	// switch (exportType) {
+	// case EXCEL:
+	// fileBytes = jmKhasraDetailService.exportJamabandiExcel(json, user);
+	// break;
 
-				case PDF:
-					fileBytes = jmKhasraDetailService.exportJamabandiPdf(json, user);
-					break;
+	// case PDF:
+	// fileBytes = jmKhasraDetailService.exportJamabandiPdf(json, user);
+	// break;
 
-				default:
-					return ResponseEntity.badRequest().build();
-			}
+	// default:
+	// return ResponseEntity.badRequest().build();
+	// }
 
-			HttpHeaders headers = new HttpHeaders();
-			headers.setContentDisposition(
-					ContentDisposition.attachment()
-							.filename("Jamabandi_" + exportType.name().toLowerCase() +
-									(exportType == ExportType.EXCEL ? ".xlsx" : ".pdf"))
-							.build()
-			);
+	// HttpHeaders headers = new HttpHeaders();
+	// headers.setContentDisposition(
+	// ContentDisposition.attachment()
+	// .filename("Jamabandi_" + exportType.name().toLowerCase() +
+	// (exportType == ExportType.EXCEL ? ".xlsx" : ".pdf"))
+	// .build()
+	// );
 
-			headers.setContentType(
-					exportType == ExportType.EXCEL
-							? MediaType.APPLICATION_OCTET_STREAM
-							: MediaType.APPLICATION_PDF
-			);
-			return new ResponseEntity<>(fileBytes, headers, HttpStatus.OK);
-		} catch (IllegalArgumentException e) {
-			return ResponseEntity.badRequest().build();
-		} catch (Exception e) {
-			e.printStackTrace();
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-		}
-	}
+	// headers.setContentType(
+	// exportType == ExportType.EXCEL
+	// ? MediaType.APPLICATION_OCTET_STREAM
+	// : MediaType.APPLICATION_PDF
+	// );
+	// return new ResponseEntity<>(fileBytes, headers, HttpStatus.OK);
+	// } catch (IllegalArgumentException e) {
+	// return ResponseEntity.badRequest().build();
+	// } catch (Exception e) {
+	// e.printStackTrace();
+	// return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+	// }
+	// }
+
 	@PostMapping("/get-master-error-type")
 	public ResponseEntity<String> getMasterErrorType() throws Exception {
 		try {
@@ -1024,27 +1061,27 @@ public class ApiController {
 				new MessageResponse("User profile updated successfully!"));
 	}
 
-// @PostMapping("/export")
-// public void export(@RequestBody String req,HttpServletResponse response) throws Exception {
-// 	JsonNode json = Json.deserialize(JsonNode.class, req);
-// 	ObjectMapper objectMapper = new ObjectMapper();
+	// @PostMapping("/export")
+	// public void export(@RequestBody String req,HttpServletResponse response)
+	// throws Exception {
+	// JsonNode json = Json.deserialize(JsonNode.class, req);
+	// ObjectMapper objectMapper = new ObjectMapper();
 
-// 	ExportRequest exportRequest =objectMapper.treeToValue(json, ExportRequest.class);
+	// ExportRequest exportRequest =objectMapper.treeToValue(json,
+	// ExportRequest.class);
 
-// 	//System.out.println("exportttttt "+exportRequest);
-//     if ("EXCEL".equals(exportRequest.getFormat())) {
-//         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-//         response.setHeader("Content-Disposition","attachment; filename=" + exportRequest.getReportKey() + ".xlsx");
-//         exportService.exportExcel(exportRequest, response.getOutputStream());
-//     } else {
-//         response.setContentType("application/pdf");
-//         response.setHeader( "Content-Disposition","attachment; filename=" + exportRequest.getReportKey() + ".pdf" );
-//         exportService.exportPdf(exportRequest, response.getOutputStream());
-//     }
-// }
+	// //System.out.println("exportttttt "+exportRequest);
+	// if ("EXCEL".equals(exportRequest.getFormat())) {
+	// response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+	// response.setHeader("Content-Disposition","attachment; filename=" +
+	// exportRequest.getReportKey() + ".xlsx");
+	// exportService.exportExcel(exportRequest, response.getOutputStream());
+	// } else {
+	// response.setContentType("application/pdf");
+	// response.setHeader( "Content-Disposition","attachment; filename=" +
+	// exportRequest.getReportKey() + ".pdf" );
+	// exportService.exportPdf(exportRequest, response.getOutputStream());
+	// }
+	// }
 
-	
 }
-
-
-

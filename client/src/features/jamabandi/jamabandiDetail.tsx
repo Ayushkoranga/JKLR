@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import ReactSelect from "react-select";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
+import FullScreenLoader from "@/components/loader/FullScreenLoader";
 
 
 // ---- Types
@@ -73,7 +74,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
-    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number }[]>([]);
+    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number }[]>([{
+        soil_id: "",
+        soil_name_u: "",
+        soil_name_e: "",
+        soildetid: "",
+        area_kanal: 0,
+        area_marla: 0,
+    }]);
     const [selectedMutationType, setSelectedMutationType] = useState<{ mut_no: string; mut_type: string; mutdtl_id: string; mut_type_e: string }[]>([]);
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
     const [isKastStrExist, setIsKastStrExist] = useState<boolean>(false);
@@ -115,6 +123,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
     const [pendingMasterErrorId, setPendingMasterErrorId] = useState<number | null>(null);
     const [pendingSubErrorId, setPendingSubErrorId] = useState<number | null>(null);
+    const [khewatRemark,setKhewatRemark] =useState("");
+    const [khataRemark,setKhataRemark] =useState("");
+    const [khasraRemark,setKhasraRemark] =useState("");
+
+
 
     // ---- API Fetchers
     const fetchDetail = useCallback(async () => {
@@ -130,7 +143,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
 
-                //   console.log(result)
+                   console.log(result)
 
                 setKhewatNo(result.khewat.khewat_no || "");
                 setKhewatId(result.khewat.khewat_id)
@@ -138,15 +151,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setkhataId(result.khata.kh_khata_id)
                 setKhasraNo(result.khasra.khasra_no || "");
                 setKhataNo(result.khata.khata_no || "");
-                //   setAreaKanal(result.soilType[0].area_kanal?.toString() || "");
-                //  setAreaMarla(result.soilType[0].area_marla?.toString() || "");
                 setOwnerStr(result.khewat.owner_str || "");
                 setPatti(result.khewat.taraf_patti_nm || "");
                 setKastStr(result.khata.kast_str || "");
                 setRemark(result.remark || "");
-                // setSelectedSoilType(result.soilType.soil_id?.to || "");
                 setSelectedSoilType(result.soilType || []);
-                // setSelectedMutationType(result.mutation.mut_id?.toString() || "");
                 setSelectedMutationType(result.mutationDetail || [])
                 setMutationDetails(result.mutationDetail)
                 setJamabandiStatus(result.khasra.status)
@@ -164,6 +173,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 if (selectedMutationType) {
                     setIsMutExist(true);
                 }
+
+                setKhewatRemark(result.khewat.khewat_remark?? "");
+                setKhataRemark(result.khata.khata_remarks?? "");
+                setKhasraRemark(result.khasra.khasra_remark?? "");
+
 
             }
         } catch (err) {
@@ -213,6 +227,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
 
     useEffect(() => {
+
         // ----- resolve master error once
         if (
             pendingMasterErrorId &&
@@ -249,7 +264,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         masterError,
         subError,
         selectedMasterError,
-        selectedSubError,
+        selectedSubError
     ]);
 
     // ---- Handlers
@@ -282,6 +297,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
     // "kasht ahad 1/1 hissa dar"
 
+    const [isButtonClicked, setIsButtonClicked] = useState(false);
 
     const handleSave = useCallback(
         async (action: string) => {
@@ -306,12 +322,15 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 patti: cleanText(patti),
                 selectedMasterError: selectedMasterError?.value,
                 selectedSubError: [1, 2].includes(selectedMasterError?.value || 0) ? selectedSubError?.value : 0,
-                errorDescription: selectedMasterError?.value == 4 ? cleanText(errorDescription) : ""
-
+                errorDescription: selectedMasterError?.value == 4 ? cleanText(errorDescription) : "",
+                khewatRemark:cleanText(khewatRemark),
+                khataRemark:cleanText(khataRemark),
+                khasraRemark:cleanText(khasraRemark)
             };
 
-            //  console.log("payload  ", payload)
+           //   console.log("payload  ", payload)
             try {
+                setIsButtonClicked(true); //disable button 
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
 
                 if (res?.status === 200) {
@@ -319,8 +338,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     if (result?.statusCode === "1") {
                         toast.success(result?.message);
                         setOpen(false)
-
-                        // window.location.reload();
                     } else {
                         toast.error(result?.message);
                     }
@@ -409,21 +426,21 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             }
         }
 
-        if (isMutExist) {
-            // Mutation Details
-            mutationDetails.forEach((item, index) => {
-                if (!item.mut_no.trim()) {
-                    newErrors[`mutation_${index}`] = "Mutation No is required";
-                    valid = false;
-                }
-            });
+        // if (isMutExist) {
+        //     // Mutation Details
+        //     mutationDetails.forEach((item, index) => {
+        //         if (!item.mut_no.trim()) {
+        //             newErrors[`mutation_${index}`] = "Mutation No is required";
+        //             valid = false;
+        //         }
+        //     });
 
-            // Mutation Type & Soil Type
-            if (!selectedMutationType) {
-                newErrors.selectedMutationType = "Select Mutation Type";
-                valid = false;
-            }
-        }
+        //     // Mutation Type
+        //     if (!selectedMutationType) {
+        //         newErrors.selectedMutationType = "Select Mutation Type";
+        //         valid = false;
+        //     }
+        // }
         if (!selectedSoilType) {
             newErrors.selectedSoilType = "Select Soil Type";
             valid = false;
@@ -434,14 +451,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             valid = false;
         }
 
-        selectedMutationType.forEach((item, index) => {
-            if (item.mut_type && !item.mut_no?.trim()) {
-                // const mutNo=item.mut_no;
-                newErrors.selectedMutationType =
-                    "Selected Mutation No is required";
-                valid = false;
-            }
-        });
+        // selectedMutationType.forEach((item, index) => {
+        //     if (item.mut_type && !item.mut_no?.trim()) {
+        //         // const mutNo=item.mut_no;
+        //         newErrors.selectedMutationType =
+        //             "Selected Mutation No is required";
+        //         valid = false;
+        //     }
+        // });
 
 
         if (isPatwari) {
@@ -479,7 +496,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         {(
-                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED", "JAMABANDI_REJECTED"].includes(record.status)) ||
+                            (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED", "JAMABANDI_REJECTED", "JAMABANDI_REOPENED"].includes(record.status)) ||
                             (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION"].includes(record.status)) ||
                             (isTehsildar && ["JAMABANDI_VERIFIED"].includes(record.status))
                             // ) && (
@@ -496,9 +513,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
             {/* Details Dialog */}
             <Dialog open={open} onOpenChange={setOpen}>
+
                 <DialogContent
                     className="sm:max-w-[90vw] max-h-[80vh] overflow-y-auto"  // ✅ added height + scroll
                 >
+                    <FullScreenLoader />
                     <DialogHeader className="sticky top-0 bg-white mx-2 z-10">
                         <DialogTitle>Record Details</DialogTitle>
                         <DialogDescription>Khasra ID: {record.id}</DialogDescription>
@@ -570,7 +589,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 </div>
 
                                 {/* Cultivator */}
-                                {/* {isKastStrExist && ( */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Cultivator</label>
                                     <Textarea
@@ -582,111 +600,192 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     />
                                     {/* {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>} */}
                                 </div>
-                                {/* )} */}
+
+                                {/* khewat remark */}
+                                {khewatRemark &&
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Khewat Remark</label>
+                                    <Textarea
+                                        maxLength={2000}
+                                        value={khewatRemark}
+                                        onChange={(e) => validateText(e.target.value) && setKhewatRemark(e.target.value)}
+                                        disabled={!isEditable}
+                                        placeholder="Enter khewat remark"
+                                        className="w-[400px] h-[60px]"
+                                    />
+                                    {/* {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>} */}
+                                </div>
+                                }
+
+                                {/* Khata remark */}
+                                {khataRemark &&
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Khata Remark</label>
+                                    <Textarea
+                                        maxLength={1000}
+                                        value={khataRemark}
+                                        onChange={(e) => validateText(e.target.value) && setKhataRemark(e.target.value)}
+                                        disabled={!isEditable}
+                                        placeholder="Enter khata remark"
+                                        className="w-[400px] h-[60px]"
+                                    />
+                                    {/* {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>} */}
+                                </div>
+                                   }
+
+                                  {/* Khasra remark */}
+                                  {khasraRemark &&
+                                  <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Khasra Remark</label>
+                                    <Textarea
+                                        maxLength={3000}
+                                        value={khasraRemark}
+                                        onChange={(e) => validateText(e.target.value) && setKhasraRemark(e.target.value)}
+                                        disabled={!isEditable}
+                                        placeholder="Enter khasra remark"
+                                        className="w-[400px] h-[60px]"
+                                    />
+                                    {/* {isEmpty(kastStr) && <p className="text-red-500 text-xs">Cultivator name is required</p>} */}
+                                </div>
+                                       }
 
                                 {/* Soil Type */}
                                 <div className="flex flex-col gap-4 col-span-2">
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Soil Type</label>
-                                    {selectedSoilType.map((soil, index) => (
-                                        <div key={index} className="flex gap-4 items-center">
-                                            <ReactSelect
-                                                options={soilType.map((s) => ({ value: s.soilId, label: s.soilNameE }))}
-                                                value={soil ? { value: soil.soil_id, label: soil.soil_name_e } : null}
-                                                onChange={(option) => {
-                                                    if (!option) return;
-                                                    setSelectedSoilType((prev) => {
-                                                        const updated = [...prev];
-                                                        updated[index] = {
-                                                            ...prev[index],
-                                                            soil_id: option.value,
-                                                            soil_name_e: option.label,
-                                                        };
-                                                        return updated;
-                                                    });
-                                                }}
-                                                isDisabled={!isEditable}
-                                                placeholder="Select Soil Type"
-                                                className="w-60"
-                                                classNamePrefix="react-select"
-                                                menuPlacement="auto"
-                                            />
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Soil Type
+                                    </label>
 
-                                            <div className="flex flex-col">
-                                                <label className="block text-sm font-medium text-gray-700 mb-1">Area (Kanal)</label>
-                                                <Input
-                                                    type="number"
-                                                    min={0}
-                                                    value={soil.area_kanal}
-                                                    onChange={(e) => {
-                                                        const raw = e.target.value;
+                                    {(selectedSoilType.length > 0 ? selectedSoilType : [null]).map(
+                                        (soil, index) => (
+                                            <div key={index} className="flex gap-4 items-center">
 
-                                                        setSelectedSoilType((prev) => {
-                                                            const updated = [...prev];
+                                                <ReactSelect
+                                                    options={soilType.map((s) => ({
+                                                        value: s.soilId,
+                                                        label: s.soilNameE,
+                                                    }))}
+                                                    value={
+                                                        soil?.soil_id
+                                                            ? { value: soil.soil_id, label: soil.soil_name_e }
+                                                            : null
+                                                    }
+                                                    onChange={(option) => {
+                                                        if (!option) return;
 
-                                                            if (raw === "") {
-                                                                updated[index] = {
-                                                                    ...prev[index],
-                                                                    area_kanal: 0,
-                                                                };
-                                                                return updated;
-                                                            }
-
-                                                            const num = Number(raw);
-                                                            if (Number.isNaN(num)) return prev; // 🚫 block characters
+                                                        setSelectedSoilType((prev: any) => {
+                                                            const updated = prev.length ? [...prev] : [{}];
 
                                                             updated[index] = {
-                                                                ...prev[index],
-                                                                area_kanal: num,
+                                                                ...updated[index],
+                                                                soil_id: option.value,
+                                                                soil_name_e: option.label,
                                                             };
 
                                                             return updated;
                                                         });
                                                     }}
-                                                    disabled={!isEditable}
-                                                    placeholder="Area (Kanal)"
+                                                    isDisabled={!isEditable}
+                                                    placeholder="Select Soil Type"
+                                                    className="w-60"
+                                                    classNamePrefix="react-select"
+                                                    menuPlacement="auto"
                                                 />
 
-                                            </div>
+                                                {/* Area (Kanal) */}
+                                                <div className="flex flex-col">
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                        Area (Kanal)
+                                                    </label>
+                                                    <Input
+                                                        type="number"
+                                                        min={0}
+                                                        value={soil?.area_kanal ?? ""}
+                                                        onChange={(e) => {
+                                                            const raw = e.target.value;
 
-                                            <div className="flex flex-col">
-                                                <label className="block text-sm font-medium text-gray-700 mb-1">Area (Marla)</label>
-                                                <Input
-                                                    type="number"
-                                                    min={0}
-                                                    max={19}
-                                                    value={soil.area_marla}
-                                                    onChange={(e) => {
-                                                        const raw = e.target.value;
+                                                            setSelectedSoilType((prev: any) => {
+                                                                const updated = prev.length ? [...prev] : [{}];
 
-                                                        setSelectedSoilType((prev) => {
-                                                            const updated = [...prev];
-
-                                                            if (raw === "") {
                                                                 updated[index] = {
-                                                                    ...prev[index],
-                                                                    area_marla: 0,
+                                                                    ...updated[index],
+                                                                    area_kanal: raw === "" ? 0 : Number(raw),
                                                                 };
+
                                                                 return updated;
+                                                            });
+                                                        }}
+                                                        disabled={!isEditable}
+                                                        placeholder="Area (Kanal)"
+                                                    />
+                                                </div>
+
+                                                {/* Area (Marla) */}
+                                                <div className="flex flex-col">
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                        Area (Marla)
+                                                    </label>
+                                                    <Input
+                                                        type="number"
+                                                        min={0}
+                                                        max={19}
+                                                        value={soil?.area_marla ?? ""}
+                                                        onChange={(e) => {
+                                                            const raw = e.target.value;
+
+                                                            setSelectedSoilType((prev: any) => {
+                                                                const updated = prev.length ? [...prev] : [{}];
+
+                                                                updated[index] = {
+                                                                    ...updated[index],
+                                                                    area_marla:
+                                                                        raw === "" ? 0 : Math.min(Number(raw), 19),
+                                                                };
+
+                                                                return updated;
+                                                            });
+                                                        }}
+                                                        disabled={!isEditable}
+                                                        placeholder="Area (Marla)"
+                                                    />
+                                                </div>
+
+                                                {/* ➕ / ➖ buttons */}
+                                                {!soil?.soildetid &&
+                                                    <div className="flex gap-2 mt-6">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setSelectedSoilType((prev: any) => [
+                                                                    ...prev,
+                                                                    {},
+                                                                ])
                                                             }
+                                                            disabled={!isEditable}
+                                                            className="px-2 py-1 border rounded"
+                                                        >
+                                                            +
+                                                        </button>
 
-                                                            const num = Number(raw);
-                                                            if (Number.isNaN(num)) return prev;
-
-                                                            updated[index] = {
-                                                                ...prev[index],
-                                                                area_marla: Math.min(num, 19),
-                                                            };
-
-                                                            return updated;
-                                                        });
-                                                    }}
-                                                    disabled={!isEditable}
-                                                    placeholder="Area (Marla)"
-                                                />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setSelectedSoilType((prev: any) =>
+                                                                    prev.length === 1
+                                                                        ? prev
+                                                                        : prev.filter((_: any, i: number) => i !== index)
+                                                                )
+                                                            }
+                                                            disabled={!isEditable || selectedSoilType.length === 1}
+                                                            className="px-2 py-1 border rounded"
+                                                        >
+                                                            −
+                                                        </button>
+                                                    </div>
+                                                }
 
                                             </div>
-                                        </div>
-                                    ))}
+                                        )
+                                    )}
                                 </div>
 
 
@@ -851,66 +950,68 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 </div>
 
                                 {/* Action Buttons */}
-                                <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
-                                    {isTehsildar &&
-                                        <div>
-                                            <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_APPROVED")}>
-                                                Approve
-                                            </Button>
-                                            <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_REJECTED")}>
-                                                Reject
-                                            </Button>
-                                        </div>
-                                    }
-                                    {isNaibTehsildar &&
-                                        <div>
-                                            <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_VERIFIED")}>
-                                                Verify
-                                            </Button>
-                                            <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_CLARIFICATION_REQUIRED")}>
-                                                Seek Clarification
-                                            </Button>
-                                        </div>
-                                    }
+                                <fieldset className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10" disabled={isButtonClicked}>
+                                    <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
+                                        {isTehsildar &&
+                                            <div>
+                                                <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_APPROVED")}>
+                                                    Approve
+                                                </Button>
+                                                <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_REJECTED")}>
+                                                    Reject
+                                                </Button>
+                                            </div>
+                                        }
+                                        {isNaibTehsildar &&
+                                            <div>
+                                                <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_VERIFIED")}>
+                                                    Verify
+                                                </Button>
+                                                <Button type="button" variant="outline" disabled={isButtonDisabled} onClick={() => handleSave("JAMABANDI_CLARIFICATION_REQUIRED")}>
+                                                    Seek Clarification
+                                                </Button>
+                                            </div>
+                                        }
 
-                                    {isPatwari && (
-                                        <>
-                                            {["JAMABANDI_SUBMITTED"].includes(jamabandiStatus) && (
+                                        {isPatwari && (
+                                            <>
+                                                {["JAMABANDI_SUBMITTED"].includes(jamabandiStatus) && (
 
-                                                <div>
-                                                    {!isEditable &&
+                                                    <div>
+                                                        {!isEditable &&
+                                                            <Button
+                                                                className="mx-2"
+                                                                type="button"
+                                                                onClick={() => handleSave("JAMABANDI_UNDER_VERIFICATION")}
+                                                            >
+                                                                Submit
+                                                            </Button>
+                                                        }
                                                         <Button
                                                             className="mx-2"
                                                             type="button"
-                                                            onClick={() => handleSave("JAMABANDI_UNDER_VERIFICATION")}
+                                                            onClick={isEditable ? () => handleSave("JAMABANDI_EDITED") : handleEditClick}
                                                         >
-                                                            Submit
+                                                            {isEditable ? "Save" : "Edit"}
                                                         </Button>
-                                                    }
-                                                    <Button
-                                                        className="mx-2"
-                                                        type="button"
-                                                        onClick={isEditable ? () => handleSave("JAMABANDI_EDITED") : handleEditClick}
-                                                    >
-                                                        {isEditable ? "Save" : "Edit"}
-                                                    </Button>
-                                                </div>
-                                            )}
+                                                    </div>
+                                                )}
 
-                                            {["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_REJECTED"].includes(jamabandiStatus) && (
-                                                <div>
-                                                    <Button
-                                                        type="button"
-                                                        onClick={isEditable ? () => handleSave("JAMABANDI_RESUBMITTED") : handleEditClick}
-                                                    >
-                                                        {isEditable ? "Resubmit" : "Edit"}
-                                                    </Button>
-                                                </div>
-                                            )}
-                                        </>
-                                    )}
+                                                {["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_REJECTED", "JAMABANDI_REOPENED"].includes(jamabandiStatus) && (
+                                                    <div>
+                                                        <Button
+                                                            type="button"
+                                                            onClick={isEditable ? () => handleSave("JAMABANDI_RESUBMITTED") : handleEditClick}
+                                                        >
+                                                            {isEditable ? "Resubmit" : "Edit"}
+                                                        </Button>
+                                                    </div>
+                                                )}
+                                            </>
+                                        )}
 
-                                </div>
+                                    </div>
+                                </fieldset>
                             </form>
 
                         )}

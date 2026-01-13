@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Main } from "@/components/layout/main";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ import ReactSelect from "react-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { ExportButton } from "./exportUtil";
+import useAuth from "@/hooks/useAuth";
+import type { AuthType } from "@/context/AuthProvider";
 
 const ReportMIS = () => {
 
@@ -142,7 +144,10 @@ const ReportMIS = () => {
   // const [pendingMasterErrorId, setPendingMasterErrorId] = useState<number | null>(null);
   // const [pendingSubErrorId, setPendingSubErrorId] = useState<number | null>(null);
 
-
+  const { auth } = useAuth() as { auth: AuthType };
+  const roles = auth?.roles ?? [];
+  const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
+  
   const fetchTehsil = async (disrictId: string) => {
     try {
       const param = {
@@ -251,6 +256,33 @@ const ReportMIS = () => {
     }
   };
 
+  
+  const fetchLoggedInUser = async () => {
+    try {
+      const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
+      if (response?.status === 200) {
+
+        const result = JSON.parse(await d(response.data));
+
+        const districtId = result.districtId?.toString() || "";
+      //  const tehsilId = result.tehsilId?.toString() || "";
+       // const villId = result.villageId?.toString() || "";
+       // console.log(result)
+      //  jamabandiCount();
+        fetchDistricts();
+         if (result.roles[0].name == "ROLE_DISTRICT_ADMIN"){
+
+          setSelectedDistrict(districtId);
+          fetchTehsil(districtId);
+          // fetchVillages(tehsilId);
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch User:", error);
+    }
+  };
+
+
   const fetchDistricts = async () => {
     try {
       const res = await axiosPrivate.post("/api/v1/get-districts");
@@ -266,6 +298,16 @@ const ReportMIS = () => {
     const masterError = await axiosPrivate.post("/api/v1/get-master-error-type");
     if (masterError?.status === 200) setMasterError(JSON.parse(await d(masterError.data)));
   }
+
+
+  const userFetchedRef = useRef(false);
+useEffect(() => {
+  if (userFetchedRef.current) return;
+
+  userFetchedRef.current = true;
+  fetchLoggedInUser();
+}, []);
+
 
 
   useEffect(() => {
@@ -480,6 +522,7 @@ const ReportMIS = () => {
                 classNamePrefix="react-select"
                 menuPlacement="auto"
                 isClearable
+                isDisabled={isDistrictAdmin}
               />
 
               {/* Tehsil */}
