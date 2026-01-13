@@ -34,6 +34,7 @@ import { GreetingWithName } from "@/components/GreetingWithName";
 import { AppTooltip } from "@/components/AppTooltip";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 
 interface ServerData<T> {
   data: T[];
@@ -482,8 +483,8 @@ const Dashboard = () => {
         const districtId = result.districtId?.toString() || "";
         const tehsilId = result.tehsilId?.toString() || "";
         const villId = result.villageId?.toString() || "";
-       // console.log(result)
-      //  jamabandiCount();
+        // console.log(result)
+        //  jamabandiCount();
         fetchDistricts();
         if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
           result.roles[0].name.includes(role))) {
@@ -507,7 +508,7 @@ const Dashboard = () => {
           const villageFrezzedresponse = await axiosPrivate.post("/api/v1/get-isVillage-freezed", await e({ villageId: villId }));
           setIsVillageFreezed(JSON.parse(await d(villageFrezzedresponse.data)))
 
-        }else if (result.roles[0].name == "ROLE_DISTRICT_ADMIN"){
+        } else if (result.roles[0].name == "ROLE_DISTRICT_ADMIN") {
 
           setSelectedDistrict(districtId);
           fetchTehsil(districtId);
@@ -521,13 +522,13 @@ const Dashboard = () => {
 
   const jamabandiCount = async () => {
     try {
-       const param = {
-        districtId:selectedDistrict,
-        tehsilId:selectedTehsils,
+      const param = {
+        districtId: selectedDistrict,
+        tehsilId: selectedTehsils,
         villageId: selectedVillage,
       };
-      console.log("param ",param)
-      const response = await axiosPrivate.post("/api/v1/get-jamabandi-count",await e(param));
+      // console.log("param ", param)
+      const response = await axiosPrivate.post("/api/v1/get-jamabandi-count", await e(param));
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
         // console.log(result)
@@ -603,7 +604,7 @@ const Dashboard = () => {
       const id = target.dataset.jamabandiId;
       if (!id) return;
 
-    //  console.log("Checkbox clicked → ID:", id); // ← Shows exactly which ID was clicked
+      //  console.log("Checkbox clicked → ID:", id); // ← Shows exactly which ID was clicked
 
       setSelectedJamabandiIds((prev) => {
         const isCurrentlyChecked = prev.includes(id);
@@ -636,7 +637,7 @@ const Dashboard = () => {
 
 
   const handleEnableEditing = async () => {
-   // console.log("Selected Jamabandi IDs:", selectedJamabandiIds);
+    // console.log("Selected Jamabandi IDs:", selectedJamabandiIds);
     if (selectedJamabandiIds.length === 0) {
       alert("Please select at least one Jamabandi record.");
       return;
@@ -648,34 +649,34 @@ const Dashboard = () => {
         newStatus: "JAMABANDI_REOPENED",
       };
 
-    const response =  await axiosPrivate.post("/api/v1/update-jamabandi-status",await e(payload));
+      const response = await axiosPrivate.post("/api/v1/update-jamabandi-status", await e(payload));
 
-    if (response?.status==200){
-      toast.success("Jamabandi status updated");
-    
-      setSelectedJamabandiIds([]);
-      // refresh table
-      setIsLoading(true);
-      getJamabandi({
-        pageIndex,
-        pageSize,
-        sorting,
-        filters,
-        globalFilter,
-        filterStatus,
-        selectedData,
-      }).then(res => {
-        const processed = groupByKhasraAndKhata(
-          res.data,
-          setKhewatBubble,
-          setIskhewatUnderProcess,
-          lastBubbleKhewatRef
-        );
-        setJamabandis(processed);
-        setTotal(res.total);
-      }).finally(() => setIsLoading(false));
+      if (response?.status == 200) {
+        toast.success("Jamabandi status updated");
 
-    }
+        setSelectedJamabandiIds([]);
+        // refresh table
+        setIsLoading(true);
+        getJamabandi({
+          pageIndex,
+          pageSize,
+          sorting,
+          filters,
+          globalFilter,
+          filterStatus,
+          selectedData,
+        }).then(res => {
+          const processed = groupByKhasraAndKhata(
+            res.data,
+            setKhewatBubble,
+            setIskhewatUnderProcess,
+            lastBubbleKhewatRef
+          );
+          setJamabandis(processed);
+          setTotal(res.total);
+        }).finally(() => setIsLoading(false));
+
+      }
 
     } catch (error) {
       console.error("Enable Editing failed", error);
@@ -684,20 +685,20 @@ const Dashboard = () => {
   };
 
 
-    useEffect(() => {
-  if (!selectedDistrict && !isMasterAdmin && !isSuperAdmin) return;
-  // For roles where tehsil/village may be optional
-  jamabandiCount();
-}, [selectedDistrict, selectedTehsils, selectedVillage]);
+  useEffect(() => {
+    if (!selectedDistrict && !isMasterAdmin && !isSuperAdmin) return;
+    // For roles where tehsil/village may be optional
+    jamabandiCount();
+  }, [selectedDistrict, selectedTehsils, selectedVillage]);
 
 
-// const userFetchedRef = useRef(false);
-// useEffect(() => {
-//   if (userFetchedRef.current) return;
+  // const userFetchedRef = useRef(false);
+  // useEffect(() => {
+  //   if (userFetchedRef.current) return;
 
-//   userFetchedRef.current = true;
-//   fetchLoggedInUser();
-// }, []);
+  //   userFetchedRef.current = true;
+  //   fetchLoggedInUser();
+  // }, []);
 
 
   // For server-side
@@ -728,9 +729,9 @@ const Dashboard = () => {
         setIsLoading(false);
       });
     }
-  }, [pageIndex, pageSize, sorting, filters, globalFilter,selectedDistrict,selectedTehsils, selectedVillage, selectedLanguage, selectedKhewat, selectedKhata, selectedKhasra]);
+  }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedDistrict, selectedTehsils, selectedVillage, selectedLanguage, selectedKhewat, selectedKhata, selectedKhasra]);
 
-  
+
   return (
     <>
       <DocumentTitle title="Dashboard" />
@@ -793,173 +794,174 @@ const Dashboard = () => {
                 </AppTooltip>
 
                 <AppTooltip content="Click to view approved records" side="bottom" align="center">
-                  <Card
-                    onClick={() => {
-                      const roleBase = location.pathname.split("/")[1];
-                      const url = `/${roleBase}/status-report?status=approved`;
-                      window.open(url, "_blank");
-                    }}
-                    className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                      <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                        Approved
-                      </CardTitle>
-                      <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
-                        <Check />
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                        {counts?.approved_count}
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <Link
+                    to="status-report?status=approved"
+                    target="_blank"
+                    className="block"
+                  >
+                    <Card className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                          Approved
+                        </CardTitle>
+                        <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
+                          <Check />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                          {counts?.approved_count}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                  </Link>
                 </AppTooltip>
 
 
                 <AppTooltip content="Click to view rejected records" side="bottom" align="center">
-                  <Card
-                    onClick={() => {
-                      const roleBase = location.pathname.split("/")[1];
-                      const url = `/${roleBase}/status-report?status=rejected`;
-                      window.open(url, "_blank");
-                    }}
-                    className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                      <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                        Rejected
-                      </CardTitle>
-                      <div className="bg-red-100 dark:bg-gray-800 text-red-600 dark:text-red-400 p-2 rounded-full">
-                        <X />
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                        {counts?.rejected_count}
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <Link
+                    to="status-report?status=rejected"
+                    target="_blank"
+                    className="block"
+                  >
+                    <Card className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                          Rejected
+                        </CardTitle>
+                        <div className="bg-red-100 dark:bg-gray-800 text-red-600 dark:text-red-400 p-2 rounded-full">
+                          <X />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                          {counts?.rejected_count}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
                 </AppTooltip>
 
                 <AppTooltip content="Click to view pending records" side="bottom" align="center">
-                  <Card
-                    onClick={() => {
-                      const roleBase = location.pathname.split("/")[1];
-                      const url = `/${roleBase}/status-report?status=pending`;
-                      window.open(url, "_blank");
-                    }}
-                    className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                      <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                        Pending
-                      </CardTitle>
-                      <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
-                        <Info />
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                        {counts?.submitted_count}
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <Link
+                    to="status-report?status=pending"
+                    target="_blank"
+                    className="block"
+                  >
+                    <Card className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                          Pending
+                        </CardTitle>
+                        <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
+                          <Info />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                          {counts?.submitted_count}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
                 </AppTooltip>
 
                 <AppTooltip content="Click to view verified records" side="bottom" align="center">
-                  <Card
-                    onClick={() => {
-                      const roleBase = location.pathname.split("/")[1];
-                      const url = `/${roleBase}/status-report?status=verified`;
-                      window.open(url, "_blank");
-                    }}
-                    className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                      <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                        Verified
-                      </CardTitle>
-                      <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
-                        <User2 />
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                        {counts?.verified_count}
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <Link
+                    to="status-report?status=verified"
+                    target="_blank"
+                    className="block"
+                  >
+                    <Card className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                          Verified
+                        </CardTitle>
+                        <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
+                          <User2 />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                          {counts?.verified_count}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
                 </AppTooltip>
 
 
                 <AppTooltip content="Click to view edited/submitted records" side="bottom" align="center">
-                  <Card
-                    onClick={() => {
-                      const roleBase = location.pathname.split("/")[1];
-                      const url = `/${roleBase}/status-report?status=edited`;
-                      window.open(url, "_blank");
-                    }}
-                    className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                      <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                        Edited/Submitted
-                      </CardTitle>
-                      <div className="bg-blue-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400 p-2 rounded-full">
-                        <PenBox />
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                        {counts?.edited_count}
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <Link
+                    to="status-report?status=edited"
+                    target="_blank"
+                    className="block"
+                  >
+                    <Card className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                          Edited/Submitted
+                        </CardTitle>
+                        <div className="bg-blue-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400 p-2 rounded-full">
+                          <PenBox />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                          {counts?.edited_count}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
                 </AppTooltip>
 
                 <AppTooltip content="Click to view re-submitted records" side="bottom" align="center">
-                  <Card
-                    onClick={() => {
-                      const roleBase = location.pathname.split("/")[1];
-                      const url = `/${roleBase}/status-report?status=resubmitted`;
-                      window.open(url, "_blank");
-                    }}
-                    className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                      <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                        Re-Submitted
-                      </CardTitle>
-                      <div className="bg-sky-100 dark:bg-gray-800 text-sky-600 dark:text-sky-400 p-2 rounded-full">
-                        <Send />
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-gray-900 dark:text-white cursor-pointer">
-                        {counts?.resubmitted_count}
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <Link
+                    to="status-report?status=resubmitted"
+                    target="_blank"
+                    className="block"
+                  >
+                    <Card className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                          Re-Submitted
+                        </CardTitle>
+                        <div className="bg-sky-100 dark:bg-gray-800 text-sky-600 dark:text-sky-400 p-2 rounded-full">
+                          <Send />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="text-3xl font-bold text-gray-900 dark:text-white cursor-pointer">
+                          {counts?.resubmitted_count}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
                 </AppTooltip>
 
                 <AppTooltip content="Click to view clarification required records" side="bottom" align="center">
-                  <Card
-                    onClick={() => {
-                      const roleBase = location.pathname.split("/")[1];
-                      const url = `/${roleBase}/status-report?status=clarification`;
-                      window.open(url, "_blank");
-                    }}
-                    className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                      <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                        Sent For Clarification
-                      </CardTitle>
-                      <div className="bg-violet-100 dark:bg-gray-800 text-violet-600 dark:text-violet-400 p-2 rounded-full">
-                        <BookAlert />
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-gray-900 dark:text-white cursor-pointer">
-                        {counts?.clarificationrequired_count}
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <Link
+                    to="status-report?status=clarification"
+                    target="_blank"
+                    className="block"
+                  >
+                    <Card className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                          Sent For Clarification
+                        </CardTitle>
+                        <div className="bg-violet-100 dark:bg-gray-800 text-violet-600 dark:text-violet-400 p-2 rounded-full">
+                          <BookAlert />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="text-3xl font-bold text-gray-900 dark:text-white cursor-pointer">
+                          {counts?.clarificationrequired_count}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
                 </AppTooltip>
               </div>
 
@@ -1247,32 +1249,32 @@ const Dashboard = () => {
 
                       <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                         {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
-                          <div className="mb-3 flex flex-wrap items-center gap-3">
-                            {isVillageFreezed &&
-                              <div className="flex items-center gap-2">
-                                <ExportButton
-                                  reportKey="JAMABANDI"
-                                  format="EXCEL"
-                                  filters={{ village: selectedVillage }}
-                                  apiEndPoint={"/api/v1/get-jamabandi"}
-                                />
-                                <ExportButton
-                                  reportKey="JAMABANDI"
-                                  format="PDF"
-                                  filters={{ village: selectedVillage }}
-                                  apiEndPoint={"/api/v1/get-jamabandi"}
-                                />
-                              </div>
-                            } 
-                            {isTehsildar && (
-                              <Button
-                                className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                                onClick={handleEnableEditing}
-                              >
-                                Approve or Re-Open
-                              </Button>
-                            )}
-                          </div>
+                        <div className="mb-3 flex flex-wrap items-center gap-3">
+                          {isVillageFreezed &&
+                            <div className="flex items-center gap-2">
+                              <ExportButton
+                                reportKey="JAMABANDI"
+                                format="EXCEL"
+                                filters={{ village: selectedVillage }}
+                                apiEndPoint={"/api/v1/get-jamabandi"}
+                              />
+                              <ExportButton
+                                reportKey="JAMABANDI"
+                                format="PDF"
+                                filters={{ village: selectedVillage }}
+                                apiEndPoint={"/api/v1/get-jamabandi"}
+                              />
+                            </div>
+                          }
+                          {isTehsildar && (
+                            <Button
+                              className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                              onClick={handleEnableEditing}
+                            >
+                              Approve or Re-Open
+                            </Button>
+                          )}
+                        </div>
                         {selectedKhewat.id && (
                           <DataTable
                             columns={jamabandiColumnsWithSelect(isTehsildar, selectedJamabandiIds)}
