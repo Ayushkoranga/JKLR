@@ -80,11 +80,12 @@ ORDER BY level_name
     END)                                            AS total_khatas_edited,
     COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
     COUNT(DISTINCT CASE 
-        WHEN k.status !='JAMABANDI_SUBMITTED'
+        WHEN k.status not in ('JAMABANDI_SUBMITTED','JAMABANDI_REJECTED','JAMABANDI_REOPENED')
         THEN k.khasra_id 
     END)                                            AS total_khasras_edited,
-	 COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_SUBMITTED') 
+	
+	COUNT(DISTINCT CASE 
+        WHEN k.status in ('JAMABANDI_SUBMITTED','JAMABANDI_REJECTED','JAMABANDI_REOPENED') 
         THEN k.khasra_id 
     END)                                            AS total_khasras_pending_maker,
    
@@ -152,11 +153,12 @@ ORDER BY v.dist_name_e;
     END)                                            AS total_khatas_edited,
     COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
     COUNT(DISTINCT CASE 
-        WHEN k.status !='JAMABANDI_SUBMITTED'
+        WHEN k.status not in ('JAMABANDI_SUBMITTED','JAMABANDI_REJECTED','JAMABANDI_REOPENED')
         THEN k.khasra_id 
     END)                                            AS total_khasras_edited,
-	 COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_SUBMITTED') 
+	
+	COUNT(DISTINCT CASE 
+        WHEN k.status in ('JAMABANDI_SUBMITTED','JAMABANDI_REJECTED','JAMABANDI_REOPENED') 
         THEN k.khasra_id 
     END)                                            AS total_khasras_pending_maker,
    
@@ -222,11 +224,12 @@ GROUP BY v.dist_name_e,v.teh_name_e
     END)                                            AS total_khatas_edited,
     COUNT(DISTINCT k.khasra_id)                     AS total_khasras,
     COUNT(DISTINCT CASE 
-        WHEN k.status !='JAMABANDI_SUBMITTED'
+        WHEN k.status not in ('JAMABANDI_SUBMITTED','JAMABANDI_REJECTED','JAMABANDI_REOPENED')
         THEN k.khasra_id 
     END)                                            AS total_khasras_edited,
-	 COUNT(DISTINCT CASE 
-        WHEN k.status in ('JAMABANDI_SUBMITTED') 
+	
+	COUNT(DISTINCT CASE 
+        WHEN k.status in ('JAMABANDI_SUBMITTED','JAMABANDI_REJECTED','JAMABANDI_REOPENED') 
         THEN k.khasra_id 
     END)                                            AS total_khasras_pending_maker,
    
