@@ -7,6 +7,7 @@ import java.util.Map;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, String> {
 
@@ -67,5 +68,37 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
             WHERE village_id =:villageId
                           """, nativeQuery = true)
     Long getMaxKhata(long villageId);
+
+
+    @Query(value = """
+        SELECT
+            kh_khata_id AS "khKhataId",
+            khata_no AS "khataNo",
+            khata_remarks AS "khataRemarks",
+            create_by AS "createBy",
+            kast_str AS "kastStr"
+        FROM jm_khewat_khata
+        WHERE village_id = :villageId
+        AND khewat_id = :khewatId
+        ORDER BY NULLIF(regexp_replace(khata_no, '[^0-9]', '', 'g'), '')::numeric
+        LIMIT :limit OFFSET :offset
+        """, nativeQuery = true)
+    List<Map<String, Object>> getKhataByKhewatPaginated(
+            @Param("villageId") Long villageId,
+            @Param("khewatId") String khewatId,
+            @Param("limit") int limit,
+            @Param("offset") int offset
+    );
+
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM jm_khewat_khata
+        WHERE village_id = :villageId
+        AND khewat_id = :khewatId
+            """, nativeQuery = true)
+    Long countKhataByKhewat(
+                @Param("villageId") Long villageId,
+                @Param("khewatId") String khewatId
+        );
 
 }

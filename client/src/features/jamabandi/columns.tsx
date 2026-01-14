@@ -149,49 +149,7 @@ function formatDateTime(value?: string) {
     ];
   };
 
-// export const jamabandiColumnsWithSelect = (isTehsildar?: boolean): ColumnDef<Jamabandi>[] => {
-//     if (!isTehsildar) {
-//       return jamabandiColumns; 
-//     }
-
-//     return [
-//       ...jamabandiColumns.slice(0, 1),  
-      
-//       {
-//         header: " ",
-//         columns: [
-//           {
-//             header: "Select",
-//             columns: [
-//               {
-//                 id: "freeze_select",
-//                 //cell: ({ row }: { row: Row<Jamabandi> }) => {
-//                 cell: ({ row }: { row: { original: Jamabandi } }) => {
-
-//                    const isApproved = row.original.status === "JAMABANDI_APPROVED";
-//                    const isVerified = row.original.status === "JAMABANDI_VERIFIED";
-
-//                   const canUnfreeze = isApproved || isVerified;
-//                   //const canUnfreeze = row.original.status === "JAMABANDI_APPROVED";
-//                   return (
-//                     <input
-//                       type="checkbox"
-//                       data-jamabandi-id={row.original.id}
-//                       className="h-4 w-4 cursor-pointer"
-//                       disabled={!canUnfreeze}
-//                     />
-//                   );
-//                 },
-//                 size: 40,
-//               },
-//             ],
-//           },
-//         ],
-//       },
-//       ...jamabandiColumns.slice(1),
-//     ];
-//   };
-
+ 
 export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   // {
   //     accessorKey: "sno",

@@ -835,4 +835,41 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                     """, nativeQuery = true)
     boolean getIsVillageFreezed(long villId);
 
+    @Query(value = """
+        SELECT
+            khasra_id AS "khasraId",
+            khasra_no AS "khasraNo",
+            khet_name AS "khetName",
+            area_kanal AS "areaKanal",
+            area_marla AS "areaMarla",
+            khasra_remark AS "khasraRemark"
+        FROM jm_khasra_detail
+        WHERE village_id = :villageId
+        AND khewat_id = :khewatId
+        AND kh_khata_id = :khataId
+        ORDER BY NULLIF(regexp_replace(khasra_no, '[^0-9]', '', 'g'), '')::numeric
+        LIMIT :limit OFFSET :offset
+        """, nativeQuery = true)
+    List<Map<String, Object>> getKhasraByKhataPaginated(
+            @Param("villageId") Long villageId,
+            @Param("khewatId") String khewatId,
+            @Param("khataId") String khataId,
+            @Param("limit") int limit,
+            @Param("offset") int offset
+    );
+
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM jm_khasra_detail
+        WHERE village_id = :villageId
+        AND khewat_id = :khewatId
+        AND kh_khata_id = :khataId
+        """, nativeQuery = true)
+    Long countKhasraByKhata(
+            @Param("villageId") Long villageId,
+            @Param("khewatId") String khewatId,
+            @Param("khataId") String khataId
+    );
+
+
 }

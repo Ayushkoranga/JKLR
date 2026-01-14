@@ -4,10 +4,15 @@ import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
+import org.bisag.JKRevenue.DTO.CreateKhewatRequest;
 import org.bisag.JKRevenue.DTO.LineChartPoint;
 import org.bisag.JKRevenue.models.User;
+import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
+import org.bisag.JKRevenue.payload.request.UpdateProfileRequest;
+import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.KhasraDetailDashboardService;
+import org.bisag.JKRevenue.services.KhewatAmendmentService;
 import org.bisag.JKRevenue.services.UserService;
 import org.bisag.JKRevenue.utils.Json;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
@@ -29,7 +35,11 @@ public class AnalyticsController {
     UserService userService;
     JmKhasraDetailService jmKhasraDetailService;
 
-     @Autowired
+    @Autowired
+    KhewatAmendmentService khewatAmendmentService;
+
+
+    @Autowired
 	KhasraDetailDashboardService khasraDetailDashboardService;
 
     public AnalyticsController(UserService userService, JmKhasraDetailService jmKhasraDetailService) {
@@ -186,5 +196,81 @@ public class AnalyticsController {
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}
+
+
+    // nikhil code for khewat amendment 14012026
+    @PostMapping("/create-khewat")
+    public ResponseEntity<?> createKhewat(@RequestBody String request, Principal principal) throws Exception {
+        CreateKhewatRequest req = Json.deserialize(CreateKhewatRequest.class, request);
+        System.out.println("CreateKhewatRequest: " + req);
+        User user = userService.getCurrentUser(principal.getName());
+        System.out.println("Logged in user: " + user);
+        khewatAmendmentService.createKhewat(req, user);
+        return ResponseEntity.ok(new MessageResponse("New Khewat created successfully!"));
+    }
+
+    @PostMapping("/get-khewat-by-village")
+    public ResponseEntity<String> getKhewat(@RequestBody String d) throws Exception {   
+        try {
+            JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+
+            Long villageId = jsonData.get("villageId").asLong();
+            int pageIndex = jsonData.has("pageIndex") ? jsonData.get("pageIndex").asInt() : 0;
+            int pageSize  = jsonData.has("pageSize") ? jsonData.get("pageSize").asInt() : 10;
+
+            Map<String, Object> response = khewatAmendmentService.getKhewatByVillagePaginated(villageId, pageIndex, pageSize);
+
+            return ResponseEntity.ok(Json.serialize(response));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+        }
+    }
+    
+
+    @PostMapping("/get-khata-by-khewat")
+    public ResponseEntity<String> getKhataByKhewat(@RequestBody String d) throws Exception {
+        try {
+            JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+
+            Long villageId = jsonData.get("villageId").asLong();
+            String khewatId = jsonData.get("khewatId").asText();
+            int pageIndex = jsonData.get("pageIndex").asInt();
+            int pageSize = jsonData.get("pageSize").asInt();
+
+            Map<String, Object> result = khewatAmendmentService.getKhataByKhewatPaginated(
+                    villageId, khewatId, pageIndex, pageSize
+            );
+
+            return ResponseEntity.ok(Json.serialize(result));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+        }
+    }
+
+
+    @PostMapping("/get-khasra-by-khata")
+    public ResponseEntity<String> getKhasraByKhata(@RequestBody String d) throws Exception {
+        try {
+            JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+
+            Long villageId = jsonData.get("villageId").asLong();
+            String khewatId = jsonData.get("khewatId").asText();
+            String khataId = jsonData.get("khataId").asText();
+            int pageIndex = jsonData.get("pageIndex").asInt();
+            int pageSize = jsonData.get("pageSize").asInt();
+
+            Map<String, Object> result = khewatAmendmentService.getKhasraByKhataPaginated(
+                    villageId, khewatId, khataId, pageIndex, pageSize
+            );
+
+            return ResponseEntity.ok(Json.serialize(result));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+        }
+    }
+
 
 }

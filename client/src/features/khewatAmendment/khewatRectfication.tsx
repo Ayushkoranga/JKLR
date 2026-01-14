@@ -1,11 +1,988 @@
-import React from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useEffect, useState } from "react";
+import DocumentTitle from "@/components/DocumentTitle";
+import { InnerHeader } from "@/components/layout/structure/InnerHeader";
+import { Main } from "@/components/layout/main";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { IconPlus } from "@tabler/icons-react";
+
+import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
+
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+
+import { axiosPrivate } from "@/axios/axios";
+import { d, e } from "@/components/utils/crypto";
+import { khewatRectificationColumns, type KhewatRectificationRow, khataRectificationColumns, type KhataRectificationRow, khasraRectificationColumns, type KhasraRectificationRow } from "./khewat-rectification-columns";
+
+import { DataTable } from "../jamabandi/data-table";
+
+type District = {
+  distId: number;
+  distNameE: string;
+  distNameU: string;
+};
+
+type Tehsil = {
+  tehId: number;
+  tehNameE: string;
+  tehNameU: string;
+};
+
+type Village = {
+  villId: number;
+  villNameE: string;
+  villNameU: string;
+};
+
+// type KhewatRow = {
+//   khewatid: string;
+//   khewatno: string;
+// };
 
 const KhewatRectification = () => {
+  const [districts, setDistricts] = useState<District[]>([]);
+  const [selectedDistrict, setSelectedDistrict] = useState<string>("");
+
+  const [tehsils, setTehsils] = useState<Tehsil[]>([]);
+  const [selectedTehsil, setSelectedTehsil] = useState<string>("");
+
+  const [villages, setVillages] = useState<Village[]>([]);
+  const [selectedVillage, setSelectedVillage] = useState<string>("");
+
+  const [showAddKhewatCard, setShowAddKhewatCard] = useState(false);
+
+  const [khewatNo, setKhewatNo] = useState("");
+  const [ownerName, setOwnerName] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [khewatPeriod, setKhewatPeriod] = useState("");
+  const [khewatRemark, setKhewatRemark] = useState("");
+  const [tarafPattiNm, setTarafPattiNm] = useState("");
+
+  const [khewatList, setKhewatList] = useState<KhewatRectificationRow[]>([]);
+  const [isTableLoading, setIsTableLoading] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<"ADD KHEWAT" | "ADD KHATA" | "ADD KHASRA">("ADD KHEWAT");
+
+
+  const [khewatDropdown, setKhewatDropdown] = useState<any[]>([]);
+  const [selectedKhewatId, setSelectedKhewatId] = useState<string>("");
+  const [khataDropdown, setKhataDropdown] = useState<any[]>([]);
+  const [selectedKhataId, setSelectedKhataId] = useState<string>("");
+
+  // Khata Table State
+  const [khataList, setKhataList] = useState<KhataRectificationRow[]>([]);
+  const [isKhataTableLoading, setIsKhataTableLoading] = useState(false);
+
+  const [khataTotalRows, setKhataTotalRows] = useState(0);
+  const [khataPageCount, setKhataPageCount] = useState(0);
+
+  const [khataSorting, setKhataSorting] = useState<SortingState>([]);
+  const [khataFilters, setKhataFilters] = useState<ColumnFiltersState>([]);
+  const [khataGlobalFilter, setKhataGlobalFilter] = useState("");
+  const [khataPageIndex, setKhataPageIndex] = useState(0);
+  const [khataPageSize, setKhataPageSize] = useState(10);
+
+  // Khasra Table State
+  const [khasraList, setKhasraList] = useState<KhasraRectificationRow[]>([]);
+  const [isKhasraTableLoading, setIsKhasraTableLoading] = useState(false);
+
+  const [khasraTotalRows, setKhasraTotalRows] = useState(0);
+  const [khasraPageCount, setKhasraPageCount] = useState(0);
+
+  const [khasraSorting, setKhasraSorting] = useState<SortingState>([]);
+  const [khasraFilters, setKhasraFilters] = useState<ColumnFiltersState>([]);
+  const [khasraGlobalFilter, setKhasraGlobalFilter] = useState("");
+  const [khasraPageIndex, setKhasraPageIndex] = useState(0);
+  const [khasraPageSize, setKhasraPageSize] = useState(10);
+
+
+  // datatable controls
+
+  const [totalRows, setTotalRows] = useState(0);
+  const [pageCount, setPageCount] = useState(0);
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [filters, setFilters] = useState<ColumnFiltersState>([]);
+  const [globalFilter, setGlobalFilter] = useState("");
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+
+
+  useEffect(() => {
+    setShowAddKhewatCard(false);
+  }, [selectedVillage]);
+
+  useEffect(() => {
+    resetLocationFilters();
+  }, [activeTab]);
+
+  const resetLocationFilters = () => {
+    setSelectedDistrict("");
+    setSelectedTehsil("");
+    setSelectedVillage("");
+
+    setTehsils([]);
+    setVillages([]);
+
+    // reset table state
+    setSorting([]);
+    setFilters([]);
+    setGlobalFilter("");
+    setPageIndex(0);
+
+    // reset table data
+    setKhewatList([]);
+    setTotalRows(0);
+    setPageCount(0);
+
+    // reset dependent dropdowns
+    setSelectedKhewatId("");
+    setKhewatDropdown([]);
+    setSelectedKhataId("");
+    setKhataDropdown([]);
+
+    // close add form
+    setShowAddKhewatCard(false);
+
+
+    // reset khata table state
+    setKhataList([]);
+    setKhataTotalRows(0);
+    setKhataPageCount(0);
+    setKhataSorting([]);
+    setKhataFilters([]);
+    setKhataGlobalFilter("");
+    setKhataPageIndex(0);
+    setKhataPageSize(10);
+
+    // reset khasra table state
+    setKhasraList([]);
+    setKhasraTotalRows(0);
+    setKhasraPageCount(0);
+    setKhasraSorting([]);
+    setKhasraFilters([]);
+    setKhasraGlobalFilter("");
+    setKhasraPageIndex(0);
+    setKhasraPageSize(10);
+  };
+
+  const actionButtonConfig = {
+    "ADD KHEWAT": {
+      label: "Add Khewat",
+      onClick: () => setShowAddKhewatCard((prev) => !prev),
+      disabled: !selectedVillage,
+    },
+    "ADD KHATA": {
+      label: "Add Khata",
+      onClick: () => alert("Add Khata form will open here (temporary)"),
+      disabled: !selectedVillage || !selectedKhewatId,
+    },
+    "ADD KHASRA": {
+      label: "Add Khasra",
+      onClick: () => alert("Add Khasra form will open here (temporary)"),
+      disabled: !selectedVillage || !selectedKhewatId || !selectedKhataId,
+    },
+  } as const;
+
+  // ------------------ API CALLS ------------------
+
+  const fetchKhewatByVillage = async (villageId: string, pIndex = pageIndex, pSize = pageSize) => {
+    try {
+      setIsTableLoading(true);
+
+      const param = {
+        villageId: Number(villageId),
+        pageIndex: pIndex,
+        pageSize: pSize,
+      };
+
+      const response = await axiosPrivate.post(
+        "/api/analytics/get-khewat-by-village",
+        await e(param)
+      );
+
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        setKhewatList(result.data || []);
+        setTotalRows(result.totalRows || 0);
+        setPageCount(Math.ceil((result.totalRows || 0) / pSize));
+      }
+    } catch (err) {
+      console.error(err);
+      setKhewatList([]);
+      setTotalRows(0);
+      setPageCount(0);
+    } finally {
+      setIsTableLoading(false);
+    }
+  };
+
+  const fetchKhataListByKhewat = async (
+    khewatId: string,
+    pIndex = khataPageIndex,
+    pSize = khataPageSize
+  ) => {
+    try {
+      setIsKhataTableLoading(true);
+
+      const param = {
+        villageId: Number(selectedVillage),
+        khewatId: khewatId,
+        pageIndex: pIndex,
+        pageSize: pSize,
+      };
+
+      const response = await axiosPrivate.post(
+        "/api/analytics/get-khata-by-khewat",
+        await e(param)
+      );
+
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+
+        setKhataList(result.data || []);
+        setKhataTotalRows(result.totalRows || 0);
+        setKhataPageCount(Math.ceil((result.totalRows || 0) / pSize));
+      }
+    } catch (err) {
+      console.error("Failed to fetch khata list:", err);
+      setKhataList([]);
+      setKhataTotalRows(0);
+      setKhataPageCount(0);
+    } finally {
+      setIsKhataTableLoading(false);
+    }
+  };
+
+
+  const fetchKhasraListByKhata = async (
+    khataId: string,
+    pIndex = khasraPageIndex,
+    pSize = khasraPageSize
+  ) => {
+    try {
+      setIsKhasraTableLoading(true);
+
+      const param = {
+        villageId: Number(selectedVillage),
+        khewatId: selectedKhewatId,
+        khataId: khataId,
+        pageIndex: pIndex,
+        pageSize: pSize,
+      };
+
+      const response = await axiosPrivate.post(
+        "/api/analytics/get-khasra-by-khata",
+        await e(param)
+      );
+
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+
+        setKhasraList(result.data || []);
+        setKhasraTotalRows(result.totalRows || 0);
+        setKhasraPageCount(Math.ceil((result.totalRows || 0) / pSize));
+      }
+    } catch (err) {
+      console.error("Failed to fetch khasra list:", err);
+      setKhasraList([]);
+      setKhasraTotalRows(0);
+      setKhasraPageCount(0);
+    } finally {
+      setIsKhasraTableLoading(false);
+    }
+  };
+
+
+
+  const fetchDistricts = async () => {
+    try {
+      const response = await axiosPrivate.post("/api/v1/get-districts");
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        setDistricts(result);
+      }
+    } catch (error) {
+      console.error("Failed to fetch districts:", error);
+    }
+  };
+
+  const fetchTehsils = async (districtId: string) => {
+    try {
+      const param = { district: districtId };
+      const response = await axiosPrivate.post(
+        "/api/v1/get-tehsil-by-district",
+        await e(param)
+      );
+
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        setTehsils(result);
+      }
+    } catch (error) {
+      console.error("Failed to fetch tehsils:", error);
+    }
+  };
+
+  const fetchVillages = async (tehsilId: string) => {
+    try {
+      const param = { tehsil: tehsilId };
+      const response = await axiosPrivate.post(
+        "/api/v1/get-village-by-tehsil",
+        await e(param)
+      );
+
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        setVillages(result);
+      }
+    } catch (error) {
+      console.error("Failed to fetch villages:", error);
+    }
+  };
+
+
+  // Khewat API
+  const fetchKhewatDropdownByVillage = async (villageId: string) => {
+    try {
+      const param = {
+        villageId: villageId,
+      };
+
+      const response = await axiosPrivate.post(
+        "/api/v1/get-khewat-by-village",
+        await e(param)
+      );
+
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        setKhewatDropdown(result || []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch Khewat dropdown:", error);
+      setKhewatDropdown([]);
+    }
+  };
+
+  // Khata API
+  const fetchKhataByKhewat = async (khewatId: string) => {
+    try {
+      const param = {
+        villageId: selectedVillage,
+        khewatId: khewatId,
+      };
+
+      const response = await axiosPrivate.post(
+        "/api/v1/get-khata-by-khewat",
+        await e(param)
+      );
+
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        setKhataDropdown(result || []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch Khata dropdown:", error);
+      setKhataDropdown([]);
+    }
+  };
+
+
+  // Khasra API
+  // const fetchKhasraByKhata = async (khataId: string) => {
+  //   try {
+  //     const param = {
+  //       villageId: selectedVillage,
+  //       khataId: khataId,
+  //     };
+  //     const response = await axiosPrivate.post(
+  //       "/api/v1/get-khasra-by-khata",
+  //       await e(param)
+  //     );
+  //     if (response?.status === 200) {
+  //       const result = JSON.parse(await d(response.data));
+  //       // console.log(result);
+  //       setKhasra(result); // assuming response.data is an array
+  //     }
+  //   } catch (error) {
+  //     console.error("Failed to fetch Tehsil:", error);
+  //   }
+  // };
+
+  // ------------------ EFFECTS ------------------
+
+  useEffect(() => {
+    fetchDistricts();
+  }, []);
+
+
+  const handleSaveKhewat = async () => {
+    if (!selectedVillage) {
+        alert("Please select Village first.");
+        return;
+    }
+
+    if (!khewatNo.trim()) {
+        alert("Please enter Khewat Number.");
+        return;
+    }
+
+    if (!ownerName.trim()) {
+        alert("Please enter Owner Name.");
+        return;
+    }
+
+    try {
+        setIsSaving(true);
+
+        const payload = {
+        khewatNo: khewatNo.trim(),
+        ownerStr: ownerName.trim(),
+        villageId: Number(selectedVillage),
+        khewatPeriod: khewatPeriod.trim(),
+        tarafPattiNm: tarafPattiNm.trim(),
+        khewatRemark: khewatRemark.trim(),
+        };
+
+        console.log("Saving Khewat with payload:", payload);
+
+        const res = await axiosPrivate.post(
+        "/api/analytics/create-khewat",
+        await e(payload)
+        );
+
+        const saved =  (res.data);
+        console.log("Saved Khewat:", saved);
+
+        alert("Khewat added successfully!");
+        await fetchKhewatByVillage(selectedVillage);
+
+
+        // Reset form
+        setKhewatNo("");
+        setOwnerName("");
+        setKhewatPeriod("");
+        setKhewatRemark("");
+        setTarafPattiNm("");
+        // Optional: close card
+        // setShowAddKhewatCard(false);
+
+    } catch (err) {
+        console.error("Save Khewat failed:", err);
+        alert("Failed to save Khewat. Please try again.");
+    } finally {
+        setIsSaving(false);
+    }
+    };
+  // ------------------ UI ------------------
+
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Khewat Rectification Module</h1>
-      <p>Here we will add Khewat Add / Delete feature.</p>
-    </div>
+    <>
+      <DocumentTitle title="Khewat Rectification" />
+      <section>
+        <InnerHeader />
+
+        <Main>
+          {/* Page Header */}
+          <div className="mb-4">
+            <h1 className="text-2xl font-bold tracking-tight">
+              Khewat Rectification
+            </h1>
+            <p className="text-muted-foreground">
+                Add/Delete Khewat entries to rectify digitized Jamabandi as per physical Jamabandi.
+            </p>
+          </div>
+
+          <div className="border-b mb-6">
+            <div className="flex gap-6">
+              {[
+                { key: "ADD KHEWAT", label: "Add Khewat" },
+                { key: "ADD KHATA", label: "Add Khata" },
+                { key: "ADD KHASRA", label: "Add Khasra" },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key as any)}
+                  className={`pb-2 text-sm font-medium border-b-2 transition-colors
+                    ${
+                      activeTab === tab.key
+                        ? "border-primary text-primary"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }
+                  `}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <Card className="rounded-xl mb-6">
+            {/* <CardHeader className="pb-2">
+              <CardTitle className="text-base font-semibold">Location Filters</CardTitle>
+            </CardHeader> */}
+
+            <CardContent>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                {/* District */}
+                <div>
+                  <label className="text-sm font-medium mb-1 block">District</label>
+                  <Select
+                    value={selectedDistrict}
+                    onValueChange={(value) => {
+                      setSelectedDistrict(value);
+
+                      setSelectedTehsil("");
+                      setSelectedVillage("");
+                      setTehsils([]);
+                      setVillages([]);
+
+                      fetchTehsils(value);
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select District" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {districts.map((district) => (
+                        <SelectItem key={district.distId} value={district.distId.toString()}>
+                          {district.distNameE} / {district.distNameU}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Tehsil */}
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Tehsil</label>
+                  <Select
+                    value={selectedTehsil}
+                    onValueChange={(value) => {
+                      setSelectedTehsil(value);
+
+                      setSelectedVillage("");
+                      setVillages([]);
+
+                      fetchVillages(value);
+                    }}
+                    disabled={!selectedDistrict}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select Tehsil" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {tehsils.map((teh) => (
+                        <SelectItem key={teh.tehId} value={teh.tehId.toString()}>
+                          {teh.tehNameE} / {teh.tehNameU}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Village */}
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Village</label>
+                  <Select
+                    value={selectedVillage}
+                    onValueChange={(value) => {
+                      setSelectedVillage(value);
+                      setSorting([]);
+                      setFilters([]);
+                      setGlobalFilter("");
+                      setPageIndex(0);
+                      setSelectedKhewatId("");
+                      setKhewatDropdown([]);
+                      setSelectedKhataId("");
+                      setKhataDropdown([]);
+                      setKhataList([]);
+                      setKhataTotalRows(0);
+                      setKhataPageCount(0);
+                      setKhataPageIndex(0);
+                      if (activeTab === "ADD KHEWAT") fetchKhewatByVillage(value);
+                      if (activeTab === "ADD KHATA") fetchKhewatDropdownByVillage(value);
+                      if (activeTab === "ADD KHASRA") fetchKhewatDropdownByVillage(value);
+                    }}
+                    disabled={!selectedTehsil}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select Village" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {villages.map((vill) => (
+                        <SelectItem key={vill.villId} value={vill.villId.toString()}>
+                          {vill.villNameE} / {vill.villNameU}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Khewat dropdown (only KHATA + KHASRA) */}
+                {(activeTab === "ADD KHATA" || activeTab === "ADD KHASRA") && (
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">Khewat</label>
+                    <Select
+                      value={selectedKhewatId}
+                      onValueChange={(value) => {
+                        setSelectedKhewatId(value);
+
+                        // reset khata selection/dropdown
+                        setSelectedKhataId("");
+                        setKhataDropdown([]);
+
+                        // reset khata table state
+                        setKhataSorting([]);
+                        setKhataFilters([]);
+                        setKhataGlobalFilter("");
+                        setKhataPageIndex(0);
+
+                        // ✅ if tab is ADD KHATA -> load khata grid
+                        if (activeTab === "ADD KHATA") {
+                          fetchKhataListByKhewat(value, 0, khataPageSize);
+                        }
+
+                        // ✅ if tab is ADD KHASRA -> load khata dropdown
+                        if (activeTab === "ADD KHASRA") {
+                          fetchKhataByKhewat(value);
+                        }
+                      }}
+
+                      disabled={!selectedVillage}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select Khewat" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {khewatDropdown.map((k: any) => (
+                            <SelectItem
+                              key={k.khewatid ?? k.khewatID}
+                              value={String(k.khewatid ?? k.khewatID)}
+                            >
+                              {k.khewatno ?? k.khewatNo}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
+                  {/* Khata dropdown (only KHASRA) */}
+                  {activeTab === "ADD KHASRA" && (
+                    <div>
+                      <label className="text-sm font-medium mb-1 block">Khata</label>
+                      <Select
+                        value={selectedKhataId}
+                        onValueChange={(value) => {
+                          setSelectedKhataId(value);
+
+                          // reset khasra table state
+                          setKhasraSorting([]);
+                          setKhasraFilters([]);
+                          setKhasraGlobalFilter("");
+                          setKhasraPageIndex(0);
+
+                          // load khasra grid
+                          fetchKhasraListByKhata(value, 0, khasraPageSize);
+                        }}
+                        disabled={!selectedKhewatId}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select Khata" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {khataDropdown.map((kh: any) => (
+                            <SelectItem
+                              key={kh.khataid ?? kh.khataId}
+                              value={String(kh.khataid ?? kh.khataId)}
+                            >
+                              {kh.khatano ?? kh.khataNo ?? String(kh.khataid ?? kh.khataId)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+
+                {/* Add Khewat button only in ADD KHEWAT tab */}
+                <div className="mt-6 flex justify-end">
+                  <Button
+                    className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                    onClick={actionButtonConfig[activeTab].onClick}
+                    disabled={actionButtonConfig[activeTab].disabled}
+                  >
+                    <IconPlus size={18} />
+                    {actionButtonConfig[activeTab].label}
+                  </Button>
+                </div>
+              </CardContent>
+          </Card>
+
+          <Card className="rounded-xl">
+            {/* <CardHeader className="pb-2">
+              <CardTitle className="text-base font-semibold">
+                Location Filters
+              </CardTitle>
+            </CardHeader> */}
+
+            <CardContent>
+                
+
+                {activeTab === "ADD KHEWAT" && showAddKhewatCard && (
+                      <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
+                          <CardHeader className="pb-2">
+                          <CardTitle className="text-base font-semibold">
+                              Add New Khewat
+                          </CardTitle>
+                          </CardHeader>
+
+                          <CardContent>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                              {/* Khewat Number */}
+                                <div>
+                                  <label className="text-sm font-medium mb-1 block">Khewat Number</label>
+                                  <input
+                                    type="text"
+                                    value={khewatNo}
+                                    onChange={(e) => setKhewatNo(e.target.value)}
+                                    placeholder="Enter Khewat Number"
+                                    className="
+                                    w-full rounded-md border border-gray-300
+                                    px-3 py-2 text-sm
+                                    focus:outline-none focus:ring-2 focus:ring-primary
+                                    "
+                                  />
+                                </div>
+
+                                  {/* Owner Name */}
+                                <div>
+                                  <label className="text-sm font-medium mb-1 block">Owner Name</label>
+                                  <input
+                                    type="text"
+                                    value={ownerName}
+                                    onChange={(e) => setOwnerName(e.target.value)}
+                                    placeholder="Enter Owner Name"
+                                    className="
+                                    w-full rounded-md border border-gray-300
+                                    px-3 py-2 text-sm
+                                    focus:outline-none focus:ring-2 focus:ring-primary
+                                    "
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="text-sm font-medium mb-1 block">Khewat Period</label>
+                                  <input
+                                    type="text"
+                                    value={khewatPeriod}
+                                    onChange={(e) => setKhewatPeriod(e.target.value)}
+                                    placeholder="Enter Khewat Period"
+                                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="text-sm font-medium mb-1 block">Taraf Patti Name</label>
+                                  <input
+                                    type="text"
+                                    value={tarafPattiNm}
+                                    onChange={(e) => setTarafPattiNm(e.target.value)}
+                                    placeholder="Enter Taraf Patti Name"
+                                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                                  />
+                                </div>
+
+                                <div className="sm:col-span-2 lg:col-span-3">
+                                  <label className="text-sm font-medium mb-1 block">Khewat Remark</label>
+                                  <textarea
+                                    value={khewatRemark}
+                                    onChange={(e) => setKhewatRemark(e.target.value)}
+                                    placeholder="Enter Remark"
+                                    rows={3}
+                                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                                  />
+                                </div>
+                          </div>
+
+                          {/* Action Buttons */}
+                          <div className="mt-6 flex justify-end gap-3">
+                              <Button
+                              variant="outline"
+                              onClick={() => setShowAddKhewatCard(false)}
+                              >
+                              Cancel
+                              </Button>
+
+                              <Button
+                                  className="font-semibold"
+                                  onClick={handleSaveKhewat}
+                                  disabled={isSaving}
+                                  >
+                                  {isSaving ? "Saving..." : "Save Khewat"}
+                              </Button>
+                          </div>
+                          </CardContent>
+                      </Card>
+                      )}
+
+                {activeTab === "ADD KHEWAT" && selectedVillage && (
+                  <Card className="mt-6 rounded-xl">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base font-semibold">
+                        Khewat List
+                      </CardTitle>
+                    </CardHeader>
+
+                    <CardContent>
+                      {isTableLoading ? (
+                        <p className="text-sm text-muted-foreground">Loading khewat list...</p>
+                      ) : khewatList.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                          No Khewat found for this village.
+                        </p>
+                      ) : (
+                        <DataTable
+                          columns={khewatRectificationColumns}
+                          data={khewatList}
+                          pageCount={pageCount}
+                          totalRows={totalRows}
+                          state={{
+                            sorting,
+                            columnFilters: filters,
+                            globalFilter,
+                          }}
+                          isPaginated={true}
+                          isLoading={isTableLoading}
+                          onSortingChange={setSorting}
+                          onColumnFiltersChange={setFilters}
+                          onGlobalFilterChange={setGlobalFilter}
+                          manualPagination={true}
+                          manualSorting={false}
+                          manualFiltering={false}
+                          pageIndex={pageIndex}
+                          pageSize={pageSize}
+                          onPaginationChange={({ pageIndex, pageSize }) => {
+                            setPageIndex(pageIndex);
+                            setPageSize(pageSize);
+                            fetchKhewatByVillage(selectedVillage, pageIndex, pageSize);
+                          }}
+                        />
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+
+                {activeTab === "ADD KHATA" && selectedVillage && selectedKhewatId && (
+                  <Card className="mt-6 rounded-xl">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base font-semibold">
+                        Khata List
+                      </CardTitle>
+                    </CardHeader>
+
+                    <CardContent>
+                      {isKhataTableLoading ? (
+                        <p className="text-sm text-muted-foreground">Loading khata list...</p>
+                      ) : khataList.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                          No Khata found for this Khewat.
+                        </p>
+                      ) : (
+                        <DataTable
+                          columns={khataRectificationColumns}
+                          data={khataList}
+                          pageCount={khataPageCount}
+                          totalRows={khataTotalRows}
+                          state={{
+                            sorting: khataSorting,
+                            columnFilters: khataFilters,
+                            globalFilter: khataGlobalFilter,
+                          }}
+                          isPaginated={true}
+                          isLoading={isKhataTableLoading}
+                          onSortingChange={setKhataSorting}
+                          onColumnFiltersChange={setKhataFilters}
+                          onGlobalFilterChange={setKhataGlobalFilter}
+                          manualPagination={true}
+                          manualSorting={false}
+                          manualFiltering={false}
+                          pageIndex={khataPageIndex}
+                          pageSize={khataPageSize}
+                          onPaginationChange={({ pageIndex, pageSize }) => {
+                            setKhataPageIndex(pageIndex);
+                            setKhataPageSize(pageSize);
+                            fetchKhataListByKhewat(selectedKhewatId, pageIndex, pageSize);
+                          }}
+                        />
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+                {activeTab === "ADD KHASRA" && selectedVillage && selectedKhewatId && selectedKhataId && (
+                  <Card className="mt-6 rounded-xl">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base font-semibold">
+                        Khasra List
+                      </CardTitle>
+                    </CardHeader>
+
+                    <CardContent>
+                      {isKhasraTableLoading ? (
+                        <p className="text-sm text-muted-foreground">Loading khasra list...</p>
+                      ) : khasraList.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                          No Khasra found for this Khata.
+                        </p>
+                      ) : (
+                        <DataTable
+                          columns={khasraRectificationColumns}
+                          data={khasraList}
+                          pageCount={khasraPageCount}
+                          totalRows={khasraTotalRows}
+                          state={{
+                            sorting: khasraSorting,
+                            columnFilters: khasraFilters,
+                            globalFilter: khasraGlobalFilter,
+                          }}
+                          isPaginated={true}
+                          isLoading={isKhasraTableLoading}
+                          onSortingChange={setKhasraSorting}
+                          onColumnFiltersChange={setKhasraFilters}
+                          onGlobalFilterChange={setKhasraGlobalFilter}
+                          manualPagination={true}
+                          manualSorting={false}
+                          manualFiltering={false}
+                          pageIndex={khasraPageIndex}
+                          pageSize={khasraPageSize}
+                          onPaginationChange={({ pageIndex, pageSize }) => {
+                            setKhasraPageIndex(pageIndex);
+                            setKhasraPageSize(pageSize);
+                            fetchKhasraListByKhata(selectedKhataId, pageIndex, pageSize);
+                          }}
+                        />
+                      )}
+    </CardContent>
+  </Card>
+)}
+
+                
+
+            </CardContent>
+          </Card>
+        </Main>
+      </section>
+    </>
   );
 };
 
