@@ -58,18 +58,27 @@ public class KhasraDetailDashboardService {
       Long distId = json.has("filters") ? json.get("filters").get("distId").asLong() : 0;
       Long tehId = json.has("filters") ? json.get("filters").get("tehId").asLong() : 0;
       Long villId = json.has("filters") ? json.get("filters").get("villId").asLong() : 0;
-     // String fromOnDate = json.get("filters").get("fromOnDate").asText();
-      
-    //  System.out.println("fromOnDate  "+fromOnDate);
-    //  Date fromOnDate = null;
+    
+    //   String fromOnDate =  json.get("filters").get("fromOnDate")!=null ? json.get("filters").get("fromOnDate").asText():"";
+    //   String toDate =  json.get("filters").get("toDate")!=null ? json.get("filters").get("toDate").asText():"";
 
-      //if (json.has("filters") && json.get("filters").has("fromOnDate")) {
-    //     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+    //   System.out.println("fromOnDate  "+fromOnDate);
+    // //  Date fromOnDate = null;
+    //    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
     //     sdf.setLenient(false); // strict parsing
+    //  Date fromOnSelectedDate=null;
+    //  Date toSelectedDate=null;
+    //   if (!fromOnDate.isEmpty()) {
+      
 
-    //   Date fronOnSelectedDate= sdf.parse(fromOnDate);
-    // //  }
-    //  System.out.println("fronOnSelectedDate  "+fronOnSelectedDate);
+    //    fromOnSelectedDate= sdf.parse(fromOnDate);
+    //   }
+    
+    //   if (!toDate.isEmpty()) {
+    //    toSelectedDate= sdf.parse(toDate);
+    //   }
+
+    //    System.out.println("fronOnSelectedDate  "+fromOnSelectedDate+"  toSelectedDate "+toSelectedDate);
 
       // System.out.println("distId " + distId + " tehId " + tehId + " villId " +
       // villId);
@@ -84,6 +93,7 @@ public class KhasraDetailDashboardService {
 
         String filters = json.has("filters") ? json.get("filters").get("reportType").asText() : "";
         if (filters.equals("DISTRICT")) {
+          // filterData = khasraDetailDashboardRepository.getDistrictAnalyticReport("", null, distId,fromOnSelectedDate,toSelectedDate).getContent();
           filterData = khasraDetailDashboardRepository.getDistrictAnalyticReport("", null, distId).getContent();
         } else if (filters.equals("TEHSIL")) {
           filterData = khasraDetailDashboardRepository.getTehsilAnalyticReport("", null, distId, tehId).getContent();
@@ -95,8 +105,11 @@ public class KhasraDetailDashboardService {
         return null;
       }
 
+
       if (reportType.equals("DISTRICT")) {
+        // result = khasraDetailDashboardRepository.getDistrictAnalyticReport(search, pageable, 1L,fromOnSelectedDate,toSelectedDate);
         result = khasraDetailDashboardRepository.getDistrictAnalyticReport(search, pageable, distId);
+
       } else if (reportType.equals("TEHSIL")) {
         result = khasraDetailDashboardRepository.getTehsilAnalyticReport(search, pageable, distId, tehId);
       } else {

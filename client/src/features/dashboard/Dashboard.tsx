@@ -343,7 +343,8 @@ const Dashboard = () => {
     verified_count: 0,
     edited_count: 0,
     resubmitted_count: 0,
-    clarificationrequired_count: 0
+    clarificationrequired_count: 0,
+    reopened: 0
   });
 
 
@@ -599,7 +600,7 @@ const Dashboard = () => {
         return;
       }
 
-      e.preventDefault(); 
+      e.preventDefault();
       const id = target.dataset.jamabandiId;
       if (!id) return;
 
@@ -627,7 +628,7 @@ const Dashboard = () => {
 
     try {
       const payload = {
-        role : roles.toString(),
+        role: roles.toString(),
         jamabandiIds: selectedJamabandiIds,
         //newStatus: "JAMABANDI_REOPENED",
       };
@@ -832,21 +833,37 @@ const Dashboard = () => {
                     target="_blank"
                     className="block"
                   >
-                    <Card className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <Card className="h-full min-h-[120px] cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300 flex flex-col justify-between">
+                      <CardHeader className="flex flex-row items-center justify-between ">
                         <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                          Pending
+                          Total Pending
                         </CardTitle>
                         <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
-                          <Info />
+                          <Info className="h-4 w-4" />
                         </div>
                       </CardHeader>
-                      <CardContent>
-                        <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                          {counts?.submitted_count}
+
+                      <CardContent className=" grid grid-cols-2 gap-6">
+                        <div className="text-center">
+                          <div className="text-sm text-muted-foreground">
+                            Pending
+                          </div>
+                          <div className="text-xl font-bold text-gray-900 dark:text-white">
+                            {counts?.submitted_count}
+                          </div>
+                        </div>
+
+                        <div className="text-center">
+                          <div className="text-sm text-muted-foreground">
+                            Unfreezed
+                          </div>
+                          <div className="text-xl font-bold text-gray-900 dark:text-white">
+                            {counts?.reopened}
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
+
                   </Link>
                 </AppTooltip>
 
@@ -1109,7 +1126,7 @@ const Dashboard = () => {
 
                           {/* Khewat */}
                           <div>
-                            <Label>Khewat Number</Label>
+                            {/* <Label>Khewat Number</Label> */}
                             <ReactSelect
                               options={khewat.map((kh) => ({
                                 value: kh.khewatid, // ID
@@ -1145,7 +1162,7 @@ const Dashboard = () => {
                           </div>
                           {/* Khata */}
                           <div>
-                            <Label>Khata Number</Label>
+                            {/* <Label>Khata Number</Label> */}
                             <ReactSelect
                               options={khata.map((ka) => ({
                                 value: ka.khataid, // ID
@@ -1180,7 +1197,7 @@ const Dashboard = () => {
 
                           {/* Khasra */}
                           <div>
-                            <Label>Khasra Number</Label>
+                            {/* <Label>Khasra Number</Label> */}
                             <ReactSelect
                               options={khasra.map((ks) => ({
                                 value: ks.khasraid, // ID
@@ -1257,14 +1274,14 @@ const Dashboard = () => {
                               Approve or Unfreeze
                             </Button>
                           )}
-                           {isNaibTehsildar && (
-                              <Button
-                                className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                                onClick={handleEnableEditing}
-                              >
-                                Verify
-                              </Button>
-                            )}
+                          {isNaibTehsildar && (
+                            <Button
+                              className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                              onClick={handleEnableEditing}
+                            >
+                              Verify
+                            </Button>
+                          )}
                         </div>
                         {selectedKhewat.id && (
                           <DataTable

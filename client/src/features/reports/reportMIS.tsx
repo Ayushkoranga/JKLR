@@ -154,7 +154,6 @@ const ReportMIS = () => {
   const [fromOnDate, setFromOnDate] = useState<Date | undefined>()
   const [toDate, setToDate] = useState<Date | undefined>()
 
-
   const fetchTehsil = async (disrictId: string) => {
     try {
       const param = {
@@ -344,8 +343,11 @@ const ReportMIS = () => {
   const fetchMISReport = async () => {
     try {
       setIsLoading(true);
-
-      const params = {
+ 
+      const fromDateStr = fromOnDate? format(fromOnDate, "yyyy-MM-dd"): "";
+      const toDateStr = toDate? format(toDate, "yyyy-MM-dd"): "";
+     
+     const params = {
         page: pageIndex,
         size: pageSize,
         // sortField: sorting[0]?.id || "id",
@@ -355,8 +357,8 @@ const ReportMIS = () => {
           distId: selectedDistrict,
           tehId: selectedTehsils,
           villId: selectedVillage,
-          fromOnDate:fromOnDate,
-          toDate:toDate
+          fromOnDate:fromDateStr,
+          toDate:toDateStr
         },
         reportType: reportType,
         draw: 1,
@@ -600,7 +602,6 @@ const ReportMIS = () => {
                 menuPlacement="auto"
                 isDisabled={reportType != "VILLAGE" && activeTab === "DETAILED ANALYTICS"}
                 isClearable
-
               />
 
               {/* master error type */}
@@ -653,7 +654,7 @@ const ReportMIS = () => {
                 </div>
               )}
 
-              <Popover>
+              {/* <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="w-[200px] justify-start">
                     <CalendarIcon className="mr-2 h-4 w-4" />
@@ -685,7 +686,7 @@ const ReportMIS = () => {
                     onSelect={setToDate}
                   />
                 </PopoverContent>
-              </Popover>
+              </Popover> */}
             </div>
           </CardContent>
         </Card>
