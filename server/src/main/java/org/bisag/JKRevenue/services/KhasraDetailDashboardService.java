@@ -59,26 +59,24 @@ public class KhasraDetailDashboardService {
       Long tehId = json.has("filters") ? json.get("filters").get("tehId").asLong() : 0;
       Long villId = json.has("filters") ? json.get("filters").get("villId").asLong() : 0;
     
-    //   String fromOnDate =  json.get("filters").get("fromOnDate")!=null ? json.get("filters").get("fromOnDate").asText():"";
-    //   String toDate =  json.get("filters").get("toDate")!=null ? json.get("filters").get("toDate").asText():"";
+      String fromOnDate =  json.get("filters").get("fromOnDate")!=null ? json.get("filters").get("fromOnDate").asText():"";
+      String toDate =  json.get("filters").get("toDate")!=null ? json.get("filters").get("toDate").asText():"";
 
-    //   System.out.println("fromOnDate  "+fromOnDate);
-    // //  Date fromOnDate = null;
-    //    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-    //     sdf.setLenient(false); // strict parsing
-    //  Date fromOnSelectedDate=null;
-    //  Date toSelectedDate=null;
-    //   if (!fromOnDate.isEmpty()) {
-      
-
-    //    fromOnSelectedDate= sdf.parse(fromOnDate);
-    //   }
+    //  System.out.println("fromOnDate  "+fromOnDate);
+    //  Date fromOnDate = null;
+       SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        sdf.setLenient(false); // strict parsing
+     Date fromOnSelectedDate=null;
+     Date toSelectedDate=null;
+      if (!fromOnDate.isEmpty()) {
+       fromOnSelectedDate= sdf.parse(fromOnDate);
+      }
     
-    //   if (!toDate.isEmpty()) {
-    //    toSelectedDate= sdf.parse(toDate);
-    //   }
+      if (!toDate.isEmpty()) {
+       toSelectedDate= sdf.parse(toDate);
+      }
 
-    //    System.out.println("fronOnSelectedDate  "+fromOnSelectedDate+"  toSelectedDate "+toSelectedDate);
+     //  System.out.println("fronOnSelectedDate  "+fromOnSelectedDate+"  toSelectedDate "+toSelectedDate);
 
       // System.out.println("distId " + distId + " tehId " + tehId + " villId " +
       // villId);
@@ -93,12 +91,12 @@ public class KhasraDetailDashboardService {
 
         String filters = json.has("filters") ? json.get("filters").get("reportType").asText() : "";
         if (filters.equals("DISTRICT")) {
-          // filterData = khasraDetailDashboardRepository.getDistrictAnalyticReport("", null, distId,fromOnSelectedDate,toSelectedDate).getContent();
-          filterData = khasraDetailDashboardRepository.getDistrictAnalyticReport("", null, distId).getContent();
+           filterData = khasraDetailDashboardRepository.getDistrictAnalyticReport("", null, distId,fromOnSelectedDate,toSelectedDate).getContent();
+          // filterData = khasraDetailDashboardRepository.getDistrictAnalyticReport("", null, distId).getContent();
         } else if (filters.equals("TEHSIL")) {
-          filterData = khasraDetailDashboardRepository.getTehsilAnalyticReport("", null, distId, tehId).getContent();
+          filterData = khasraDetailDashboardRepository.getTehsilAnalyticReport("", null, distId, tehId,fromOnSelectedDate,toSelectedDate).getContent();
         } else {
-          filterData = khasraDetailDashboardRepository.getVillageAnalyticReport("", null, distId, tehId, villId)
+          filterData = khasraDetailDashboardRepository.getVillageAnalyticReport("", null, distId, tehId, villId,fromOnSelectedDate,toSelectedDate)
               .getContent();
         }
         exportService.export(json, filterData, httpResponse);
@@ -107,13 +105,12 @@ public class KhasraDetailDashboardService {
 
 
       if (reportType.equals("DISTRICT")) {
-        // result = khasraDetailDashboardRepository.getDistrictAnalyticReport(search, pageable, 1L,fromOnSelectedDate,toSelectedDate);
-        result = khasraDetailDashboardRepository.getDistrictAnalyticReport(search, pageable, distId);
-
+        //  result = khasraDetailDashboardRepository.getDistrictAnalyticReport(search, pageable, 1L,fromOnSelectedDate,toSelectedDate);
+        result = khasraDetailDashboardRepository.getDistrictAnalyticReport(search, pageable, distId,fromOnSelectedDate,toSelectedDate);
       } else if (reportType.equals("TEHSIL")) {
-        result = khasraDetailDashboardRepository.getTehsilAnalyticReport(search, pageable, distId, tehId);
+        result = khasraDetailDashboardRepository.getTehsilAnalyticReport(search, pageable, distId, tehId,fromOnSelectedDate,toSelectedDate);
       } else {
-        result = khasraDetailDashboardRepository.getVillageAnalyticReport(search, pageable, distId, tehId, villId);
+        result = khasraDetailDashboardRepository.getVillageAnalyticReport(search, pageable, distId, tehId, villId,fromOnSelectedDate,toSelectedDate);
       }
 
       response.put("draw", draw);
@@ -144,14 +141,31 @@ public class KhasraDetailDashboardService {
       Long masterError = json.has("filters") ? json.get("filters").get("masterError").asLong() : 0;
       Long subError = json.has("filters") ? json.get("filters").get("subError").asLong() : 0;
 
+        String fromOnDate =  json.get("filters").get("fromOnDate")!=null ? json.get("filters").get("fromOnDate").asText():"";
+      String toDate =  json.get("filters").get("toDate")!=null ? json.get("filters").get("toDate").asText():"";
+
+      System.out.println("fromOnDate  "+fromOnDate);
+    //  Date fromOnDate = null;
+       SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        sdf.setLenient(false); // strict parsing
+     Date fromOnSelectedDate=null;
+     Date toSelectedDate=null;
+      if (!fromOnDate.isEmpty()) {
+       fromOnSelectedDate= sdf.parse(fromOnDate);
+      }
+    
+      if (!toDate.isEmpty()) {
+       toSelectedDate= sdf.parse(toDate);
+      }
+
+
       // String sortDirection = json.get("sortDirection").asText();
       // String sortField = json.get("sortField").asText();
       PageRequest pageable = PageRequest.of(page, size);
 
       if (!reportKey.isEmpty()) {
 
-        List<Map<String, Object>> filterData = khasraDetailDashboardRepository
-            .getErrorReport("", null, distId, tehId, villId, masterError, subError).getContent();
+        List<Map<String, Object>> filterData = khasraDetailDashboardRepository.getErrorReport("", null, distId, tehId, villId, masterError, subError,fromOnSelectedDate,toSelectedDate).getContent();
 
         // System.out.println("filterData "+filterData);
         exportService.export(json, filterData, httpResponse);
@@ -159,7 +173,7 @@ public class KhasraDetailDashboardService {
       }
 
       Page<Map<String, Object>> result = khasraDetailDashboardRepository.getErrorReport(search, pageable, distId, tehId,
-          villId, masterError, subError);
+          villId, masterError, subError,fromOnSelectedDate,toSelectedDate);
 
       response.put("draw", draw);
       response.put("data", result.getContent());

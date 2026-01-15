@@ -80,10 +80,10 @@ public class JamabandiHistory {
 
     private String old_khata_no;
 
-    @Column(length = 3000)
+    @Column(columnDefinition = "text")
     private String soilJson;
     
-    @Column(length = 3000)
+    @Column(columnDefinition = "text")
     private String mutJson;
 
     @Column(length = 500)

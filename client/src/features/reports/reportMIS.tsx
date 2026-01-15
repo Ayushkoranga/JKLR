@@ -150,7 +150,7 @@ const ReportMIS = () => {
   const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
   const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
-  
+
   const [fromOnDate, setFromOnDate] = useState<Date | undefined>()
   const [toDate, setToDate] = useState<Date | undefined>()
 
@@ -271,10 +271,10 @@ const ReportMIS = () => {
         const result = JSON.parse(await d(response.data));
 
         const districtId = result.districtId?.toString() || "";
-        //  const tehsilId = result.tehsilId?.toString() || "";
+        // const tehsilId = result.tehsilId?.toString() || "";
         // const villId = result.villageId?.toString() || "";
         // console.log(result)
-        //  jamabandiCount();
+        // jamabandiCount();
         fetchDistricts();
         if (result.roles[0].name == "ROLE_DISTRICT_ADMIN") {
 
@@ -334,20 +334,19 @@ const ReportMIS = () => {
       fetchErrorMaster()
     }
 
-  }, [selectedDistrict, selectedTehsils, selectedVillage, activeTab, pageIndex, pageSize, sorting, filters, globalFilter, reportType, selectedMasterError, selectedSubError,fromOnDate,toDate]);
+  }, [selectedDistrict, selectedTehsils, selectedVillage, activeTab, pageIndex, pageSize, sorting, filters, globalFilter, reportType, selectedMasterError, selectedSubError, fromOnDate, toDate]);
 
   // useEffect(() => {
   // fetchErrorMaster()
   // },[])
 
+  const fromDateStr = fromOnDate ? format(fromOnDate, "yyyy-MM-dd") : "";
+  const toDateStr = toDate ? format(toDate, "yyyy-MM-dd") : "";
+
   const fetchMISReport = async () => {
     try {
       setIsLoading(true);
- 
-      const fromDateStr = fromOnDate? format(fromOnDate, "yyyy-MM-dd"): "";
-      const toDateStr = toDate? format(toDate, "yyyy-MM-dd"): "";
-     
-     const params = {
+      const params = {
         page: pageIndex,
         size: pageSize,
         // sortField: sorting[0]?.id || "id",
@@ -357,14 +356,14 @@ const ReportMIS = () => {
           distId: selectedDistrict,
           tehId: selectedTehsils,
           villId: selectedVillage,
-          fromOnDate:fromDateStr,
-          toDate:toDateStr
+          fromOnDate: fromDateStr,
+          toDate: toDateStr
         },
         reportType: reportType,
         draw: 1,
       };
 
-      console.log("params  ",params)
+      console.log("params  ", params)
 
       const res = await axiosPrivate.post(
         "/api/analytics/get-detailed-analytic-report",
@@ -403,7 +402,9 @@ const ReportMIS = () => {
           tehId: selectedTehsils,
           villId: selectedVillage,
           masterError: selectedMasterError?.value || "",
-          subError: selectedSubError?.value || ""
+          subError: selectedSubError?.value || "",
+          fromOnDate: fromDateStr,
+          toDate: toDateStr
         },
         draw: 1,
       };
@@ -450,6 +451,10 @@ const ReportMIS = () => {
       console.error("Failed to fetch Tehsil:", error);
     }
   }
+
+  const [fromOpen, setFromOpen] = useState(false)
+    const [toDateOpen, setToDateOpen] = useState(false)
+
 
 
   return (
@@ -654,39 +659,51 @@ const ReportMIS = () => {
                 </div>
               )}
 
-              {/* <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-[200px] justify-start">
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {fromOnDate ? format(fromOnDate, "dd/MM/yyyy") : "From/On date"}
-                  </Button>
-                </PopoverTrigger>
+              {["DETAILED ANALYTICS", "ERROR MANAGEMENT"].includes(activeTab) &&
+                <div>
+                  <Popover open={fromOpen} onOpenChange={setFromOpen}>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="w-[200px] justify-start">
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {fromOnDate ? format(fromOnDate, "dd/MM/yyyy") : "From/On date"}
+                      </Button>
+                    </PopoverTrigger>
 
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={fromOnDate}
-                    onSelect={setFromOnDate}
-                  />
-                </PopoverContent>
-              </Popover>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={fromOnDate}
+                        onSelect={(date) => {
+                          if (!date) return
+                          setFromOnDate(date)
+                          setFromOpen(false)   // 👈 close popover
+                        }}
+                      />
+                    </PopoverContent>
+                  </Popover>
 
-               <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-[200px] justify-start">
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {toDate ? format(toDate, "dd/MM/yyyy") : "To date"}
-                  </Button>
-                </PopoverTrigger>
+                  <Popover open={toDateOpen} onOpenChange={setToDateOpen}>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="w-[200px] justify-start">
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {toDate ? format(toDate, "dd/MM/yyyy") : "To date"}
+                      </Button>
+                    </PopoverTrigger>
 
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={toDate}
-                    onSelect={setToDate}
-                  />
-                </PopoverContent>
-              </Popover> */}
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={toDate}
+                         onSelect={(date) => {
+                          if (!date) return
+                          setToDate(date)
+                          setToDateOpen(false)   // 👈 close popover
+                        }}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              }
             </div>
           </CardContent>
         </Card>
