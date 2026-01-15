@@ -872,4 +872,13 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
     );
 
 
+    @Query(value= """
+        SELECT khasra_id  FROM jm_khasra_detail
+        WHERE khasra_id LIKE 'DI%'
+        ORDER BY SUBSTRING(khasra_id, 3)::BIGINT DESC
+        LIMIT 1;
+                """, nativeQuery=true)
+    String findMaxKhasraId();
+
+
 }

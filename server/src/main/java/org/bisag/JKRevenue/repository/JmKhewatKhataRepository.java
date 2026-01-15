@@ -101,4 +101,13 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
                 @Param("khewatId") String khewatId
         );
 
+
+    @Query(value= """
+            SELECT kh_khata_id  FROM jm_khewat_khata
+            WHERE kh_khata_id LIKE 'DI%'
+            ORDER BY SUBSTRING(kh_khata_id, 3)::BIGINT DESC
+            LIMIT 1;
+                  """, nativeQuery=true)
+    String findMaxKhataId();
+
 }

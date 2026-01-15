@@ -114,6 +114,23 @@ const KhewatRectification = () => {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
+  // Khata Form States
+  const [showAddKhataCard, setShowAddKhataCard] = useState(false);
+  const [khataNo, setKhataNo] = useState("");
+  const [khataRemarks, setKhataRemarks] = useState("");
+  const [kastStr, setKastStr] = useState("");  // Owner string (name + father/husband)
+  const [khewatPeriodKhata, setKhewatPeriodKhata] = useState("");  // Optional
+  const [isSavingKhata, setIsSavingKhata] = useState(false);
+
+  // Khasra Form States
+  const [showAddKhasraCard, setShowAddKhasraCard] = useState(false);
+  const [khasraNo, setKhasraNo] = useState("");
+  const [khasraRemark, setKhasraRemark] = useState("");
+  const [areaKanal, setAreaKanal] = useState("");
+  const [areaMarla, setAreaMarla] = useState("");
+  const [areaSqft, setAreaSqft] = useState("");
+  const [isSavingKhasra, setIsSavingKhasra] = useState(false);
+
 
   useEffect(() => {
     setShowAddKhewatCard(false);
@@ -171,6 +188,10 @@ const KhewatRectification = () => {
     setKhasraGlobalFilter("");
     setKhasraPageIndex(0);
     setKhasraPageSize(10);
+
+    // close add forms
+    setShowAddKhataCard(false);
+    setShowAddKhasraCard(false);
   };
 
   const actionButtonConfig = {
@@ -181,12 +202,12 @@ const KhewatRectification = () => {
     },
     "ADD KHATA": {
       label: "Add Khata",
-      onClick: () => alert("Add Khata form will open here (temporary)"),
+      onClick: () => setShowAddKhataCard((prev) => !prev),
       disabled: !selectedVillage || !selectedKhewatId,
     },
     "ADD KHASRA": {
       label: "Add Khasra",
-      onClick: () => alert("Add Khasra form will open here (temporary)"),
+      onClick: () => setShowAddKhasraCard((prev) => !prev),
       disabled: !selectedVillage || !selectedKhewatId || !selectedKhataId,
     },
   } as const;
@@ -464,15 +485,13 @@ const KhewatRectification = () => {
         alert("Khewat added successfully!");
         await fetchKhewatByVillage(selectedVillage);
 
-
         // Reset form
         setKhewatNo("");
         setOwnerName("");
         setKhewatPeriod("");
         setKhewatRemark("");
         setTarafPattiNm("");
-        // Optional: close card
-        // setShowAddKhewatCard(false);
+        setShowAddKhewatCard(false);
 
     } catch (err) {
         console.error("Save Khewat failed:", err);
@@ -480,7 +499,112 @@ const KhewatRectification = () => {
     } finally {
         setIsSaving(false);
     }
-    };
+  };
+
+
+  const handleSaveKhata = async () => {
+    if (!selectedVillage || !selectedKhewatId) {
+      alert("Please select Village and Khewat.");
+      return;
+    }
+
+    if (!khataNo.trim()) {
+      alert("Please enter Khata Number.");
+      return;
+    }
+
+    if (!kastStr.trim()) {
+      alert("Please enter Owner String (Kast Str).");
+      return;
+    }
+
+    try {
+      setIsSavingKhata(true);
+      const payload = {
+        khewatId: selectedKhewatId,
+        villageId: Number(selectedVillage),
+        khataNo: khataNo.trim(),
+        khataRemarks: khataRemarks.trim() || null,
+        kastStr: kastStr.trim(),
+        khewatPeriod: khewatPeriodKhata.trim() || null,
+      };
+
+
+      const res = await axiosPrivate.post(
+        "/api/analytics/create-khata", 
+        await e(payload)
+      );
+
+      //const saved = JSON.parse(await d(res.data));
+      console.log("Saved Khata:", res.data);
+
+      alert("Khata added successfully!");
+      await fetchKhataListByKhewat(selectedKhewatId, khataPageIndex, khataPageSize);
+
+      setKhataNo("");
+      setKhataRemarks("");
+      setKastStr("");
+      setKhewatPeriodKhata("");
+      setShowAddKhataCard(false);   
+
+    } catch (err) {
+      console.error("Save Khata failed:", err);
+      alert("Failed to save Khata. Please try again.");
+    } finally {
+      setIsSavingKhata(false);
+    }
+  };
+
+  const handleSaveKhasra = async () => {
+    if (!selectedVillage || !selectedKhewatId || !selectedKhataId) {
+      alert("Please select Village, Khewat, and Khata first.");
+      return;
+    }
+
+    if (!khasraNo.trim()) {
+      alert("Khasra Number is required.");
+      return;
+    }
+
+    try {
+      setIsSavingKhasra(true);
+
+      const payload = {
+        khataId: selectedKhataId,
+        khewatId: selectedKhewatId,
+        villageId: Number(selectedVillage),
+        khasraNo: khasraNo.trim(),
+        khasraRemark: khasraRemark.trim() || null,
+        areaKanal: areaKanal ? Number(areaKanal) : null,
+        areaMarla: areaMarla ? Number(areaMarla) : null,
+        areaSqft: areaSqft ? Number(areaSqft) : null,
+      };
+
+      const res = await axiosPrivate.post(
+        "/api/analytics/create-khasra", // Adjust endpoint if needed
+        await e(payload)
+      );
+
+      console.log("Saved Khasra raw response:", res.data); // No decryption for now, as per your pattern
+
+      alert("Khasra added successfully!");
+      await fetchKhasraListByKhata(selectedKhataId, khasraPageIndex, khasraPageSize);
+
+      // Reset form
+      setKhasraNo("");
+      setKhasraRemark("");
+      setAreaKanal("");
+      setAreaMarla("");
+      setAreaSqft("");
+      setShowAddKhasraCard(false);
+
+    } catch (err) {
+      console.error("Save Khasra failed:", err);
+      alert("Failed to save Khasra. Please try again.");
+    } finally {
+      setIsSavingKhasra(false);
+    }
+  };
   // ------------------ UI ------------------
 
   return (
@@ -737,7 +861,6 @@ const KhewatRectification = () => {
 
             <CardContent>
                 
-
                 {activeTab === "ADD KHEWAT" && showAddKhewatCard && (
                       <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
                           <CardHeader className="pb-2">
@@ -883,6 +1006,91 @@ const KhewatRectification = () => {
                   </Card>
                 )}
 
+                {activeTab === "ADD KHATA" && showAddKhataCard && (
+                  <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base font-semibold">
+                        Add New Khata
+                      </CardTitle>
+                    </CardHeader>
+
+                    <CardContent>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {/* Khata Number – required */}
+                        <div>
+                          <label className="text-sm font-medium mb-1 block">
+                            Khata Number <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            value={khataNo}
+                            onChange={(e) => setKhataNo(e.target.value)}
+                            placeholder="e.g., 12345 or 45/2"
+                            required
+                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+
+                        {/* Khewat Period – optional */}
+                        <div>
+                          <label className="text-sm font-medium mb-1 block">Khewat Period</label>
+                          <input
+                            type="text"
+                            value={khewatPeriodKhata}
+                            onChange={(e) => setKhewatPeriodKhata(e.target.value)}
+                            placeholder="e.g., 2015-2020"
+                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+
+                        {/* Kast Str (Owner) – required */}
+                        <div className="sm:col-span-2 lg:col-span-3">
+                          <label className="text-sm font-medium mb-1 block">
+                            Owner Details (Kast Str) <span className="text-red-500">*</span>
+                          </label>
+                          <textarea
+                            value={kastStr}
+                            onChange={(e) => setKastStr(e.target.value)}
+                            placeholder="e.g., Ram Prasad s/o Shyam Lal, age 45"
+                            rows={3}
+                            required
+                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+
+                        {/* Khata Remarks – optional */}
+                        <div className="sm:col-span-2 lg:col-span-3">
+                          <label className="text-sm font-medium mb-1 block">Khata Remarks</label>
+                          <textarea
+                            value={khataRemarks}
+                            onChange={(e) => setKhataRemarks(e.target.value)}
+                            placeholder="Additional notes about this khata"
+                            rows={2}
+                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="mt-6 flex justify-end gap-3">
+                        <Button
+                          variant="outline"
+                          onClick={() => setShowAddKhataCard(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          className="font-semibold"
+                          onClick={handleSaveKhata}
+                          disabled={isSavingKhata}
+                        >
+                          {isSavingKhata ? "Saving..." : "Save Khata"}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
                 {activeTab === "ADD KHATA" && selectedVillage && selectedKhewatId && (
                   <Card className="mt-6 rounded-xl">
                     <CardHeader className="pb-2">
@@ -929,6 +1137,107 @@ const KhewatRectification = () => {
                     </CardContent>
                   </Card>
                 )}
+
+                {activeTab === "ADD KHASRA" && showAddKhasraCard && (
+                  <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base font-semibold">
+                        Add New Khasra
+                      </CardTitle>
+                    </CardHeader>
+
+                    <CardContent>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {/* Khasra Number – required */}
+                        <div>
+                          <label className="text-sm font-medium mb-1 block">
+                            Khasra Number <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            value={khasraNo}
+                            onChange={(e) => setKhasraNo(e.target.value)}
+                            placeholder="e.g., 123/45"
+                            required
+                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+
+                        {/* Area Kanal – optional */}
+                        <div>
+                          <label className="text-sm font-medium mb-1 block">Area Kanal</label>
+                          <input
+                            type="number"
+                            value={areaKanal}
+                            onChange={(e) => setAreaKanal(e.target.value)}
+                            placeholder="e.g., 5"
+                            step="1"
+                            min="0"
+                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+
+                        {/* Area Marla – optional */}
+                        <div>
+                          <label className="text-sm font-medium mb-1 block">Area Marla</label>
+                          <input
+                            type="number"
+                            value={areaMarla}
+                            onChange={(e) => setAreaMarla(e.target.value)}
+                            placeholder="e.g., 10"
+                            step="1"
+                            min="0"
+                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+
+                        {/* Area Sqft – optional */}
+                        <div>
+                          <label className="text-sm font-medium mb-1 block">Area Sqft</label>
+                          <input
+                            type="number"
+                            value={areaSqft}
+                            onChange={(e) => setAreaSqft(e.target.value)}
+                            placeholder="e.g., 200"
+                            step="0.01"
+                            min="0"
+                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+
+                        {/* Khasra Remarks – optional */}
+                        <div className="sm:col-span-2 lg:col-span-3">
+                          <label className="text-sm font-medium mb-1 block">Khasra Remarks</label>
+                          <textarea
+                            value={khasraRemark}
+                            onChange={(e) => setKhasraRemark(e.target.value)}
+                            placeholder="Additional notes about this khasra"
+                            rows={3}
+                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="mt-6 flex justify-end gap-3">
+                        <Button
+                          variant="outline"
+                          onClick={() => setShowAddKhasraCard(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          className="font-semibold"
+                          onClick={handleSaveKhasra}
+                          disabled={isSavingKhasra}
+                        >
+                          {isSavingKhasra ? "Saving..." : "Save Khasra"}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
                 {activeTab === "ADD KHASRA" && selectedVillage && selectedKhewatId && selectedKhataId && (
                   <Card className="mt-6 rounded-xl">
                     <CardHeader className="pb-2">
@@ -972,12 +1281,9 @@ const KhewatRectification = () => {
                           }}
                         />
                       )}
-    </CardContent>
-  </Card>
-)}
-
-                
-
+                    </CardContent>
+                  </Card>
+                )}
             </CardContent>
           </Card>
         </Main>
