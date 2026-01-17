@@ -1,8 +1,16 @@
 import { type ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "../jamabandi/data-table-column-header";
+import { MoreHorizontal, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 
 export type KhewatRectificationRow = {
-  khewatId: string;
+  khewatID: string;
   khewatNo: string;
   ownerStr: string;
   khewatPeriod?: string | null;
@@ -10,7 +18,38 @@ export type KhewatRectificationRow = {
   khewatRemark?: string | null;
 };
 
-export const khewatRectificationColumns: ColumnDef<KhewatRectificationRow>[] = [
+//export const khewatRectificationColumns: ColumnDef<KhewatRectificationRow>[] = [
+export const getKhewatRectificationColumns = (onDelete: (row: KhewatRectificationRow) => void
+  ): ColumnDef<KhewatRectificationRow>[] => [
+  {
+    id: "action",
+    header: () => <div className="text-right">Action</div>,
+    cell: ({ row }) => {
+      const data = row.original;
+
+      return (
+        <div className="flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                className="text-red-600 cursor-pointer"
+                onClick={() => onDelete(data)}
+                >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      );
+    },
+  },
   {
     accessorKey: "khewatNo",
     header: ({ column }) => (
@@ -59,7 +98,38 @@ export type KhataRectificationRow = {
   kastStr: string | null;
 };
 
-export const khataRectificationColumns: ColumnDef<KhataRectificationRow>[] = [
+//export const khataRectificationColumns: ColumnDef<KhataRectificationRow>[] = [
+export const getKhataRectificationColumns = (onDelete: (row: KhataRectificationRow) => void
+  ): ColumnDef<KhataRectificationRow>[] => [
+  {
+    id: "action",
+    header: () => <div className="text-right">Action</div>,
+    cell: ({ row }) => {
+      const data = row.original;
+
+      return (
+        <div className="flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                className="text-red-600 cursor-pointer"
+                onClick={() => onDelete(data)}
+                >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      );
+    },
+  },
   {
     accessorKey: "khKhataId",
     header: ({ column }) => (
@@ -102,7 +172,39 @@ export type KhasraRectificationRow = {
   khasraRemark?: string | null;
 };
 
-export const khasraRectificationColumns: ColumnDef<KhasraRectificationRow>[] = [
+//export const khasraRectificationColumns: ColumnDef<KhasraRectificationRow>[] = [
+export const getKhasraRectificationColumns = (
+  onDelete: (row: KhasraRectificationRow) => void
+): ColumnDef<KhasraRectificationRow>[] => [
+  {
+    id: "action",
+    header: () => <div className="text-right">Action</div>,
+    cell: ({ row }) => {
+      const data = row.original;
+
+      return (
+        <div className="flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                className="text-red-600 cursor-pointer"
+                onClick={() => onDelete(data)}
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      );
+    },
+  },
   {
     accessorKey: "khasraId",
     header: ({ column }) => (

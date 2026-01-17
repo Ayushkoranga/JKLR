@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -100,6 +100,8 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
                   """, nativeQuery=true)
     String findMaxKhewatId();
 
+    boolean existsByVillageIdAndKhewatNo(BigDecimal villageId, String khewatNo);
+
     @Query(value = """
       SELECT 
             khewat_no AS "khewatNo",
@@ -123,6 +125,16 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
       """, nativeQuery = true)
       long countKhewatByVillage(Long villId);
 
+      @Modifying
+      @Query(value = """
+      DELETE FROM jm_khewat_detail
+      WHERE village_id = :villageId
+      AND khewat_id = :khewatId
+      """, nativeQuery = true)
+      void deleteByVillageIdAndKhewatId(
+            @Param("villageId") BigDecimal villageId,
+            @Param("khewatId") String khewatId
+      );
 
 
 

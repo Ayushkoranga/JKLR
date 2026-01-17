@@ -20,7 +20,7 @@ import {
 
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
-import { khewatRectificationColumns, type KhewatRectificationRow, khataRectificationColumns, type KhataRectificationRow, khasraRectificationColumns, type KhasraRectificationRow } from "./khewat-rectification-columns";
+import {type KhewatRectificationRow, type KhataRectificationRow, type KhasraRectificationRow, getKhewatRectificationColumns, getKhataRectificationColumns, getKhasraRectificationColumns } from "./khewat-rectification-columns";
 
 import { DataTable } from "../jamabandi/data-table";
 
@@ -41,11 +41,6 @@ type Village = {
   villNameE: string;
   villNameU: string;
 };
-
-// type KhewatRow = {
-//   khewatid: string;
-//   khewatno: string;
-// };
 
 const KhewatRectification = () => {
   const [districts, setDistricts] = useState<District[]>([]);
@@ -444,45 +439,103 @@ const KhewatRectification = () => {
   }, []);
 
 
+  // const handleSaveKhewat = async () => {
+  //   if (!selectedVillage) {
+  //       alert("Please select Village first.");
+  //       return;
+  //   }
+
+  //   if (!khewatNo.trim()) {
+  //       alert("Please enter Khewat Number.");
+  //       return;
+  //   }
+
+  //   if (!ownerName.trim()) {
+  //       alert("Please enter Owner Name.");
+  //       return;
+  //   }
+
+  //   try {
+  //       setIsSaving(true);
+
+  //       const payload = {
+  //       khewatNo: khewatNo.trim(),
+  //       ownerStr: ownerName.trim(),
+  //       villageId: Number(selectedVillage),
+  //       khewatPeriod: khewatPeriod.trim(),
+  //       tarafPattiNm: tarafPattiNm.trim(),
+  //       khewatRemark: khewatRemark.trim(),
+  //       };
+
+  //       console.log("Saving Khewat with payload:", payload);
+
+  //       const res = await axiosPrivate.post(
+  //       "/api/analytics/create-khewat",
+  //       await e(payload)
+  //       );
+
+  //       const saved =  (res.data);
+  //       console.log("Saved Khewat:", saved);
+
+  //       alert("Khewat added successfully!");
+  //       await fetchKhewatByVillage(selectedVillage);
+
+  //       // Reset form
+  //       setKhewatNo("");
+  //       setOwnerName("");
+  //       setKhewatPeriod("");
+  //       setKhewatRemark("");
+  //       setTarafPattiNm("");
+  //       setShowAddKhewatCard(false);
+
+  //   } catch (err) {
+  //       console.error("Save Khewat failed:", err);
+  //       alert("Failed to save Khewat. Please try again.");
+  //   } finally {
+  //       setIsSaving(false);
+  //   }
+  // };
   const handleSaveKhewat = async () => {
     if (!selectedVillage) {
-        alert("Please select Village first.");
-        return;
+      alert("Please select Village first.");
+      return;
     }
 
     if (!khewatNo.trim()) {
-        alert("Please enter Khewat Number.");
-        return;
+      alert("Please enter Khewat Number.");
+      return;
     }
 
     if (!ownerName.trim()) {
-        alert("Please enter Owner Name.");
-        return;
+      alert("Please enter Owner Name.");
+      return;
     }
 
     try {
-        setIsSaving(true);
+      setIsSaving(true);
 
-        const payload = {
+      const payload = {
         khewatNo: khewatNo.trim(),
         ownerStr: ownerName.trim(),
         villageId: Number(selectedVillage),
         khewatPeriod: khewatPeriod.trim(),
         tarafPattiNm: tarafPattiNm.trim(),
         khewatRemark: khewatRemark.trim(),
-        };
+      };
 
-        console.log("Saving Khewat with payload:", payload);
+      console.log("Saving Khewat with payload:", payload);
 
-        const res = await axiosPrivate.post(
+      const res = await axiosPrivate.post(
         "/api/analytics/create-khewat",
         await e(payload)
-        );
+      );
 
-        const saved =  (res.data);
-        console.log("Saved Khewat:", saved);
+      // ✅ decrypt response
+      const result = JSON.parse(await d(res.data));
+      console.log("Create Khewat Response:", result);
 
-        alert("Khewat added successfully!");
+      if (result?.statusCode === "1") {
+        alert(result?.message || "Khewat added successfully!");
         await fetchKhewatByVillage(selectedVillage);
 
         // Reset form
@@ -492,15 +545,129 @@ const KhewatRectification = () => {
         setKhewatRemark("");
         setTarafPattiNm("");
         setShowAddKhewatCard(false);
+      } else {
+        alert(result?.message || "Failed to save Khewat.");
+      }
+    } catch (err: any) {
+      console.error("Save Khewat failed:", err);
 
-    } catch (err) {
-        console.error("Save Khewat failed:", err);
-        alert("Failed to save Khewat. Please try again.");
+      // If backend returns error in response
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to save Khewat. Please try again.";
+
+      alert(msg);
     } finally {
-        setIsSaving(false);
+      setIsSaving(false);
     }
   };
 
+
+
+  // const handleSaveKhata = async () => {
+  //   if (!selectedVillage || !selectedKhewatId) {
+  //     alert("Please select Village and Khewat.");
+  //     return;
+  //   }
+
+  //   if (!khataNo.trim()) {
+  //     alert("Please enter Khata Number.");
+  //     return;
+  //   }
+
+  //   if (!kastStr.trim()) {
+  //     alert("Please enter Owner String (Kast Str).");
+  //     return;
+  //   }
+
+  //   try {
+  //     setIsSavingKhata(true);
+  //     const payload = {
+  //       khewatId: selectedKhewatId,
+  //       villageId: Number(selectedVillage),
+  //       khataNo: khataNo.trim(),
+  //       khataRemarks: khataRemarks.trim() || null,
+  //       kastStr: kastStr.trim(),
+  //       khewatPeriod: khewatPeriodKhata.trim() || null,
+  //     };
+
+
+  //     const res = await axiosPrivate.post(
+  //       "/api/analytics/create-khata", 
+  //       await e(payload)
+  //     );
+
+  //     //const saved = JSON.parse(await d(res.data));
+  //     console.log("Saved Khata:", res.data);
+
+  //     alert("Khata added successfully!");
+  //     await fetchKhataListByKhewat(selectedKhewatId, khataPageIndex, khataPageSize);
+
+  //     setKhataNo("");
+  //     setKhataRemarks("");
+  //     setKastStr("");
+  //     setKhewatPeriodKhata("");
+  //     setShowAddKhataCard(false);   
+
+  //   } catch (err) {
+  //     console.error("Save Khata failed:", err);
+  //     alert("Failed to save Khata. Please try again.");
+  //   } finally {
+  //     setIsSavingKhata(false);
+  //   }
+  // };
+
+  // const handleSaveKhasra = async () => {
+  //   if (!selectedVillage || !selectedKhewatId || !selectedKhataId) {
+  //     alert("Please select Village, Khewat, and Khata first.");
+  //     return;
+  //   }
+
+  //   if (!khasraNo.trim()) {
+  //     alert("Khasra Number is required.");
+  //     return;
+  //   }
+
+  //   try {
+  //     setIsSavingKhasra(true);
+
+  //     const payload = {
+  //       khataId: selectedKhataId,
+  //       khewatId: selectedKhewatId,
+  //       villageId: Number(selectedVillage),
+  //       khasraNo: khasraNo.trim(),
+  //       khasraRemark: khasraRemark.trim() || null,
+  //       areaKanal: areaKanal ? Number(areaKanal) : null,
+  //       areaMarla: areaMarla ? Number(areaMarla) : null,
+  //       areaSqft: areaSqft ? Number(areaSqft) : null,
+  //     };
+
+  //     const res = await axiosPrivate.post(
+  //       "/api/analytics/create-khasra", // Adjust endpoint if needed
+  //       await e(payload)
+  //     );
+
+  //     console.log("Saved Khasra raw response:", res.data); // No decryption for now, as per your pattern
+
+  //     alert("Khasra added successfully!");
+  //     await fetchKhasraListByKhata(selectedKhataId, khasraPageIndex, khasraPageSize);
+
+  //     // Reset form
+  //     setKhasraNo("");
+  //     setKhasraRemark("");
+  //     setAreaKanal("");
+  //     setAreaMarla("");
+  //     setAreaSqft("");
+  //     setShowAddKhasraCard(false);
+
+  //   } catch (err) {
+  //     console.error("Save Khasra failed:", err);
+  //     alert("Failed to save Khasra. Please try again.");
+  //   } finally {
+  //     setIsSavingKhasra(false);
+  //   }
+  // };
 
   const handleSaveKhata = async () => {
     if (!selectedVillage || !selectedKhewatId) {
@@ -520,6 +687,7 @@ const KhewatRectification = () => {
 
     try {
       setIsSavingKhata(true);
+
       const payload = {
         khewatId: selectedKhewatId,
         villageId: Number(selectedVillage),
@@ -529,27 +697,35 @@ const KhewatRectification = () => {
         khewatPeriod: khewatPeriodKhata.trim() || null,
       };
 
-
       const res = await axiosPrivate.post(
-        "/api/analytics/create-khata", 
+        "/api/analytics/create-khata",
         await e(payload)
       );
 
-      //const saved = JSON.parse(await d(res.data));
-      console.log("Saved Khata:", res.data);
+      const result = JSON.parse(await d(res.data));
+      console.log("Create Khata Response:", result);
 
-      alert("Khata added successfully!");
-      await fetchKhataListByKhewat(selectedKhewatId, khataPageIndex, khataPageSize);
+      if (result?.statusCode === "1") {
+        alert(result?.message || "Khata added successfully!");
+        await fetchKhataListByKhewat(selectedKhewatId, khataPageIndex, khataPageSize);
 
-      setKhataNo("");
-      setKhataRemarks("");
-      setKastStr("");
-      setKhewatPeriodKhata("");
-      setShowAddKhataCard(false);   
-
-    } catch (err) {
+        setKhataNo("");
+        setKhataRemarks("");
+        setKastStr("");
+        setKhewatPeriodKhata("");
+        setShowAddKhataCard(false);
+      } else {
+        alert(result?.message || "Failed to save Khata.");
+      }
+    } catch (err: any) {
       console.error("Save Khata failed:", err);
-      alert("Failed to save Khata. Please try again.");
+
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to save Khata. Please try again.";
+
+      alert(msg);
     } finally {
       setIsSavingKhata(false);
     }
@@ -581,30 +757,184 @@ const KhewatRectification = () => {
       };
 
       const res = await axiosPrivate.post(
-        "/api/analytics/create-khasra", // Adjust endpoint if needed
+        "/api/analytics/create-khasra",
         await e(payload)
       );
 
-      console.log("Saved Khasra raw response:", res.data); // No decryption for now, as per your pattern
+      const result = JSON.parse(await d(res.data));
+      console.log("Create Khasra Response:", result);
 
-      alert("Khasra added successfully!");
-      await fetchKhasraListByKhata(selectedKhataId, khasraPageIndex, khasraPageSize);
+      if (result?.statusCode === "1") {
+        alert(result?.message || "Khasra added successfully!");
+        await fetchKhasraListByKhata(selectedKhataId, khasraPageIndex, khasraPageSize);
 
-      // Reset form
-      setKhasraNo("");
-      setKhasraRemark("");
-      setAreaKanal("");
-      setAreaMarla("");
-      setAreaSqft("");
-      setShowAddKhasraCard(false);
-
-    } catch (err) {
+        setKhasraNo("");
+        setKhasraRemark("");
+        setAreaKanal("");
+        setAreaMarla("");
+        setAreaSqft("");
+        setShowAddKhasraCard(false);
+      } else {
+        alert(result?.message || "Failed to save Khasra.");
+      }
+    } catch (err: any) {
       console.error("Save Khasra failed:", err);
-      alert("Failed to save Khasra. Please try again.");
+
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to save Khasra. Please try again.";
+      alert(msg);
     } finally {
       setIsSavingKhasra(false);
     }
   };
+
+  //delete methods for khewat, khata and khasras
+
+  const handleDeleteKhewat = async (khewatId: string, villageId: string | number) => {
+    if (!khewatId) {
+      alert("Khewat ID missing!");
+      return;
+    }
+
+    if (!villageId) {
+      alert("Village not selected!");
+      return;
+    }
+
+    const confirmDelete = window.confirm("Are you sure you want to delete this Khewat?");
+    if (!confirmDelete) return;
+
+    try {
+      const payload = {
+        khewatId: khewatId,
+        villageId: Number(villageId),
+      };
+
+      const res = await axiosPrivate.post(
+        "/api/analytics/delete-khewat",
+        await e(payload)
+      );
+
+      const result = JSON.parse(await d(res.data));
+      console.log("Delete Khewat Response:", result);
+
+      if (result?.statusCode === "1") {
+        alert(result?.message || "Khewat deleted successfully!");
+        await fetchKhewatByVillage(selectedVillage);
+      } else {
+        alert(result?.message || "Failed to delete khewat");
+      }
+    } catch (err) {
+      console.error("Delete khewat failed:", err);
+      alert("Failed to delete khewat. Please try again.");
+    }
+  };
+
+  // khata delete
+  const handleDeleteKhata = async (khataId: string) => {
+    if (!selectedVillage) {
+      alert("Please select Village first.");
+      return;
+    }
+
+    if (!selectedKhewatId) {
+      alert("Khewat ID missing!");
+      return;
+    }
+
+    if (!khataId) {
+      alert("Khata ID missing!");
+      return;
+    }
+
+    const confirmDelete = window.confirm("Are you sure you want to delete this Khata?");
+    if (!confirmDelete) return;
+
+    try {
+      const payload = {
+        villageId: Number(selectedVillage),
+        khewatId: selectedKhewatId,
+        khataId: khataId,
+      };
+
+      const res = await axiosPrivate.post("/api/analytics/delete-khata", await e(payload));
+      const result = JSON.parse(await d(res.data));
+
+      if (result?.statusCode === "1") {
+        alert(result?.message || "Khata deleted successfully!");
+        await fetchKhataListByKhewat(selectedKhewatId, khataPageIndex, khataPageSize);
+
+        setSelectedKhataId("");
+        setKhasraList([]);
+        setKhasraTotalRows(0);
+        setKhasraPageCount(0);
+        setKhasraPageIndex(0);
+      } else {
+        alert(result?.message || "Failed to delete Khata.");
+      }
+    } catch (err) {
+      console.error("Delete Khata failed:", err);
+      alert("Failed to delete Khata. Please try again.");
+    }
+  };
+
+  const handleDeleteKhasra = async (khasraId: string) => {
+    if (!selectedVillage) {
+      alert("Please select Village first.");
+      return;
+    }
+
+    if (!selectedKhewatId) {
+      alert("Khewat ID missing!");
+      return;
+    }
+
+    if (!selectedKhataId) {
+      alert("Khata ID missing!");
+      return;
+    }
+
+    if (!khasraId) {
+      alert("Khasra ID missing!");
+      return;
+    }
+
+    const confirmDelete = window.confirm("Are you sure you want to delete this Khasra?");
+    if (!confirmDelete) return;
+
+    try {
+      const payload = {
+        villageId: Number(selectedVillage),
+        khewatId: selectedKhewatId,
+        khataId: selectedKhataId,
+        khasraId: khasraId,
+      };
+
+      const res = await axiosPrivate.post(
+        "/api/analytics/delete-khasra",
+        await e(payload)
+      );
+
+      const result = JSON.parse(await d(res.data));
+      console.log("Delete Khasra Response:", result);
+
+      if (result?.statusCode === "1") {
+        alert(result?.message || "Khasra deleted successfully!");
+        await fetchKhasraListByKhata(selectedKhataId, khasraPageIndex, khasraPageSize);
+      } else {
+        alert(result?.message || "Failed to delete Khasra.");
+      }
+    } catch (err) {
+      console.error("Delete Khasra failed:", err);
+      alert("Failed to delete Khasra. Please try again.");
+    }
+  };
+
+
+
+
   // ------------------ UI ------------------
 
   return (
@@ -976,7 +1306,10 @@ const KhewatRectification = () => {
                         </p>
                       ) : (
                         <DataTable
-                          columns={khewatRectificationColumns}
+                          //columns={khewatRectificationColumns}
+                          columns={getKhewatRectificationColumns((row) => {
+                            handleDeleteKhewat(row.khewatID, selectedVillage);
+                          })}
                           data={khewatList}
                           pageCount={pageCount}
                           totalRows={totalRows}
@@ -1108,7 +1441,10 @@ const KhewatRectification = () => {
                         </p>
                       ) : (
                         <DataTable
-                          columns={khataRectificationColumns}
+                          //columns={khataRectificationColumns}
+                          columns={getKhataRectificationColumns((row) =>
+                            handleDeleteKhata(row.khKhataId)
+                          )}
                           data={khataList}
                           pageCount={khataPageCount}
                           totalRows={khataTotalRows}
@@ -1255,7 +1591,10 @@ const KhewatRectification = () => {
                         </p>
                       ) : (
                         <DataTable
-                          columns={khasraRectificationColumns}
+                          //columns={khasraRectificationColumns}
+                          columns={getKhasraRectificationColumns((row) =>
+                            handleDeleteKhasra(row.khasraId)
+                          )}
                           data={khasraList}
                           pageCount={khasraPageCount}
                           totalRows={khasraTotalRows}

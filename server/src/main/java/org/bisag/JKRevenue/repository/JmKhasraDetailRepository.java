@@ -8,8 +8,8 @@ import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -879,6 +879,47 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         LIMIT 1;
                 """, nativeQuery=true)
     String findMaxKhasraId();
+
+    @Query(value = """
+    SELECT EXISTS (
+        SELECT 1
+        FROM jm_khasra_detail
+        WHERE village_id = :villageId
+        AND khewat_id = :khewatId
+        AND kh_khata_id = :khataId
+        AND trim(khasra_no) = trim(:khasraNo)
+    )
+    """, nativeQuery = true)
+    boolean checkKhasraInKhata(
+            @Param("villageId") BigDecimal villageId,
+            @Param("khewatId") String khewatId,
+            @Param("khataId") String khataId,
+            @Param("khasraNo") String khasraNo
+    );
+
+    @Modifying
+    @Query(value = """
+        DELETE FROM jm_khasra_detail
+        WHERE village_id = :villageId
+        AND khewat_id = :khewatId
+        """, nativeQuery = true)
+    void deleteByVillageIdAndKhewatId(
+            @Param("villageId") BigDecimal villageId,
+            @Param("khewatId") String khewatId
+    );
+
+    @Modifying
+    @Query(value = """
+        DELETE FROM jm_khasra_detail
+        WHERE village_id = :villageId
+        AND khewat_id = :khewatId
+        AND kh_khata_id = :khataId
+        """, nativeQuery = true)
+    void deleteByVillageIdAndKhewatIdAndKhataId(
+            @Param("villageId") BigDecimal villageId,
+            @Param("khewatId") String khewatId,
+            @Param("khataId") String khataId
+    );
 
 
 }
