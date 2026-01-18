@@ -175,7 +175,7 @@ export default function BacklogInheritanceMutationForm({
                 return;
             }
 
-            
+
 
             // All validations passed, prepare data for submission
             formData.append("owner_selected_str", ['Owner_str', 'Both'].includes(strTypeSelected) ? selectedOwners?.label || "" : "");
@@ -210,15 +210,15 @@ export default function BacklogInheritanceMutationForm({
 
             }
 
-    const ownerSeller=selectedOwners?.label || "";
-    const kastSeller=selectedCultivators?.label || "";
+            const ownerSeller = selectedOwners?.label || "";
+            const kastSeller = selectedCultivators?.label || "";
 
-    const seller=strTypeSelected=="Both" ? ownerSeller+","+kastSeller : (strTypeSelected=="Owner_str" ? ownerSeller : kastSeller);
-    data["seller"] = seller;
-    data["buyer"] = newOwnerString;
+            const seller = strTypeSelected == "Both" ? ownerSeller + "," + kastSeller : (strTypeSelected == "Owner_str" ? ownerSeller : kastSeller);
+            data["seller"] = seller;
+            data["buyer"] = newOwnerString;
             //  data["btn_action"] = action;
 
-            console.log("data", data)
+            // console.log("data", data)
             //setIsSubmitted(true); // disable form immediately
 
             try {
@@ -239,7 +239,7 @@ export default function BacklogInheritanceMutationForm({
                         const result = JSON.parse(await d(res.data));
                         toast.success(result?.message || "Mutation saved successfully!");
                         // optionally call onSuccess
-                       onSuccess?.();
+                        onSuccess?.();
                     }
                 } else {
 
@@ -334,7 +334,7 @@ export default function BacklogInheritanceMutationForm({
         mutation_number: z.string()
             .trim()
             .min(1, "Please enter mutation number")
-            .regex(/^\d+$/, "Mutation number can't be empty and must contain digits only"),
+            .regex(/^[\p{L}\p{N} ]+$/u, "Mutation number can't be empty."),
         mutation_date: z.string().min(1, "Please enter mutation date").trim(),
         mutation_type: z.string().min(1, "Please select mutation type").trim(),
 
@@ -389,7 +389,7 @@ export default function BacklogInheritanceMutationForm({
         mutation_date: "mutation_date",
         mutation_type: "mutation_type",
         patwari_name: "patwari_name",
-        officer_remark: "officer_remark",
+        officer_remark: "officer_remark"
     };
 
     // Convert ZodError to UI errors (safe & defensive)
@@ -497,7 +497,7 @@ export default function BacklogInheritanceMutationForm({
     // key disabled function
     const restrictInputKeys = (
         e: React.KeyboardEvent<HTMLInputElement>,
-        type: "number" | "text-with-symbols" | "share" | "name" | "custom"
+        type: "number" | "number-with-character" | "text-with-symbols" | "share" | "name" | "custom"
     ) => {
         const key = e.key;
         const input = e.currentTarget;
@@ -513,6 +513,10 @@ export default function BacklogInheritanceMutationForm({
             case "number":
                 if (!/[0-9]/.test(key)) e.preventDefault();
                 break;
+
+             case "number-with-character":
+                if (!/^[\p{L}\p{N} ]+$/u.test(key)) e.preventDefault();
+                break;    
 
             case "text-with-symbols":
                 if (!/[a-zA-Z0-9 ]/.test(key) && !["/", "_", "-", ",", ".", "'"].includes(key)) {
@@ -837,7 +841,7 @@ export default function BacklogInheritanceMutationForm({
             fetchKhataByKhewat(mutationRecord.oldKhewatId.toString());
         }
 
-        if (['Kast_str','Both'].includes(mutationRecord.updateString) && mutationRecord.oldKhataId && mutationRecord.oldKhataNo) {
+        if (['Kast_str', 'Both'].includes(mutationRecord.updateString) && mutationRecord.oldKhataId && mutationRecord.oldKhataNo) {
             setSelectedKhata({
                 id: mutationRecord.oldKhataId,
                 no: mutationRecord.oldKhataNo,
@@ -855,7 +859,7 @@ export default function BacklogInheritanceMutationForm({
     useEffect(() => {
         if (!mutationRecord || initialPrefillDone) return;
 
-        if ( ['Owner_str', 'Both'].includes(strTypeSelected) && ownerOptions.length > 0) {
+        if (['Owner_str', 'Both'].includes(strTypeSelected) && ownerOptions.length > 0) {
             setSelectedOwners({
                 label: mutationRecord.ownerSelectedStr,
                 value: mutationRecord.ownerSelectedStr,
@@ -1084,7 +1088,7 @@ export default function BacklogInheritanceMutationForm({
                                 <Input
                                     id="txtmutationnumber"
                                     name="mutation_number"
-                                    maxLength={4}
+                                    // maxLength={4}
                                     placeholder="Enter Mutation Number"
                                     className={`mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500`}
                                     value={mutationNo}
@@ -1092,7 +1096,7 @@ export default function BacklogInheritanceMutationForm({
                                         setMutationNo(e.target.value);
                                         validateFieldLive("mutation_number", e.target.value);
                                     }}
-                                    onKeyDown={(e) => restrictInputKeys(e, "number")}
+                                     onKeyDown={(e) => restrictInputKeys(e, "number-with-character")}
                                 />
                                 {errors["mutation_number"] && (
                                     <p className="text-red-600 text-sm mt-1">{errors["mutation_number"]}</p>
