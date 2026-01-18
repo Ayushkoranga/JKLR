@@ -11,5 +11,5 @@ public class CreateKhataRequest {
     private String khataNo;           
     private String khataRemarks;     
     private String kastStr;         
-    private String khewatPeriod;     
+    private String oldKhataNo;     
 }

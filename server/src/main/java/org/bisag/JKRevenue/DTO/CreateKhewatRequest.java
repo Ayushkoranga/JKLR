@@ -7,7 +7,8 @@ import lombok.Data;
 @Data
 public class CreateKhewatRequest {
 
-    private String khewatNo;         
+    private String khewatNo; 
+    private String oldKhewatNo;                 
     private String khewatPeriod;      
     private String tarafPattiNm;      
     private BigDecimal villageId;  

@@ -55,9 +55,10 @@ const KhewatRectification = () => {
   const [showAddKhewatCard, setShowAddKhewatCard] = useState(false);
 
   const [khewatNo, setKhewatNo] = useState("");
+  const [oldKhewatNo, setOldKhewatNo] = useState("");
   const [ownerName, setOwnerName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [khewatPeriod, setKhewatPeriod] = useState("");
+  //const [khewatPeriod, setKhewatPeriod] = useState("");
   const [khewatRemark, setKhewatRemark] = useState("");
   const [tarafPattiNm, setTarafPattiNm] = useState("");
 
@@ -112,9 +113,10 @@ const KhewatRectification = () => {
   // Khata Form States
   const [showAddKhataCard, setShowAddKhataCard] = useState(false);
   const [khataNo, setKhataNo] = useState("");
+  const [oldKhataNo, setOldKhataNo] = useState("");
   const [khataRemarks, setKhataRemarks] = useState("");
   const [kastStr, setKastStr] = useState("");  // Owner string (name + father/husband)
-  const [khewatPeriodKhata, setKhewatPeriodKhata] = useState("");  // Optional
+  //const [khewatPeriodKhata, setKhewatPeriodKhata] = useState("");  // Optional
   const [isSavingKhata, setIsSavingKhata] = useState(false);
 
   // Khasra Form States
@@ -518,7 +520,7 @@ const KhewatRectification = () => {
         khewatNo: khewatNo.trim(),
         ownerStr: ownerName.trim(),
         villageId: Number(selectedVillage),
-        khewatPeriod: khewatPeriod.trim(),
+        oldKhewatNo: oldKhewatNo.trim(),
         tarafPattiNm: tarafPattiNm.trim(),
         khewatRemark: khewatRemark.trim(),
       };
@@ -541,7 +543,8 @@ const KhewatRectification = () => {
         // Reset form
         setKhewatNo("");
         setOwnerName("");
-        setKhewatPeriod("");
+        setOldKhewatNo("");
+        //setKhewatPeriod("");
         setKhewatRemark("");
         setTarafPattiNm("");
         setShowAddKhewatCard(false);
@@ -681,7 +684,7 @@ const KhewatRectification = () => {
     }
 
     if (!kastStr.trim()) {
-      alert("Please enter Owner String (Kast Str).");
+      alert("Please enter Cultivator name (Kast Str).");
       return;
     }
 
@@ -694,7 +697,7 @@ const KhewatRectification = () => {
         khataNo: khataNo.trim(),
         khataRemarks: khataRemarks.trim() || null,
         kastStr: kastStr.trim(),
-        khewatPeriod: khewatPeriodKhata.trim() || null,
+        oldKhataNo:oldKhataNo.trim()
       };
 
       const res = await axiosPrivate.post(
@@ -712,7 +715,8 @@ const KhewatRectification = () => {
         setKhataNo("");
         setKhataRemarks("");
         setKastStr("");
-        setKhewatPeriodKhata("");
+        setOldKhataNo("");
+        //setKhewatPeriodKhata("");
         setShowAddKhataCard(false);
       } else {
         alert(result?.message || "Failed to save Khata.");
@@ -792,6 +796,46 @@ const KhewatRectification = () => {
 
   //delete methods for khewat, khata and khasras
 
+  // const handleDeleteKhewat = async (khewatId: string, villageId: string | number) => {
+  //   if (!khewatId) {
+  //     alert("Khewat ID missing!");
+  //     return;
+  //   }
+
+  //   if (!villageId) {
+  //     alert("Village not selected!");
+  //     return;
+  //   }
+
+  //   const confirmDelete = window.confirm("Are you sure you want to delete this Khewat?");
+  //   if (!confirmDelete) return;
+
+  //   try {
+  //     const payload = {
+  //       khewatId: khewatId,
+  //       villageId: Number(villageId),
+  //     };
+
+  //     const res = await axiosPrivate.post(
+  //       "/api/analytics/delete-khewat",
+  //       await e(payload)
+  //     );
+
+  //     const result = JSON.parse(await d(res.data));
+  //     console.log("Delete Khewat Response:", result);
+
+  //     if (result?.statusCode === "1") {
+  //       alert(result?.message || "Khewat deleted successfully!");
+  //       await fetchKhewatByVillage(selectedVillage);
+  //     } else {
+  //       alert(result?.message || "Failed to delete khewat");
+  //     }
+  //   } catch (err) {
+  //     console.error("Delete khewat failed:", err);
+  //     alert("Failed to delete khewat. Please try again.");
+  //   }
+  // };
+
   const handleDeleteKhewat = async (khewatId: string, villageId: string | number) => {
     if (!khewatId) {
       alert("Khewat ID missing!");
@@ -808,31 +852,80 @@ const KhewatRectification = () => {
 
     try {
       const payload = {
-        khewatId: khewatId,
+        khewatId,
         villageId: Number(villageId),
       };
 
-      const res = await axiosPrivate.post(
-        "/api/analytics/delete-khewat",
-        await e(payload)
-      );
-
+      const res = await axiosPrivate.post("/api/analytics/delete-khewat", await e(payload));
       const result = JSON.parse(await d(res.data));
+
       console.log("Delete Khewat Response:", result);
 
       if (result?.statusCode === "1") {
         alert(result?.message || "Khewat deleted successfully!");
-        await fetchKhewatByVillage(selectedVillage);
+
+        const nextPageIndex = khewatList.length === 1 && pageIndex > 0 ? pageIndex - 1 : pageIndex;
+
+        setPageIndex(nextPageIndex);
+        await fetchKhewatByVillage(String(villageId), nextPageIndex, pageSize);
       } else {
-        alert(result?.message || "Failed to delete khewat");
+        alert(result?.message || "Failed to delete Khewat.");
       }
     } catch (err) {
-      console.error("Delete khewat failed:", err);
-      alert("Failed to delete khewat. Please try again.");
+      console.error("Delete Khewat failed:", err);
+      alert("Failed to delete Khewat. Please try again.");
     }
   };
 
+
   // khata delete
+  // const handleDeleteKhata = async (khataId: string) => {
+  //   if (!selectedVillage) {
+  //     alert("Please select Village first.");
+  //     return;
+  //   }
+
+  //   if (!selectedKhewatId) {
+  //     alert("Khewat ID missing!");
+  //     return;
+  //   }
+
+  //   if (!khataId) {
+  //     alert("Khata ID missing!");
+  //     return;
+  //   }
+
+  //   const confirmDelete = window.confirm("Are you sure you want to delete this Khata?");
+  //   if (!confirmDelete) return;
+
+  //   try {
+  //     const payload = {
+  //       villageId: Number(selectedVillage),
+  //       khewatId: selectedKhewatId,
+  //       khataId: khataId,
+  //     };
+
+  //     const res = await axiosPrivate.post("/api/analytics/delete-khata", await e(payload));
+  //     const result = JSON.parse(await d(res.data));
+
+  //     if (result?.statusCode === "1") {
+  //       alert(result?.message || "Khata deleted successfully!");
+  //       await fetchKhataListByKhewat(selectedKhewatId, khataPageIndex, khataPageSize);
+
+  //       setSelectedKhataId("");
+  //       setKhasraList([]);
+  //       setKhasraTotalRows(0);
+  //       setKhasraPageCount(0);
+  //       setKhasraPageIndex(0);
+  //     } else {
+  //       alert(result?.message || "Failed to delete Khata.");
+  //     }
+  //   } catch (err) {
+  //     console.error("Delete Khata failed:", err);
+  //     alert("Failed to delete Khata. Please try again.");
+  //   }
+  // };
+
   const handleDeleteKhata = async (khataId: string) => {
     if (!selectedVillage) {
       alert("Please select Village first.");
@@ -856,7 +949,7 @@ const KhewatRectification = () => {
       const payload = {
         villageId: Number(selectedVillage),
         khewatId: selectedKhewatId,
-        khataId: khataId,
+        khataId,
       };
 
       const res = await axiosPrivate.post("/api/analytics/delete-khata", await e(payload));
@@ -864,13 +957,24 @@ const KhewatRectification = () => {
 
       if (result?.statusCode === "1") {
         alert(result?.message || "Khata deleted successfully!");
-        await fetchKhataListByKhewat(selectedKhewatId, khataPageIndex, khataPageSize);
 
-        setSelectedKhataId("");
-        setKhasraList([]);
-        setKhasraTotalRows(0);
-        setKhasraPageCount(0);
-        setKhasraPageIndex(0);
+        const nextPageIndex =
+          khataList.length === 1 && khataPageIndex > 0
+            ? khataPageIndex - 1
+            : khataPageIndex;
+
+        setKhataPageIndex(nextPageIndex);
+
+        await fetchKhataListByKhewat(selectedKhewatId, nextPageIndex, khataPageSize);
+
+        // reset khasra selection only if deleted khata was selected
+        if (selectedKhataId === khataId) {
+          setSelectedKhataId("");
+          setKhasraList([]);
+          setKhasraTotalRows(0);
+          setKhasraPageCount(0);
+          setKhasraPageIndex(0);
+        }
       } else {
         alert(result?.message || "Failed to delete Khata.");
       }
@@ -880,6 +984,8 @@ const KhewatRectification = () => {
     }
   };
 
+
+  //khasra deleted 
   const handleDeleteKhasra = async (khasraId: string) => {
     if (!selectedVillage) {
       alert("Please select Village first.");
@@ -922,7 +1028,12 @@ const KhewatRectification = () => {
 
       if (result?.statusCode === "1") {
         alert(result?.message || "Khasra deleted successfully!");
-        await fetchKhasraListByKhata(selectedKhataId, khasraPageIndex, khasraPageSize);
+        const nextPageIndex = khasraList.length === 1 && khasraPageIndex > 0
+        ? khasraPageIndex - 1
+        : khasraPageIndex;
+
+        setKhasraPageIndex(nextPageIndex);
+        await fetchKhasraListByKhata(selectedKhataId, nextPageIndex, khasraPageSize);
       } else {
         alert(result?.message || "Failed to delete Khasra.");
       }
@@ -939,7 +1050,7 @@ const KhewatRectification = () => {
 
   return (
     <>
-      <DocumentTitle title="Khewat Rectification" />
+      <DocumentTitle title="Jamabandi Rectification" />
       <section>
         <InnerHeader />
 
@@ -947,10 +1058,10 @@ const KhewatRectification = () => {
           {/* Page Header */}
           <div className="mb-4">
             <h1 className="text-2xl font-bold tracking-tight">
-              Khewat Rectification
+              Jamabandi Rectification (Khewat / Khata / Khasra)
             </h1>
             <p className="text-muted-foreground">
-                Add/Delete Khewat entries to rectify digitized Jamabandi as per physical Jamabandi.
+              Add/Delete Khewat, Khata and Khasra entries to rectify digitized Jamabandi as per physical Jamabandi.
             </p>
           </div>
 
@@ -1100,12 +1211,10 @@ const KhewatRectification = () => {
                         setKhataGlobalFilter("");
                         setKhataPageIndex(0);
 
-                        // ✅ if tab is ADD KHATA -> load khata grid
                         if (activeTab === "ADD KHATA") {
                           fetchKhataListByKhewat(value, 0, khataPageSize);
                         }
 
-                        // ✅ if tab is ADD KHASRA -> load khata dropdown
                         if (activeTab === "ADD KHASRA") {
                           fetchKhataByKhewat(value);
                         }
@@ -1218,6 +1327,21 @@ const KhewatRectification = () => {
                                   />
                                 </div>
 
+                                <div>
+                                  <label className="text-sm font-medium mb-1 block">Old Khewat Number</label>
+                                  <input
+                                    type="text"
+                                    value={oldKhewatNo}
+                                    onChange={(e) => setOldKhewatNo(e.target.value)}
+                                    placeholder="Enter Old Khewat Number"
+                                    className="
+                                    w-full rounded-md border border-gray-300
+                                    px-3 py-2 text-sm
+                                    focus:outline-none focus:ring-2 focus:ring-primary
+                                    "
+                                  />
+                                </div>
+
                                   {/* Owner Name */}
                                 <div>
                                   <label className="text-sm font-medium mb-1 block">Owner Name</label>
@@ -1231,17 +1355,6 @@ const KhewatRectification = () => {
                                     px-3 py-2 text-sm
                                     focus:outline-none focus:ring-2 focus:ring-primary
                                     "
-                                  />
-                                </div>
-
-                                <div>
-                                  <label className="text-sm font-medium mb-1 block">Khewat Period</label>
-                                  <input
-                                    type="text"
-                                    value={khewatPeriod}
-                                    onChange={(e) => setKhewatPeriod(e.target.value)}
-                                    placeholder="Enter Khewat Period"
-                                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                                   />
                                 </div>
 
@@ -1366,12 +1479,12 @@ const KhewatRectification = () => {
 
                         {/* Khewat Period – optional */}
                         <div>
-                          <label className="text-sm font-medium mb-1 block">Khewat Period</label>
+                          <label className="text-sm font-medium mb-1 block">Old Khata Number</label>
                           <input
                             type="text"
-                            value={khewatPeriodKhata}
-                            onChange={(e) => setKhewatPeriodKhata(e.target.value)}
-                            placeholder="e.g., 2015-2020"
+                            value={oldKhataNo}
+                            onChange={(e) => setOldKhataNo(e.target.value)}
+                            placeholder="e.g., 12345 or 45/2"
                             className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                           />
                         </div>
@@ -1379,7 +1492,7 @@ const KhewatRectification = () => {
                         {/* Kast Str (Owner) – required */}
                         <div className="sm:col-span-2 lg:col-span-3">
                           <label className="text-sm font-medium mb-1 block">
-                            Owner Details (Kast Str) <span className="text-red-500">*</span>
+                            Cultivator Details <span className="text-red-500">*</span>
                           </label>
                           <textarea
                             value={kastStr}

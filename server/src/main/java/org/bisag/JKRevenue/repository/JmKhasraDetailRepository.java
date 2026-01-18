@@ -922,4 +922,38 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
     );
 
 
+    @Query(value = """
+        SELECT EXISTS(
+            SELECT 1
+            FROM jm_khasra_detail
+            WHERE village_id = :villageId
+            AND khewat_id = :khewatId
+            AND kh_khata_id = :khataId
+            AND khasra_id = :khasraId
+        )
+        """, nativeQuery = true)
+    boolean existsKhasraForDelete(
+            @Param("villageId") BigDecimal villageId,
+            @Param("khewatId") String khewatId,
+            @Param("khataId") String khataId,
+            @Param("khasraId") String khasraId
+    );
+
+
+    @Modifying
+    @Query(value = """
+        DELETE FROM jm_khasra_detail
+        WHERE village_id = :villageId
+        AND khewat_id = :khewatId
+        AND kh_khata_id = :khataId
+        AND khasra_id = :khasraId
+        """, nativeQuery = true)
+    int deleteKhasraSecure(
+            @Param("villageId") BigDecimal villageId,
+            @Param("khewatId") String khewatId,
+            @Param("khataId") String khataId,
+            @Param("khasraId") String khasraId
+    );
+
+
 }

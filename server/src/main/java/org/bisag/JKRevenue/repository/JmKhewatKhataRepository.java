@@ -75,6 +75,7 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
         SELECT
             kh_khata_id AS "khKhataId",
             khata_no AS "khataNo",
+            old_khata_no AS "oldKhataNo",
             khata_remarks AS "khataRemarks",
             create_by AS "createBy",
             kast_str AS "kastStr"

@@ -11,6 +11,7 @@ import org.bisag.JKRevenue.DTO.CreateKhataRequest;
 import org.bisag.JKRevenue.DTO.CreateKhewatRequest;
 import org.bisag.JKRevenue.DTO.LineChartPoint;
 import org.bisag.JKRevenue.models.User;
+import org.bisag.JKRevenue.payload.request.DeleteKhasraRequest;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.KhasraDetailDashboardService;
 import org.bisag.JKRevenue.services.KhewatAmendmentService;
@@ -517,46 +518,7 @@ public class AnalyticsController {
     }
 
 
-    public void deleteKhasra(DeleteKhasraRequest request, User user) {
-
-        if (request.getVillageId() == null) {
-            throw new RuntimeException("Village ID is required");
-        }
-
-        if (request.getKhewatId() == null || request.getKhewatId().trim().isEmpty()) {
-            throw new RuntimeException("Khewat ID is required");
-        }
-
-        if (request.getKhataId() == null || request.getKhataId().trim().isEmpty()) {
-            throw new RuntimeException("Khata ID is required");
-        }
-
-        if (request.getKhasraId() == null || request.getKhasraId().trim().isEmpty()) {
-            throw new RuntimeException("Khasra ID is required");
-        }
-
-        boolean exists = jmKhasraDetailRepository.existsKhasraForDelete(
-                request.getVillageId(),
-                request.getKhewatId().trim(),
-                request.getKhataId().trim(),
-                request.getKhasraId().trim()
-        );
-
-        if (!exists) {
-            throw new RuntimeException("Khasra not found for selected Village/Khewat/Khata");
-        }
-
-        int deleted = jmKhasraDetailRepository.deleteKhasraSecure(
-                request.getVillageId(),
-                request.getKhewatId().trim(),
-                request.getKhataId().trim(),
-                request.getKhasraId().trim()
-        );
-
-        if (deleted <= 0) {
-            throw new RuntimeException("Failed to delete Khasra");
-        }
-    }
+    
 
 
 

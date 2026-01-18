@@ -105,6 +105,7 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
     @Query(value = """
       SELECT 
             khewat_no AS "khewatNo",
+            old_khewat_no AS "oldKhewatNo",
             khewat_id AS "khewatID",
             khewat_period AS "khewatPeriod",
             khewat_remark AS "khewatRemark",

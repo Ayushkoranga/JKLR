@@ -14,6 +14,7 @@ import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
+import org.bisag.JKRevenue.payload.request.DeleteKhasraRequest;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
@@ -57,6 +58,7 @@ public class KhewatAmendmentService {
         JmKhewatDetail entity = new JmKhewatDetail();
         entity.setKhewatId(nextKhewatId);
         entity.setKhewatNo(request.getKhewatNo());
+        entity.setOldKhewatNo(request.getOldKhewatNo());
         entity.setOwnerStr(request.getOwnerStr());
         entity.setCreateDate(LocalDateTime.now());
         entity.setVillageId(request.getVillageId());
@@ -144,7 +146,7 @@ public class KhewatAmendmentService {
         entity.setKhataNo(request.getKhataNo());
         entity.setKhataRemarks(request.getKhataRemarks());
         entity.setKastStr(request.getKastStr());   
-        entity.setKhewatPeriod(request.getKhewatPeriod());
+        entity.setOldKhataNo(request.getOldKhataNo());
         entity.setCreateBy(createdByUserId);
         entity.setCreateDate(Timestamp.valueOf(LocalDateTime.now()));
 
@@ -227,6 +229,49 @@ public class KhewatAmendmentService {
 
         // 2) delete khata (parent)
         jmKhewatKhataRepository.deleteByVillageIdAndKhewatIdAndKhataId(villageId, khewatId, khataId);
+    }
+
+
+    @Transactional
+    public void deleteKhasra(DeleteKhasraRequest request, User user) {
+
+        if (request.getVillageId() == null) {
+            throw new RuntimeException("Village ID is required");
+        }
+
+        if (request.getKhewatId() == null || request.getKhewatId().trim().isEmpty()) {
+            throw new RuntimeException("Khewat ID is required");
+        }
+
+        if (request.getKhataId() == null || request.getKhataId().trim().isEmpty()) {
+            throw new RuntimeException("Khata ID is required");
+        }
+
+        if (request.getKhasraId() == null || request.getKhasraId().trim().isEmpty()) {
+            throw new RuntimeException("Khasra ID is required");
+        }
+
+        boolean exists = jmKhasraDetailRepository.existsKhasraForDelete(
+                request.getVillageId(),
+                request.getKhewatId().trim(),
+                request.getKhataId().trim(),
+                request.getKhasraId().trim()
+        );
+
+        if (!exists) {
+            throw new RuntimeException("Khasra not found for selected Village/Khewat/Khata");
+        }
+
+        int deleted = jmKhasraDetailRepository.deleteKhasraSecure(
+                request.getVillageId(),
+                request.getKhewatId().trim(),
+                request.getKhataId().trim(),
+                request.getKhasraId().trim()
+        );
+
+        if (deleted <= 0) {
+            throw new RuntimeException("Failed to delete Khasra");
+        }
     }
 
 

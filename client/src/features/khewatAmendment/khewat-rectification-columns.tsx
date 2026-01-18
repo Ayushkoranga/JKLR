@@ -13,7 +13,7 @@ export type KhewatRectificationRow = {
   khewatID: string;
   khewatNo: string;
   ownerStr: string;
-  khewatPeriod?: string | null;
+  oldKhewatNo?: string | null;
   tarafPattiNm?: string | null;
   khewatRemark?: string | null;
 };
@@ -57,23 +57,29 @@ export const getKhewatRectificationColumns = (onDelete: (row: KhewatRectificatio
     ),
   },
   {
-    accessorKey: "khewatID",
+    accessorKey: "oldKhewatNo",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khewat ID" />
+      <DataTableColumnHeader column={column} title="Old Khewat No" />
     ),
   },
+  // {
+  //   accessorKey: "khewatID",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Khewat ID" />
+  //   ),
+  // },
   {
     accessorKey: "ownerStr",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Owner Name" />
     ),
   },
-  {
-    accessorKey: "khewatPeriod",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khewat Period" />
-    ),
-  },
+  // {
+  //   accessorKey: "oldKhewatNo",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Old Khewat No" />
+  //   ),
+  // },
   {
     accessorKey: "tarafPattiNm",
     header: ({ column }) => (
@@ -130,16 +136,22 @@ export const getKhataRectificationColumns = (onDelete: (row: KhataRectificationR
       );
     },
   },
-  {
-    accessorKey: "khKhataId",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khata ID" />
-    ),
-  },
+  // {
+  //   accessorKey: "khKhataId",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Khata ID" />
+  //   ),
+  // },
   {
     accessorKey: "khataNo",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Khata No" />
+    ),
+  },
+  {
+    accessorKey: "oldKhataNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Old Khata Number" />
     ),
   },
   {
@@ -154,12 +166,7 @@ export const getKhataRectificationColumns = (onDelete: (row: KhataRectificationR
       <DataTableColumnHeader column={column} title="Khata Remarks" />
     ),
   },
-  {
-    accessorKey: "createBy",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Created By" />
-    ),
-  },
+  
 ];
 
 
