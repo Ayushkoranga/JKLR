@@ -458,11 +458,19 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       // 1. Fetch all villages for the tehsil
       fetchVillage(currentRow?.tehsilid?.toString());
 
-      // 2. Preload SELECTED village IDs (IMPORTANT)
-      const villageIds = currentRow?.villageid
-        ? currentRow.villageid.split(",").map(id => id.trim())
-        : [];
-
+      // 2. Preload ONLY valid village IDs
+      const villageIds =
+        typeof currentRow?.villageid === "string"
+          ? currentRow.villageid
+            .split(",")
+            .map(id => id.trim())
+            .filter(
+              id =>
+                id &&
+                id !== "NA" &&
+                id.toLowerCase() !== "null"
+            )
+          : [];
       form.setValue("village", villageIds);
     }
   }, [isEdit, currentRow]);

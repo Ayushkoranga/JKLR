@@ -54,13 +54,14 @@ public interface VillageMasterRepository extends JpaRepository<VillageMaster, Lo
           FROM vw_jk_district_tehsil_village v
           WHERE v.dist_id = :districtId
             AND v.teh_id = :tehsilId
-            AND v.vill_id IN (
-                  SELECT unnest(u.village_id)
-                  FROM users u
-                  JOIN user_roles ur ON u.id = ur.user_id
+            AND EXISTS (
+                  SELECT 1
+                  FROM assigned_villages av
+                  JOIN user_roles ur ON av.user_id = ur.user_id
                   JOIN roles r ON r.id = ur.role_id
-                  WHERE r.name IN ('ROLE_NAIB_TEHSILDAR', 'ROLE_GIRDAWAR')
-                    AND u.id = :userId
+                  WHERE av.village_id = v.vill_id
+                    AND r.name IN ('ROLE_NAIB_TEHSILDAR', 'ROLE_GIRDAWAR')
+                    AND av.user_id = :userId
             )
           ORDER BY v.vill_name_e ASC
       """, nativeQuery = true)

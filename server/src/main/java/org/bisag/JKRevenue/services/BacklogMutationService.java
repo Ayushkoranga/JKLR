@@ -84,11 +84,11 @@ public class BacklogMutationService {
                 userRole = r.getName();
                 if (userRole.equals(ERole.ROLE_TEHSILDAR)) {
                     villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
+                    break;
                 } else if (userRole.equals(ERole.ROLE_NAIB_TEHSILDAR) || userRole.equals(ERole.ROLE_GIRDAWAR)
                         || userRole.equals(ERole.ROLE_PATWARI)) {
-                    Long[] villId = user.getVillageId();
-                    villages = Arrays.stream(villId).collect(Collectors.toList());
-                    // villages = Collections.singletonList(user.getVillageId());
+                    villages = JmKhasraDetailService.getVillageIdsForUser(user, null);
+                    break;
                 }
             }
             Map<String, Object> jamabandiCount = backlogMutationRepository.getMutationCount(villages);

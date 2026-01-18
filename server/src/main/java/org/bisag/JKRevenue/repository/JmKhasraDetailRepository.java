@@ -144,7 +144,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                """, nativeQuery = true)
     List<JamabandiSummaryDto> findAllJamabandi(
             @Param("searchText") String searchText,
-            Long villId,
             String khewatId,
             String khataId,
             String khasraId);

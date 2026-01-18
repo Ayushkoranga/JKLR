@@ -88,7 +88,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
         } catch (Exception e) {
-            logger.error("JWT authentication failed: {}", e.getMessage());
+            logger.info("JWT authentication failed: {}", e.getMessage());
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.getWriter().write("Authentication error");
             return; // 🚫 Important: Stop filter chain here

@@ -147,7 +147,7 @@ public class JmKhasraDetailService {
     JmSoilDetailService jmSoilDetailService;
 
     @SuppressWarnings("null")
-    private List<Long> getVillageIdsForUser(User user, JsonNode json) {
+    public static List<Long> getVillageIdsForUser(User user, JsonNode json) {
         Role role = user.getRoles().stream().findFirst().orElse(null);
 
         return switch (role != null ? role.getName() : null) {
@@ -166,18 +166,8 @@ public class JmKhasraDetailService {
         if (!json.has("filters") || !json.get("filters").has("village")) {
             throw new IllegalArgumentException("Village is required for Jamabandi export");
         }
-        List<Long> villageIds = new ArrayList<>();
+        List<Long> villageIds = getVillageIdsForUser(user, json);
 
-        for (Role r : user.getRoles()) {
-            if (r.getName().equals(ERole.ROLE_PATWARI)) {
-                villageIds = user.getAssignedVillages()
-                        .stream()
-                        .map(AssignedVillage::getVillageId)
-                        .toList();
-            } else {
-                villageIds = List.of(json.get("filters").get("village").asLong());
-            }
-        }
         List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageIds, null,
                 null,
                 null);
@@ -206,7 +196,6 @@ public class JmKhasraDetailService {
 
             JsonNode selectedData = json.path("selectedData");
 
-            Long villId = selectedData.path("village").asLong();
             String khewatId = selectedData.path("khewat").asText(null);
             String khataId = selectedData.path("khata").asText(null);
             String khasraId = selectedData.path("khasra").asText(null);
@@ -219,15 +208,17 @@ public class JmKhasraDetailService {
             String convertTo = "ur_in";
             boolean transrev = "en_in".equals(lang);
 
-            // role handling
-            for (Role r : user.getRoles()) {
-                if (r.getName().equals(ERole.ROLE_PATWARI)) {
-                    villId = user.getVillageId();
-                    break;
-                }
-            }
+            // List<Long> villId = new ArrayList<>();
 
-            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, villId, khewatId,
+            // // role handling
+            // for (Role r : user.getRoles()) {
+            // if (r.getName().equals(ERole.ROLE_PATWARI)) {
+            // villId = getVillageIdsForUser(user, json);
+            // break;
+            // }
+            // }
+
+            List<JamabandiSummaryDto> result = jmKhasraDetailRepository.findAllJamabandi(search, khewatId,
                     khataId, khasraId);
             List<Map<String, Object>> map = objectMapper.convertValue(
                     result,
@@ -937,11 +928,12 @@ public class JmKhasraDetailService {
             // role handling
 
             for (Role r : user.getRoles()) {
-                if (r.getName().equals(ERole.ROLE_TEHSILDAR) || r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR)) {
+                if (r.getName().equals(ERole.ROLE_TEHSILDAR)) {
                     villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
                     break;
-                } else if (r.getName().equals(ERole.ROLE_PATWARI)) {
-                    villages = Collections.singletonList(user.getVillageId());
+                } else if (r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR) || r.getName().equals(ERole.ROLE_GIRDAWAR)
+                        || r.getName().equals(ERole.ROLE_PATWARI)) {
+                    villages = getVillageIdsForUser(user, json);
                     break;
                 }
             }
@@ -987,37 +979,37 @@ public class JmKhasraDetailService {
         return response;
     }
 
-    private List<Long> resolveVillages(
-            User user,
-            Long districtId,
-            Long tehsilId,
-            Long villageId) {
+    // private List<Long> resolveVillages(
+    //         User user,
+    //         Long districtId,
+    //         Long tehsilId,
+    //         Long villageId) {
 
-        if (hasRole(user, ERole.ROLE_PATWARI)) {
-            return List.of(user.getVillageId());
-        }
+    //     if (hasRole(user, ERole.ROLE_PATWARI)) {
+    //         return List.of(user.getVillageId());
+    //     }
 
-        if (hasRole(user, ERole.ROLE_TEHSILDAR) || hasRole(user, ERole.ROLE_NAIB_TEHSILDAR)) {
-            if (villageId != null && villageId > 0) {
-                return List.of(villageId);
-            }
-            return jkVillageService.getVillageListByTehsil(user.getTehsilId());
-        }
+    //     if (hasRole(user, ERole.ROLE_TEHSILDAR) || hasRole(user, ERole.ROLE_NAIB_TEHSILDAR)) {
+    //         if (villageId != null && villageId > 0) {
+    //             return List.of(villageId);
+    //         }
+    //         return jkVillageService.getVillageListByTehsil(user.getTehsilId());
+    //     }
 
-        if (hasRole(user, ERole.ROLE_MASTER_ADMIN) || (hasRole(user, ERole.ROLE_SUPER_ADMIN))) {
-            if (villageId != null && villageId > 0) {
-                return List.of(villageId);
-            }
-            if (tehsilId != null && tehsilId > 0) {
-                return jkVillageService.getVillageListByTehsil(tehsilId);
-            }
-            if (districtId != null && districtId > 0) {
-                return jkVillageService.getVillageListByDistrict(districtId);
-            }
-            return Collections.emptyList();
-        }
-        return Collections.emptyList();
-    }
+    //     if (hasRole(user, ERole.ROLE_MASTER_ADMIN) || (hasRole(user, ERole.ROLE_SUPER_ADMIN))) {
+    //         if (villageId != null && villageId > 0) {
+    //             return List.of(villageId);
+    //         }
+    //         if (tehsilId != null && tehsilId > 0) {
+    //             return jkVillageService.getVillageListByTehsil(tehsilId);
+    //         }
+    //         if (districtId != null && districtId > 0) {
+    //             return jkVillageService.getVillageListByDistrict(districtId);
+    //         }
+    //         return Collections.emptyList();
+    //     }
+    //     return Collections.emptyList();
+    // }
 
     private boolean hasRole(User user, ERole role) {
         return user.getRoles()
