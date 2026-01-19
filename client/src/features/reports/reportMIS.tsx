@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Main } from "@/components/layout/main";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileDown } from "lucide-react";
+import { CalendarIcon, FileDown } from "lucide-react";
 
 import { DataTable } from "@/features/jamabandi/data-table";
 import { getErrorReportMISColumns, getReportMISColumns, type ReportMISColumn } from "@/features/reports/coulmns/reportMISColumns";
@@ -17,6 +17,9 @@ import { Label } from "@/components/ui/label";
 import { ExportButton } from "./exportUtil";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns"
 
 const ReportMIS = () => {
 
@@ -147,7 +150,10 @@ const ReportMIS = () => {
   const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
   const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
-  
+
+  const [fromOnDate, setFromOnDate] = useState<Date | undefined>()
+  const [toDate, setToDate] = useState<Date | undefined>()
+
   const fetchTehsil = async (disrictId: string) => {
     try {
       const param = {
@@ -197,13 +203,13 @@ const ReportMIS = () => {
         tehId: selectedTehsils,
         villId: selectedVillage
       }
-     // console.log(param)
+      // console.log(param)
       const res = await axiosPrivate.post("/api/analytics/get-dist-teh-vill-report-count", await e({ param }));
       const parsed = JSON.parse(await d(res.data));
-     // console.log("District MIS counts response:", parsed);
+      // console.log("District MIS counts response:", parsed);
 
       parsed.map((e: any) => {
-       // console.log(e)
+        // console.log(e)
         if (e.level_name == "DISTRICT") {
 
           const distObj = {
@@ -244,10 +250,10 @@ const ReportMIS = () => {
         tehId: selectedTehsils,
         villId: selectedVillage
       }
-     // console.log(param)
+      // console.log(param)
       const res = await axiosPrivate.post("/api/analytics/get-progress-overview-report", await e({ param }));
       const parsed = JSON.parse(await d(res.data));
-     // console.log("overView MIS counts response:", parsed);
+      // console.log("overView MIS counts response:", parsed);
 
       setProgressOverview(parsed);
 
@@ -256,7 +262,7 @@ const ReportMIS = () => {
     }
   };
 
-  
+
   const fetchLoggedInUser = async () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
@@ -265,12 +271,12 @@ const ReportMIS = () => {
         const result = JSON.parse(await d(response.data));
 
         const districtId = result.districtId?.toString() || "";
-      //  const tehsilId = result.tehsilId?.toString() || "";
-       // const villId = result.villageId?.toString() || "";
-       // console.log(result)
-      //  jamabandiCount();
+        // const tehsilId = result.tehsilId?.toString() || "";
+        // const villId = result.villageId?.toString() || "";
+        // console.log(result)
+        // jamabandiCount();
         fetchDistricts();
-         if (result.roles[0].name == "ROLE_DISTRICT_ADMIN"){
+        if (result.roles[0].name == "ROLE_DISTRICT_ADMIN") {
 
           setSelectedDistrict(districtId);
           fetchTehsil(districtId);
@@ -301,18 +307,18 @@ const ReportMIS = () => {
 
 
   const userFetchedRef = useRef(false);
-useEffect(() => {
-  if (userFetchedRef.current) return;
+  useEffect(() => {
+    if (userFetchedRef.current) return;
 
-  userFetchedRef.current = true;
-  fetchLoggedInUser();
-}, []);
+    userFetchedRef.current = true;
+    fetchLoggedInUser();
+  }, []);
 
 
 
   useEffect(() => {
-    
-    if (activeTab === "MIS SUMMARY"){
+
+    if (activeTab === "MIS SUMMARY") {
       fetchDistrictMIS();
       fetchDistricts();
     }
@@ -328,16 +334,18 @@ useEffect(() => {
       fetchErrorMaster()
     }
 
-  }, [selectedDistrict, selectedTehsils, selectedVillage, activeTab, pageIndex, pageSize, sorting, filters, globalFilter, reportType, selectedMasterError, selectedSubError]);
+  }, [selectedDistrict, selectedTehsils, selectedVillage, activeTab, pageIndex, pageSize, sorting, filters, globalFilter, reportType, selectedMasterError, selectedSubError, fromOnDate, toDate]);
 
   // useEffect(() => {
   // fetchErrorMaster()
   // },[])
 
+  const fromDateStr = fromOnDate ? format(fromOnDate, "yyyy-MM-dd") : "";
+  const toDateStr = toDate ? format(toDate, "yyyy-MM-dd") : "";
+
   const fetchMISReport = async () => {
     try {
       setIsLoading(true);
-
       const params = {
         page: pageIndex,
         size: pageSize,
@@ -347,15 +355,15 @@ useEffect(() => {
         filters: {
           distId: selectedDistrict,
           tehId: selectedTehsils,
-          villId: selectedVillage
-        }
-        ,
-        // distId: selectedDistrict,
-        // tehId: selectedTehsils,
-        // villId: selectedVillage,
+          villId: selectedVillage,
+          fromOnDate: fromDateStr,
+          toDate: toDateStr
+        },
         reportType: reportType,
         draw: 1,
       };
+
+      console.log("params  ", params)
 
       const res = await axiosPrivate.post(
         "/api/analytics/get-detailed-analytic-report",
@@ -394,7 +402,9 @@ useEffect(() => {
           tehId: selectedTehsils,
           villId: selectedVillage,
           masterError: selectedMasterError?.value || "",
-          subError: selectedSubError?.value || ""
+          subError: selectedSubError?.value || "",
+          fromOnDate: fromDateStr,
+          toDate: toDateStr
         },
         draw: 1,
       };
@@ -442,6 +452,8 @@ useEffect(() => {
     }
   }
 
+  const [fromOpen, setFromOpen] = useState(false)
+    const [toDateOpen, setToDateOpen] = useState(false)
 
 
 
@@ -595,7 +607,6 @@ useEffect(() => {
                 menuPlacement="auto"
                 isDisabled={reportType != "VILLAGE" && activeTab === "DETAILED ANALYTICS"}
                 isClearable
-
               />
 
               {/* master error type */}
@@ -648,7 +659,51 @@ useEffect(() => {
                 </div>
               )}
 
+              {["DETAILED ANALYTICS", "ERROR MANAGEMENT"].includes(activeTab) &&
+                <div>
+                  <Popover open={fromOpen} onOpenChange={setFromOpen}>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="w-[200px] justify-start">
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {fromOnDate ? format(fromOnDate, "dd/MM/yyyy") : "From/On date"}
+                      </Button>
+                    </PopoverTrigger>
 
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={fromOnDate}
+                        onSelect={(date) => {
+                          if (!date) return
+                          setFromOnDate(date)
+                          setFromOpen(false)   // 👈 close popover
+                        }}
+                      />
+                    </PopoverContent>
+                  </Popover>
+
+                  <Popover open={toDateOpen} onOpenChange={setToDateOpen}>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="w-[200px] justify-start">
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {toDate ? format(toDate, "dd/MM/yyyy") : "To date"}
+                      </Button>
+                    </PopoverTrigger>
+
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={toDate}
+                         onSelect={(date) => {
+                          if (!date) return
+                          setToDate(date)
+                          setToDateOpen(false)   // 👈 close popover
+                        }}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              }
             </div>
           </CardContent>
         </Card>
@@ -1008,7 +1063,7 @@ useEffect(() => {
                   reportKey="MIS"
                   format="EXCEL"
                   columns={getErrorReportMISColumns()}
-                  filters={{ distId: selectedDistrict, tehId: selectedTehsils, villId: selectedVillage, masterError: selectedMasterError?.value || "",subError: selectedSubError?.value || "" }}
+                  filters={{ distId: selectedDistrict, tehId: selectedTehsils, villId: selectedVillage, masterError: selectedMasterError?.value || "", subError: selectedSubError?.value || "" }}
                   apiEndPoint={"/api/analytics/get-error-report"}
                 />
 
@@ -1016,7 +1071,7 @@ useEffect(() => {
                   reportKey="MIS"
                   format="PDF"
                   columns={getErrorReportMISColumns()}
-                  filters={{ distId: selectedDistrict, tehId: selectedTehsils, villId: selectedVillage, masterError: selectedMasterError?.value || "",subError: selectedSubError?.value || "" }}
+                  filters={{ distId: selectedDistrict, tehId: selectedTehsils, villId: selectedVillage, masterError: selectedMasterError?.value || "", subError: selectedSubError?.value || "" }}
                   apiEndPoint={"/api/analytics/get-error-report"}
                 />
               </div>

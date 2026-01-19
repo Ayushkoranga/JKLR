@@ -69,6 +69,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [ownerStr, setOwnerStr] = useState("");
     const [patti, setPatti] = useState("");
     const [kastStr, setKastStr] = useState("");
+    const [lagganMall, setLagganMall] = useState("");
+    const [lagganSiva, setLagganSiva] = useState("");
     const [remark, setRemark] = useState("");
     const [errorDescription, setErrorDescription] = useState("");
     const [jamabandiStatus, setJamabandiStatus] = useState("")
@@ -151,6 +153,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setkhataId(result.khata.kh_khata_id)
                 setKhasraNo(result.khasra.khasra_no || "");
                 setKhataNo(result.khata.khata_no || "");
+                setLagganMall(result.khata?.laggan_mall ?? "");
+                setLagganSiva(result.khata?.laggan_siva ?? "");
                 setOwnerStr(result.khewat.owner_str || "");
                 setPatti(result.khewat.taraf_patti_nm || "");
                 setKastStr(result.khata.kast_str || "");
@@ -315,6 +319,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 ownerStr: cleanText(ownerStr),
                 kastStr: cleanText(kastStr),
                 remark: cleanText(remark),
+                lagganMall: cleanText(lagganMall),
+                lagganSiva: cleanText(lagganSiva),
                 selectedSoilType,
                 selectedMutationType,
                 mutationDetails,
@@ -354,7 +360,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 }
             }
         },
-        [khewatId, khasraId, khataId, khewatNo, khasraNo, khataNo, ownerStr, kastStr, remark, selectedSoilType, selectedMutationType, mutationDetails, errorDescription, selectedMasterError, selectedSubError]
+        [khewatId, khasraId, khataId, khewatNo, khasraNo, khataNo, ownerStr, kastStr, remark,lagganMall,lagganSiva, selectedSoilType, selectedMutationType, mutationDetails, errorDescription, selectedMasterError, selectedSubError]
     );
 
 
@@ -867,6 +873,33 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     ))}
                                 </div>
 
+                                {/* Harpreet Singh 19-01-26 */}
+                                     {/* Laggan - Mall */}
+                                    <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Mall (Laggan)
+                                    </label>
+                                    <Input
+                                        value={lagganMall}
+                                        onChange={(e) => setLagganMall(e.target.value)}
+                                        disabled={!isEditable}
+                                        placeholder="Enter Mall Value"
+                                    />
+                                    </div>
+
+                                    {/* Laggan - Siva */}
+                                    <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Siva (Laggan)
+                                    </label>
+                                    <Input
+                                        value={lagganSiva}
+                                        onChange={(e) => setLagganSiva(e.target.value)}
+                                        disabled={!isEditable}
+                                        placeholder="Enter Siva Value"
+                                    />
+                                    </div>
+
 
                                 {/* master error type */}
 
@@ -935,6 +968,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     </div>
 
                                 }
+                                    
 
 
                                 {/* Remark */}

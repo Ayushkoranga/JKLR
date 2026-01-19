@@ -187,6 +187,7 @@ public class JmKhasraDetailService {
             String khewatId = selectedData.path("khewat").asText(null);
             String khataId = selectedData.path("khata").asText(null);
             String khasraId = selectedData.path("khasra").asText(null);
+            
             JsonNode langNode = selectedData.path("lang");
 
             String lang = (langNode == null || langNode.isMissingNode() || langNode.asText().isEmpty())
@@ -313,6 +314,8 @@ public class JmKhasraDetailService {
             Long masterError = jamabandi.path("selectedMasterError").asLong();
             Long subError = jamabandi.path("selectedSubError").asLong();
             String errorDesc = jamabandi.path("errorDescription").asText();
+            String lagganMall = jamabandi.path("lagganMall").asText();
+            String lagganSiva = jamabandi.path("lagganSiva").asText();
             String khewatRemark = jamabandi.path("khewatRemark").asText();
             String khataRemark = jamabandi.path("khataRemark").asText();
             String khasraRemark = jamabandi.path("khasraRemark").asText();
@@ -370,6 +373,8 @@ public class JmKhasraDetailService {
                 jmKhata.setOldKhataNo(firstHistory.get(0).getOld_khata_no());
                 jmKhata.setKastStr(firstHistory.get(0).getKast_str());
                 jmKhata.setKhataRemarks(firstHistory.get(0).getKhataRemarks());
+                jmKhata.setLagganMall(firstHistory.get(0).getLagganMall());
+                jmKhata.setLagganSiva(firstHistory.get(0).getLagganSiva());
 
                 // rollback mutations
                 if (!mutationJson.isEmpty()) {
@@ -470,6 +475,14 @@ public class JmKhasraDetailService {
                 jmKhata.setKhataNo(jamabandi.path("khataNo").asText());
                 jmKhata.setKastStr(jamabandi.path("kastStr").asText());
                 jmKhata.setKhataRemarks(khataRemark);
+                
+                if (lagganMall != null && !lagganMall.isEmpty()) {
+                    jmKhata.setLagganMall(new BigDecimal(lagganMall));
+                }
+
+                if (lagganSiva != null && !lagganSiva.isEmpty()) {
+                    jmKhata.setLagganSiva(new BigDecimal(lagganSiva));
+                }
 
                 // Update mutations
                 JsonNode mutationNode = jamabandi.path("selectedMutationType");
@@ -1356,16 +1369,22 @@ public class JmKhasraDetailService {
     }
 
     public void updateJamabandiStatus(JsonNode json, User user) {
-       
         JsonNode jamabandiIds = json.path("jamabandiIds");
-        String requestedNewStatus = json.path("newStatus").asText(); // Keep original request
+        String role = json.path("role").asText();
 
         if (jamabandiIds.isMissingNode() || !jamabandiIds.isArray()) {
             throw new IllegalArgumentException("Invalid jamabandiIds");
         }
 
-        Set<String> allowedPreviousStatuses = Set.of("JAMABANDI_APPROVED", "JAMABANDI_VERIFIED");
-        String username = user.getUsername();
+        // Define allowed statuses per role
+        Set<String> allowedStatuses;
+        if ("ROLE_TEHSILDAR".equals(role)) {
+            allowedStatuses = Set.of("JAMABANDI_APPROVED", "JAMABANDI_VERIFIED");
+        } else if ("ROLE_NAIB_TEHSILDAR".equals(role)) {
+            allowedStatuses = Set.of("JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION");
+        } else {
+            throw new IllegalArgumentException("Unauthorized role: " + role);
+        }
 
         for (JsonNode idNode : jamabandiIds) {
             String khasraId = idNode.asText();
@@ -1375,23 +1394,34 @@ public class JmKhasraDetailService {
             }
 
             String currentStatus = jmKhasra.getStatus();
-            if (!allowedPreviousStatuses.contains(currentStatus)) {
+            if (!allowedStatuses.contains(currentStatus)) {
                 continue;
             }
 
-            String finalNewStatus;
+            String newStatus;
             String remark;
 
-            if ("JAMABANDI_VERIFIED".equals(currentStatus)) {
-                finalNewStatus = "JAMABANDI_APPROVED";
-                remark = "Jamabandi approved by tehsildar";
+            if ("ROLE_TEHSILDAR".equals(role)) {
+                if ("JAMABANDI_VERIFIED".equals(currentStatus)) {
+                    newStatus = "JAMABANDI_APPROVED";
+                    remark = "Jamabandi approved by Tehsildar";
+                } else if ("JAMABANDI_APPROVED".equals(currentStatus)) {
+                    newStatus = "JAMABANDI_REOPENED";
+                    remark = "Jamabandi re-opened at Patwari by Tehsildar";
+                } else {
+                    continue;
+                }
+            } else if ("ROLE_NAIB_TEHSILDAR".equals(role)) {
+                newStatus = "JAMABANDI_VERIFIED";
+                remark = "Jamabandi verified by Naib Tehsildar";
             } else {
-                finalNewStatus = requestedNewStatus;
-                remark = "Jamabandi re-opened at patwari by tehsildar";
+                continue;
             }
-            jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId),finalNewStatus,remark,user)
+
+            jamabandiHistoryRepository.save(
+                createHistoryFromJson(getJamabandiByKhasraId(khasraId), newStatus, remark, user)
             );
-            jmKhasra.setStatus(finalNewStatus);
+            jmKhasra.setStatus(newStatus);
             jmKhasraDetailRepository.save(jmKhasra);
         }
     }

@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Main } from "@/components/layout/main";
@@ -29,12 +29,12 @@ import ReactSelect from "react-select";
 const BACKEND_STATUS: Record<string, string | string[]> = {
     approved: ["JAMABANDI_APPROVED"],
     rejected: ["JAMABANDI_REJECTED"],
-    pending: ["JAMABANDI_SUBMITTED"],
+    pending: ["JAMABANDI_SUBMITTED", "JAMABANDI_REOPENED"],
     verified: ["JAMABANDI_VERIFIED"],
     resubmitted: ["JAMABANDI_RESUBMITTED"],
     edited: [
         "JAMABANDI_EDITED",
-        "JAMABANDI_UNDER_VERIFICATION",
+        "JAMABANDI_UNDER_VERIFICATION"
     ],
     clarification: ["JAMABANDI_CLARIFICATION_REQUIRED"],
 };
@@ -56,6 +56,15 @@ type ServerData<T> = {
     filteredTotal: number;
 };
 
+type penUnfree = {
+    value: string;
+    label: string;
+};
+
+type StatusOption = {
+    value: string;
+    label: string;
+};
 
 export async function getJamabandiByStatus({
     pageIndex,
@@ -92,6 +101,8 @@ export async function getJamabandiByStatus({
             status: status,
         },
     };
+
+    console.log(params)
     const res = await axiosPrivate.post(
         "/api/v1/get-jamabandi-by-status",
         await e(params)
@@ -196,7 +207,11 @@ const StatusReport = () => {
     const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
     const isPatwari = roles.includes("ROLE_PATWARI");
 
-
+    const pendingUnfreezed: StatusOption[] = [
+        { value: "JAMABANDI_SUBMITTED", label: "Pending" },
+        { value: "JAMABANDI_REOPENED", label: "Unfreezed" },
+    ];
+    const [selectedPendingUnfreezed, setSelectedPendingUnfreezed] = useState<StatusOption | null>(null);
 
     const tableState = {
         sorting,
@@ -368,6 +383,22 @@ const StatusReport = () => {
         }
     };
 
+    const urlStatus = BACKEND_STATUS[status] ?? [];
+    const pendingOverrideStatus = useMemo<string[]>(() => {
+        if (!selectedPendingUnfreezed) return [];
+        return [selectedPendingUnfreezed?.value];
+    }, [selectedPendingUnfreezed]);
+
+
+    const finalBackendStatus = useMemo<string[]>(() => {
+        // Only override when URL status is "pending"
+        if (status === "pending" && pendingOverrideStatus.length > 0) {
+            return pendingOverrideStatus;
+        }
+        return Array.isArray(urlStatus) ? urlStatus : [urlStatus];
+    }, [status, urlStatus, pendingOverrideStatus]);
+
+
     useEffect(() => {
         if (!backendStatus || backendStatus.length === 0) return;
 
@@ -377,7 +408,7 @@ const StatusReport = () => {
             const res = await getJamabandiByStatus({
                 pageIndex,
                 pageSize,
-                status: backendStatus,
+                status: finalBackendStatus,
                 districtId: selectedDistrict ? Number(selectedDistrict) : 0,
                 tehsilId: selectedTehsils ? Number(selectedTehsils) : 0,
                 villageId: selectedVillage ? Number(selectedVillage) : 0,
@@ -393,13 +424,26 @@ const StatusReport = () => {
 
         fetchData();
     }, [
-        backendStatus,
+        finalBackendStatus,
         pageIndex,
         pageSize,
         selectedKhewat.id,
         selectedKhata.id,
         selectedKhasra.id,
+        selectedPendingUnfreezed
     ]);
+
+    useEffect(() => {
+        setPageIndex(0);
+    }, [
+        finalBackendStatus,
+        selectedKhewat.id,
+        selectedKhata.id,
+        selectedKhasra.id,
+        selectedPendingUnfreezed
+    ]);
+
+
 
     useEffect(() => {
         setPageIndex(0);
@@ -408,6 +452,7 @@ const StatusReport = () => {
         selectedKhewat.id,
         selectedKhata.id,
         selectedKhasra.id,
+        selectedPendingUnfreezed
     ]);
 
 
@@ -665,6 +710,26 @@ const StatusReport = () => {
 
                                     </div>
                                 </div>
+
+                                {status == "pending" &&
+                                    <div className="w-48">
+                                        <ReactSelect
+                                            options={pendingUnfreezed}
+                                            value={selectedPendingUnfreezed}
+                                            onChange={(option) => {
+                                                setSelectedPendingUnfreezed(option ?? null)
+                                                //handleStatusChange()
+                                            }
+                                            }
+                                            placeholder="Select status"
+                                            className="text-sm"
+                                            classNamePrefix="react-select"
+                                            menuPlacement="auto"
+                                           // isClearable
+                                        />
+                                    </div>
+                                }
+
                                 <div className="-mx-4 flex-1 overflow-auto px-4 py-1">
                                     {/* <div className="flex items-center justify-end gap-2 mb-3">
                                         <Button

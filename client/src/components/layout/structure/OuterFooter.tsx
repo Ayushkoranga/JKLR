@@ -33,7 +33,7 @@ export default function OuterFooter() {
   }).format(new Date());
 
   const lastUpdated = formattedDate;
-  const buildVersion = "1.1.0 R";
+  const buildVersion = "1.1.3 R";
 
   return (
     <footer

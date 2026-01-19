@@ -96,14 +96,13 @@ function formatDateTime(value?: string) {
   });
 }
 
-  export const jamabandiColumnsWithSelect = (isTehsildar?: boolean, selectedJamabandiIds: string[] = []): ColumnDef<Jamabandi>[] => {
-    if (!isTehsildar) {
+  export const jamabandiColumnsWithSelect = (role?: string, selectedJamabandiIds: string[] = []): ColumnDef<Jamabandi>[] => {
+    if (role !== "ROLE_TEHSILDAR" && role !== "ROLE_NAIB_TEHSILDAR") {
       return jamabandiColumns; 
     }
 
     return [
       ...jamabandiColumns.slice(0, 1),  
-      
       {
         header: " ",
         columns: [
@@ -115,19 +114,26 @@ function formatDateTime(value?: string) {
                 cell: ({ row }: { row: { original: Jamabandi } }) => {
                   const { original } = row;
                   if (original.isKhataTotalRow || original.isKhewatTotalRow) {
-                    return null; // Skip rendering for total/summary rows
+                    return null;
                   }
 
-                  const isApproved = original.status === "JAMABANDI_APPROVED";
-                  const isVerified = original.status === "JAMABANDI_VERIFIED";
-                  const canUnfreeze = isApproved || isVerified;
-
+                  let canSelect = false;
+                  if (role === "ROLE_TEHSILDAR") {
+                    const isApproved = original.status === "JAMABANDI_APPROVED";
+                    const isVerified = original.status === "JAMABANDI_VERIFIED";
+                    canSelect = isApproved || isVerified;
+                  } else if (role === "ROLE_NAIB_TEHSILDAR") {
+                    const isResubmitted = original.status === "JAMABANDI_RESUBMITTED";
+                    const isEdited = original.status === "JAMABANDI_EDITED";
+                    const isUnderVerification = original.status === "JAMABANDI_UNDER_VERIFICATION";
+                    canSelect = isResubmitted || isEdited || isUnderVerification;
+                  }
                   return (
                     <input
                       type="checkbox"
                       data-jamabandi-id={original.id}
                       className="h-4 w-4 cursor-pointer"
-                      disabled={!canUnfreeze}
+                      disabled={!canSelect}
                       checked={selectedJamabandiIds.includes(original.id)}
                       onChange={() => {}} 
                     />
@@ -355,19 +361,23 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   },
 
   {
-    header: "٩", // Top-level group
-    columns: [
-      {
-        header: "Rent Paid By Tenant", // Second-level group
-        columns: [
-          {
-            id: "demand&rentPaidByTenant", // Actual data field
-            cell: () => "",
-          },
-        ],
-      },
-    ],
-  },
+      header: "٩",  // Top-level group
+      columns: [
+        {
+          header: "Rent Paid By Tenant",  // Second-level group
+          columns: [
+            {
+              header: "Mall",
+              accessorKey: "laggan_mall", 
+            },
+            {
+              header: "Siva",
+              accessorKey: "laggan_siva", 
+            },
+          ],
+        },
+      ],
+    },
 
 
   {

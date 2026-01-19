@@ -8,10 +8,12 @@ import org.bisag.JKRevenue.models.User;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.JsonNode;
-import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -80,10 +82,10 @@ public class JamabandiHistory {
 
     private String old_khata_no;
 
-    @Column(length = 3000)
+    @Column(columnDefinition = "text")
     private String soilJson;
     
-    @Column(length = 3000)
+    @Column(columnDefinition = "text")
     private String mutJson;
 
     @Column(length = 500)
@@ -110,6 +112,10 @@ public class JamabandiHistory {
 
     @Column(name = "khewat_remark", length = 2000)
     private String khewatRemark;
+
+    private BigDecimal lagganMall;
+    private BigDecimal lagganSiva;
+
 
      public void fromJson(JsonNode data,String status,String remark,User userData) {
       
@@ -149,6 +155,8 @@ public class JamabandiHistory {
         this.khewatRemark=getString(data, "khewat_remark");
         this.khataRemarks=getString(data,"khata_remark");
         this.khasraRemark=getString(data,"khasra_remark");
+        this.lagganMall = getBigDecimal(data, "laggan_mall");
+        this.lagganSiva = getBigDecimal(data, "laggan_siva");
        
         String statusValue = status;
         if (statusValue != null && !statusValue.equalsIgnoreCase("JAMABANDI_SUBMITTED")) {

@@ -8,7 +8,6 @@ import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -81,7 +80,9 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 ),
                 '[]'::json
             ) AS action_list,
-                        khewat.status as khewat_status
+                        khewat.status as khewat_status,
+                        COALESCE(khata.laggan_mall, 0) AS laggan_mall,
+                        COALESCE(khata.laggan_siva, 0) AS laggan_siva
                         FROM jm_khasra_detail khasra
                         LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
                         LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
@@ -120,6 +121,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         sdetail.area_marla,
                         khasra.khasra_id,
                         khata.kh_khata_id,
+                        khata.laggan_mall,
+                        khata.laggan_siva,
                         soiltyp.soil_name_e,
                         jmHis.owner_str,
                         jmHis.kast_str,
@@ -157,7 +160,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             COUNT(CASE WHEN status IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') THEN 1 END) AS Edited_count,
             COUNT(CASE WHEN status = 'JAMABANDI_SUBMITTED' THEN 1 END) AS Submitted_count,
             COUNT(CASE WHEN status = 'JAMABANDI_RESUBMITTED' THEN 1 END) AS Resubmitted_count,
-            COUNT(CASE WHEN status = 'JAMABANDI_CLARIFICATION_REQUIRED' THEN 1 END) AS Clarificationrequired_count
+            COUNT(CASE WHEN status = 'JAMABANDI_CLARIFICATION_REQUIRED' THEN 1 END) AS Clarificationrequired_count,
+            COUNT(CASE WHEN status = 'JAMABANDI_REOPENED' THEN 1 END) AS reopened
 
             FROM jm_khasra_detail where (:villages is null or village_id in (:villages))
 
@@ -217,7 +221,9 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         khasra.error_description,
                         COALESCE(khewat.khewat_remark, '') AS khewat_remark,
                         COALESCE(khasra.khasra_remark, '') AS khasra_remark,
-                        COALESCE(khata.khata_remarks, '') AS khata_remark
+                        COALESCE(khata.khata_remarks, '') AS khata_remark,
+                        COALESCE(khata.laggan_mall, 0) AS laggan_mall,
+                        COALESCE(khata.laggan_siva, 0) AS laggan_siva
                         FROM jm_khasra_detail khasra
                         LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
                         LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
@@ -319,6 +325,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         COALESCE(jmHis.area_kanal::text, '') AS history_area_kanal,
                         COALESCE(jmHis.mutation_type_list, '') AS history_mutation_type_list,
                         COALESCE(jmHis.mutation_no_list, '') AS history_mutation_no_list,
+                        COALESCE(khata.laggan_mall::text, '0') AS laggan_mall,
+                        COALESCE(khata.laggan_siva::text, '0') AS laggan_siva,
                         COALESCE(
                             (
                                 SELECT json_agg(
@@ -348,7 +356,9 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 ),
                 '[]'::json
             ) AS action_list,
-                        khewat.status as khewat_status
+                        khewat.status as khewat_status,
+                        khata.laggan_mall,
+                        khata.laggan_siva
                         FROM jm_khasra_detail khasra
                         LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
                         LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
