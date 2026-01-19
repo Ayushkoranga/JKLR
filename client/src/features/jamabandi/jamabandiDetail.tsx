@@ -319,8 +319,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 ownerStr: cleanText(ownerStr),
                 kastStr: cleanText(kastStr),
                 remark: cleanText(remark),
-                lagganMall: cleanText(lagganMall),
-                lagganSiva: cleanText(lagganSiva),
+                lagganMall: lagganMall,
+                lagganSiva: lagganSiva,
                 selectedSoilType,
                 selectedMutationType,
                 mutationDetails,
@@ -452,6 +452,16 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             valid = false;
         }
 
+        if (!lagganSiva) {
+            newErrors.remark = "Add Laggan Siva";
+            valid = false;
+        }
+
+        if (!lagganMall) {
+            newErrors.remark = "Add Laggan Mall";
+            valid = false;
+        }
+        
         if (!remark) {
             newErrors.remark = "Add Remark";
             valid = false;
@@ -875,31 +885,42 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
                                 {/* Harpreet Singh 19-01-26 */}
                                      {/* Laggan - Mall */}
-                                    <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Mall (Laggan)
-                                    </label>
-                                    <Input
-                                        value={lagganMall}
-                                        onChange={(e) => setLagganMall(e.target.value)}
-                                        disabled={!isEditable}
-                                        placeholder="Enter Mall Value"
-                                    />
-                                    </div>
+                                        <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                            Mall (Laggan)
+                                        </label>
+                                        <Input
+                                            value={lagganMall}
+                                            onChange={(e) => {
+                                            let v = e.target.value;
 
-                                    {/* Laggan - Siva */}
-                                    <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Siva (Laggan)
-                                    </label>
-                                    <Input
-                                        value={lagganSiva}
-                                        onChange={(e) => setLagganSiva(e.target.value)}
-                                        disabled={!isEditable}
-                                        placeholder="Enter Siva Value"
-                                    />
-                                    </div>
+                                            if (/^\d*\.?\d*$/.test(v)) {
+                                                setLagganMall(v);
+                                            }
+                                            }}
+                                            disabled={!isEditable}
+                                            placeholder="Enter Mall Value"
+                                        />
+                                        </div>
 
+                                        {/* Laggan - Siva */}
+                                        <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                            Siva (Laggan)
+                                        </label>
+                                        <Input
+                                            value={lagganSiva}
+                                            onChange={(e) => {
+                                            let v = e.target.value;
+
+                                            if (/^\d*\.?\d*$/.test(v)) {
+                                                setLagganSiva(v);
+                                            }
+                                            }}
+                                            disabled={!isEditable}
+                                            placeholder="Enter Siva Value"
+                                        />
+                                        </div>
 
                                 {/* master error type */}
 

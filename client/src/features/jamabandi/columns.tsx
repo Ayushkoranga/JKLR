@@ -148,6 +148,7 @@ function formatDateTime(value?: string) {
       ...jamabandiColumns.slice(1),
     ];
   };
+  
 
 // export const jamabandiColumnsWithSelect = (isTehsildar?: boolean): ColumnDef<Jamabandi>[] => {
 //     if (!isTehsildar) {
