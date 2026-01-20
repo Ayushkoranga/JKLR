@@ -980,35 +980,37 @@ public class JmKhasraDetailService {
     }
 
     // private List<Long> resolveVillages(
-    //         User user,
-    //         Long districtId,
-    //         Long tehsilId,
-    //         Long villageId) {
+    // User user,
+    // Long districtId,
+    // Long tehsilId,
+    // Long villageId) {
 
-    //     if (hasRole(user, ERole.ROLE_PATWARI)) {
-    //         return List.of(user.getVillageId());
-    //     }
+    // if (hasRole(user, ERole.ROLE_PATWARI)) {
+    // return List.of(user.getVillageId());
+    // }
 
-    //     if (hasRole(user, ERole.ROLE_TEHSILDAR) || hasRole(user, ERole.ROLE_NAIB_TEHSILDAR)) {
-    //         if (villageId != null && villageId > 0) {
-    //             return List.of(villageId);
-    //         }
-    //         return jkVillageService.getVillageListByTehsil(user.getTehsilId());
-    //     }
+    // if (hasRole(user, ERole.ROLE_TEHSILDAR) || hasRole(user,
+    // ERole.ROLE_NAIB_TEHSILDAR)) {
+    // if (villageId != null && villageId > 0) {
+    // return List.of(villageId);
+    // }
+    // return jkVillageService.getVillageListByTehsil(user.getTehsilId());
+    // }
 
-    //     if (hasRole(user, ERole.ROLE_MASTER_ADMIN) || (hasRole(user, ERole.ROLE_SUPER_ADMIN))) {
-    //         if (villageId != null && villageId > 0) {
-    //             return List.of(villageId);
-    //         }
-    //         if (tehsilId != null && tehsilId > 0) {
-    //             return jkVillageService.getVillageListByTehsil(tehsilId);
-    //         }
-    //         if (districtId != null && districtId > 0) {
-    //             return jkVillageService.getVillageListByDistrict(districtId);
-    //         }
-    //         return Collections.emptyList();
-    //     }
-    //     return Collections.emptyList();
+    // if (hasRole(user, ERole.ROLE_MASTER_ADMIN) || (hasRole(user,
+    // ERole.ROLE_SUPER_ADMIN))) {
+    // if (villageId != null && villageId > 0) {
+    // return List.of(villageId);
+    // }
+    // if (tehsilId != null && tehsilId > 0) {
+    // return jkVillageService.getVillageListByTehsil(tehsilId);
+    // }
+    // if (districtId != null && districtId > 0) {
+    // return jkVillageService.getVillageListByDistrict(districtId);
+    // }
+    // return Collections.emptyList();
+    // }
+    // return Collections.emptyList();
     // }
 
     private boolean hasRole(User user, ERole role) {
@@ -1374,16 +1376,22 @@ public class JmKhasraDetailService {
     }
 
     public void updateJamabandiStatus(JsonNode json, User user) {
-
         JsonNode jamabandiIds = json.path("jamabandiIds");
-        String requestedNewStatus = json.path("newStatus").asText(); // Keep original request
+        String role = json.path("role").asText();
 
         if (jamabandiIds.isMissingNode() || !jamabandiIds.isArray()) {
             throw new IllegalArgumentException("Invalid jamabandiIds");
         }
 
-        Set<String> allowedPreviousStatuses = Set.of("JAMABANDI_APPROVED", "JAMABANDI_VERIFIED");
-        String username = user.getUsername();
+        // Define allowed statuses per role
+        Set<String> allowedStatuses;
+        if ("ROLE_TEHSILDAR".equals(role)) {
+            allowedStatuses = Set.of("JAMABANDI_APPROVED", "JAMABANDI_VERIFIED");
+        } else if ("ROLE_NAIB_TEHSILDAR".equals(role)) {
+            allowedStatuses = Set.of("JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION");
+        } else {
+            throw new IllegalArgumentException("Unauthorized role: " + role);
+        }
 
         for (JsonNode idNode : jamabandiIds) {
             String khasraId = idNode.asText();
@@ -1393,23 +1401,33 @@ public class JmKhasraDetailService {
             }
 
             String currentStatus = jmKhasra.getStatus();
-            if (!allowedPreviousStatuses.contains(currentStatus)) {
+            if (!allowedStatuses.contains(currentStatus)) {
                 continue;
             }
 
-            String finalNewStatus;
+            String newStatus;
             String remark;
 
-            if ("JAMABANDI_VERIFIED".equals(currentStatus)) {
-                finalNewStatus = "JAMABANDI_APPROVED";
-                remark = "Jamabandi approved by tehsildar";
+            if ("ROLE_TEHSILDAR".equals(role)) {
+                if ("JAMABANDI_VERIFIED".equals(currentStatus)) {
+                    newStatus = "JAMABANDI_APPROVED";
+                    remark = "Jamabandi approved by Tehsildar";
+                } else if ("JAMABANDI_APPROVED".equals(currentStatus)) {
+                    newStatus = "JAMABANDI_REOPENED";
+                    remark = "Jamabandi re-opened at Patwari by Tehsildar";
+                } else {
+                    continue;
+                }
+            } else if ("ROLE_NAIB_TEHSILDAR".equals(role)) {
+                newStatus = "JAMABANDI_VERIFIED";
+                remark = "Jamabandi verified by Naib Tehsildar";
             } else {
-                finalNewStatus = requestedNewStatus;
-                remark = "Jamabandi re-opened at patwari by tehsildar";
+                continue;
             }
-            jamabandiHistoryRepository
-                    .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), finalNewStatus, remark, user));
-            jmKhasra.setStatus(finalNewStatus);
+
+            jamabandiHistoryRepository.save(
+                    createHistoryFromJson(getJamabandiByKhasraId(khasraId), newStatus, remark, user));
+            jmKhasra.setStatus(newStatus);
             jmKhasraDetailRepository.save(jmKhasra);
         }
     }

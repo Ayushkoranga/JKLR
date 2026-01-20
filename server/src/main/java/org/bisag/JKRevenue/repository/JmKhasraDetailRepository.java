@@ -157,7 +157,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             COUNT(CASE WHEN status IN ('JAMABANDI_EDITED','JAMABANDI_UNDER_VERIFICATION') THEN 1 END) AS Edited_count,
             COUNT(CASE WHEN status = 'JAMABANDI_SUBMITTED' THEN 1 END) AS Submitted_count,
             COUNT(CASE WHEN status = 'JAMABANDI_RESUBMITTED' THEN 1 END) AS Resubmitted_count,
-            COUNT(CASE WHEN status = 'JAMABANDI_CLARIFICATION_REQUIRED' THEN 1 END) AS Clarificationrequired_count
+            COUNT(CASE WHEN status = 'JAMABANDI_CLARIFICATION_REQUIRED' THEN 1 END) AS Clarificationrequired_count,
+            COUNT(CASE WHEN status = 'JAMABANDI_REOPENED' THEN 1 END) AS reopened
 
             FROM jm_khasra_detail where (:villages is null or village_id in (:villages))
 

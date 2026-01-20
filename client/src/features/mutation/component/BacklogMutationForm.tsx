@@ -647,22 +647,22 @@ export default function BacklogMutationForm({
     // console.log(calcSoilTypesByOwner)
 
     //restrict the inputs beyond the area of selected soils
-    const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
-      (x) => x.value === soilId
-    );
+    // const soilMeta = calcSoilTypesByOwner[ownerId]?.find(
+    //   (x) => x.value === soilId
+    // );
 
-    if (soilMeta) {
-      const maxK = Number(soilMeta.area_kanal);
-      const maxM = Number(soilMeta.area_marla);
+    // if (soilMeta) {
+    //   const maxK = Number(soilMeta.area_kanal);
+    //   const maxM = Number(soilMeta.area_marla);
 
-      if (field === "kanal") {
-        if (Number(value) > maxK) value = maxK.toString();
-      }
+    //   if (field === "kanal") {
+    //     if (Number(value) > maxK) value = maxK.toString();
+    //   }
 
-      if (field === "marla") {
-        if (Number(value) > maxM) value = maxM.toString();
-      }
-    }
+    //   if (field === "marla") {
+    //     if (Number(value) > maxM) value = maxM.toString();
+    //   }
+    // }
     // restriction end         
 
     // restrict marla to max 19 when existing soil marla > 19
@@ -1237,7 +1237,8 @@ export default function BacklogMutationForm({
         const num = Number(numStr);
         const den = Number(denStr);
         return num >= 1 && den >= 1 && den <= 99 && num <= den;
-      }, {
+      },
+       {
         message: "Invalid share entered"
       })
   })
@@ -1335,7 +1336,7 @@ export default function BacklogMutationForm({
     mutation_number: z.string()
       .trim()
       .min(1, "Please enter mutation number")
-      .regex(/^\d+$/, "Mutation number can't be empty and must contain digits only"),
+      .regex(/^[\p{L}\p{N} ]+$/u, "Mutation number can't be empty."),
     mutation_date: z.string().min(1, "Please enter mutation date").trim(),
     mutation_type: z.string().min(1, "Please select mutation type").trim(),
     new_khata_no: z.string()
@@ -1626,7 +1627,7 @@ export default function BacklogMutationForm({
 
   const restrictInputKeys = (
     e: React.KeyboardEvent<HTMLInputElement>,
-    type: "number" | "text-with-symbols" | "share" | "name" | "custom"
+    type: "number" | "number-with-character" | "text-with-symbols" | "share" | "name" | "custom"
   ) => {
     const key = e.key;
     const input = e.currentTarget;
@@ -1642,6 +1643,10 @@ export default function BacklogMutationForm({
       case "number":
         if (!/[0-9]/.test(key)) e.preventDefault();
         break;
+
+         case "number-with-character":
+                if (!/^[\p{L}\p{N} ]+$/u.test(key)) e.preventDefault();
+                break;
 
       case "text-with-symbols":
         if (!/[a-zA-Z0-9 ]/.test(key) && !["/", "_", "-", ",", ".", "'"].includes(key)) {
@@ -1690,7 +1695,7 @@ export default function BacklogMutationForm({
         // 5. Block denominator > 99
         if (parts.length === 2 && parts[1] && key >= "0" && key <= "9") {
           const den = parseInt(parts[1], 10);
-          if (den > 99) {
+          if (den > 9999) {
             e.preventDefault();
             return;
           }
@@ -2354,13 +2359,13 @@ export default function BacklogMutationForm({
               name="mutation_number"
               placeholder="Enter Mutation Number"
               value={mutationNumber}
-              maxLength={4}
+              // maxLength={4}
               onChange={(e) => {
                 const value = e.target.value;
                 setMutationNumber(value);
                 validateFieldLive("mutation_number", value);
               }}
-              onKeyDown={(e) => restrictInputKeys(e, "number")}
+              onKeyDown={(e) => restrictInputKeys(e, "number-with-character")}
             />
             {errors["mutation_number"] && (
               <p className="text-red-600 text-sm mt-1">{errors["mutation_number"]}</p>
