@@ -102,7 +102,31 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
 
     boolean existsByVillageIdAndKhewatNo(BigDecimal villageId, String khewatNo);
 
-    @Query(value = """
+//     @Query(value = """
+//       SELECT 
+//             khewat_no AS "khewatNo",
+//             old_khewat_no AS "oldKhewatNo",
+//             khewat_id AS "khewatID",
+//             khewat_period AS "khewatPeriod",
+//             khewat_remark AS "khewatRemark",
+//             owner_str AS "ownerStr",
+//             taraf_patti_nm AS "tarafPattiNm"
+//       FROM jm_khewat_detail
+//       WHERE village_id = :villId
+//       ORDER BY NULLIF(regexp_replace(khewat_no, '[^0-9]', '', 'g'), '')::numeric
+//       LIMIT :limit OFFSET :offset
+//       """, nativeQuery = true)
+//       List<Map<String, Object>> getKhewatByVillagePaginated(Long villId, int limit, int offset);
+
+
+//       @Query(value = """
+//       SELECT COUNT(*)
+//       FROM jm_khewat_detail
+//       WHERE village_id = :villId
+//       """, nativeQuery = true)
+//       long countKhewatByVillage(Long villId);
+
+      @Query(value = """
       SELECT 
             khewat_no AS "khewatNo",
             old_khewat_no AS "oldKhewatNo",
@@ -113,22 +137,28 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
             taraf_patti_nm AS "tarafPattiNm"
       FROM jm_khewat_detail
       WHERE village_id = :villId
+      AND COALESCE(sft_delete, 1) = 1
       ORDER BY NULLIF(regexp_replace(khewat_no, '[^0-9]', '', 'g'), '')::numeric
       LIMIT :limit OFFSET :offset
       """, nativeQuery = true)
-      List<Map<String, Object>> getKhewatByVillagePaginated(Long villId, int limit, int offset);
-
+      List<Map<String, Object>> getKhewatByVillagePaginated(
+            @Param("villId") Long villId,
+            @Param("limit") int limit,
+            @Param("offset") int offset
+      );
 
       @Query(value = """
       SELECT COUNT(*)
       FROM jm_khewat_detail
       WHERE village_id = :villId
+      AND COALESCE(sft_delete, 1) = 1
       """, nativeQuery = true)
-      long countKhewatByVillage(Long villId);
+      long countKhewatByVillage(@Param("villId") Long villId);
 
       @Modifying
       @Query(value = """
-      DELETE FROM jm_khewat_detail
+      UPDATE jm_khewat_detail
+      SET sft_delete = 0
       WHERE village_id = :villageId
       AND khewat_id = :khewatId
       """, nativeQuery = true)

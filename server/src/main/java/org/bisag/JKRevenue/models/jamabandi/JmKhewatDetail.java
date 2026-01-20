@@ -1,5 +1,8 @@
 package org.bisag.JKRevenue.models.jamabandi;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -7,11 +10,6 @@ import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-
-import org.bisag.JKRevenue.models.enums.JamabandiStatus;
 
 @Data
 @NoArgsConstructor
@@ -91,5 +89,8 @@ public class JmKhewatDetail {
     private BigDecimal isshamlat;
 
     private String status;
+
+    @Column(name = "sft_delete")
+    private Short sftDelete = 1;
 
 }

@@ -10,6 +10,7 @@ import org.bisag.JKRevenue.DTO.CreateKhasraRequest;
 import org.bisag.JKRevenue.DTO.CreateKhataRequest;
 import org.bisag.JKRevenue.DTO.CreateKhewatRequest;
 import org.bisag.JKRevenue.DTO.LineChartPoint;
+import org.bisag.JKRevenue.DTO.MapKhasraToKhataRequest;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.payload.request.DeleteKhasraRequest;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
@@ -313,17 +314,6 @@ public class AnalyticsController {
         }
     }
 
-
-    // @PostMapping("/create-khasra")
-    // public ResponseEntity<?> createKhasra(@RequestBody String request, Principal principal) throws Exception {
-    //     CreateKhasraRequest req = Json.deserialize(CreateKhasraRequest.class, request);
-    //     System.out.println("CreateKhasraRequest: " + req);
-    //     User user = userService.getCurrentUser(principal.getName());
-    //     System.out.println("Logged in user: " + user);
-    //     khewatAmendmentService.createKhasra(req, user);
-    //     return ResponseEntity.ok(new MessageResponse("New Khasra created successfully!"));
-    // }
-
     @PostMapping("/create-khasra")
     public ResponseEntity<String> createKhasra(@RequestBody String request, Principal principal) throws Exception {
         try {
@@ -490,12 +480,67 @@ public class AnalyticsController {
         try {
             DeleteKhasraRequest req = Json.deserialize(DeleteKhasraRequest.class, request);
             User user = userService.getCurrentUser(principal.getName());
-
             khewatAmendmentService.deleteKhasra(req, user);
-
             Map<String, Object> res = new HashMap<>();
             res.put("statusCode", "1");
             res.put("message", "Khasra deleted successfully!");
+            return ResponseEntity.ok(Json.serialize(res));
+        } catch (RuntimeException ex) {
+            Map<String, Object> res = new HashMap<>();
+            res.put("statusCode", "2");
+            res.put("message", ex.getMessage());
+            return ResponseEntity.ok(Json.serialize(res));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            Map<String, Object> res = new HashMap<>();
+            res.put("statusCode", "0");
+            res.put("message", "Internal Server Error");
+            return ResponseEntity.badRequest().body(Json.serialize(res));
+        }
+    }
+
+
+    @PostMapping("/get-khasra-by-village-and-khewat")
+    public ResponseEntity<String> getKhasraByVillageandKhewat(@RequestBody String d) throws Exception {
+        try {
+            JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+            Long villageId = jsonData.get("villageId").asLong();
+            String khewatId = jsonData.get("khewatId").asText();
+            Map<String, Object> result = khewatAmendmentService.getKhasraByVillageandKhewat(villageId, khewatId);
+            return ResponseEntity.ok(Json.serialize(result));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+        }
+    }
+
+
+    @PostMapping("/map-khasra-to-khata")
+    public ResponseEntity<String> mapKhasraToKhata(@RequestBody String request, Principal principal) throws Exception {
+        try {
+            MapKhasraToKhataRequest req = Json.deserialize(MapKhasraToKhataRequest.class, request);
+
+            if (req.getVillageId() == null || req.getKhewatId() == null || req.getKhataId() == null) {
+                Map<String, Object> res = new HashMap<>();
+                res.put("statusCode", "2");
+                res.put("message", "VillageId, KhewatId and KhataId are required.");
+                return ResponseEntity.ok(Json.serialize(res));
+            }
+
+            if (req.getKhasraIds() == null || req.getKhasraIds().isEmpty()) {
+                Map<String, Object> res = new HashMap<>();
+                res.put("statusCode", "2");
+                res.put("message", "Please select at least 1 khasra.");
+                return ResponseEntity.ok(Json.serialize(res));
+            }
+
+            User user = userService.getCurrentUser(principal.getName());
+
+            khewatAmendmentService.mapKhasraToKhata(req, user);
+
+            Map<String, Object> res = new HashMap<>();
+            res.put("statusCode", "1");
+            res.put("message", "Mapping updated successfully!");
 
             return ResponseEntity.ok(Json.serialize(res));
 
@@ -503,16 +548,13 @@ public class AnalyticsController {
             Map<String, Object> res = new HashMap<>();
             res.put("statusCode", "2");
             res.put("message", ex.getMessage());
-
             return ResponseEntity.ok(Json.serialize(res));
 
         } catch (Exception ex) {
             ex.printStackTrace();
-
             Map<String, Object> res = new HashMap<>();
             res.put("statusCode", "0");
             res.put("message", "Internal Server Error");
-
             return ResponseEntity.badRequest().body(Json.serialize(res));
         }
     }

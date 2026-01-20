@@ -11,5 +11,7 @@ public class CreateKhataRequest {
     private String khataNo;           
     private String khataRemarks;     
     private String kastStr;         
-    private String oldKhataNo;     
+    private String oldKhataNo;   
+    private BigDecimal lagganMall;
+    private BigDecimal lagganSiva;  
 }

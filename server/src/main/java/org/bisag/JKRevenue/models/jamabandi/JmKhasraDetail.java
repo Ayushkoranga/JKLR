@@ -86,4 +86,7 @@ public class JmKhasraDetail {
     
     @Column(length = 200)
     private String errorDescription; 
+
+    @Column(name = "sft_delete")
+    private Short sftDelete = 1;
 }

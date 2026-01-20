@@ -113,7 +113,8 @@ public class JmMutationDetailService {
                     .mutType(mutId)
                     .build();
 
-            jmMutationDetailRepository.save(jmMutationDetail);
+            //jmMutationDetailRepository.save(jmMutationDetail);
+            jmMutationDetailRepository.saveAndFlush(jmMutationDetail);
 
             khasraMap.put("message", "Mutation detail Created Successfully!");
             khasraMap.put("mutDtlId", jmMutationDetail.getMutdtlId());

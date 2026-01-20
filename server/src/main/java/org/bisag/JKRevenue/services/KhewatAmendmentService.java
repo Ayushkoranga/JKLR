@@ -10,6 +10,7 @@ import java.util.Map;
 import org.bisag.JKRevenue.DTO.CreateKhasraRequest;
 import org.bisag.JKRevenue.DTO.CreateKhataRequest;
 import org.bisag.JKRevenue.DTO.CreateKhewatRequest;
+import org.bisag.JKRevenue.DTO.MapKhasraToKhataRequest;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
@@ -18,7 +19,11 @@ import org.bisag.JKRevenue.payload.request.DeleteKhasraRequest;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
+import org.bisag.JKRevenue.services.logs.AdditionDeletionLogsService;
 import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -31,6 +36,9 @@ public class KhewatAmendmentService {
     JmKhewatDetailRepository jmKhewatDetailRepository;
     JmKhewatKhataRepository jmKhewatKhataRepository;
     JmKhasraDetailRepository jmKhasraDetailRepository;
+    JmSoilDetailService jmSoilDetailService;
+    JmMutationDetailService jmMutationDetailService;
+    AdditionDeletionLogsService additionDeletionLogsService;
 
     public JmKhewatDetail createKhewat(CreateKhewatRequest request, User user) {
         String khewatNo = request.getKhewatNo() != null ? request.getKhewatNo().trim() : "";
@@ -66,7 +74,18 @@ public class KhewatAmendmentService {
         entity.setKhewatRemark(request.getKhewatRemark());
         entity.setTarafPattiNm(request.getTarafPattiNm());
         entity.setKhewatPeriod(request.getKhewatPeriod());
-        return jmKhewatDetailRepository.save(entity);
+        JmKhewatDetail savedKhewat = jmKhewatDetailRepository.save(entity);
+        additionDeletionLogsService.saveLog(
+                user,
+                "CREATE",
+                "KHEWAT",
+                "Created new Khewat: " + savedKhewat.getKhewatNo(),
+                savedKhewat.getVillageId() != null ? savedKhewat.getVillageId().longValue() : null,
+                savedKhewat.getKhewatId(),
+                null,
+                null
+        );
+        return savedKhewat;
     }
 
     public Map<String, Object> getKhewatByVillagePaginated(Long villageId, int pageIndex, int pageSize) {
@@ -126,7 +145,6 @@ public class KhewatAmendmentService {
             throw new RuntimeException("Khata no. already Exist in this Khewat for this village");
         }
 
-        
         String maxKhataId = jmKhewatKhataRepository.findMaxKhataId();
         System.out.println("maxKhataId: " + maxKhataId);
         if (maxKhataId == null || maxKhataId.isBlank()) {
@@ -143,19 +161,33 @@ public class KhewatAmendmentService {
         entity.setKhKhataId(nextKhataId);
         entity.setKhewatId(request.getKhewatId());
         entity.setVillageId(request.getVillageId());
-        entity.setKhataNo(request.getKhataNo());
+        entity.setKhataNo(request.getKhataNo()); 
+        entity.setLagganMall(request.getLagganMall());
+        entity.setLagganSiva(request.getLagganSiva());
         entity.setKhataRemarks(request.getKhataRemarks());
         entity.setKastStr(request.getKastStr());   
         entity.setOldKhataNo(request.getOldKhataNo());
         entity.setCreateBy(createdByUserId);
         entity.setCreateDate(Timestamp.valueOf(LocalDateTime.now()));
+        JmKhewatKhata savedKhata = jmKhewatKhataRepository.save(entity);
+                additionDeletionLogsService.saveLog(
+                user,
+                "CREATE",
+                "KHATA",
+                "Created new Khata: " + savedKhata.getKhataNo(),
+                savedKhata.getVillageId() != null ? savedKhata.getVillageId().longValue() : null,
+                request.getKhewatId(),
+                savedKhata.getKhKhataId(),
+                null
+        );
+
 
         return jmKhewatKhataRepository.save(entity);
     }
 
 
+    @Transactional
     public JmKhasraDetail createKhasra(CreateKhasraRequest request, User user) {
-
         String khasraNo = request.getKhasraNo() != null ? request.getKhasraNo().trim() : "";
         boolean isKhasraExist = jmKhasraDetailRepository.checkKhasraInKhata(
                 request.getVillageId(),
@@ -187,7 +219,6 @@ public class KhewatAmendmentService {
 
         String nextKhasraId = prefix + String.format("%0" + paddingLength + "d", nextNumber);
         System.out.println("Generated new khasraId: " + nextKhasraId);
-
         String createdByUserId = user.getId().toString();
 
         JmKhasraDetail entity = new JmKhasraDetail();
@@ -197,15 +228,47 @@ public class KhewatAmendmentService {
         entity.setKhewatId(request.getKhewatId());
         entity.setVillageId(request.getVillageId());
         entity.setKhasraNo(request.getKhasraNo());
-        entity.setKhasraRemark(request.getKhasraRemark());
-        
-        entity.setAreaKanal(request.getAreaKanal());
-        entity.setAreaMarla(request.getAreaMarla());
-        entity.setAreaSqftMarabba(request.getAreaSqft());
         entity.setCreateBy(createdByUserId);
-        
-        
-        return jmKhasraDetailRepository.save(entity);
+
+        JmKhasraDetail savedKhasra = jmKhasraDetailRepository.save(entity);
+
+        if (request.getSelectedSoilType() != null && !request.getSelectedSoilType().isEmpty()) {
+            ObjectMapper mapper = new ObjectMapper();
+            for (CreateKhasraRequest.SoilAreaDto slDt : request.getSelectedSoilType()) {
+                JsonNode soilJson = mapper.valueToTree(slDt);
+                jmSoilDetailService.insertJamabandiSoilRecord(
+                        soilJson,
+                        user,
+                        nextKhasraId,
+                        request.getVillageId()
+                );
+            }
+        }
+
+        if (request.getSelectedMutationType() != null && !request.getSelectedMutationType().isEmpty()) {
+            for (CreateKhasraRequest.MutationDto mut : request.getSelectedMutationType()) {
+                if (mut.getMut_type() == null || mut.getMut_type().trim().isEmpty()) continue;
+                if (mut.getMut_no() == null || mut.getMut_no().trim().isEmpty()) continue;
+                jmMutationDetailService.insertMutationDtlRecord(
+                    mut.getMut_no().trim(),
+                    mut.getMut_type().trim(),
+                    nextKhasraId
+                );
+            }
+        }
+
+        additionDeletionLogsService.saveLog(
+                user,
+                "CREATE",
+                "KHASRA",
+                "Created new Khasra: " + savedKhasra.getKhasraNo(),
+                savedKhasra.getVillageId() != null ? savedKhasra.getVillageId().longValue() : null,
+                request.getKhewatId(),
+                request.getKhataId(),
+                savedKhasra.getKhasraId()
+        );
+        //jmSoilDetailService.insertJamabandiSoilRecord(slDt, user, nextKhasraId, request.getVillageId());
+        return savedKhasra;
     }
 
     @Transactional
@@ -219,6 +282,17 @@ public class KhewatAmendmentService {
 
         // 3) delete khewat last
         jmKhewatDetailRepository.deleteByVillageIdAndKhewatId(villageId, khewatId);
+
+        additionDeletionLogsService.saveLog(
+            user,
+            "DELETE",
+            "KHEWAT",
+            "Deleted Khewat and all related Khata/Khasra",
+            villageId.longValue(),
+            khewatId,
+            null,
+            null
+        );
     }
 
     @Transactional
@@ -229,6 +303,17 @@ public class KhewatAmendmentService {
 
         // 2) delete khata (parent)
         jmKhewatKhataRepository.deleteByVillageIdAndKhewatIdAndKhataId(villageId, khewatId, khataId);
+
+        additionDeletionLogsService.saveLog(
+            user,
+            "DELETE",
+            "KHATA",
+            "Deleted Khata and all related Khasra",
+            villageId.longValue(),
+            khewatId,
+            khataId,
+            null
+        );
     }
 
 
@@ -252,25 +337,78 @@ public class KhewatAmendmentService {
         }
 
         boolean exists = jmKhasraDetailRepository.existsKhasraForDelete(
-                request.getVillageId(),
-                request.getKhewatId().trim(),
-                request.getKhataId().trim(),
-                request.getKhasraId().trim()
+            request.getVillageId(),
+            request.getKhewatId().trim(),
+            request.getKhataId().trim(),
+            request.getKhasraId().trim()
         );
-
         if (!exists) {
             throw new RuntimeException("Khasra not found for selected Village/Khewat/Khata");
         }
 
         int deleted = jmKhasraDetailRepository.deleteKhasraSecure(
-                request.getVillageId(),
+            request.getVillageId(),
+            request.getKhewatId().trim(),
+            request.getKhataId().trim(),
+            request.getKhasraId().trim()
+        );
+        if (deleted <= 0) {
+            throw new RuntimeException("Failed to delete Khasra");
+        }
+
+        additionDeletionLogsService.saveLog(
+                user,
+                "DELETE",
+                "KHASRA",
+                "Deleted Khasra: " + request.getKhasraId(),
+                request.getVillageId().longValue(),
                 request.getKhewatId().trim(),
                 request.getKhataId().trim(),
                 request.getKhasraId().trim()
         );
+    }
 
-        if (deleted <= 0) {
-            throw new RuntimeException("Failed to delete Khasra");
+
+    public Map<String, Object> getKhasraByVillageandKhewat(
+        Long villageId,
+        String khewatId  
+    ) {
+        List<Map<String, Object>> data = jmKhasraDetailRepository.getKhasraByVillageandKhewat(villageId, khewatId);
+        Map<String, Object> result = new HashMap<>();
+        result.put("data", data);
+        return result;
+    }
+
+
+    @Transactional
+    public void mapKhasraToKhata(MapKhasraToKhataRequest req, User user) {
+        System.out.println("data at the time of printing -  "+req.getVillageId()+" - "+
+            req.getKhewatId()+" - "+
+            req.getKhataId()+" - "+
+            req.getKhasraIds()+" - "+
+            user.getId().toString());
+        int updated = jmKhasraDetailRepository.mapKhasraToKhata(
+            req.getVillageId(),
+            req.getKhewatId(),
+            req.getKhataId(),
+            req.getKhasraIds(),
+            user.getId().toString()
+        );
+        if (updated == 0) {
+            throw new RuntimeException("No khasra updated. Please verify selection.");
+        }
+
+        for (String khasraId : req.getKhasraIds()) {
+            additionDeletionLogsService.saveLog(
+                    user,
+                    "MAP",
+                    "KHASRA_MAPPING",
+                    "Mapped Khasra to KhataId: " + req.getKhataId(),
+                    req.getVillageId(),
+                    req.getKhewatId(),
+                    req.getKhataId(),
+                    khasraId
+            );
         }
     }
 

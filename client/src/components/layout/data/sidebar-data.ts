@@ -153,7 +153,7 @@ export function getSidebarData(): SidebarData {
           icon: IconFileAnalytics,
         },
         {
-          title: 'Khewat Amendment',
+          title: 'Jamabandi Rectification',
           url: urls.khewat,
           icon: IconFileDiff,
         },
