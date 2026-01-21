@@ -149,14 +149,14 @@ public class KhewatAmendmentService {
         }
 
         String maxKhataId = jmKhewatKhataRepository.findMaxKhataId();
-        System.out.println("maxKhataId: " + maxKhataId);
+        // System.out.println("maxKhataId: " + maxKhataId);
         if (maxKhataId == null || maxKhataId.isBlank()) {
             maxKhataId = "DI0000000000000";
         }
         String numericPart = maxKhataId.substring(2);   
         long nextNumber = Long.parseLong(numericPart) + 1;
         String nextKhataId = "DI" + String.format("%013d", nextNumber);  
-        System.out.println("nextKhataId: " + nextKhataId);
+        // System.out.println("nextKhataId: " + nextKhataId);
 
         String createdByUserId = user.getId().toString();
 
@@ -203,7 +203,7 @@ public class KhewatAmendmentService {
             throw new RuntimeException("Khasra no. already Exist in this khata for this Khewat");
         }
         String maxKhasraId = jmKhasraDetailRepository.findMaxKhasraId();
-        System.out.println("Current max khasraId: " + maxKhasraId);
+        // System.out.println("Current max khasraId: " + maxKhasraId);
 
         String prefix = "DI";            
         int paddingLength = 13;    
@@ -221,7 +221,7 @@ public class KhewatAmendmentService {
         }
 
         String nextKhasraId = prefix + String.format("%0" + paddingLength + "d", nextNumber);
-        System.out.println("Generated new khasraId: " + nextKhasraId);
+        // System.out.println("Generated new khasraId: " + nextKhasraId);
         String createdByUserId = user.getId().toString();
 
         JmKhasraDetail entity = new JmKhasraDetail();
@@ -385,11 +385,11 @@ public class KhewatAmendmentService {
 
     @Transactional
     public void mapKhasraToKhata(MapKhasraToKhataRequest req, User user) {
-        System.out.println("data at the time of printing -  "+req.getVillageId()+" - "+
-            req.getKhewatId()+" - "+
-            req.getKhataId()+" - "+
-            req.getKhasraIds()+" - "+
-            user.getId().toString());
+        // System.out.println("data at the time of printing -  "+req.getVillageId()+" - "+
+        //     req.getKhewatId()+" - "+
+        //     req.getKhataId()+" - "+
+        //     req.getKhasraIds()+" - "+
+        //     user.getId().toString());
         int updated = jmKhasraDetailRepository.mapKhasraToKhata(
             req.getVillageId(),
             req.getKhewatId(),

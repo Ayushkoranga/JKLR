@@ -42,7 +42,7 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
          LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
          LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
          LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
-         WHERE khasra.village_id IN (:villId)
+         WHERE khasra.village_id IN (:villId) AND khasra.sft_delete=1
          GROUP BY
             khewat.khewat_no,
             khewat.old_khewat_no,
