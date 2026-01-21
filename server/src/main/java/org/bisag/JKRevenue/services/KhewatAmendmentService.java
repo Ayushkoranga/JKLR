@@ -19,13 +19,13 @@ import org.bisag.JKRevenue.payload.request.DeleteKhasraRequest;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 
 @Service
 public class KhewatAmendmentService {
@@ -183,8 +183,6 @@ public class KhewatAmendmentService {
                 savedKhata.getKhKhataId(),
                 null
         );
-
-
         return jmKhewatKhataRepository.save(entity);
     }
 
@@ -270,7 +268,6 @@ public class KhewatAmendmentService {
                 request.getKhataId(),
                 savedKhasra.getKhasraId()
         );
-        //jmSoilDetailService.insertJamabandiSoilRecord(slDt, user, nextKhasraId, request.getVillageId());
         return savedKhasra;
     }
 
@@ -403,14 +400,14 @@ public class KhewatAmendmentService {
 
         for (String khasraId : req.getKhasraIds()) {
             additionDeletionLogsService.saveLog(
-                    user,
-                    "MAP",
-                    "KHASRA_MAPPING",
-                    "Mapped Khasra to KhataId: " + req.getKhataId(),
-                    req.getVillageId(),
-                    req.getKhewatId(),
-                    req.getKhataId(),
-                    khasraId
+                user,
+                "MAP",
+                "KHASRA_MAPPING",
+                "Mapped Khasra to KhataId: " + req.getKhataId(),
+                req.getVillageId(),
+                req.getKhewatId(),
+                req.getKhataId(),
+                khasraId
             );
         }
     }

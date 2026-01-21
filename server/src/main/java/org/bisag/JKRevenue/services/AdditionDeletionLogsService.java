@@ -1,7 +1,7 @@
 package org.bisag.JKRevenue.services;
 
+import org.bisag.JKRevenue.models.AdditionDeletionLogs;
 import org.bisag.JKRevenue.models.User;
-import org.bisag.JKRevenue.models.logs.AdditionDeletionLogs;
 import org.bisag.JKRevenue.repository.AdditionDeletionLogsRepository;
 import org.springframework.stereotype.Service;
 
@@ -15,14 +15,14 @@ public class AdditionDeletionLogsService {
     }
 
     public void saveLog(
-            User user,
-            String actionType,
-            String module,
-            String description,
-            Long villageId,
-            String khewatId,
-            String khataId,
-            String khasraId) {
+        User user,
+        String actionType,
+        String module,
+        String description,
+        Long villageId,
+        String khewatId,
+        String khataId,
+        String khasraId) {
         AdditionDeletionLogs log = new AdditionDeletionLogs();
 
         log.setUserId(user.getId());

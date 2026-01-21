@@ -238,7 +238,16 @@ const KhewatRectification = () => {
     },
     "ADD KHASRA": {
       label: "Add Khasra",
-      onClick: () => setShowAddKhasraCard((prev) => !prev),
+      //onClick: () => setShowAddKhasraCard((prev) => !prev),
+      onClick: () => {
+        setShowAddKhasraCard((prev) => {
+          const next = !prev;
+          if (next) {
+            setShowMapKhataCard(false);
+          }
+          return next;
+        });
+      },
       disabled: !selectedVillage || !selectedKhewatId || !selectedKhataId,
     },
   } as const;
@@ -1144,8 +1153,17 @@ const KhewatRectification = () => {
 
 
   // mapping of khata according to khasra and khewat
+  // const handleMapKhata = () => {
+  //   setShowMapKhataCard((prev) => !prev);
+  // };
   const handleMapKhata = () => {
-    setShowMapKhataCard((prev) => !prev);
+    setShowMapKhataCard((prev) => {
+      const next = !prev;
+      if (next) {
+        setShowAddKhasraCard(false);
+      }
+      return next;
+    });
   };
 
   const fetchKhasraDropdownForMapping = async () => {
@@ -1485,7 +1503,7 @@ const KhewatRectification = () => {
                 </div>
 
                 <div className="mt-6 flex justify-end gap-3">
-                  {/* ✅ Map Khata Button (ONLY for ADD KHASRA) */}
+                  {/* Map Khata Button (ONLY for ADD KHASRA) */}
                   {activeTab === "ADD KHASRA" && (
                     <Button
                       variant="outline"
@@ -1515,8 +1533,7 @@ const KhewatRectification = () => {
               </CardTitle>
             </CardHeader> */}
 
-            <CardContent>
-                
+            <CardContent> 
                 {activeTab === "ADD KHEWAT" && showAddKhewatCard && (
                   <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
                       <CardHeader className="pb-2">
