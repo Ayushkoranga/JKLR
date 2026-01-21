@@ -187,6 +187,7 @@ public class JmKhasraDetailService {
             String khewatId = selectedData.path("khewat").asText(null);
             String khataId = selectedData.path("khata").asText(null);
             String khasraId = selectedData.path("khasra").asText(null);
+            
             JsonNode langNode = selectedData.path("lang");
 
             String lang = (langNode == null || langNode.isMissingNode() || langNode.asText().isEmpty())
@@ -313,6 +314,8 @@ public class JmKhasraDetailService {
             Long masterError = jamabandi.path("selectedMasterError").asLong();
             Long subError = jamabandi.path("selectedSubError").asLong();
             String errorDesc = jamabandi.path("errorDescription").asText();
+            String lagganMall = jamabandi.path("lagganMall").asText();
+            String lagganSiva = jamabandi.path("lagganSiva").asText();
             String khewatRemark = jamabandi.path("khewatRemark").asText();
             String khataRemark = jamabandi.path("khataRemark").asText();
             String khasraRemark = jamabandi.path("khasraRemark").asText();
@@ -370,6 +373,8 @@ public class JmKhasraDetailService {
                 jmKhata.setOldKhataNo(firstHistory.get(0).getOld_khata_no());
                 jmKhata.setKastStr(firstHistory.get(0).getKast_str());
                 jmKhata.setKhataRemarks(firstHistory.get(0).getKhataRemarks());
+                jmKhata.setLagganMall(firstHistory.get(0).getLagganMall());
+                jmKhata.setLagganSiva(firstHistory.get(0).getLagganSiva());
 
                 // rollback mutations
                 if (!mutationJson.isEmpty()) {
@@ -470,6 +475,14 @@ public class JmKhasraDetailService {
                 jmKhata.setKhataNo(jamabandi.path("khataNo").asText());
                 jmKhata.setKastStr(jamabandi.path("kastStr").asText());
                 jmKhata.setKhataRemarks(khataRemark);
+                
+                if (lagganMall != null && !lagganMall.isEmpty()) {
+                    jmKhata.setLagganMall(new BigDecimal(lagganMall));
+                }
+
+                if (lagganSiva != null && !lagganSiva.isEmpty()) {
+                    jmKhata.setLagganSiva(new BigDecimal(lagganSiva));
+                }
 
                 // Update mutations
                 JsonNode mutationNode = jamabandi.path("selectedMutationType");

@@ -148,6 +148,7 @@ function formatDateTime(value?: string) {
       ...jamabandiColumns.slice(1),
     ];
   };
+  
 
 // export const jamabandiColumnsWithSelect = (isTehsildar?: boolean): ColumnDef<Jamabandi>[] => {
 //     if (!isTehsildar) {
@@ -361,19 +362,23 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   },
 
   {
-    header: "٩", // Top-level group
-    columns: [
-      {
-        header: "Rent Paid By Tenant", // Second-level group
-        columns: [
-          {
-            id: "demand&rentPaidByTenant", // Actual data field
-            cell: () => "",
-          },
-        ],
-      },
-    ],
-  },
+      header: "٩",  // Top-level group
+      columns: [
+        {
+          header: "Rent Paid By Tenant",  // Second-level group
+          columns: [
+            {
+              header: "Mall",
+              accessorKey: "laggan_mall", 
+            },
+            {
+              header: "Siva",
+              accessorKey: "laggan_siva", 
+            },
+          ],
+        },
+      ],
+    },
 
 
   {
