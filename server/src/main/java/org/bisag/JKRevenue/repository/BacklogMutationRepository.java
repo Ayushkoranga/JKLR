@@ -45,7 +45,7 @@ public interface BacklogMutationRepository extends JpaRepository<BacklogMutation
             SELECT NOT EXISTS (
     SELECT 1
     FROM jm_backlog_mutation
-    WHERE old_khewat_id =:khewatId
+    WHERE old_khewat_id =:oldKhewatId
       AND status IS DISTINCT FROM 'MUTATION_APPROVED'
 )
             """,nativeQuery = true)

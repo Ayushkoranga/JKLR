@@ -26,5 +26,6 @@ public class NewOwners {
     private String share;
     private String otherRelation;
     private Long mutationId;
+    private String qaomId;
 
 }

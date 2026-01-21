@@ -35,6 +35,7 @@ import org.bisag.JKRevenue.services.ActionHistoryService;
 import org.bisag.JKRevenue.services.BacklogMutationService;
 import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.ExportService;
+import org.bisag.JKRevenue.services.JKQaomService;
 import org.bisag.JKRevenue.services.JamabandiErrorMasterService;
 import org.bisag.JKRevenue.services.JamabandiSubErrorService;
 import org.bisag.JKRevenue.services.JkMutationService;
@@ -141,6 +142,9 @@ public class ApiController {
 
 	@Autowired
 	ExportService exportService;
+
+	@Autowired
+	JKQaomService jkQaomService;
 
 	@PostMapping("/get-all-users")
 	@Auditable(action = AuditAction.READ, entityType = "User")
@@ -1043,6 +1047,19 @@ public class ApiController {
 //         exportService.exportPdf(exportRequest, response.getOutputStream());
 //     }
 // }
+
+
+	@PostMapping("/get-caste")
+	public ResponseEntity<String> getCaste() throws Exception {
+		// console.log("hello");
+		try {
+			List<Map<String, Object>> data = jkQaomService.getAllQaoms();
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
+		}
+	}
 
 	
 }
