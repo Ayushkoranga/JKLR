@@ -1533,7 +1533,7 @@ const KhewatRectification = () => {
               <div className="mt-6 flex justify-end gap-3">
 
                 {/* ✅ Map Khewat Button (ONLY for ADD KHATA) */}
-                {activeTab === "ADD KHATA" && (
+           {/*    {activeTab === "ADD KHATA" && (
                   <Button
                     variant="outline"
                     className="rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98]"
@@ -1543,7 +1543,7 @@ const KhewatRectification = () => {
                     Map Khata to Khewat
                   </Button>
                 )}
-
+           */}
                 {/* ✅ Map Khata Button (ONLY for ADD KHASRA) */}
                 {activeTab === "ADD KHASRA" && (
                   <Button
