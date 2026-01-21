@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Optional;
 
 import org.bisag.JKRevenue.models.User;
-import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
@@ -33,13 +32,12 @@ public class JmSoilDetailService {
 
         @Autowired
         JmKhasraDetailRepository jmKhasraDetailRepository;
-
         
-     @Autowired
-    MutationSoilDetailRepository mutationSoilDetailRepository;
+        @Autowired
+        MutationSoilDetailRepository mutationSoilDetailRepository;
 
-    @Autowired
-    DeductedSoilAreaRepository deductedSoilAreaRepository;
+        @Autowired
+        DeductedSoilAreaRepository deductedSoilAreaRepository;
 
         public Map<String, String> insertJamabandiSoilRecord(JsonNode soilNode, User user, String khasraId, BigDecimal villId) {
         Map<String, String> khasraMap = new HashMap<>();

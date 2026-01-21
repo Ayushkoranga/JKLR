@@ -323,7 +323,6 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
   const saveUser = async (data: UserForm) => {
     try {
-
       let payload: any;
       let url: string;
 

@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -72,7 +72,7 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
    List<Map<String, Object>> getDataByKhewatId(String khewatId);
 
    @Query(value = """
-         SELECT khewat_no AS khewatNo, khewat_id AS khewatID FROM jm_khewat_detail where village_id=:villId ORDER BY  NULLIF(regexp_replace(khewat_no, '[^0-9]', '', 'g'), '')::numeric
+         SELECT khewat_no AS khewatNo, khewat_id AS khewatID, khewat_period AS khewatPeriod, khewat_remark AS khewatRemark, owner_str AS ownerStr, taraf_patti_nm AS tarafPattiNm FROM jm_khewat_detail where village_id=:villId ORDER BY  NULLIF(regexp_replace(khewat_no, '[^0-9]', '', 'g'), '')::numeric
          """, nativeQuery = true)
    List<Map<String, Object>> getKhewatByVillage(Long villId);
 
@@ -91,5 +91,84 @@ public interface JmKhewatDetailRepository extends JpaRepository<JmKhewatDetail, 
             SELECT owner_str AS owner_str,status as khewat_status FROM jm_khewat_detail where village_id=:villageId AND khewat_id=:khewatId
             """, nativeQuery = true)
     List<Map<String, Object>> getKhewatDataByKhewatId(Long villageId, String khewatId);
+
+    @Query(value= """
+            SELECT khewat_id  FROM jm_khewat_detail
+            WHERE khewat_id LIKE 'DI%'
+            ORDER BY SUBSTRING(khewat_id, 3)::BIGINT DESC
+            LIMIT 1;
+                  """, nativeQuery=true)
+    String findMaxKhewatId();
+
+    boolean existsByVillageIdAndKhewatNo(BigDecimal villageId, String khewatNo);
+
+//     @Query(value = """
+//       SELECT 
+//             khewat_no AS "khewatNo",
+//             old_khewat_no AS "oldKhewatNo",
+//             khewat_id AS "khewatID",
+//             khewat_period AS "khewatPeriod",
+//             khewat_remark AS "khewatRemark",
+//             owner_str AS "ownerStr",
+//             taraf_patti_nm AS "tarafPattiNm"
+//       FROM jm_khewat_detail
+//       WHERE village_id = :villId
+//       ORDER BY NULLIF(regexp_replace(khewat_no, '[^0-9]', '', 'g'), '')::numeric
+//       LIMIT :limit OFFSET :offset
+//       """, nativeQuery = true)
+//       List<Map<String, Object>> getKhewatByVillagePaginated(Long villId, int limit, int offset);
+
+
+//       @Query(value = """
+//       SELECT COUNT(*)
+//       FROM jm_khewat_detail
+//       WHERE village_id = :villId
+//       """, nativeQuery = true)
+//       long countKhewatByVillage(Long villId);
+
+      @Query(value = """
+      SELECT 
+            khewat_no AS "khewatNo",
+            old_khewat_no AS "oldKhewatNo",
+            khewat_id AS "khewatID",
+            khewat_period AS "khewatPeriod",
+            khewat_remark AS "khewatRemark",
+            owner_str AS "ownerStr",
+            taraf_patti_nm AS "tarafPattiNm"
+      FROM jm_khewat_detail
+      WHERE village_id = :villId
+      AND COALESCE(sft_delete, 1) = 1
+      ORDER BY NULLIF(regexp_replace(khewat_no, '[^0-9]', '', 'g'), '')::numeric
+      LIMIT :limit OFFSET :offset
+      """, nativeQuery = true)
+      List<Map<String, Object>> getKhewatByVillagePaginated(
+            @Param("villId") Long villId,
+            @Param("limit") int limit,
+            @Param("offset") int offset
+      );
+
+      @Query(value = """
+      SELECT COUNT(*)
+      FROM jm_khewat_detail
+      WHERE village_id = :villId
+      AND COALESCE(sft_delete, 1) = 1
+      """, nativeQuery = true)
+      long countKhewatByVillage(@Param("villId") Long villId);
+
+      @Modifying
+      @Query(value = """
+      UPDATE jm_khewat_detail
+      SET sft_delete = 0
+      WHERE village_id = :villageId
+      AND khewat_id = :khewatId
+      """, nativeQuery = true)
+      void deleteByVillageIdAndKhewatId(
+            @Param("villageId") BigDecimal villageId,
+            @Param("khewatId") String khewatId
+      );
+
+
+
+
 
 }

@@ -399,8 +399,7 @@ public class JmKhasraDetailService {
                 // rollback soils
                 if (!soilJson.isEmpty()) {
                     for (JsonNode slDt : soilJson) {
-                        Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository
-                                .findById(slDt.get("soildetid").asText());
+                        Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.get("soildetid").asText());
                         if (jmSoilDet.isPresent()) {
                             BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
                             BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
