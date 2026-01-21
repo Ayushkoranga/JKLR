@@ -1,7 +1,7 @@
 package org.bisag.JKRevenue.services;
 
+import org.bisag.JKRevenue.models.AdditionDeletionLogs;
 import org.bisag.JKRevenue.models.User;
-import org.bisag.JKRevenue.models.logs.AdditionDeletionLogs;
 import org.bisag.JKRevenue.repository.AdditionDeletionLogsRepository;
 import org.springframework.stereotype.Service;
 

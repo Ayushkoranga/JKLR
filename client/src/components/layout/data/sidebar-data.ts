@@ -89,7 +89,7 @@ export function getSidebarData(): SidebarData {
     chats: `${dashboardUrl}/chats`,
     analytics: `${dashboardUrl}/analytics`,
     reports: `${dashboardUrl}/reports`,
-    khewat: `${dashboardUrl}/khewat`,
+    jamabandiRectification: `${dashboardUrl}/jamabandiRectification`,
   }
 
 
@@ -152,11 +152,11 @@ export function getSidebarData(): SidebarData {
           url: urls.reports,
           icon: IconFileAnalytics,
         },
-        {
-          title: 'Jamabandi Rectification',
-          url: urls.khewat,
-          icon: IconFileDiff,
-        },
+        // {
+        //   title: 'Jamabandi Rectification',
+        //   url: urls.khewat,
+        //   icon: IconFileDiff,
+        // },
 
   ...(isAllowed ? [
       {
@@ -227,6 +227,11 @@ export function getSidebarData(): SidebarData {
         icon: IconDatabasePlus,
       }
     ] : []),
+     {
+          title: 'Jamabandi Rectification',
+          url: urls.jamabandiRectification,
+          icon: IconFileDiff,
+        },
       ]
       : []),
   ]
