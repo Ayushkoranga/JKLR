@@ -161,6 +161,13 @@ const KhewatRectification = () => {
   const [isMapKhasraLoading, setIsMapKhasraLoading] = useState(false);
   const [isMappingSaving, setIsMappingSaving] = useState(false);
 
+  // Map Khata -> Khewat states (NEW)
+  const [showMapKhewatCard, setShowMapKhewatCard] = useState(false);
+  const [mapKhataSelected, setMapKhataSelected] = useState<any[]>([]);
+  const [mapKhataOptions, setMapKhataOptions] = useState<any[]>([]);
+  const [isMapKhataLoading, setIsMapKhataLoading] = useState(false);
+  const [isKhataMappingSaving, setIsKhataMappingSaving] = useState(false);
+
 
 
   useEffect(() => {
@@ -198,7 +205,6 @@ const KhewatRectification = () => {
 
     // close add form
     setShowAddKhewatCard(false);
-
 
     // reset khata table state
     setKhataList([]);
@@ -238,7 +244,16 @@ const KhewatRectification = () => {
     },
     "ADD KHASRA": {
       label: "Add Khasra",
-      onClick: () => setShowAddKhasraCard((prev) => !prev),
+      //onClick: () => setShowAddKhasraCard((prev) => !prev),
+      onClick: () => {
+        setShowAddKhasraCard((prev) => {
+          const next = !prev;
+          if (next) {
+            setShowMapKhataCard(false);
+          }
+          return next;
+        });
+      },
       disabled: !selectedVillage || !selectedKhewatId || !selectedKhataId,
     },
   } as const;
@@ -249,13 +264,10 @@ const KhewatRectification = () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
       if (response?.status === 200) {
-
         const result = JSON.parse(await d(response.data));
-
         const districtId = result.districtId?.toString() || "";
         const tehsilId = result.tehsilId?.toString() || "";
         const villId = result.villageId?.toString() || "";
-
         setSelectedDistrict(districtId);
         setSelectedTehsil(tehsilId);
         setSelectedVillage(villId);
@@ -281,7 +293,6 @@ const KhewatRectification = () => {
   const fetchKhewatByVillage = async (villageId: string, pIndex = pageIndex, pSize = pageSize) => {
     try {
       setIsTableLoading(true);
-
       const param = {
         villageId: Number(villageId),
         pageIndex: pIndex,
@@ -316,7 +327,6 @@ const KhewatRectification = () => {
   ) => {
     try {
       setIsKhataTableLoading(true);
-
       const param = {
         villageId: Number(selectedVillage),
         khewatId: khewatId,
@@ -331,7 +341,6 @@ const KhewatRectification = () => {
 
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-
         setKhataList(result.data || []);
         setKhataTotalRows(result.totalRows || 0);
         setKhataPageCount(Math.ceil((result.totalRows || 0) / pSize));
@@ -346,67 +355,6 @@ const KhewatRectification = () => {
     }
   };
 
-
-  // const fetchKhasraListByKhata = async (
-  //   khataId: string,
-  //   pIndex = khasraPageIndex,
-  //   pSize = khasraPageSize
-  // ) => {
-  //   try {
-  //     setIsKhasraTableLoading(true);
-
-  //     const param = {
-  //       villageId: Number(selectedVillage),
-  //       khewatId: selectedKhewatId,
-  //       khataId: khataId,
-  //       pageIndex: pIndex,
-  //       pageSize: pSize,
-  //     };
-
-  //     const response = await axiosPrivate.post(
-  //       "/api/analytics/get-khasra-by-khata",
-  //       await e(param)
-  //     );
-
-  //     if (response?.status === 200) {
-  //       const result = JSON.parse(await d(response.data));
-
-  //       const raw = result.data || [];
-  //       const grouped = groupByKhasraWithSoilAndMutation(raw);
-
-  //       // ✅ Manual pagination AFTER grouping
-  //       const start = pIndex * pSize;
-  //       const end = start + pSize;
-  //       const paginatedGrouped = grouped.slice(start, end);
-
-  //       setKhasraList(paginatedGrouped);
-  //       setKhasraTotalRows(grouped.length);
-  //       setKhasraPageCount(Math.ceil(grouped.length / pSize));
-  //     }
-
-  //     // if (response?.status === 200) {
-  //     //   const result = JSON.parse(await d(response.data));
-
-  //     //   const raw = result.data || [];
-  //     //  //const grouped = groupByKhasraOnly(raw);
-  //     //  const grouped = groupByKhasraWithSoilAndMutation(raw);
-
-  //     //   setKhasraList(grouped);
-  //     //   //setKhasraTotalRows(grouped.length);
-  //     //   //setKhasraPageCount(Math.ceil(grouped.length / pSize));
-  //     //   setKhasraTotalRows(result.totalRows || 0);
-  //     //   setKhasraPageCount(Math.ceil((result.totalRows || 0) / pSize));
-  //     // }
-  //   } catch (err) {
-  //     console.error("Failed to fetch khasra list:", err);
-  //     setKhasraList([]);
-  //     setKhasraTotalRows(0);
-  //     setKhasraPageCount(0);
-  //   } finally {
-  //     setIsKhasraTableLoading(false);
-  //   }
-  // };
-
   const fetchKhasraListByKhata = async (
     khataId: string,
     pIndex = khasraPageIndex,
@@ -415,13 +363,13 @@ const KhewatRectification = () => {
     try {
       setIsKhasraTableLoading(true);
 
-      // ✅ Fetch ALL rows from backend (NO pagination here)
+      // Fetch ALL rows from backend (NO pagination here)
       const param = {
         villageId: Number(selectedVillage),
         khewatId: selectedKhewatId,
         khataId: khataId,
         pageIndex: 0,
-        pageSize: 100000, // 🔥 big number
+        pageSize: 100000, 
       };
 
       const response = await axiosPrivate.post(
@@ -434,10 +382,10 @@ const KhewatRectification = () => {
 
         const raw = result.data || [];
 
-        // ✅ group full raw list
+        // group full raw list
         const grouped = groupByKhasraWithSoilAndMutation(raw);
 
-        // ✅ now do pagination after grouping
+        // now do pagination after grouping
         const start = pIndex * pSize;
         const end = start + pSize;
         const paginatedGrouped = grouped.slice(start, end);
@@ -455,9 +403,6 @@ const KhewatRectification = () => {
       setIsKhasraTableLoading(false);
     }
   };
-
-
-
 
   const fetchDistricts = async () => {
     try {
@@ -593,8 +538,6 @@ const KhewatRectification = () => {
     );
   };
 
-
-
   // Khewat API
   const fetchKhewatDropdownByVillage = async (villageId: string) => {
     try {
@@ -664,56 +607,6 @@ const KhewatRectification = () => {
     return { kanal, marla };
   }
 
-  // function groupByKhasraOnly(data: any[]) {
-  //   const khasraRows: any[] = [];
-
-  //   data.forEach((row) => {
-  //     let kanal = parseFloat(row.areaKanal) || 0;
-  //     let marla = parseFloat(row.areaMarla) || 0;
-
-  //     ({ kanal, marla } = normalizeArea(kanal, marla));
-
-  //     const existing = khasraRows.find((r) => r.khasraNo === row.khasraNo);
-
-  //     if (existing) {
-  //       existing.soil_details.push({
-  //         qism_zameen: row.qism_zameen,
-  //         area_kanal: kanal,
-  //         area_marla: marla,
-  //       });
-
-  //       existing.totalKanal += kanal;
-  //       existing.totalMarla += marla;
-
-  //       const normalized = normalizeArea(existing.totalKanal, existing.totalMarla);
-  //       existing.totalKanal = normalized.kanal;
-  //       existing.totalMarla = normalized.marla;
-  //     } else {
-  //       khasraRows.push({
-  //         ...row,
-  //         soil_details: [
-  //           {
-  //             qism_zameen: row.qism_zameen,
-  //             area_kanal: kanal,
-  //             area_marla: marla,
-  //           },
-  //         ],
-  //         totalKanal: kanal,
-  //         totalMarla: marla,
-  //       });
-  //     }
-  //   });
-  //   return khasraRows;
-  // }
-
-  // function normalizeArea(kanal: number, marla: number) {
-  //   if (marla >= 20) {
-  //     kanal = kanal + Math.floor(marla / 20);
-  //     marla = Math.round((marla % 20) * 1e6) / 1e6;
-  //   }
-  //   return { kanal, marla };
-  // }
-
   function groupByKhasraWithSoilAndMutation(data: any[]) {
     const khasraRows: any[] = [];
 
@@ -744,7 +637,7 @@ const KhewatRectification = () => {
           : null;
 
       if (existing) {
-        // ✅ add soil (avoid duplicates)
+        // add soil (avoid duplicates)
         if (soilItem) {
           const alreadySoil = existing.soil_details.some(
             (s: any) =>
@@ -765,7 +658,7 @@ const KhewatRectification = () => {
           }
         }
 
-        // ✅ add mutation (avoid duplicates)
+        // add mutation (avoid duplicates)
         if (mutationItem) {
           const alreadyMut = existing.mutation_details.some(
             (m: any) =>
@@ -791,7 +684,6 @@ const KhewatRectification = () => {
         });
       }
     });
-
     return khasraRows;
   }
 
@@ -831,7 +723,7 @@ const KhewatRectification = () => {
         await e(payload)
       );
 
-      // ✅ decrypt response
+      // decrypt response
       const result = JSON.parse(await d(res.data));
       console.log("Create Khewat Response:", result);
 
@@ -1180,7 +1072,13 @@ const KhewatRectification = () => {
 
   // mapping of khata according to khasra and khewat
   const handleMapKhata = () => {
-    setShowMapKhataCard((prev) => !prev);
+    setShowMapKhataCard((prev) => {
+      const next = !prev;
+      if (next) {
+        setShowAddKhasraCard(false);
+      }
+      return next;
+    });
   };
 
   const fetchKhasraDropdownForMapping = async () => {
@@ -1201,7 +1099,7 @@ const KhewatRectification = () => {
         const result = JSON.parse(await d(response.data));
         const raw = result.data || [];
 
-        // ✅ Make unique options (khasraId wise)
+        // Make unique options (khasraId wise)
         const unique = Array.from(new Map(raw.map((x: any) => [x.khasraId, x])).values());
 
         setMapKhasraOptions(
@@ -1280,6 +1178,119 @@ const KhewatRectification = () => {
       setIsMappingSaving(false);
     }
   };
+
+  // mapping of khewat with khata
+
+  const handleMapKhewat = () => {
+    setShowMapKhewatCard((prev) => {
+      const next = !prev;
+
+      if (next) {
+        setShowAddKhataCard(false);
+        setMapKhataSelected([]);
+        setMapKhataOptions([]);
+      }
+
+      return next;
+    });
+  };
+
+  const fetchKhataDropdownForMapping = async () => {
+    try {
+      setIsMapKhataLoading(true);
+
+      const payload = {
+        villageId: Number(selectedVillage),
+      };
+
+      const res = await axiosPrivate.post(
+        "/api/analytics/get-khata-by-village-where-khewat-missing",
+        await e(payload)
+      );
+
+      if (res?.status === 200) {
+        const result = JSON.parse(await d(res.data));
+        const raw = result.data || [];
+
+        const unique = Array.from(
+          new Map(raw.map((x: any) => [x.khataId, x])).values()
+        );
+
+        setMapKhataOptions(
+          unique.map((x: any) => ({
+            value: String(x.khataId),
+            label: `${x.khataNo} (${x.khewatId ?? "NO KHEWAT"})`,
+          }))
+        );
+      }
+    } catch (err) {
+      console.error("Failed to fetch khata dropdown for mapping:", err);
+      setMapKhataOptions([]);
+    } finally {
+      setIsMapKhataLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (
+      activeTab === "ADD KHATA" &&
+      showMapKhewatCard &&
+      selectedVillage
+    ) {
+      fetchKhataDropdownForMapping();
+    }
+  }, [activeTab, showMapKhewatCard, selectedVillage]);
+
+
+  const handleUpdateKhataMapping = async () => {
+    try {
+      if (!selectedVillage || !selectedKhewatId) {
+        alert("Please select Village and Khewat first.");
+        return;
+      }
+
+      if (mapKhataSelected.length === 0) {
+        alert("Please select at least 1 Khata.");
+        return;
+      }
+
+      setIsKhataMappingSaving(true);
+
+      const payload = {
+        villageId: Number(selectedVillage),
+        khewatId: selectedKhewatId,
+        khataIds: mapKhataSelected.map((x) => x.value),
+      };
+
+      const res = await axiosPrivate.post(
+        "/api/analytics/map-khata-to-khewat", // <-- confirm endpoint
+        await e(payload)
+      );
+
+      const result = JSON.parse(await d(res.data));
+
+      if (result?.statusCode === "1") {
+        alert(result?.message || "Mapping Updated Successfully!");
+
+        setShowMapKhewatCard(false);
+        setMapKhataSelected([]);
+        setMapKhataOptions([]);
+
+        // refresh khata list
+        await fetchKhataListByKhewat(selectedKhewatId, 0, khataPageSize);
+        setKhataPageIndex(0);
+      } else {
+        alert(result?.message || "Failed to update mapping.");
+      }
+    } catch (err) {
+      console.error("Khata mapping update failed:", err);
+      alert("Failed to update mapping. Please try again.");
+    } finally {
+      setIsKhataMappingSaving(false);
+    }
+  };
+
+
 
   // ------------------ UI ------------------
 
@@ -1435,6 +1446,11 @@ const KhewatRectification = () => {
                         setMapKhasraSelected([]);
                         setMapKhasraOptions([]);
 
+                        // reset Map Khewat UI (NEW)
+                        setShowMapKhewatCard(false);
+                        setMapKhataSelected([]);
+                        setMapKhataOptions([]);
+
                         // reset khata selection/dropdown
                         setSelectedKhataId("");
                         setKhataDropdown([]);
@@ -1515,6 +1531,19 @@ const KhewatRectification = () => {
               </div>
 
               <div className="mt-6 flex justify-end gap-3">
+
+                {/* ✅ Map Khewat Button (ONLY for ADD KHATA) */}
+                {activeTab === "ADD KHATA" && (
+                  <Button
+                    variant="outline"
+                    className="rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98]"
+                    onClick={handleMapKhewat}
+                    disabled={!selectedVillage || !selectedKhewatId}
+                  >
+                    Map Khata to Khewat
+                  </Button>
+                )}
+
                 {/* ✅ Map Khata Button (ONLY for ADD KHASRA) */}
                 {activeTab === "ADD KHASRA" && (
                   <Button
@@ -1523,9 +1552,10 @@ const KhewatRectification = () => {
                     onClick={handleMapKhata}
                     disabled={actionButtonConfig["ADD KHASRA"].disabled}
                   >
-                    Map Khata
+                    Map Khasra to Khata
                   </Button>
                 )}
+
                 <Button
                   className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
                   onClick={actionButtonConfig[activeTab].onClick}
@@ -1811,6 +1841,58 @@ const KhewatRectification = () => {
                   </CardContent>
                 </Card>
               )}
+
+              {/* Map Khewat Card (Multi select Khata dropdown only) */}
+              {activeTab === "ADD KHATA" &&
+                showMapKhewatCard &&
+                selectedVillage &&
+                selectedKhewatId && (
+                  <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base font-semibold">Map Khata to Khewat</CardTitle>
+                    </CardHeader>
+
+                    <CardContent>
+                      <div>
+                        <Label className="text-sm font-medium mb-1 block">
+                          Select Khata(s) <span className="text-red-500">*</span>
+                        </Label>
+
+                        <ReactSelect
+                          isMulti
+                          isLoading={isMapKhataLoading}
+                          options={mapKhataOptions}
+                          value={mapKhataSelected}
+                          onChange={(options) => setMapKhataSelected([...(options ?? [])])}
+                          placeholder="Select khata(s)"
+                          className="react-select-container"
+                          classNamePrefix="react-select"
+                        />
+                      </div>
+
+                      <div className="mt-6 flex justify-end gap-3">
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            setShowMapKhewatCard(false);
+                            setMapKhataSelected([]);
+                            setMapKhataOptions([]);
+                          }}
+                        >
+                          Close
+                        </Button>
+
+                        <Button
+                          className="font-semibold"
+                          disabled={mapKhataSelected.length === 0 || isKhataMappingSaving}
+                          onClick={handleUpdateKhataMapping}
+                        >
+                          {isKhataMappingSaving ? "Updating..." : "Update"}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
 
               {activeTab === "ADD KHATA" && selectedVillage && selectedKhewatId && (
                 <Card className="mt-6 rounded-xl">
@@ -2114,7 +2196,7 @@ const KhewatRectification = () => {
                 </Card>
               )}
 
-              {/* ✅ Map Khata Card (Multi select dropdown only) */}
+              {/* Map Khata Card (Multi select dropdown only) */}
               {activeTab === "ADD KHASRA" &&
                 showMapKhataCard &&
                 selectedVillage &&

@@ -3,7 +3,6 @@ package org.bisag.JKRevenue.services;
 import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,7 +20,6 @@ import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
@@ -31,13 +29,9 @@ import org.bisag.JKRevenue.DTO.ExportColumn;
 import org.bisag.JKRevenue.DTO.ExportRequest;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.reports.JamabandiDashboardSchema;
-import org.bisag.JKRevenue.reports.JamabandiExportSchema;
 import org.bisag.JKRevenue.repository.KhasraDetailDashboardRepository;
-import org.bisag.JKRevenue.utils.Json;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -47,7 +41,6 @@ import com.itextpdf.text.Phrase;
 import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
 import com.itextpdf.text.pdf.PdfWriter;
- 
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -569,8 +562,17 @@ public class ExportService {
         }
     }
 
-    private int intSafe(BigDecimal val) {
-        return val == null ? 0 : val.intValue();
+    private BigDecimal decimalSafe(Object val) {
+        if (val == null) return BigDecimal.ZERO;
+
+        String s = val.toString().trim();
+        if (s.isEmpty()) return BigDecimal.ZERO;
+
+        try {
+            return new BigDecimal(s);
+        } catch (Exception e) {
+            return BigDecimal.ZERO;
+        }
     }
 
     public List<Map<String, Object>> buildJamabandiExportMaps(List<JamabandiSummaryDto> rawRows) {
@@ -600,27 +602,29 @@ public class ExportService {
             );
 
         for (var khewat : grouped.values()) {
-            int khewatKanal = 0;
-            int khewatMarla = 0;
+            BigDecimal khewatKanalBD = BigDecimal.ZERO;
+            BigDecimal khewatMarlaBD = BigDecimal.ZERO;
             for (var khata : khewat.values()) {
-                int khataKanal = 0;
-                int khataMarla = 0;
+                BigDecimal khataKanalBD = BigDecimal.ZERO;
+                BigDecimal khataMarlaBD = BigDecimal.ZERO;
                 for (var khasra : khata.values()) {
-                    int khasraKanal = 0;
-                    int khasraMarla = 0;
+                    
+                    BigDecimal khasraKanalBD = BigDecimal.ZERO;
+                    BigDecimal khasraMarlaBD = BigDecimal.ZERO;
                     JamabandiSummaryDto base = khasra.get(0);
                     String khasraKey = base.getKhasra_no();
                     String khewatKey = base.getKhewat_no();
                     String khataKey  = base.getKhewat_no() + "_" + base.getKhata_no();
 
                     for (JamabandiSummaryDto s : khasra) {
-                        int kanal = intSafe(s.getArea_kanal());
-                        int marla = intSafe(s.getArea_marla());
-                        int[] norm = normalizeArea(kanal, marla);
+                        
+                        BigDecimal kanal = decimalSafe(s.getArea_kanal());
+                        BigDecimal marla = decimalSafe(s.getArea_marla());
+                        BigDecimal[] norm = normalizeArea(kanal, marla);
                         kanal = norm[0];
                         marla = norm[1];
-                        khasraKanal += kanal;
-                        khasraMarla += marla;
+                        khasraKanalBD = khasraKanalBD.add(kanal);
+                        khasraMarlaBD = khasraMarlaBD.add(marla);
                         Map<String, Object> row = new LinkedHashMap<>();
                         
                         if (printedKhasraNo.add(khasraKey)) {
@@ -629,11 +633,7 @@ public class ExportService {
                             row.put("status", resolveStatusLabel(base.getStatus()));
                             String newKhewat = base.getKhewat_no();
                             String oldKhewat = base.getOld_khewat_no();
-                            // String displayKhewat = (oldKhewat != null && !oldKhewat.isBlank())
-                            //                         ? newKhewat + "-" + oldKhewat
-                            //                         : newKhewat;
-                            // row.put("khewat_no", displayKhewat);
-
+                            
                             String displayKhewat = (oldKhewat != null && !oldKhewat.isBlank())
                                                         ? newKhewat + "\n" + "-" + "\n" + oldKhewat
                                                         : newKhewat;
@@ -677,8 +677,8 @@ public class ExportService {
                         }
 
                         row.put("qism_zameen", s.getQism_zameen());
-                        row.put("area_kanal", kanal);
-                        row.put("area_marla", marla); 
+                        row.put("area_kanal", kanal.stripTrailingZeros().toPlainString());
+                        row.put("area_marla", marla.stripTrailingZeros().toPlainString());
                         row.put("irrigation_source", base.getIrrigation_source());
                         row.put("remarks", base.getKhasra_remark());
                         row.put("isKhataTotalRow", false);
@@ -688,43 +688,46 @@ public class ExportService {
                         row.put("totalMarla", "");
                         rows.add(row);
                     }
-                    int[] khasraNorm = normalizeArea(khasraKanal, khasraMarla);
+                    BigDecimal[] khasraNorm = normalizeArea(khasraKanalBD, khasraMarlaBD);
                     Map<String, Object> khasraTotal = new LinkedHashMap<>();
                     khasraTotal.put("qism_zameen", "Total Area For Khasra");
-                    khasraTotal.put("area_kanal", khasraNorm[0]);
-                    khasraTotal.put("area_marla", khasraNorm[1]);
-                    khasraTotal.put("totalKanal", khasraNorm[0]);
-                    khasraTotal.put("totalMarla", khasraNorm[1]);
+                     
+                    khasraTotal.put("area_kanal", khasraNorm[0].stripTrailingZeros().toPlainString());
+                    khasraTotal.put("area_marla", khasraNorm[1].stripTrailingZeros().toPlainString()); 
+                    khasraTotal.put("totalKanal", khasraNorm[0].stripTrailingZeros().toPlainString());
+                    khasraTotal.put("totalMarla", khasraNorm[1].stripTrailingZeros().toPlainString());                 
+
                     khasraTotal.put("isKhasraTotalRow", true);
                     khasraTotal.put("isKhataTotalRow", false);
                     khasraTotal.put("isKhewatTotalRow", false);
                     rows.add(khasraTotal);
-                    khataKanal += khasraNorm[0];
-                    khataMarla += khasraNorm[1];
+                    khataKanalBD = khataKanalBD.add(khasraNorm[0]);
+                    khataMarlaBD = khataMarlaBD.add(khasraNorm[1]);
                 }
                
-                int[] khataNorm = normalizeArea(khataKanal, khataMarla);
+                BigDecimal[] khataNorm = normalizeArea(khataKanalBD, khataMarlaBD);
                 Map<String, Object> khataTotal = new LinkedHashMap<>();
                 khataTotal.put("qism_zameen", "Total Area For Khata");
-                khataTotal.put("area_kanal", khataNorm[0]);
-                khataTotal.put("area_marla", khataNorm[1]);
-                khataTotal.put("totalKanal", khataNorm[0]);
-                khataTotal.put("totalMarla", khataNorm[1]);
+                khataTotal.put("area_kanal", khataNorm[0].stripTrailingZeros().toPlainString());
+                khataTotal.put("area_marla", khataNorm[1].stripTrailingZeros().toPlainString());
+                khataTotal.put("totalKanal", khataNorm[0].stripTrailingZeros().toPlainString());
+                khataTotal.put("totalMarla", khataNorm[1].stripTrailingZeros().toPlainString());
                 khataTotal.put("isKhataTotalRow", true);
                 khataTotal.put("isKhasraTotalRow", false);
                 khataTotal.put("isKhewatTotalRow", false);
                 rows.add(khataTotal);
-                khewatKanal += khataNorm[0];
-                khewatMarla += khataNorm[1];
+                khewatKanalBD = khewatKanalBD.add(khataNorm[0]);
+                khewatMarlaBD = khewatMarlaBD.add(khataNorm[1]);
             }
             
-            int[] khewatNorm = normalizeArea(khewatKanal, khewatMarla);
+            BigDecimal[] khewatNorm = normalizeArea(khewatKanalBD, khewatMarlaBD);
             Map<String, Object> khewatTotal = new LinkedHashMap<>();
             khewatTotal.put("qism_zameen", "Total Area For Khewat");
-            khewatTotal.put("area_kanal", khewatNorm[0]);
-            khewatTotal.put("area_marla", khewatNorm[1]);
-            khewatTotal.put("totalKanal", khewatNorm[0]);
-            khewatTotal.put("totalMarla", khewatNorm[1]);
+            khewatTotal.put("area_kanal", khewatNorm[0].stripTrailingZeros().toPlainString());
+            khewatTotal.put("area_marla", khewatNorm[1].stripTrailingZeros().toPlainString());
+            khewatTotal.put("totalKanal", khewatNorm[0].stripTrailingZeros().toPlainString());
+            khewatTotal.put("totalMarla", khewatNorm[1].stripTrailingZeros().toPlainString());
+
             khewatTotal.put("isKhewatTotalRow", true);
             khewatTotal.put("isKhataTotalRow", false);
             khewatTotal.put("isKhasraTotalRow", false);
@@ -747,12 +750,18 @@ public class ExportService {
         };
     }
 
-    private int[] normalizeArea(int kanal, int marla) {
-        if (marla >= 20) {
-            kanal = kanal + (marla / 20);
-            marla = marla % 20;
+    private static final BigDecimal TWENTY = new BigDecimal("20");
+
+    private BigDecimal[] normalizeArea(BigDecimal kanal, BigDecimal marla) {
+        if (kanal == null) kanal = BigDecimal.ZERO;
+        if (marla == null) marla = BigDecimal.ZERO;
+
+        if (marla.compareTo(TWENTY) >= 0) {
+            BigDecimal extraKanal = marla.divideToIntegralValue(TWENTY);
+            marla = marla.remainder(TWENTY);
+            kanal = kanal.add(extraKanal);
         }
-        return new int[]{kanal, marla};
+        return new BigDecimal[]{kanal, marla};
     }
 
 

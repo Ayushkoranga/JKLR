@@ -15,14 +15,14 @@ public class AdditionDeletionLogsService {
     }
 
     public void saveLog(
-            User user,
-            String actionType,
-            String module,
-            String description,
-            Long villageId,
-            String khewatId,
-            String khataId,
-            String khasraId) {
+        User user,
+        String actionType,
+        String module,
+        String description,
+        Long villageId,
+        String khewatId,
+        String khataId,
+        String khasraId) {
         AdditionDeletionLogs log = new AdditionDeletionLogs();
 
         log.setUserId(user.getId());
