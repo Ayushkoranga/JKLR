@@ -1058,4 +1058,25 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             @Param("khasraIds") List<String> khasraIds,
             @Param("updateBy") String updateBy
     );
+
+    @Modifying
+    @Query(value = """
+        UPDATE jm_khasra_detail
+        SET
+            khewat_id = :khewatId,
+            update_by = :updateBy,
+            update_date = NOW()
+        WHERE village_id = :villageId
+        AND kh_khata_id IN (:khataIds)
+    """, nativeQuery = true)
+    int updateKhewatIdInKhasraByKhataIds(
+            @Param("villageId") Long villageId,
+            @Param("khewatId") String khewatId,
+            @Param("khataIds") List<String> khataIds,
+            @Param("updateBy") String updateBy
+    );
+
+
+
+
 }
