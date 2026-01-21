@@ -824,7 +824,7 @@ public class JmKhasraDetailService {
                     .khewatPeriod(khewatPeriod)
                     .khasraRemark(remark)
                     .villageId(new BigDecimal(villId))
-                    .status("MUTATION_SUBMITTED")
+                    .status("JAMABANDI_SUBMITTED")
                     .build();
 
             jmKhasraDetailRepository.save(jmKhasraDetail);
@@ -1329,39 +1329,39 @@ public class JmKhasraDetailService {
         return jmKhasraDetailRepository.getVillageLevelCounts(districtId, tehsilId);
     }
 
-    public Map<String, Object> getMISReport(
-            String reportType,
-            Long districtId,
-            Long tehsilId,
-            int pageIndex,
-            int pageSize) {
+    // public Map<String, Object> getMISReport(
+    //         String reportType,
+    //         Long districtId,
+    //         Long tehsilId,
+    //         int pageIndex,
+    //         int pageSize) {
 
-        int offset = pageIndex * pageSize;
-        Map<String, Object> res = new HashMap<>();
+    //     int offset = pageIndex * pageSize;
+    //     Map<String, Object> res = new HashMap<>();
 
-        switch (reportType) {
+    //     switch (reportType) {
 
-            case "DISTRICT":
-                res.put("rows", jmKhasraDetailRepository.getDistrictMISReport(pageSize, offset));
-                res.put("total", jmKhasraDetailRepository.getDistrictMISReportCount());
-                break;
+    //         case "DISTRICT":
+    //             res.put("rows", jmKhasraDetailRepository.getDistrictMISReport(pageSize, offset));
+    //             res.put("total", jmKhasraDetailRepository.getDistrictMISReportCount());
+    //             break;
 
-            case "TEHSIL":
-                res.put("rows", jmKhasraDetailRepository.getTehsilMISReport(districtId, pageSize, offset));
-                res.put("total", jmKhasraDetailRepository.getTehsilMISReportCount(districtId));
-                break;
+    //         case "TEHSIL":
+    //             res.put("rows", jmKhasraDetailRepository.getTehsilMISReport(districtId, pageSize, offset));
+    //             res.put("total", jmKhasraDetailRepository.getTehsilMISReportCount(districtId));
+    //             break;
 
-            case "VILLAGE":
-                res.put("rows", jmKhasraDetailRepository.getVillageMISReport(districtId, tehsilId, pageSize, offset));
-                res.put("total", jmKhasraDetailRepository.getVillageMISReportCount(districtId, tehsilId));
-                break;
+    //         case "VILLAGE":
+    //             res.put("rows", jmKhasraDetailRepository.getVillageMISReport(districtId, tehsilId, pageSize, offset));
+    //             res.put("total", jmKhasraDetailRepository.getVillageMISReportCount(districtId, tehsilId));
+    //             break;
 
-            default:
-                throw new IllegalArgumentException("Invalid reportType");
-        }
+    //         default:
+    //             throw new IllegalArgumentException("Invalid reportType");
+    //     }
 
-        return res;
-    }
+    //     return res;
+    // }
 
     public boolean getIsVillageFreezed(long villId) {
         return jmKhasraDetailRepository.getIsVillageFreezed(villId);

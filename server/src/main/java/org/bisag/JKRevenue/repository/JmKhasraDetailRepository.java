@@ -100,7 +100,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         FROM jamabandi_history h
                         WHERE h.khasra_id = khasra.khasra_id
                         )
-                        WHERE  khasra.khewat_id=:khewatId AND (''=:khataId OR khasra.kh_khata_id=:khataId) AND (''=:khasraId OR khasra.khasra_id=:khasraId)
+                        WHERE  khasra.khewat_id=:khewatId AND khasra.sft_delete=1 AND (''=:khataId OR khasra.kh_khata_id=:khataId) AND (''=:khasraId OR khasra.khasra_id=:khasraId)
 
                         AND (
                         :searchText IS NULL OR :searchText = '' OR
@@ -164,7 +164,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             COUNT(CASE WHEN status = 'JAMABANDI_CLARIFICATION_REQUIRED' THEN 1 END) AS Clarificationrequired_count,
             COUNT(CASE WHEN status = 'JAMABANDI_REOPENED' THEN 1 END) AS reopened
 
-            FROM jm_khasra_detail where (:villages is null or village_id in (:villages))
+            FROM jm_khasra_detail where (:villages is null or village_id in (:villages)) AND sft_delete=1
 
                                                   """, nativeQuery = true)
     Map<String, Object> findJamabandiCount(List<Long> villages);
@@ -234,7 +234,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
                         LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
                         LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
-                        WHERE  khasra.khasra_id=:khasraId
+                        WHERE  khasra.khasra_id=:khasraId AND khasra.sft_delete=1
 
                         GROUP BY
                         khasra.khewat_id,
@@ -260,22 +260,22 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
     List<JmKhasraDetail> findAllByKhKhataId(String khKhataId);
 
     @Query(value = """
-            select khasra_id , khasra_no , area_kanal, area_marla,khewat_id,kh_khata_id,status,master_error_id,sub_error_id,error_description,khasra_remark  from jm_khasra_detail where khasra_id=:khasraId
+            select khasra_id , khasra_no , area_kanal, area_marla,khewat_id,kh_khata_id,status,master_error_id,sub_error_id,error_description,khasra_remark  from jm_khasra_detail where khasra_id=:khasraId AND sft_delete=1
             """, nativeQuery = true)
     Map<String, Object> getDataByKhasraId(String khasraId);
 
     @Query(value = """
-            SELECT khasra_no AS khasrano, khasra_id AS khasraid FROM jm_khasra_detail where village_id=:villId AND kh_khata_id=:khasraId ORDER BY khasraid ASC
+            SELECT khasra_no AS khasrano, khasra_id AS khasraid FROM jm_khasra_detail where village_id=:villId AND kh_khata_id=:khasraId AND sft_delete=1 ORDER BY khasraid ASC
             """, nativeQuery = true)
     List<Map<String, Object>> getKhasraByVillage(Long villId, String khasraId);
 
     @Query(value = """
-            SELECT EXISTS (SELECT 1 FROM jm_khasra_detail  WHERE village_id =:villageId and trim(khasra_no)=:khasraNo)
+            SELECT EXISTS (SELECT 1 FROM jm_khasra_detail  WHERE village_id =:villageId and trim(khasra_no)=:khasraNo AND sft_delete=1)
             """, nativeQuery = true)
     boolean checkKhasraInVillage(BigDecimal villageId, String khasraNo);
 
     @Query(value = """
-            SELECT khasra_id FROM jm_khasra_detail WHERE khewat_id =:khewatId and (:khataId = '' or kh_khata_id=:khataId)
+            SELECT khasra_id FROM jm_khasra_detail WHERE khewat_id =:khewatId and (:khataId = '' or kh_khata_id=:khataId) AND sft_delete=1
              """, nativeQuery = true)
     List<Map<String, Object>> getDataByKhewatId(String khewatId, String khataId);
 
@@ -285,7 +285,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 ''
             )::numeric) AS max_khasra
                     FROM jm_khasra_detail
-                    WHERE village_id =:villId;
+                    WHERE village_id =:villId AND sft_delete=1;
                                     """, nativeQuery = true)
     Long getMaxKhasra(Long villId);
 
@@ -378,7 +378,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         )
                         WHERE
                 (:status IS NULL OR khasra.status IN (:status))
-
+            AND khasra.sft_delete=1
             AND (:villageId IS NULL OR khasra.village_id IN (:villageId))
 
             AND ('' = :khewatId OR khasra.khewat_id = :khewatId)
@@ -438,7 +438,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 ON khasra.khasra_id = mutdtl.khasra_id
             WHERE
                 (:status IS NULL OR khasra.status IN (:status))
-
+            AND khasra.sft_delete=1
             AND (:villageId IS NULL OR khasra.village_id IN :villageId)
 
             AND ('' = :khewatId OR khasra.khewat_id = :khewatId)
@@ -568,132 +568,10 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             @Param("tehsilId") Long tehsilId);
 
     @Query(value = """
-                SELECT
-                    dist_id,
-                    dist_name_e,
-
-                    SUM(total_khewats)                    AS total_khewats,
-                    SUM(khewats_edited)                   AS total_khewats_edited,
-                    SUM(khewats_submitted)                AS total_khewats_submitted,
-                    SUM(khewats_pending_checker)          AS total_khewats_pending_checker,
-                    SUM(khewats_pending_approver)         AS total_khewats_pending_approver,
-                    SUM(khewats_rejected)                 AS total_khewats_rejected,
-                    SUM(khewats_resubmitted)              AS total_khewats_resubmitted,
-                    SUM(khewats_approved)                 AS total_khewats_approved,
-
-                    SUM(total_khatas)                     AS total_khatas,
-                    SUM(khatas_edited)                    AS total_khatas_edited,
-                    SUM(khatas_submitted)                 AS total_khatas_submitted,
-                    SUM(khatas_pending_checker)           AS total_khatas_pending_checker,
-                    SUM(khatas_pending_approver)          AS total_khatas_pending_approver,
-                    SUM(khatas_rejected)                  AS total_khatas_rejected,
-                    SUM(khatas_resubmitted)               AS total_khatas_resubmitted,
-                    SUM(khatas_approved)                  AS total_khatas_approved,
-
-                    SUM(total_khasras)                    AS total_khasras,
-                    SUM(khasras_edited)                   AS total_khasras_edited,
-                    SUM(khasras_submitted)                AS total_khasras_submitted,
-                    SUM(khasras_pending_checker)          AS khasra_pending_checker,
-                    SUM(khasras_pending_approver)         AS khasra_pending_approver,
-                    SUM(khasras_rejected)                 AS total_khasras_rejected,
-                    SUM(khasras_resubmitted)              AS total_khasras_resubmitted,
-                    SUM(khasras_approved_freezed)         AS total_khasras_approved_freezed
-
-                FROM vw_jamabandi_mis_report
-                GROUP BY dist_id, dist_name_e
-                ORDER BY dist_name_e
-                LIMIT :limit OFFSET :offset
-            """, nativeQuery = true)
-    List<Map<String, Object>> getDistrictMISReport(
-            @Param("limit") int limit,
-            @Param("offset") int offset);
-
-    @Query(value = """
-                SELECT COUNT(DISTINCT dist_id)
-                FROM vw_jamabandi_mis_report
-            """, nativeQuery = true)
-    long getDistrictMISReportCount();
-
-    @Query(value = """
-                SELECT
-                    dist_id,
-                    teh_id,
-                    teh_name_e,
-
-                    SUM(total_khewats)                    AS total_khewats,
-                    SUM(khewats_edited)                   AS total_khewats_edited,
-                    SUM(khewats_submitted)                AS total_khewats_submitted,
-                    SUM(khewats_pending_checker)          AS total_khewats_pending_checker,
-                    SUM(khewats_pending_approver)         AS total_khewats_pending_approver,
-                    SUM(khewats_rejected)                 AS total_khewats_rejected,
-                    SUM(khewats_resubmitted)              AS total_khewats_resubmitted,
-                    SUM(khewats_approved)                 AS total_khewats_approved,
-
-                    SUM(total_khatas)                     AS total_khatas,
-                    SUM(khatas_edited)                    AS total_khatas_edited,
-                    SUM(khatas_submitted)                 AS total_khatas_submitted,
-                    SUM(khatas_pending_checker)           AS total_khatas_pending_checker,
-                    SUM(khatas_pending_approver)          AS total_khatas_pending_approver,
-                    SUM(khatas_rejected)                  AS total_khatas_rejected,
-                    SUM(khatas_resubmitted)               AS total_khatas_resubmitted,
-                    SUM(khatas_approved)                  AS total_khatas_approved,
-
-                    SUM(total_khasras)                    AS total_khasras,
-                    SUM(khasras_edited)                   AS total_khasras_edited,
-                    SUM(khasras_submitted)                AS total_khasras_submitted,
-                    SUM(khasras_pending_checker)          AS khasra_pending_checker,
-                    SUM(khasras_pending_approver)         AS khasra_pending_approver,
-                    SUM(khasras_rejected)                 AS total_khasras_rejected,
-                    SUM(khasras_resubmitted)              AS total_khasras_resubmitted,
-                    SUM(khasras_approved_freezed)         AS total_khasras_approved_freezed
-
-                FROM vw_jamabandi_mis_report
-                WHERE (:districtId IS NULL OR dist_id = :districtId)
-                GROUP BY dist_id, teh_id, teh_name_e
-                ORDER BY teh_name_e
-                LIMIT :limit OFFSET :offset
-            """, nativeQuery = true)
-    List<Map<String, Object>> getTehsilMISReport(
-            @Param("districtId") Long districtId,
-            @Param("limit") int limit,
-            @Param("offset") int offset);
-
-    @Query(value = """
-                SELECT COUNT(DISTINCT teh_id)
-                FROM vw_jamabandi_mis_report
-                WHERE (:districtId IS NULL OR dist_id = :districtId)
-            """, nativeQuery = true)
-    long getTehsilMISReportCount(@Param("districtId") Long districtId);
-
-    @Query(value = """
-                SELECT *
-                FROM vw_jamabandi_mis_report
-                WHERE (:districtId IS NULL OR dist_id = :districtId)
-                AND (:tehsilId  IS NULL OR teh_id  = :tehsilId)
-                ORDER BY vill_name_e
-                LIMIT :limit OFFSET :offset
-            """, nativeQuery = true)
-    List<Map<String, Object>> getVillageMISReport(
-            @Param("districtId") Long districtId,
-            @Param("tehsilId") Long tehsilId,
-            @Param("limit") int limit,
-            @Param("offset") int offset);
-
-    @Query(value = """
-                SELECT COUNT(DISTINCT vill_id)
-                FROM vw_jamabandi_mis_report
-                WHERE (:districtId IS NULL OR dist_id = :districtId)
-                AND (:tehsilId  IS NULL OR teh_id  = :tehsilId)
-            """, nativeQuery = true)
-    long getVillageMISReportCount(
-            @Param("districtId") Long districtId,
-            @Param("tehsilId") Long tehsilId);
-
-    @Query(value = """
                         SELECT NOT EXISTS (
                 SELECT 1
                 FROM jm_khasra_detail
-                WHERE khewat_id =:khewatId
+                WHERE khewat_id =:khewatId AND sft_delete=1
                   AND status IS DISTINCT FROM 'JAMABANDI_APPROVED'
             )
                         """, nativeQuery = true)
@@ -784,7 +662,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                             WHERE h.khasra_id = khasra.khasra_id
                         )
                     WHERE
-                        khewat.village_id = :villId
+                        khewat.village_id = :villId AND khasra.sft_delete=1
                         AND (:khewatId IS NULL OR :khewatId = '' OR khasra.khewat_id = :khewatId)
                         AND (:khataId  IS NULL OR :khataId  = '' OR khasra.kh_khata_id = :khataId)
                         AND (:khasraId IS NULL OR :khasraId = '' OR khasra.khasra_id = :khasraId)
@@ -841,7 +719,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                      SELECT NOT EXISTS (
             SELECT 1
             FROM jm_khasra_detail
-            WHERE village_id =:villId
+            WHERE village_id =:villId AND sft_delete=1
               AND status IS DISTINCT FROM 'JAMABANDI_APPROVED')
                     """, nativeQuery = true)
     boolean getIsVillageFreezed(long villId);
@@ -961,7 +839,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         LEFT JOIN jk_mutation muttyp 
             ON muttyp.mut_id::text = mutdtl.mut_type
 
-        WHERE khasra.village_id = :villageId
+        WHERE khasra.village_id = :villageId 
         AND khasra.khewat_id = :khewatId
         AND khasra.kh_khata_id = :khataId
         AND COALESCE(khasra.sft_delete, 1) = 1
@@ -1180,7 +1058,4 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             @Param("khasraIds") List<String> khasraIds,
             @Param("updateBy") String updateBy
     );
-
-
-
 }

@@ -115,30 +115,30 @@ public class AnalyticsController {
     }
 
 
-    @PostMapping("/mis")
-    public ResponseEntity<String> getMISReport(@RequestBody String d) {
-        try {
-            JsonNode json = Json.deserialize(JsonNode.class, d);
-            String reportType = json.get("reportType").asText();
-            JsonNode filters = json.get("filters");
-            Long districtId = (filters != null && filters.has("districtId") && !filters.get("districtId").isNull())
-                    ? filters.get("districtId").asLong()
-                    : null;
-            Long tehsilId = (filters != null && filters.has("tehsilId") && !filters.get("tehsilId").isNull())
-                    ? filters.get("tehsilId").asLong()
-                    : null;
+    // @PostMapping("/mis")
+    // public ResponseEntity<String> getMISReport(@RequestBody String d) {
+    //     try {
+    //         JsonNode json = Json.deserialize(JsonNode.class, d);
+    //         String reportType = json.get("reportType").asText();
+    //         JsonNode filters = json.get("filters");
+    //         Long districtId = (filters != null && filters.has("districtId") && !filters.get("districtId").isNull())
+    //                 ? filters.get("districtId").asLong()
+    //                 : null;
+    //         Long tehsilId = (filters != null && filters.has("tehsilId") && !filters.get("tehsilId").isNull())
+    //                 ? filters.get("tehsilId").asLong()
+    //                 : null;
 
-            JsonNode pagination = json.get("pagination");
-            int pageIndex = pagination.get("pageIndex").asInt();
-            int pageSize  = pagination.get("pageSize").asInt();
+    //         JsonNode pagination = json.get("pagination");
+    //         int pageIndex = pagination.get("pageIndex").asInt();
+    //         int pageSize  = pagination.get("pageSize").asInt();
 
-            Map<String, Object> res = jmKhasraDetailService.getMISReport(reportType, districtId, tehsilId, pageIndex, pageSize);
-            return ResponseEntity.ok(Json.serialize(res));
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return ResponseEntity.badRequest().body("Error fetching MIS report");
-        }
-    }
+    //         Map<String, Object> res = jmKhasraDetailService.getMISReport(reportType, districtId, tehsilId, pageIndex, pageSize);
+    //         return ResponseEntity.ok(Json.serialize(res));
+    //     } catch (Exception ex) {
+    //         ex.printStackTrace();
+    //         return ResponseEntity.badRequest().body("Error fetching MIS report");
+    //     }
+    // }
 
     @PostMapping("/get-dist-teh-vill-report-count")
 	public ResponseEntity<String> getDistTehVillCountReport(@RequestBody(required = false) String d) throws Exception {

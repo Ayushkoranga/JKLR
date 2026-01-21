@@ -23,7 +23,7 @@ import {
 
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
-import {type KhewatRectificationRow, type KhataRectificationRow, type KhasraRectificationRow, getKhewatRectificationColumns, getKhataRectificationColumns, getKhasraRectificationColumns } from "./khewat-rectification-columns";
+import { type KhewatRectificationRow, type KhataRectificationRow, type KhasraRectificationRow, getKhewatRectificationColumns, getKhataRectificationColumns, getKhasraRectificationColumns } from "./khewat-rectification-columns";
 
 import { DataTable } from "../jamabandi/data-table";
 
@@ -128,7 +128,7 @@ const KhewatRectification = () => {
   const [khataNo, setKhataNo] = useState("");
   const [oldKhataNo, setOldKhataNo] = useState("");
   const [khataRemarks, setKhataRemarks] = useState("");
-  const [kastStr, setKastStr] = useState("");   
+  const [kastStr, setKastStr] = useState("");
   const [lagganMall, setLagganMall] = useState("");
   const [lagganSiva, setLagganSiva] = useState("");
   //const [khewatPeriodKhata, setKhewatPeriodKhata] = useState("");  // Optional
@@ -172,12 +172,12 @@ const KhewatRectification = () => {
   }, [activeTab]);
 
   const resetLocationFilters = () => {
-    setSelectedDistrict("");
-    setSelectedTehsil("");
-    setSelectedVillage("");
+    // setSelectedDistrict("");
+    // setSelectedTehsil("");
+    // setSelectedVillage("");
 
-    setTehsils([]);
-    setVillages([]);
+    // setTehsils([]);
+    // setVillages([]);
 
     // reset table state
     setSorting([]);
@@ -254,6 +254,27 @@ const KhewatRectification = () => {
 
   // ------------------ API CALLS ------------------
 
+  const fetchLoggedInUser = async () => {
+    try {
+      const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
+      if (response?.status === 200) {
+
+        const result = JSON.parse(await d(response.data));
+
+        const districtId = result.districtId?.toString() || "";
+        const tehsilId = result.tehsilId?.toString() || "";
+        const villId = result.villageId?.toString() || "";
+
+        setSelectedDistrict(districtId);
+        setSelectedTehsil(tehsilId);
+        setSelectedVillage(villId);
+
+      }
+    } catch (error) {
+      console.error("Failed to fetch User:", error);
+    }
+  };
+
   const fetchMutationTypes = async () => {
     try {
       const res = await axiosPrivate.post("/api/v1/get-mutation-type");
@@ -269,7 +290,6 @@ const KhewatRectification = () => {
   const fetchKhewatByVillage = async (villageId: string, pIndex = pageIndex, pSize = pageSize) => {
     try {
       setIsTableLoading(true);
-
       const param = {
         villageId: Number(villageId),
         pageIndex: pIndex,
@@ -304,7 +324,6 @@ const KhewatRectification = () => {
   ) => {
     try {
       setIsKhataTableLoading(true);
-
       const param = {
         villageId: Number(selectedVillage),
         khewatId: khewatId,
@@ -319,7 +338,6 @@ const KhewatRectification = () => {
 
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-
         setKhataList(result.data || []);
         setKhataTotalRows(result.totalRows || 0);
         setKhataPageCount(Math.ceil((result.totalRows || 0) / pSize));
@@ -334,67 +352,6 @@ const KhewatRectification = () => {
     }
   };
 
-
-  // const fetchKhasraListByKhata = async (
-  //   khataId: string,
-  //   pIndex = khasraPageIndex,
-  //   pSize = khasraPageSize
-  // ) => {
-  //   try {
-  //     setIsKhasraTableLoading(true);
-
-  //     const param = {
-  //       villageId: Number(selectedVillage),
-  //       khewatId: selectedKhewatId,
-  //       khataId: khataId,
-  //       pageIndex: pIndex,
-  //       pageSize: pSize,
-  //     };
-
-  //     const response = await axiosPrivate.post(
-  //       "/api/analytics/get-khasra-by-khata",
-  //       await e(param)
-  //     );
-
-  //     if (response?.status === 200) {
-  //       const result = JSON.parse(await d(response.data));
-
-  //       const raw = result.data || [];
-  //       const grouped = groupByKhasraWithSoilAndMutation(raw);
-
-  //       // ✅ Manual pagination AFTER grouping
-  //       const start = pIndex * pSize;
-  //       const end = start + pSize;
-  //       const paginatedGrouped = grouped.slice(start, end);
-
-  //       setKhasraList(paginatedGrouped);
-  //       setKhasraTotalRows(grouped.length);
-  //       setKhasraPageCount(Math.ceil(grouped.length / pSize));
-  //     }
-
-  //     // if (response?.status === 200) {
-  //     //   const result = JSON.parse(await d(response.data));
-
-  //     //   const raw = result.data || [];
-  //     //  //const grouped = groupByKhasraOnly(raw);
-  //     //  const grouped = groupByKhasraWithSoilAndMutation(raw);
-
-  //     //   setKhasraList(grouped);
-  //     //   //setKhasraTotalRows(grouped.length);
-  //     //   //setKhasraPageCount(Math.ceil(grouped.length / pSize));
-  //     //   setKhasraTotalRows(result.totalRows || 0);
-  //     //   setKhasraPageCount(Math.ceil((result.totalRows || 0) / pSize));
-  //     // }
-  //   } catch (err) {
-  //     console.error("Failed to fetch khasra list:", err);
-  //     setKhasraList([]);
-  //     setKhasraTotalRows(0);
-  //     setKhasraPageCount(0);
-  //   } finally {
-  //     setIsKhasraTableLoading(false);
-  //   }
-  // };
-
   const fetchKhasraListByKhata = async (
     khataId: string,
     pIndex = khasraPageIndex,
@@ -403,13 +360,13 @@ const KhewatRectification = () => {
     try {
       setIsKhasraTableLoading(true);
 
-      // ✅ Fetch ALL rows from backend (NO pagination here)
+      // Fetch ALL rows from backend (NO pagination here)
       const param = {
         villageId: Number(selectedVillage),
         khewatId: selectedKhewatId,
         khataId: khataId,
         pageIndex: 0,
-        pageSize: 100000, // 🔥 big number
+        pageSize: 100000, 
       };
 
       const response = await axiosPrivate.post(
@@ -443,9 +400,6 @@ const KhewatRectification = () => {
       setIsKhasraTableLoading(false);
     }
   };
-
-
-
 
   const fetchDistricts = async () => {
     try {
@@ -506,9 +460,13 @@ const KhewatRectification = () => {
   };
 
   useEffect(() => {
+    fetchLoggedInUser();
+  }, []);
+
+  useEffect(() => {
     if (activeTab === "ADD KHASRA" && showAddKhasraCard) {
       fetchSoilTypes();
-      fetchMutationTypes(); 
+      fetchMutationTypes();
     }
   }, [activeTab, showAddKhasraCard]);
 
@@ -556,9 +514,9 @@ const KhewatRectification = () => {
   };
 
   const handleMutationMultiSelect = (options: any) => {
-  const selected = options ?? [];
+    const selected = options ?? [];
 
-  setSelectedMutations((prev) => {
+    setSelectedMutations((prev) => {
       return selected.map((opt: any) => {
         const old = prev.find((x) => x.mut_type === opt.value);
 
@@ -628,7 +586,17 @@ const KhewatRectification = () => {
 
   useEffect(() => {
     fetchDistricts();
-  }, []);
+    fetchTehsils(selectedDistrict);
+    fetchVillages(selectedTehsil);
+    //fetchKhewatByVillage(selectedVillage)
+  }, [selectedDistrict, selectedTehsil]);
+
+  useEffect(() => {
+    if (activeTab == "ADD KHEWAT")
+      fetchKhewatByVillage(selectedVillage)
+
+    fetchKhewatDropdownByVillage(selectedVillage)
+  }, [activeTab, selectedVillage]);
 
   function normalizeArea(kanal: number, marla: number) {
     if (marla >= 20) {
@@ -702,19 +670,19 @@ const KhewatRectification = () => {
       const soilItem =
         row.qism_zameen || row.areaKanal || row.areaMarla
           ? {
-              qism_zameen: row.qism_zameen || "-",
-              area_kanal: kanal,
-              area_marla: marla,
-            }
+            qism_zameen: row.qism_zameen || "-",
+            area_kanal: kanal,
+            area_marla: marla,
+          }
           : null;
 
       // prepare mutation item
       const mutationItem =
         row.mutTypeName || row.mutNo
           ? {
-              mut_type_e: row.mutTypeName || row.mutType || "-",
-              mut_no: row.mutNo || "-",
-            }
+            mut_type_e: row.mutTypeName || row.mutType || "-",
+            mut_no: row.mutNo || "-",
+          }
           : null;
 
       if (existing) {
@@ -864,7 +832,7 @@ const KhewatRectification = () => {
         khataNo: khataNo.trim(),
         khataRemarks: khataRemarks.trim() || null,
         kastStr: kastStr.trim(),
-        oldKhataNo:oldKhataNo.trim(),
+        oldKhataNo: oldKhataNo.trim(),
         lagganMall: lagganMall ? Number(lagganMall) : null,
         lagganSiva: lagganSiva ? Number(lagganSiva) : null
       };
@@ -923,9 +891,9 @@ const KhewatRectification = () => {
     }
 
     const validSoils = khasraSoilAreas.filter((s) =>
-        Number(s.area_kanal) > 0 ||
-        Number(s.area_marla) > 0 ||
-        Number(s.marabbaFoot) > 0
+      Number(s.area_kanal) > 0 ||
+      Number(s.area_marla) > 0 ||
+      Number(s.marabbaFoot) > 0
     );
 
     if (validSoils.length === 0) {
@@ -955,10 +923,10 @@ const KhewatRectification = () => {
             marabbaFoot: Number(s.marabbaFoot || 0),
           })),
 
-          selectedMutationType: selectedMutations.map((m) => ({
-            mut_type: m.mut_type,
-            mut_no: m.mut_no,
-          })),
+        selectedMutationType: selectedMutations.map((m) => ({
+          mut_type: m.mut_type,
+          mut_no: m.mut_no,
+        })),
       };
 
       const res = await axiosPrivate.post(
@@ -1137,8 +1105,8 @@ const KhewatRectification = () => {
       if (result?.statusCode === "1") {
         alert(result?.message || "Khasra deleted successfully!");
         const nextPageIndex = khasraList.length === 1 && khasraPageIndex > 0
-        ? khasraPageIndex - 1
-        : khasraPageIndex;
+          ? khasraPageIndex - 1
+          : khasraPageIndex;
 
         setKhasraPageIndex(nextPageIndex);
         await fetchKhasraListByKhata(selectedKhataId, nextPageIndex, khasraPageSize);
@@ -1264,11 +1232,6 @@ const KhewatRectification = () => {
     }
   };
 
-
-
-
-
-
   // ------------------ UI ------------------
 
   return (
@@ -1299,10 +1262,9 @@ const KhewatRectification = () => {
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key as any)}
                   className={`pb-2 text-sm font-medium border-b-2 transition-colors
-                    ${
-                      activeTab === tab.key
-                        ? "border-primary text-primary"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    ${activeTab === tab.key
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                     }
                   `}
                 >
@@ -1329,6 +1291,7 @@ const KhewatRectification = () => {
                       setVillages([]);
                       fetchTehsils(value);
                     }}
+                    disabled={true}
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select District" />
@@ -1354,7 +1317,7 @@ const KhewatRectification = () => {
                       setVillages([]);
                       fetchVillages(value);
                     }}
-                    disabled={!selectedDistrict}
+                    disabled={true}
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select Tehsil" />
@@ -1391,11 +1354,11 @@ const KhewatRectification = () => {
                       setKhataTotalRows(0);
                       setKhataPageCount(0);
                       setKhataPageIndex(0);
-                      if (activeTab === "ADD KHEWAT") fetchKhewatByVillage(value);
-                      if (activeTab === "ADD KHATA") fetchKhewatDropdownByVillage(value);
-                      if (activeTab === "ADD KHASRA") fetchKhewatDropdownByVillage(value);
+                      // if (activeTab === "ADD KHEWAT") fetchKhewatByVillage(value);
+                      // if (activeTab === "ADD KHATA") fetchKhewatDropdownByVillage(value);
+                      // if (activeTab === "ADD KHASRA") fetchKhewatDropdownByVillage(value);
                     }}
-                    disabled={!selectedTehsil}
+                    disabled={true}
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select Village" />
@@ -1446,84 +1409,84 @@ const KhewatRectification = () => {
                     >
                       <SelectTrigger className="w-full">
                         <SelectValue placeholder="Select Khewat" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {khewatDropdown.map((k: any) => (
-                            <SelectItem
-                              key={k.khewatid ?? k.khewatID}
-                              value={String(k.khewatid ?? k.khewatID)}
-                            >
-                              {k.khewatno ?? k.khewatNo}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
+                      </SelectTrigger>
+                      <SelectContent>
+                        {khewatDropdown.map((k: any) => (
+                          <SelectItem
+                            key={k.khewatid ?? k.khewatID}
+                            value={String(k.khewatid ?? k.khewatID)}
+                          >
+                            {k.khewatno ?? k.khewatNo}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
 
-                  {/* Khata dropdown (only KHASRA) */}
-                  {activeTab === "ADD KHASRA" && (
-                    <div>
-                      <label className="text-sm font-medium mb-1 block">Khata</label>
-                      <Select
-                        value={selectedKhataId}
-                        onValueChange={(value) => {
-                          setSelectedKhataId(value);
-                          setShowMapKhataCard(false);
-                          setMapKhasraSelected([]);
-                          setMapKhasraOptions([]);
+                {/* Khata dropdown (only KHASRA) */}
+                {activeTab === "ADD KHASRA" && (
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">Khata</label>
+                    <Select
+                      value={selectedKhataId}
+                      onValueChange={(value) => {
+                        setSelectedKhataId(value);
+                        setShowMapKhataCard(false);
+                        setMapKhasraSelected([]);
+                        setMapKhasraOptions([]);
 
-                          // reset khasra table state
-                          setKhasraSorting([]);
-                          setKhasraFilters([]);
-                          setKhasraGlobalFilter("");
-                          setKhasraPageIndex(0);
+                        // reset khasra table state
+                        setKhasraSorting([]);
+                        setKhasraFilters([]);
+                        setKhasraGlobalFilter("");
+                        setKhasraPageIndex(0);
 
-                          // load khasra grid
-                          fetchKhasraListByKhata(value, 0, khasraPageSize);
-                        }}
-                        disabled={!selectedKhewatId}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select Khata" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {khataDropdown.map((kh: any) => (
-                            <SelectItem
-                              key={kh.khataid ?? kh.khataId}
-                              value={String(kh.khataid ?? kh.khataId)}
-                            >
-                              {kh.khatano ?? kh.khataNo ?? String(kh.khataid ?? kh.khataId)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-6 flex justify-end gap-3">
-                  {/* Map Khata Button (ONLY for ADD KHASRA) */}
-                  {activeTab === "ADD KHASRA" && (
-                    <Button
-                      variant="outline"
-                      className="rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                      onClick={handleMapKhata}
-                      disabled={actionButtonConfig["ADD KHASRA"].disabled} 
+                        // load khasra grid
+                        fetchKhasraListByKhata(value, 0, khasraPageSize);
+                      }}
+                      disabled={!selectedKhewatId}
                     >
-                      Map Khata
-                    </Button>
-                  )}
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select Khata" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {khataDropdown.map((kh: any) => (
+                          <SelectItem
+                            key={kh.khataid ?? kh.khataId}
+                            value={String(kh.khataid ?? kh.khataId)}
+                          >
+                            {kh.khatano ?? kh.khataNo ?? String(kh.khataid ?? kh.khataId)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-6 flex justify-end gap-3">
+                {/* ✅ Map Khata Button (ONLY for ADD KHASRA) */}
+                {activeTab === "ADD KHASRA" && (
                   <Button
-                    className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                    onClick={actionButtonConfig[activeTab].onClick}
-                    disabled={actionButtonConfig[activeTab].disabled}
+                    variant="outline"
+                    className="rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                    onClick={handleMapKhata}
+                    disabled={actionButtonConfig["ADD KHASRA"].disabled}
                   >
-                    <IconPlus size={18} />
-                    {actionButtonConfig[activeTab].label}
+                    Map Khata
                   </Button>
-                </div>
-              </CardContent>
+                )}
+                <Button
+                  className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                  onClick={actionButtonConfig[activeTab].onClick}
+                  disabled={actionButtonConfig[activeTab].disabled}
+                >
+                  <IconPlus size={18} />
+                  {actionButtonConfig[activeTab].label}
+                </Button>
+              </div>
+            </CardContent>
           </Card>
 
           <Card className="rounded-xl">
@@ -1533,675 +1496,676 @@ const KhewatRectification = () => {
               </CardTitle>
             </CardHeader> */}
 
-            <CardContent> 
-                {activeTab === "ADD KHEWAT" && showAddKhewatCard && (
-                  <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
-                      <CardHeader className="pb-2">
-                      <CardTitle className="text-base font-semibold">
-                          Add New Khewat
-                      </CardTitle>
-                      </CardHeader>
+            <CardContent>
 
-                      <CardContent>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {activeTab === "ADD KHEWAT" && showAddKhewatCard && (
+                <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base font-semibold">
+                      Add New Khewat
+                    </CardTitle>
+                  </CardHeader>
 
-                          {/* Khewat Number */}
-                            <div>
-                              <label className="text-sm font-medium mb-1 block">Khewat Number</label>
-                              <input
-                                type="text"
-                                value={khewatNo}
-                                onChange={(e) => setKhewatNo(e.target.value)}
-                                placeholder="Enter Khewat Number"
-                                className="
+                  <CardContent>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                      {/* Khewat Number */}
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Khewat Number</label>
+                        <input
+                          type="text"
+                          value={khewatNo}
+                          onChange={(e) => setKhewatNo(e.target.value)}
+                          placeholder="Enter Khewat Number"
+                          className="
                                 w-full rounded-md border border-gray-300
                                 px-3 py-2 text-sm
                                 focus:outline-none focus:ring-2 focus:ring-primary
                                 "
-                              />
-                            </div>
-
-                            <div>
-                              <label className="text-sm font-medium mb-1 block">Old Khewat Number</label>
-                              <input
-                                type="text"
-                                value={oldKhewatNo}
-                                onChange={(e) => setOldKhewatNo(e.target.value)}
-                                placeholder="Enter Old Khewat Number"
-                                className="
-                                w-full rounded-md border border-gray-300
-                                px-3 py-2 text-sm
-                                focus:outline-none focus:ring-2 focus:ring-primary
-                                "
-                              />
-                            </div>
-
-                              {/* Owner Name */}
-                            <div>
-                              <label className="text-sm font-medium mb-1 block">Owner Name</label>
-                              <input
-                                type="text"
-                                value={ownerName}
-                                onChange={(e) => setOwnerName(e.target.value)}
-                                placeholder="Enter Owner Name"
-                                className="
-                                w-full rounded-md border border-gray-300
-                                px-3 py-2 text-sm
-                                focus:outline-none focus:ring-2 focus:ring-primary
-                                "
-                              />
-                            </div>
-
-                            <div>
-                              <label className="text-sm font-medium mb-1 block">Taraf Patti Name</label>
-                              <input
-                                type="text"
-                                value={tarafPattiNm}
-                                onChange={(e) => setTarafPattiNm(e.target.value)}
-                                placeholder="Enter Taraf Patti Name"
-                                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-                              />
-                            </div>
-
-                            <div className="sm:col-span-2 lg:col-span-3">
-                              <label className="text-sm font-medium mb-1 block">Khewat Remark</label>
-                              <textarea
-                                value={khewatRemark}
-                                onChange={(e) => setKhewatRemark(e.target.value)}
-                                placeholder="Enter Remark"
-                                rows={3}
-                                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-                              />
-                            </div>
-                      </div>
-
-                      {/* Action Buttons */}
-                      <div className="mt-6 flex justify-end gap-3">
-                          <Button
-                          variant="outline"
-                          onClick={() => setShowAddKhewatCard(false)}
-                          >
-                          Cancel
-                          </Button>
-
-                          <Button
-                              className="font-semibold"
-                              onClick={handleSaveKhewat}
-                              disabled={isSaving}
-                              >
-                              {isSaving ? "Saving..." : "Save Khewat"}
-                          </Button>
-                      </div>
-                      </CardContent>
-                  </Card>
-                )}
-
-                {activeTab === "ADD KHEWAT" && selectedVillage && (
-                  <Card className="mt-6 rounded-xl">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-base font-semibold">
-                        Khewat List
-                      </CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                      {isTableLoading ? (
-                        <p className="text-sm text-muted-foreground">Loading khewat list...</p>
-                      ) : khewatList.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                          No Khewat found for this village.
-                        </p>
-                      ) : (
-                        <DataTable
-                          //columns={khewatRectificationColumns}
-                          columns={getKhewatRectificationColumns((row) => {
-                            handleDeleteKhewat(row.khewatID, selectedVillage);
-                          })}
-                          data={khewatList}
-                          pageCount={pageCount}
-                          totalRows={totalRows}
-                          state={{
-                            sorting,
-                            columnFilters: filters,
-                            globalFilter,
-                          }}
-                          isPaginated={true}
-                          isLoading={isTableLoading}
-                          onSortingChange={setSorting}
-                          onColumnFiltersChange={setFilters}
-                          onGlobalFilterChange={setGlobalFilter}
-                          manualPagination={true}
-                          manualSorting={false}
-                          manualFiltering={false}
-                          pageIndex={pageIndex}
-                          pageSize={pageSize}
-                          onPaginationChange={({ pageIndex, pageSize }) => {
-                            setPageIndex(pageIndex);
-                            setPageSize(pageSize);
-                            fetchKhewatByVillage(selectedVillage, pageIndex, pageSize);
-                          }}
                         />
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
-
-                {activeTab === "ADD KHATA" && showAddKhataCard && (
-                  <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-base font-semibold">
-                        Add New Khata
-                      </CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {/* Khata Number – required */}
-                        <div>
-                          <label className="text-sm font-medium mb-1 block">
-                            Khata Number <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            value={khataNo}
-                            onChange={(e) => setKhataNo(e.target.value)}
-                            placeholder="e.g., 12345 or 45/2"
-                            required
-                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                          />
-                        </div>
-
-                        {/* Khewat Period – optional */}
-                        <div>
-                          <label className="text-sm font-medium mb-1 block">Old Khata Number</label>
-                          <input
-                            type="text"
-                            value={oldKhataNo}
-                            onChange={(e) => setOldKhataNo(e.target.value)}
-                            placeholder="e.g., 12345 or 45/2"
-                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                          />
-                        </div>
-
-                        {/* Laggan Mall */}
-                        <div>
-                          <label className="text-sm font-medium mb-1 block">Laggan Mall</label>
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={lagganMall}
-                            onChange={(e) => setLagganMall(e.target.value)}
-                            placeholder="Enter Laggan Mall"
-                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                          />
-                        </div>
-
-                        {/* Laggan Siva */}
-                        <div>
-                          <label className="text-sm font-medium mb-1 block">Laggan Siva</label>
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={lagganSiva}
-                            onChange={(e) => setLagganSiva(e.target.value)}
-                            placeholder="Enter Laggan Siva"
-                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                          />
-                        </div>
-
-                        {/* Kast Str (Owner) – required */}
-                        <div className="sm:col-span-2 lg:col-span-3">
-                          <label className="text-sm font-medium mb-1 block">
-                            Cultivator Details <span className="text-red-500">*</span>
-                          </label>
-                          <textarea
-                            value={kastStr}
-                            onChange={(e) => setKastStr(e.target.value)}
-                            placeholder="e.g., Ram Prasad s/o Shyam Lal, age 45"
-                            rows={3}
-                            required
-                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                          />
-                        </div>
-
-                        {/* Khata Remarks – optional */}
-                        <div className="sm:col-span-2 lg:col-span-3">
-                          <label className="text-sm font-medium mb-1 block">Khata Remarks</label>
-                          <textarea
-                            value={khataRemarks}
-                            onChange={(e) => setKhataRemarks(e.target.value)}
-                            placeholder="Additional notes about this khata"
-                            rows={2}
-                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                          />
-                        </div>
                       </div>
 
-                      {/* Action Buttons */}
-                      <div className="mt-6 flex justify-end gap-3">
-                        <Button
-                          variant="outline"
-                          onClick={() => setShowAddKhataCard(false)}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          className="font-semibold"
-                          onClick={handleSaveKhata}
-                          disabled={isSavingKhata}
-                        >
-                          {isSavingKhata ? "Saving..." : "Save Khata"}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-
-                {activeTab === "ADD KHATA" && selectedVillage && selectedKhewatId && (
-                  <Card className="mt-6 rounded-xl">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-base font-semibold">
-                        Khata List
-                      </CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                      {isKhataTableLoading ? (
-                        <p className="text-sm text-muted-foreground">Loading khata list...</p>
-                      ) : khataList.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                          No Khata found for this Khewat.
-                        </p>
-                      ) : (
-                        <DataTable
-                          //columns={khataRectificationColumns}
-                          columns={getKhataRectificationColumns((row) =>
-                            handleDeleteKhata(row.khKhataId)
-                          )}
-                          data={khataList}
-                          pageCount={khataPageCount}
-                          totalRows={khataTotalRows}
-                          state={{
-                            sorting: khataSorting,
-                            columnFilters: khataFilters,
-                            globalFilter: khataGlobalFilter,
-                          }}
-                          isPaginated={true}
-                          isLoading={isKhataTableLoading}
-                          onSortingChange={setKhataSorting}
-                          onColumnFiltersChange={setKhataFilters}
-                          onGlobalFilterChange={setKhataGlobalFilter}
-                          manualPagination={true}
-                          manualSorting={false}
-                          manualFiltering={false}
-                          pageIndex={khataPageIndex}
-                          pageSize={khataPageSize}
-                          onPaginationChange={({ pageIndex, pageSize }) => {
-                            setKhataPageIndex(pageIndex);
-                            setKhataPageSize(pageSize);
-                            fetchKhataListByKhewat(selectedKhewatId, pageIndex, pageSize);
-                          }}
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Old Khewat Number</label>
+                        <input
+                          type="text"
+                          value={oldKhewatNo}
+                          onChange={(e) => setOldKhewatNo(e.target.value)}
+                          placeholder="Enter Old Khewat Number"
+                          className="
+                                w-full rounded-md border border-gray-300
+                                px-3 py-2 text-sm
+                                focus:outline-none focus:ring-2 focus:ring-primary
+                                "
                         />
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
+                      </div>
 
-                {activeTab === "ADD KHASRA" && showAddKhasraCard && (
-                  <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-base font-semibold">
-                        Add New Khasra
-                      </CardTitle>
-                    </CardHeader>
+                      {/* Owner Name */}
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Owner Name</label>
+                        <input
+                          type="text"
+                          value={ownerName}
+                          onChange={(e) => setOwnerName(e.target.value)}
+                          placeholder="Enter Owner Name"
+                          className="
+                                w-full rounded-md border border-gray-300
+                                px-3 py-2 text-sm
+                                focus:outline-none focus:ring-2 focus:ring-primary
+                                "
+                        />
+                      </div>
 
-                    <CardContent>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {/* Khasra Number – required */}
-                        <div>
-                          <label className="text-sm font-medium mb-1 block">
-                            Khasra Number <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            value={khasraNo}
-                            onChange={(e) => setKhasraNo(e.target.value)}
-                            placeholder="e.g., 123/45"
-                            required
-                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                          />
-                        </div>
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Taraf Patti Name</label>
+                        <input
+                          type="text"
+                          value={tarafPattiNm}
+                          onChange={(e) => setTarafPattiNm(e.target.value)}
+                          placeholder="Enter Taraf Patti Name"
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                        />
+                      </div>
 
-                        {/* Soil Type Multi Select */}
-                        <div className="sm:col-span-2 lg:col-span-3">
-                          <Label className="text-sm font-medium mb-1 block">
-                            Soil Type <span className="text-red-500">*</span>
-                          </Label>
+                      <div className="sm:col-span-2 lg:col-span-3">
+                        <label className="text-sm font-medium mb-1 block">Khewat Remark</label>
+                        <textarea
+                          value={khewatRemark}
+                          onChange={(e) => setKhewatRemark(e.target.value)}
+                          placeholder="Enter Remark"
+                          rows={3}
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                        />
+                      </div>
+                    </div>
 
-                          <ReactSelect
-                            isMulti
-                            options={soilTypeList.map((s: any) => ({
-                              value: s.soilId ?? s.soil_id,
-                              label: s.soilNameE ?? s.soil_name_e,
-                            }))}
-                            value={selectedSoils}
-                            onChange={handleSoilMultiSelect}
-                            placeholder="Select soil types"
-                            className="react-select-container"
-                            classNamePrefix="react-select"
-                          />
-                        </div>
+                    {/* Action Buttons */}
+                    <div className="mt-6 flex justify-end gap-3">
+                      <Button
+                        variant="outline"
+                        onClick={() => setShowAddKhewatCard(false)}
+                      >
+                        Cancel
+                      </Button>
 
-                        {/* Soil wise Kanal/Marla Inputs */}
-                         
-                        {selectedSoils.length > 0 && (
-                          <div className="sm:col-span-2 lg:col-span-3 space-y-4">
-                            {/* Section Header */}
-                            <div className="flex items-center justify-between rounded-lg border bg-muted/40 px-4 py-3">
-                              <div>
-                                <p className="text-sm font-semibold">Soil Area Details</p>
-                                <p className="text-xs text-muted-foreground">
-                                  Enter Kanal, Marla and Sq. Ft for each selected soil type
-                                </p>
-                              </div>
-                              <span className="text-xs font-medium text-muted-foreground">
-                                Total Selected: {khasraSoilAreas.length}
-                              </span>
+                      <Button
+                        className="font-semibold"
+                        onClick={handleSaveKhewat}
+                        disabled={isSaving}
+                      >
+                        {isSaving ? "Saving..." : "Save Khewat"}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {activeTab === "ADD KHEWAT" && selectedVillage && (
+                <Card className="mt-6 rounded-xl">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base font-semibold">
+                      Khewat List
+                    </CardTitle>
+                  </CardHeader>
+
+                  <CardContent>
+                    {isTableLoading ? (
+                      <p className="text-sm text-muted-foreground">Loading khewat list...</p>
+                    ) : khewatList.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">
+                        No Khewat found for this village.
+                      </p>
+                    ) : (
+                      <DataTable
+                        //columns={khewatRectificationColumns}
+                        columns={getKhewatRectificationColumns((row) => {
+                          handleDeleteKhewat(row.khewatID, selectedVillage);
+                        })}
+                        data={khewatList}
+                        pageCount={pageCount}
+                        totalRows={totalRows}
+                        state={{
+                          sorting,
+                          columnFilters: filters,
+                          globalFilter,
+                        }}
+                        isPaginated={true}
+                        isLoading={isTableLoading}
+                        onSortingChange={setSorting}
+                        onColumnFiltersChange={setFilters}
+                        onGlobalFilterChange={setGlobalFilter}
+                        manualPagination={true}
+                        manualSorting={false}
+                        manualFiltering={false}
+                        pageIndex={pageIndex}
+                        pageSize={pageSize}
+                        onPaginationChange={({ pageIndex, pageSize }) => {
+                          setPageIndex(pageIndex);
+                          setPageSize(pageSize);
+                          fetchKhewatByVillage(selectedVillage, pageIndex, pageSize);
+                        }}
+                      />
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {activeTab === "ADD KHATA" && showAddKhataCard && (
+                <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base font-semibold">
+                      Add New Khata
+                    </CardTitle>
+                  </CardHeader>
+
+                  <CardContent>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {/* Khata Number – required */}
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          Khata Number <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={khataNo}
+                          onChange={(e) => setKhataNo(e.target.value)}
+                          placeholder="e.g., 12345 or 45/2"
+                          required
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                      </div>
+
+                      {/* Khewat Period – optional */}
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Old Khata Number</label>
+                        <input
+                          type="text"
+                          value={oldKhataNo}
+                          onChange={(e) => setOldKhataNo(e.target.value)}
+                          placeholder="e.g., 12345 or 45/2"
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                      </div>
+
+                      {/* Laggan Mall */}
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Laggan Mall</label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={lagganMall}
+                          onChange={(e) => setLagganMall(e.target.value)}
+                          placeholder="Enter Laggan Mall"
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                      </div>
+
+                      {/* Laggan Siva */}
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Laggan Siva</label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={lagganSiva}
+                          onChange={(e) => setLagganSiva(e.target.value)}
+                          placeholder="Enter Laggan Siva"
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                      </div>
+
+                      {/* Kast Str (Owner) – required */}
+                      <div className="sm:col-span-2 lg:col-span-3">
+                        <label className="text-sm font-medium mb-1 block">
+                          Cultivator Details <span className="text-red-500">*</span>
+                        </label>
+                        <textarea
+                          value={kastStr}
+                          onChange={(e) => setKastStr(e.target.value)}
+                          placeholder="e.g., Ram Prasad s/o Shyam Lal, age 45"
+                          rows={3}
+                          required
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                      </div>
+
+                      {/* Khata Remarks – optional */}
+                      <div className="sm:col-span-2 lg:col-span-3">
+                        <label className="text-sm font-medium mb-1 block">Khata Remarks</label>
+                        <textarea
+                          value={khataRemarks}
+                          onChange={(e) => setKhataRemarks(e.target.value)}
+                          placeholder="Additional notes about this khata"
+                          rows={2}
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="mt-6 flex justify-end gap-3">
+                      <Button
+                        variant="outline"
+                        onClick={() => setShowAddKhataCard(false)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        className="font-semibold"
+                        onClick={handleSaveKhata}
+                        disabled={isSavingKhata}
+                      >
+                        {isSavingKhata ? "Saving..." : "Save Khata"}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {activeTab === "ADD KHATA" && selectedVillage && selectedKhewatId && (
+                <Card className="mt-6 rounded-xl">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base font-semibold">
+                      Khata List
+                    </CardTitle>
+                  </CardHeader>
+
+                  <CardContent>
+                    {isKhataTableLoading ? (
+                      <p className="text-sm text-muted-foreground">Loading khata list...</p>
+                    ) : khataList.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">
+                        No Khata found for this Khewat.
+                      </p>
+                    ) : (
+                      <DataTable
+                        //columns={khataRectificationColumns}
+                        columns={getKhataRectificationColumns((row) =>
+                          handleDeleteKhata(row.khKhataId)
+                        )}
+                        data={khataList}
+                        pageCount={khataPageCount}
+                        totalRows={khataTotalRows}
+                        state={{
+                          sorting: khataSorting,
+                          columnFilters: khataFilters,
+                          globalFilter: khataGlobalFilter,
+                        }}
+                        isPaginated={true}
+                        isLoading={isKhataTableLoading}
+                        onSortingChange={setKhataSorting}
+                        onColumnFiltersChange={setKhataFilters}
+                        onGlobalFilterChange={setKhataGlobalFilter}
+                        manualPagination={true}
+                        manualSorting={false}
+                        manualFiltering={false}
+                        pageIndex={khataPageIndex}
+                        pageSize={khataPageSize}
+                        onPaginationChange={({ pageIndex, pageSize }) => {
+                          setKhataPageIndex(pageIndex);
+                          setKhataPageSize(pageSize);
+                          fetchKhataListByKhewat(selectedKhewatId, pageIndex, pageSize);
+                        }}
+                      />
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {activeTab === "ADD KHASRA" && showAddKhasraCard && (
+                <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base font-semibold">
+                      Add New Khasra
+                    </CardTitle>
+                  </CardHeader>
+
+                  <CardContent>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {/* Khasra Number – required */}
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">
+                          Khasra Number <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={khasraNo}
+                          onChange={(e) => setKhasraNo(e.target.value)}
+                          placeholder="e.g., 123/45"
+                          required
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                      </div>
+
+                      {/* Soil Type Multi Select */}
+                      <div className="sm:col-span-2 lg:col-span-3">
+                        <Label className="text-sm font-medium mb-1 block">
+                          Soil Type <span className="text-red-500">*</span>
+                        </Label>
+
+                        <ReactSelect
+                          isMulti
+                          options={soilTypeList.map((s: any) => ({
+                            value: s.soilId ?? s.soil_id,
+                            label: s.soilNameE ?? s.soil_name_e,
+                          }))}
+                          value={selectedSoils}
+                          onChange={handleSoilMultiSelect}
+                          placeholder="Select soil types"
+                          className="react-select-container"
+                          classNamePrefix="react-select"
+                        />
+                      </div>
+
+                      {/* Soil wise Kanal/Marla Inputs */}
+
+                      {selectedSoils.length > 0 && (
+                        <div className="sm:col-span-2 lg:col-span-3 space-y-4">
+                          {/* Section Header */}
+                          <div className="flex items-center justify-between rounded-lg border bg-muted/40 px-4 py-3">
+                            <div>
+                              <p className="text-sm font-semibold">Soil Area Details</p>
+                              <p className="text-xs text-muted-foreground">
+                                Enter Kanal, Marla and Sq. Ft for each selected soil type
+                              </p>
                             </div>
+                            <span className="text-xs font-medium text-muted-foreground">
+                              Total Selected: {khasraSoilAreas.length}
+                            </span>
+                          </div>
 
-                            {/* Soil Cards */}
-                            <div className="space-y-3">
-                              {khasraSoilAreas.map((soil, index) => (
-                                <div
-                                  key={soil.soil_id}
-                                  className="
+                          {/* Soil Cards */}
+                          <div className="space-y-3">
+                            {khasraSoilAreas.map((soil, index) => (
+                              <div
+                                key={soil.soil_id}
+                                className="
                                     rounded-xl border bg-card p-4 shadow-sm
                                     transition hover:shadow-md
                                   "
-                                >
-                                  {/* Soil Title Row */}
-                                  <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-                                    <div className="flex items-center gap-2">
-                                      <div className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
-                                        {index + 1}
-                                      </div>
-                                      <div>
-                                        <h4 className="text-sm font-semibold leading-tight">
-                                          {soil.soil_name_e}
-                                        </h4>
-                                      </div>
+                              >
+                                {/* Soil Title Row */}
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                                  <div className="flex items-center gap-2">
+                                    <div className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
+                                      {index + 1}
                                     </div>
-
-                                    {/* Optional small badge */}
-                                    <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-                                      Area Entry
-                                    </span>
-                                  </div>
-
-                                  {/* Inputs Grid */}
-                                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                    {/* Kanal */}
-                                    <div className="space-y-1">
-                                      <Label className="text-xs font-medium text-muted-foreground">
-                                        Kanal
-                                      </Label>
-                                      <Input
-                                        type="number"
-                                        min="0"
-                                        step="1"
-                                        value={soil.area_kanal}
-                                        onChange={(e) =>
-                                          updateSoilArea(soil.soil_id, "area_kanal", e.target.value)
-                                        }
-                                        className="h-10"
-                                        placeholder="0"
-                                      />
-                                    </div>
-
-                                    {/* Marla */}
-                                    <div className="space-y-1">
-                                      <Label className="text-xs font-medium text-muted-foreground">
-                                        Marla <span className="text-[11px]">(max 19)</span>
-                                      </Label>
-                                      <Input
-                                        type="number"
-                                        min="0"
-                                        step="1"
-                                        value={soil.area_marla}
-                                        onChange={(e) =>
-                                          updateSoilArea(soil.soil_id, "area_marla", e.target.value)
-                                        }
-                                        className="h-10"
-                                        placeholder="0"
-                                      />
-                                    </div>
-
-                                    {/* Sq Ft */}
-                                    <div className="space-y-1">
-                                      <Label className="text-xs font-medium text-muted-foreground">
-                                        Sq. Ft
-                                      </Label>
-                                      <Input
-                                        type="number"
-                                        min="0"
-                                        step="1"
-                                        value={soil.marabbaFoot}
-                                        onChange={(e) =>
-                                          updateSoilArea(soil.soil_id, "marabbaFoot", e.target.value)
-                                        }
-                                        className="h-10"
-                                        placeholder="0"
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Mutation Type Multi Select */}
-                        <div className="sm:col-span-2 lg:col-span-3">
-                          <Label className="text-sm font-medium mb-1 block">
-                            Mutation Type <span className="text-red-500">*</span>
-                          </Label>
-
-                          <ReactSelect
-                            isMulti
-                            options={mutTypeList.map((m: any) => ({
-                              value: m.mut_id?.toString(),
-                              label: m.mut_type_e,
-                            }))}
-                            value={selectedMutations.map((m) => ({
-                              value: m.mut_type,
-                              label: m.mut_type_e,
-                            }))}
-                            onChange={handleMutationMultiSelect}
-                            placeholder="Select mutation types"
-                            className="react-select-container"
-                            classNamePrefix="react-select"
-                          />
-                        </div>
-
-                        {/* Mutation No Inputs */}
-                        {selectedMutations.length > 0 && (
-                          <div className="sm:col-span-2 lg:col-span-3 space-y-4">
-                            <div className="flex items-center justify-between rounded-lg border bg-muted/40 px-4 py-3">
-                              <div>
-                                <p className="text-sm font-semibold">Mutation Details</p>
-                                <p className="text-xs text-muted-foreground">
-                                  Enter Mutation No for each selected mutation type
-                                </p>
-                              </div>
-                              <span className="text-xs font-medium text-muted-foreground">
-                                Total Selected: {selectedMutations.length}
-                              </span>
-                            </div>
-
-                            <div className="space-y-3">
-                              {selectedMutations.map((mut, index) => (
-                                <div
-                                  key={mut.mut_type}
-                                  className="rounded-xl border bg-card p-4 shadow-sm transition hover:shadow-md"
-                                >
-                                  <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-                                    <div className="flex items-center gap-2">
-                                      <div className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
-                                        {index + 1}
-                                      </div>
+                                    <div>
                                       <h4 className="text-sm font-semibold leading-tight">
-                                        {mut.mut_type_e}
+                                        {soil.soil_name_e}
                                       </h4>
                                     </div>
-
-                                    <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-                                      Mutation Entry
-                                    </span>
                                   </div>
 
-                                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div className="space-y-1">
-                                      <Label className="text-xs font-medium text-muted-foreground">
-                                        Mutation No
-                                      </Label>
-                                      <Input
-                                        value={mut.mut_no}
-                                        onChange={(e) => updateMutationNo(mut.mut_type, e.target.value)}
-                                        className="h-10"
-                                        placeholder="Enter mutation number"
-                                      />
-                                    </div>
+                                  {/* Optional small badge */}
+                                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                                    Area Entry
+                                  </span>
+                                </div>
+
+                                {/* Inputs Grid */}
+                                <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                  {/* Kanal */}
+                                  <div className="space-y-1">
+                                    <Label className="text-xs font-medium text-muted-foreground">
+                                      Kanal
+                                    </Label>
+                                    <Input
+                                      type="number"
+                                      min="0"
+                                      step="1"
+                                      value={soil.area_kanal}
+                                      onChange={(e) =>
+                                        updateSoilArea(soil.soil_id, "area_kanal", e.target.value)
+                                      }
+                                      className="h-10"
+                                      placeholder="0"
+                                    />
+                                  </div>
+
+                                  {/* Marla */}
+                                  <div className="space-y-1">
+                                    <Label className="text-xs font-medium text-muted-foreground">
+                                      Marla <span className="text-[11px]">(max 19)</span>
+                                    </Label>
+                                    <Input
+                                      type="number"
+                                      min="0"
+                                      step="1"
+                                      value={soil.area_marla}
+                                      onChange={(e) =>
+                                        updateSoilArea(soil.soil_id, "area_marla", e.target.value)
+                                      }
+                                      className="h-10"
+                                      placeholder="0"
+                                    />
+                                  </div>
+
+                                  {/* Sq Ft */}
+                                  <div className="space-y-1">
+                                    <Label className="text-xs font-medium text-muted-foreground">
+                                      Sq. Ft
+                                    </Label>
+                                    <Input
+                                      type="number"
+                                      min="0"
+                                      step="1"
+                                      value={soil.marabbaFoot}
+                                      onChange={(e) =>
+                                        updateSoilArea(soil.soil_id, "marabbaFoot", e.target.value)
+                                      }
+                                      className="h-10"
+                                      placeholder="0"
+                                    />
                                   </div>
                                 </div>
-                              ))}
-                            </div>
+                              </div>
+                            ))}
                           </div>
-                        )}
+                        </div>
+                      )}
+
+                      {/* Mutation Type Multi Select */}
+                      <div className="sm:col-span-2 lg:col-span-3">
+                        <Label className="text-sm font-medium mb-1 block">
+                          Mutation Type <span className="text-red-500">*</span>
+                        </Label>
+
+                        <ReactSelect
+                          isMulti
+                          options={mutTypeList.map((m: any) => ({
+                            value: m.mut_id?.toString(),
+                            label: m.mut_type_e,
+                          }))}
+                          value={selectedMutations.map((m) => ({
+                            value: m.mut_type,
+                            label: m.mut_type_e,
+                          }))}
+                          onChange={handleMutationMultiSelect}
+                          placeholder="Select mutation types"
+                          className="react-select-container"
+                          classNamePrefix="react-select"
+                        />
                       </div>
 
-                      {/* Action Buttons */}
-                      <div className="mt-6 flex justify-end gap-3">
-                        <Button
-                          variant="outline"
-                          onClick={() => setShowAddKhasraCard(false)}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          className="font-semibold"
-                          onClick={handleSaveKhasra}
-                          disabled={isSavingKhasra}
-                        >
-                          {isSavingKhasra ? "Saving..." : "Save Khasra"}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
+                      {/* Mutation No Inputs */}
+                      {selectedMutations.length > 0 && (
+                        <div className="sm:col-span-2 lg:col-span-3 space-y-4">
+                          <div className="flex items-center justify-between rounded-lg border bg-muted/40 px-4 py-3">
+                            <div>
+                              <p className="text-sm font-semibold">Mutation Details</p>
+                              <p className="text-xs text-muted-foreground">
+                                Enter Mutation No for each selected mutation type
+                              </p>
+                            </div>
+                            <span className="text-xs font-medium text-muted-foreground">
+                              Total Selected: {selectedMutations.length}
+                            </span>
+                          </div>
 
-                {/* ✅ Map Khata Card (Multi select dropdown only) */}
-                {activeTab === "ADD KHASRA" &&
-                  showMapKhataCard &&
-                  selectedVillage &&
-                  selectedKhewatId && (
-                    <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
-                      <CardHeader className="pb-2">
-                        <CardTitle className="text-base font-semibold">Map Khata</CardTitle>
-                      </CardHeader>
+                          <div className="space-y-3">
+                            {selectedMutations.map((mut, index) => (
+                              <div
+                                key={mut.mut_type}
+                                className="rounded-xl border bg-card p-4 shadow-sm transition hover:shadow-md"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                                  <div className="flex items-center gap-2">
+                                    <div className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
+                                      {index + 1}
+                                    </div>
+                                    <h4 className="text-sm font-semibold leading-tight">
+                                      {mut.mut_type_e}
+                                    </h4>
+                                  </div>
 
-                      <CardContent>
-                        <div>
-                          <Label className="text-sm font-medium mb-1 block">
-                            Select Khasra(s) <span className="text-red-500">*</span>
-                          </Label>
+                                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                                    Mutation Entry
+                                  </span>
+                                </div>
 
-                          <ReactSelect
-                            isMulti
-                            isLoading={isMapKhasraLoading}
-                            options={mapKhasraOptions}
-                            value={mapKhasraSelected}
-                            onChange={(options) => setMapKhasraSelected([...(options ?? [])])}
-                            placeholder="Select khasra(s)"
-                            className="react-select-container"
-                            classNamePrefix="react-select"
-                          />
+                                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                  <div className="space-y-1">
+                                    <Label className="text-xs font-medium text-muted-foreground">
+                                      Mutation No
+                                    </Label>
+                                    <Input
+                                      value={mut.mut_no}
+                                      onChange={(e) => updateMutationNo(mut.mut_type, e.target.value)}
+                                      className="h-10"
+                                      placeholder="Enter mutation number"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         </div>
+                      )}
+                    </div>
 
-                        <div className="mt-6 flex justify-end gap-3">
-                          <Button
-                            variant="outline"
-                            onClick={() => {
-                              setShowMapKhataCard(false);
-                              setMapKhasraSelected([]);
-                              setMapKhasraOptions([]);
-                            }}
-                          >
-                            Close
-                          </Button>
+                    {/* Action Buttons */}
+                    <div className="mt-6 flex justify-end gap-3">
+                      <Button
+                        variant="outline"
+                        onClick={() => setShowAddKhasraCard(false)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        className="font-semibold"
+                        onClick={handleSaveKhasra}
+                        disabled={isSavingKhasra}
+                      >
+                        {isSavingKhasra ? "Saving..." : "Save Khasra"}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
-                          <Button
-                            className="font-semibold"
-                            disabled={mapKhasraSelected.length === 0 || isMappingSaving}
-                            onClick={handleUpdateMapping}
-                          >
-                            {isMappingSaving ? "Updating..." : "Update"}
-                        </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                )}
-
-                {activeTab === "ADD KHASRA" && selectedVillage && selectedKhewatId && selectedKhataId && (
-                  <Card className="mt-6 rounded-xl">
+              {/* ✅ Map Khata Card (Multi select dropdown only) */}
+              {activeTab === "ADD KHASRA" &&
+                showMapKhataCard &&
+                selectedVillage &&
+                selectedKhewatId && (
+                  <Card className="mt-6 border border-gray-200 dark:border-gray-700 rounded-xl">
                     <CardHeader className="pb-2">
-                      <CardTitle className="text-base font-semibold">
-                        Khasra List
-                      </CardTitle>
+                      <CardTitle className="text-base font-semibold">Map Khata</CardTitle>
                     </CardHeader>
 
                     <CardContent>
-                      {isKhasraTableLoading ? (
-                        <p className="text-sm text-muted-foreground">Loading khasra list...</p>
-                      ) : khasraList.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                          No Khasra found for this Khata.
-                        </p>
-                      ) : (
-                        <DataTable
-                          //columns={khasraRectificationColumns}
-                          columns={getKhasraRectificationColumns((row) =>
-                            handleDeleteKhasra(row.khasraId)
-                          )}
-                          data={khasraList}
-                          pageCount={khasraPageCount}
-                          totalRows={khasraTotalRows}
-                          state={{
-                            sorting: khasraSorting,
-                            columnFilters: khasraFilters,
-                            globalFilter: khasraGlobalFilter,
-                          }}
-                          isPaginated={true}
-                          isLoading={isKhasraTableLoading}
-                          onSortingChange={setKhasraSorting}
-                          onColumnFiltersChange={setKhasraFilters}
-                          onGlobalFilterChange={setKhasraGlobalFilter}
-                          manualPagination={true}
-                          manualSorting={false}
-                          manualFiltering={false}
-                          pageIndex={khasraPageIndex}
-                          pageSize={khasraPageSize}
-                          onPaginationChange={({ pageIndex, pageSize }) => {
-                            setKhasraPageIndex(pageIndex);
-                            setKhasraPageSize(pageSize);
-                            fetchKhasraListByKhata(selectedKhataId, pageIndex, pageSize);
-                          }}
+                      <div>
+                        <Label className="text-sm font-medium mb-1 block">
+                          Select Khasra(s) <span className="text-red-500">*</span>
+                        </Label>
+
+                        <ReactSelect
+                          isMulti
+                          isLoading={isMapKhasraLoading}
+                          options={mapKhasraOptions}
+                          value={mapKhasraSelected}
+                          onChange={(options) => setMapKhasraSelected([...(options ?? [])])}
+                          placeholder="Select khasra(s)"
+                          className="react-select-container"
+                          classNamePrefix="react-select"
                         />
-                      )}
+                      </div>
+
+                      <div className="mt-6 flex justify-end gap-3">
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            setShowMapKhataCard(false);
+                            setMapKhasraSelected([]);
+                            setMapKhasraOptions([]);
+                          }}
+                        >
+                          Close
+                        </Button>
+
+                        <Button
+                          className="font-semibold"
+                          disabled={mapKhasraSelected.length === 0 || isMappingSaving}
+                          onClick={handleUpdateMapping}
+                        >
+                          {isMappingSaving ? "Updating..." : "Update"}
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                 )}
+
+              {activeTab === "ADD KHASRA" && selectedVillage && selectedKhewatId && selectedKhataId && (
+                <Card className="mt-6 rounded-xl">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base font-semibold">
+                      Khasra List
+                    </CardTitle>
+                  </CardHeader>
+
+                  <CardContent>
+                    {isKhasraTableLoading ? (
+                      <p className="text-sm text-muted-foreground">Loading khasra list...</p>
+                    ) : khasraList.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">
+                        No Khasra found for this Khata.
+                      </p>
+                    ) : (
+                      <DataTable
+                        //columns={khasraRectificationColumns}
+                        columns={getKhasraRectificationColumns((row) =>
+                          handleDeleteKhasra(row.khasraId)
+                        )}
+                        data={khasraList}
+                        pageCount={khasraPageCount}
+                        totalRows={khasraTotalRows}
+                        state={{
+                          sorting: khasraSorting,
+                          columnFilters: khasraFilters,
+                          globalFilter: khasraGlobalFilter,
+                        }}
+                        isPaginated={true}
+                        isLoading={isKhasraTableLoading}
+                        onSortingChange={setKhasraSorting}
+                        onColumnFiltersChange={setKhasraFilters}
+                        onGlobalFilterChange={setKhasraGlobalFilter}
+                        manualPagination={true}
+                        manualSorting={false}
+                        manualFiltering={false}
+                        pageIndex={khasraPageIndex}
+                        pageSize={khasraPageSize}
+                        onPaginationChange={({ pageIndex, pageSize }) => {
+                          setKhasraPageIndex(pageIndex);
+                          setKhasraPageSize(pageSize);
+                          fetchKhasraListByKhata(selectedKhataId, pageIndex, pageSize);
+                        }}
+                      />
+                    )}
+                  </CardContent>
+                </Card>
+              )}
             </CardContent>
           </Card>
         </Main>

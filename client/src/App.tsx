@@ -57,7 +57,7 @@ const roleRoutes = [
       { path: "mutation", element: <Mutation /> },
       { path: "reports", element: <ReportMIS /> },
       { path: "status-report", element: <StatusReport /> },
-      { path: "khewat", element: <KhewatRectification /> },
+      // { path: "khewat", element: <KhewatRectification /> },
     ],
   },
   {
@@ -97,6 +97,7 @@ const roleRoutes = [
       { path: "", element: <Dashboard /> },
       { path: "mutation", element: <Mutation /> },
       { path: "status-report", element: <StatusReport /> },
+      { path: "jamabandiRectification", element: <KhewatRectification /> },
     ],
   },
 ];
