@@ -199,7 +199,6 @@ const KhewatRectification = () => {
     // close add form
     setShowAddKhewatCard(false);
 
-
     // reset khata table state
     setKhataList([]);
     setKhataTotalRows(0);
@@ -258,13 +257,10 @@ const KhewatRectification = () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
       if (response?.status === 200) {
-
         const result = JSON.parse(await d(response.data));
-
         const districtId = result.districtId?.toString() || "";
         const tehsilId = result.tehsilId?.toString() || "";
         const villId = result.villageId?.toString() || "";
-
         setSelectedDistrict(districtId);
         setSelectedTehsil(tehsilId);
         setSelectedVillage(villId);
