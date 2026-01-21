@@ -452,15 +452,15 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             valid = false;
         }
 
-        if (!lagganSiva) {
-            newErrors.remark = "Add Laggan Siva";
-            valid = false;
-        }
+        // if (!lagganSiva) {
+        //     newErrors.remark = "Add Laggan Siva";
+        //     valid = false;
+        // }
 
-        if (!lagganMall) {
-            newErrors.remark = "Add Laggan Mall";
-            valid = false;
-        }
+        // if (!lagganMall) {
+        //     newErrors.remark = "Add Laggan Mall";
+        //     valid = false;
+        // }
         
         if (!remark) {
             newErrors.remark = "Add Remark";
