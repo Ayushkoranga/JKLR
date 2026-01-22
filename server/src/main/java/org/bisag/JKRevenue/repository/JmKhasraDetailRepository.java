@@ -894,33 +894,42 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 """, nativeQuery=true)
     String findMaxKhasraId();
 
-    @Query(value = """
-    SELECT EXISTS (
-        SELECT 1
-        FROM jm_khasra_detail
-        WHERE village_id = :villageId
-        AND khewat_id = :khewatId
-        AND kh_khata_id = :khataId
-        AND trim(khasra_no) = trim(:khasraNo)
-    )
-    """, nativeQuery = true)
-    boolean checkKhasraInKhata(
-            @Param("villageId") BigDecimal villageId,
-            @Param("khewatId") String khewatId,
-            @Param("khataId") String khataId,
-            @Param("khasraNo") String khasraNo
-    );
 
-    // @Modifying
     // @Query(value = """
-    //     DELETE FROM jm_khasra_detail
+    // SELECT EXISTS (
+    //     SELECT 1
+    //     FROM jm_khasra_detail
     //     WHERE village_id = :villageId
     //     AND khewat_id = :khewatId
-    //     """, nativeQuery = true)
-    // void deleteByVillageIdAndKhewatId(
+    //     AND kh_khata_id = :khataId
+    //     AND trim(khasra_no) = trim(:khasraNo)
+    // )
+    // """, nativeQuery = true)
+    // boolean checkKhasraInKhata(
     //         @Param("villageId") BigDecimal villageId,
-    //         @Param("khewatId") String khewatId
+    //         @Param("khewatId") String khewatId,
+    //         @Param("khataId") String khataId,
+    //         @Param("khasraNo") String khasraNo
     // );
+
+    @Query(value = """
+        SELECT EXISTS (
+            SELECT 1
+            FROM jm_khasra_detail
+            WHERE village_id = :villageId
+            AND khewat_id = :khewatId
+            AND kh_khata_id = :khataId
+            AND trim(khasra_no) = trim(:khasraNo)
+            AND COALESCE(sft_delete, 1) = 1
+        )
+        """, nativeQuery = true)
+    boolean checkKhasraInKhata(
+        @Param("villageId") BigDecimal villageId,
+        @Param("khewatId") String khewatId,
+        @Param("khataId") String khataId,
+        @Param("khasraNo") String khasraNo
+    );
+
 
     @Modifying
     @Query(value = """
@@ -983,22 +992,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             @Param("khataId") String khataId,
             @Param("khasraId") String khasraId
     );
-
-
-    // @Modifying
-    // @Query(value = """
-    //     DELETE FROM jm_khasra_detail
-    //     WHERE village_id = :villageId
-    //     AND khewat_id = :khewatId
-    //     AND kh_khata_id = :khataId
-    //     AND khasra_id = :khasraId
-    //     """, nativeQuery = true)
-    // int deleteKhasraSecure(
-    //         @Param("villageId") BigDecimal villageId,
-    //         @Param("khewatId") String khewatId,
-    //         @Param("khataId") String khataId,
-    //         @Param("khasraId") String khasraId
-    // );
 
     @Modifying
     @Query(value = """

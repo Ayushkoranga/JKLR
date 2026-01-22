@@ -22,7 +22,12 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
     List<Map<String, Object>> getDataByKhKhataId(String khKhataId);
 
     @Query(value = """
-            SELECT khata_no AS khatano, kh_khata_id AS khataid FROM jm_khewat_khata where village_id=:villId AND khewat_id=:khewatId ORDER BY NULLIF(regexp_replace(khata_no, '[^0-9]', '', 'g'), '')::numeric
+            SELECT khata_no AS khatano, kh_khata_id AS khataid 
+            FROM jm_khewat_khata 
+            where village_id=:villId 
+            AND khewat_id=:khewatId 
+            AND COALESCE(sft_delete, 1) = 1
+            ORDER BY NULLIF(regexp_replace(khata_no, '[^0-9]', '', 'g'), '')::numeric
             """, nativeQuery = true)
     List<Map<String, Object>> getKhewatByVillage(Long villId, String khewatId);
 
@@ -32,7 +37,7 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
     boolean checkKhataInVillage(BigDecimal villageId, String KhataNo);
 
     @Query(value = """
-                              SELECT
+                SELECT
                 COALESCE(
                     json_agg(
                         DISTINCT jsonb_build_object(
@@ -117,19 +122,35 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
     String findMaxKhataId();
 
 
+    // @Query(value = """
+    // SELECT EXISTS (
+    //     SELECT 1
+    //     FROM jm_khewat_khata
+    //     WHERE village_id = :villageId
+    //     AND khewat_id = :khewatId
+    //     AND trim(khata_no) = trim(:khataNo)
+    // )
+    // """, nativeQuery = true)
+    // boolean checkKhataInKhewat(
+    //     @Param("villageId") BigDecimal villageId,
+    //     @Param("khewatId") String khewatId,
+    //     @Param("khataNo") String khataNo
+    // );
+
     @Query(value = """
-    SELECT EXISTS (
-        SELECT 1
-        FROM jm_khewat_khata
-        WHERE village_id = :villageId
-        AND khewat_id = :khewatId
-        AND trim(khata_no) = trim(:khataNo)
-    )
+        SELECT EXISTS (
+            SELECT 1
+            FROM jm_khewat_khata
+            WHERE village_id = :villageId
+            AND khewat_id = :khewatId
+            AND trim(khata_no) = trim(:khataNo)
+            AND COALESCE(sft_delete,1) = 1
+        )
     """, nativeQuery = true)
     boolean checkKhataInKhewat(
-        @Param("villageId") BigDecimal villageId,
-        @Param("khewatId") String khewatId,
-        @Param("khataNo") String khataNo
+            @Param("villageId") BigDecimal villageId,
+            @Param("khewatId") String khewatId,
+            @Param("khataNo") String khataNo
     );
 
 

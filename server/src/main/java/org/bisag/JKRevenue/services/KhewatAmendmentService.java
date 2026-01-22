@@ -47,7 +47,7 @@ public class KhewatAmendmentService {
     public JmKhewatDetail createKhewat(CreateKhewatRequest request, User user) {
         String khewatNo = request.getKhewatNo() != null ? request.getKhewatNo().trim() : "";
         
-        boolean exists = jmKhewatDetailRepository.existsByVillageIdAndKhewatNo(
+        boolean exists = jmKhewatDetailRepository.existsActiveByVillageIdAndKhewatNo(
             request.getVillageId(),
             khewatNo
         );
@@ -157,7 +157,6 @@ public class KhewatAmendmentService {
         String numericPart = maxKhataId.substring(2);   
         long nextNumber = Long.parseLong(numericPart) + 1;
         String nextKhataId = "DI" + String.format("%013d", nextNumber);  
-        // System.out.println("nextKhataId: " + nextKhataId);
 
         String createdByUserId = user.getId().toString();
 
@@ -184,7 +183,7 @@ public class KhewatAmendmentService {
                 savedKhata.getKhKhataId(),
                 null
         );
-        return jmKhewatKhataRepository.save(entity);
+        return savedKhata;
     }
 
 
