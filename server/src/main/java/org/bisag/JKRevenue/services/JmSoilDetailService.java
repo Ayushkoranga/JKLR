@@ -174,12 +174,9 @@ public class JmSoilDetailService {
                                 // Recalculate totals
                                 List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
 
-                                finalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull)
-                                                .reduce(BigDecimal.ZERO, BigDecimal::add);
-                                finalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull)
-                                                .reduce(BigDecimal.ZERO, BigDecimal::add);
-                                finalMarabba = jmSoDet.stream().map(JmSoilDetail::getAreaSqftMarabba)
-                                                .filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+                                finalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+                                finalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+                                finalMarabba = jmSoDet.stream().map(JmSoilDetail::getAreaSqftMarabba).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
 
                                 JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
                                 jmKhasra.setAreaKanal(finalKanal);

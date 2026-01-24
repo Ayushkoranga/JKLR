@@ -442,4 +442,21 @@ public class JmKhewatKhataService {
         }
     }
 
+    public List<Map<String, Object>> getkhatasOfMultipleKhewats(long villageID, JsonNode khewatNode) {
+         try {
+              List<String> khewatIds = new ArrayList<>();
+            if (khewatNode != null && khewatNode.isArray()) {
+                for (JsonNode node : khewatNode) {
+                    khewatIds.add(node.asText());
+                }
+            }
+           // System.out.println("khewatIds  "+khewatIds);
+            List<Map<String, Object>> khataDtls = jmKhewatKhataRepository.getkhatasOfMultipleKhewats(villageID, khewatIds);
+            return khataDtls;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error getting Khata");
+        }
+    }
+
 }

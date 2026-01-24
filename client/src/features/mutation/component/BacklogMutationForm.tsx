@@ -162,7 +162,12 @@ export default function BacklogMutationForm({
         setKhata(result);
       }
 
-      const OwnerResponse = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
+      const param2 = {
+        villageId,
+        khewatId: Array.isArray(khewatId) ? khewatId : [khewatId]
+      };
+
+      const OwnerResponse = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param2));
       if (OwnerResponse?.status === 200) {
         const ownerResult = JSON.parse(await d(OwnerResponse.data));
         if (ownerResult[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
@@ -292,7 +297,7 @@ export default function BacklogMutationForm({
       const response = await axiosPrivate.post("/api/v1/get-backlog-mutation-by-mutation-id", await e(param));
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-        console.log("mutResult ", result)
+       // console.log("mutResult ", result)
 
         const khewatObj = {
           id: result?.mutData.oldKhewatId,
@@ -467,7 +472,7 @@ export default function BacklogMutationForm({
         const selected = parsedOptions?.filter((opt: any) => opt.isEdit === true) || [];
         setSelectedCultivators(selected);
 
-        console.log(parsedOptions);
+       // console.log(parsedOptions);
 
 
       }
@@ -846,7 +851,6 @@ export default function BacklogMutationForm({
   };
 
   const getOwnerString = () => {
-    console.log("owners ", owners)
     return owners
       .map((o) => {
         const relationPart = o.relation === "Others" && o.other_relation ? o.other_relation : o.relation;
@@ -2657,7 +2661,7 @@ export default function BacklogMutationForm({
                   </Button>
                 </div>
               }
-              {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_EDITED") &&
+              {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
                 <div>
                   <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
                     Verify
@@ -2689,7 +2693,7 @@ export default function BacklogMutationForm({
                     <div>
                       <Button
                         type="submit"
-                        value={"MUTATION_EDITED"}
+                        value={"MUTATION_RESUBMITTED"}
                         name="but_val"
                       >
                         Resubmit

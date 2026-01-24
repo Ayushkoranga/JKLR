@@ -537,15 +537,15 @@ public class JmKhasraDetailService {
             }
 
             // Save entities
-            jmKhasraDetailRepository.save(jmKhasra);
+           JmKhasraDetail savedJmKhasra = jmKhasraDetailRepository.save(jmKhasra);
             jmKhewatDetailRepository.save(jmKhewat);
             jmKhewatKhataRepository.save(jmKhata);
             mutationDetailRepository.saveAll(updatedMutations);
             jmSoilDetailRepository.saveAll(updatedSoilDet);
 
-            boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(khewatId);
+            boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(savedJmKhasra.getKhewatId());
             if (isAllKhewatApproved) {
-                JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(khewatId);
+                JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(savedJmKhasra.getKhewatId());
                 finalKhewat.setStatus("");
                 jmKhewatDetailRepository.save(finalKhewat);
             }
@@ -825,6 +825,7 @@ public class JmKhasraDetailService {
                     .khasraRemark(remark)
                     .villageId(new BigDecimal(villId))
                     .status("JAMABANDI_SUBMITTED")
+                    .sftDelete((short)1)
                     .build();
 
             jmKhasraDetailRepository.save(jmKhasraDetail);

@@ -71,12 +71,17 @@ export default function BacklogInheritanceMutationForm({
         label: string;
     };
 
+    type Khewat = {
+        id: string;
+        no: string;
+    };
+
     // Create hooks & map types
     const [khewat, setKhewat] = useState<Khewats[]>([]);
     const [selectedKhewat, setSelectedKhewat] = useState<{
         id: string | number;
         no: string;
-    }>({ id: "", no: "" });
+    }[]>([{ id: "", no: "" }]);
 
     const [mutType, setMutType] = useState<MutationTypes[]>([]);
     const [selectedMutType, setSelectedMutType] = useState<{
@@ -163,7 +168,7 @@ export default function BacklogInheritanceMutationForm({
 
             // Build Zod validation object
             const validationData = {
-                khewat_id: selectedKhewat.id?.toString() || "",
+                khewat_id: selectedKhewat.map(k => k.id).join(","), // "1,2,3"
                 strTypeSelected: strTypeSelected,
                 owner_str_label: selectedOwners?.label || "",
                 kast_str_label: selectedCultivators?.label || "",
@@ -189,6 +194,15 @@ export default function BacklogInheritanceMutationForm({
             }
 
 
+            const khewatNos = selectedKhewat
+                .map((row: any) => row?.no ?? "")
+                .filter((str: string) => str.trim() !== "")
+                .join(",");
+
+            const khewatIds = selectedKhewat
+                .map((row: any) => row?.id ?? "")
+                .filter((str: string) => str.trim() !== "")
+                .join(",");
 
             // All validations passed, prepare data for submission
             formData.append("owner_selected_str", ['Owner_str', 'Both'].includes(strTypeSelected) ? selectedOwners?.label || "" : "");
@@ -200,8 +214,8 @@ export default function BacklogInheritanceMutationForm({
             formData.append("updation_string", strTypeSelected);
 
             const data = Object.fromEntries(formData.entries());
-            data["old_khewat_id"] = selectedKhewat.id.toString();
-            data["old_khewat_no"] = selectedKhewat.no;
+            data["old_khewat_id"] = khewatIds;
+            data["old_khewat_no"] = khewatNos;
             data["mutation_type"] = selectedMutType.no;
             data["mut_type_id"] = selectedMutType.id.toString();
 
@@ -593,10 +607,12 @@ export default function BacklogInheritanceMutationForm({
     const [iskhewatUnderProcess, setIskhewatUnderProcess] = useState(false);
 
 
-    const handleKhewatChange = async (khewatId: string | number, preselectOwner?: string | null) => {
+    const handleKhewatChange = async (khewatId: Array<number | string>, preselectOwner?: string | null) => {
         try {
             const param = { villageId, khewatId };
+
             const response = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
+            //  console.log(JSON.parse(await d(response.data)))
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
                 if (result[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
@@ -604,7 +620,11 @@ export default function BacklogInheritanceMutationForm({
                 } else {
                     setIskhewatUnderProcess(false)
                 }
-                const ownerStr = result[0]?.owner_str ?? "";
+                const ownerStr = result
+                    .map((row: any) => row?.owner_str ?? "")
+                    .filter((str: string) => str.trim() !== "")
+                    .join(",");
+
                 setOriginalOwnerString(ownerStr);
                 //  console.log("result ",result)
                 const parsedOptions = ownerStr
@@ -731,14 +751,14 @@ export default function BacklogInheritanceMutationForm({
     });
 
     // Khata API
-    const fetchKhataByKhewat = async (khewatId: string) => {
+    const fetchKhataByKhewat = async (khewatId: Array<number | string>) => {
         try {
             const param = {
                 villageId: villageId,
                 khewatId: khewatId,
             };
             const response = await axiosPrivate.post(
-                "/api/v1/get-khata-by-khewat",
+                "/api/v1/get-khatas-by-multiple-khewat",
                 await e(param)
             );
             if (response?.status === 200) {
@@ -783,7 +803,8 @@ export default function BacklogInheritanceMutationForm({
                 setOwners(
                     result.newOwner.map((o: any) => ({
                         ...o,
-                        caste_id: o.caste_id
+                        caste_id: o.caste_id,
+                        caste_name: o.caste_name
                     }))
                 );
                 //  setOwners(result.newOwner)
@@ -809,7 +830,6 @@ export default function BacklogInheritanceMutationForm({
     };
 
     useEffect(() => {
-        // console.log("mutId  ",mutationRecord)
         if (mutationRecord === "") return;
 
         setMutationNo(mutationRecord?.mutationNo ?? mutationRecord?.mutation_number ?? "");
@@ -851,10 +871,20 @@ export default function BacklogInheritanceMutationForm({
         //alert(mutationRecord.oldKhewatId+" - "+mutationRecord.oldKhewatNo+" - "+mutationRecord.ownerSelectedStr)
 
         if (mutationRecord.oldKhewatId && mutationRecord.oldKhewatNo) {
-            setSelectedKhewat({
-                id: mutationRecord.oldKhewatId,
-                no: mutationRecord.oldKhewatNo,
-            });
+            // setSelectedKhewat([{
+            //     id: mutationRecord.oldKhewatId,
+            //     no: mutationRecord.oldKhewatNo,
+            // }]);
+
+            const selectedKhewat: Khewat[] = mutationRecord.oldKhewatId
+                .split(",")
+                .map((id: any, index: any) => ({
+                    id: id.trim(),
+                    no: mutationRecord.oldKhewatNo.split(",")[index]?.trim() ?? "",
+                }))
+                .filter((k: any) => k.id !== "");
+
+            setSelectedKhewat(selectedKhewat || []);
 
             handleKhewatChange(
                 mutationRecord.oldKhewatId.toString(),
@@ -913,11 +943,6 @@ export default function BacklogInheritanceMutationForm({
     ];
 
 
-    // const removeOwner = (index: any) => {
-    //     if (owners.length === 1) return alert("At least one owner is required!");
-    //     setOwners((prev) => prev.filter((_, i) => i !== index));
-    // };
-
     return (
         <>
             <FullScreenLoader />
@@ -959,24 +984,36 @@ export default function BacklogInheritanceMutationForm({
                                         label: kh.khewatno,
                                     }))}
                                     value={
-                                        selectedKhewat.id
-                                            ? { value: selectedKhewat.id, label: selectedKhewat.no }
-                                            : null
+                                        selectedKhewat.length > 0
+                                            ? selectedKhewat.map(kh => ({
+                                                value: kh.id,
+                                                label: kh.no,
+                                            }))
+                                            : []
                                     }
-                                    onChange={(option) => {
-                                        if (!option) return;
-                                        setSelectedKhewat({ id: option.value, no: option.label });
-                                        handleKhewatChange(option.value);
-                                        fetchKhataByKhewat(option.value.toString());
-                                        setSelectedKhata({ id: '', no: '' });
-                                        setSelectedCultivators(null);
-                                        validateFieldLive("khewat_id", option.value.toString());
+                                    onChange={(options) => {
+                                        if (!options) return;
 
+                                        const selected = options.map(opt => ({
+                                            id: opt.value,
+                                            no: opt.label,
+                                        }));
+
+                                        setSelectedKhewat(selected || []);
+
+                                        // Example: handle multiple IDs
+                                        const ids = options.map(opt => opt.value.toString());
+
+                                        handleKhewatChange(ids);
+                                        fetchKhataByKhewat(ids);
+                                        // validateFieldLive("khewat_id", ids[0]);
                                     }}
+
                                     placeholder="Select Khewat Number"
                                     className="mt-2 w-full text-sm"
                                     classNamePrefix="react-select"
                                     menuPlacement="auto"
+                                    isMulti
                                 />
 
                                 {iskhewatUnderProcess && (
@@ -1390,7 +1427,7 @@ export default function BacklogInheritanceMutationForm({
                                 </Button>
                             </div>
                         }
-                        {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_EDITED") &&
+                        {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
                             <div>
                                 <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
                                     Verify
@@ -1420,7 +1457,7 @@ export default function BacklogInheritanceMutationForm({
                                     <div>
                                         <Button
                                             type="submit"
-                                            value={"MUTATION_EDITED"}
+                                            value={"MUTATION_RESUBMITTED"}
                                             name="but_val"
                                         >
                                             Resubmit

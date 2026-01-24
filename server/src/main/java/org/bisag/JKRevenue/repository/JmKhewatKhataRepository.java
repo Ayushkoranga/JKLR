@@ -198,5 +198,9 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
             @Param("updateBy") String updateBy
     );
 
+        @Query(value = """
+            SELECT khata_no AS khatano, kh_khata_id AS khataid FROM jm_khewat_khata where village_id=:villageID AND khewat_id in (:khewatIds) ORDER BY NULLIF(regexp_replace(khata_no, '[^0-9]', '', 'g'), '')::numeric
+            """, nativeQuery = true)
+    List<Map<String, Object>> getkhatasOfMultipleKhewats(long villageID, List<String> khewatIds);
 
 }
