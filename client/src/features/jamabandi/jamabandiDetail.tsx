@@ -76,13 +76,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
-    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number }[]>([{
+    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number, area_sqft_marabba: number }[]>([{
         soil_id: "",
         soil_name_u: "",
         soil_name_e: "",
         soildetid: "",
         area_kanal: 0,
         area_marla: 0,
+        area_sqft_marabba: 0,
     }]);
     const [selectedMutationType, setSelectedMutationType] = useState<{ mut_no: string; mut_type: string; mutdtl_id: string; mut_type_e: string }[]>([]);
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
@@ -743,7 +744,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                     <Input
                                                         type="number"
                                                         min={0}
-                                                        max={19}
+                                                        max={19.99}
                                                         value={soil?.area_marla ?? ""}
                                                         onChange={(e) => {
                                                             const raw = e.target.value;
@@ -754,7 +755,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                                 updated[index] = {
                                                                     ...updated[index],
                                                                     area_marla:
-                                                                        raw === "" ? 0 : Math.min(Number(raw), 19),
+                                                                        raw === "" ? 0 : Math.min(Number(raw), 19.99),
                                                                 };
 
                                                                 return updated;
@@ -764,6 +765,36 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                         placeholder="Area (Marla)"
                                                     />
                                                 </div>
+
+                                                {/* Area (Sqft Marabba) */}
+                                                <div className="flex flex-col">
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                        Area (Sqft)
+                                                    </label>
+                                                    <Input
+                                                        type="number"
+                                                        min={0}
+                                                        max={271}
+                                                        value={soil?.area_sqft_marabba ?? ""}
+                                                        onChange={(e) => {
+                                                            const raw = e.target.value;
+
+                                                            setSelectedSoilType((prev: any) => {
+                                                                const updated = prev.length ? [...prev] : [{}];
+
+                                                                updated[index] = {
+                                                                    ...updated[index],
+                                                                    area_sqft_marabba:    raw === "" ? 0 : Math.min(Number(raw), 271),
+                                                                };
+
+                                                                return updated;
+                                                            });
+                                                        }}
+                                                        disabled={!isEditable}
+                                                        placeholder="area (Sqft)"
+                                                    />
+                                                </div>
+
 
                                                 {/* ➕ / ➖ buttons */}
                                                 {!soil?.soildetid &&

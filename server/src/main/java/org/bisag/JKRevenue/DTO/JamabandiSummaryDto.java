@@ -48,6 +48,7 @@ public interface JamabandiSummaryDto {
 
     BigDecimal getLaggan_mall();
     BigDecimal getLaggan_siva();
+    BigDecimal getArea_sqft_marabba();
 
 
    // private String soil_typ_id;

@@ -297,7 +297,7 @@ export default function BacklogMutationForm({
       const response = await axiosPrivate.post("/api/v1/get-backlog-mutation-by-mutation-id", await e(param));
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-       // console.log("mutResult ", result)
+        console.log("mutResult ", result)
 
         const khewatObj = {
           id: result?.mutData.oldKhewatId,

@@ -290,6 +290,7 @@ public class JmKhasraDetailService {
     public JsonNode getJamabandiByKhasraId(String khasraId) {
         try {
             JamabandiSummaryDto jamabandiByKhasra = jmKhasraDetailRepository.findJamabandiByKhasraId(khasraId);
+            // System.out.println("QUERY OUTPUT: " + jamabandiByKhasra);
             ObjectMapper mapper = new ObjectMapper();
             JsonNode jamabandiNode = mapper.valueToTree(jamabandiByKhasra);
             return jamabandiNode;
@@ -405,11 +406,16 @@ public class JmKhasraDetailService {
                             BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
                             BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla)
                                     .multiply(new BigDecimal("272"));
+                            BigDecimal marabbaSqft = BigDecimal.ZERO;
+                            if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
+                                marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText("0"));
+                            }
 
                             jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                             jmSoilDet.get().setAreaKanal(kanal);
                             jmSoilDet.get().setAreaMarla(marla);
                             jmSoilDet.get().setAreaSqft(totalSqFt);
+                            jmSoilDet.get().setAreaSqftMarabba(marabbaSqft);
 
                             updatedSoilDet.add(jmSoilDet.get());
 
@@ -515,12 +521,17 @@ public class JmKhasraDetailService {
                                 BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
                                 BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla)
                                         .multiply(new BigDecimal("272"));
+                                BigDecimal marabbaSqft = BigDecimal.ZERO;
+                                if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
+                                    marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText("0"));
+                                }
 
                                 jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                                 jmSoilDet.get().setAreaKanal(kanal);
                                 jmSoilDet.get().setAreaMarla(marla);
                                 jmSoilDet.get().setAreaSqft(totalSqFt);
-
+                                jmSoilDet.get().setAreaSqftMarabba(marabbaSqft);
+                                
                                 updatedSoilDet.add(jmSoilDet.get());
 
                                 Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository
@@ -552,12 +563,12 @@ public class JmKhasraDetailService {
 
             // Recalculate totals
             List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
-            BigDecimal totalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal totalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalMarabba = jmSoDet.stream().map(JmSoilDetail::getAreaSqftMarabba).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
             jmKhasra.setAreaKanal(totalKanal);
             jmKhasra.setAreaMarla(totalMarla);
+            jmKhasra.setAreaSqftMarabba(totalMarabba);
             jmKhasraDetailRepository.save(jmKhasra);
 
             if (!"JAMABANDI_REJECTED".equals(status)) {
@@ -612,6 +623,7 @@ public class JmKhasraDetailService {
     }
 
     private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData) {
+        // System.out.println("JSON BEFORE HISTORY: " + json.toPrettyString());
         JamabandiHistory history = new JamabandiHistory();
         history.fromJson(json, status, remark, userData);
         return history;
