@@ -316,3 +316,59 @@ LEFT JOIN vw_jk_district_tehsil_village v
 WHERE k.status IS NOT NULL
 GROUP BY v.vill_name_e,v.dist_name_e,v.teh_name_e
 ORDER BY v.vill_name_e;
+
+
+-- hiba mutation report start
+WITH ranked_rows AS (
+    SELECT
+	khewat_id,
+	khata_id,
+        khasra_id,
+        mut_json,
+        updated_date,
+        status,
+        ROW_NUMBER() OVER (
+            PARTITION BY khasra_id
+            ORDER BY updated_date ASC
+        ) AS rn_first,
+        ROW_NUMBER() OVER (
+            PARTITION BY khasra_id
+            ORDER BY updated_date DESC
+        ) AS rn_last
+    FROM jamabandi_history
+    WHERE mut_json IS NOT NULL
+)
+SELECT vw.dist_name_e as district,vw.teh_name_e as tehsil, vw.vill_name_e as village,khewat.khewat_no, khasra_no,khata.khata_no
+FROM ranked_rows f
+JOIN ranked_rows l
+ON f.khasra_id = l.khasra_id
+left join jm_khasra_detail khasra on khasra.khasra_id=f.khasra_id
+left join jm_khewat_detail khewat on khewat.khewat_id=f.khewat_id
+left join jm_khewat_khata khata on khata.kh_khata_id=f.khata_id
+left join vw_jk_district_tehsil_village vw on vw.vill_id=khasra.village_id
+
+WHERE f.rn_first = 1
+  AND l.rn_last = 1
+
+-- enforce row-level status
+AND f.status = ''
+AND l.status = 'JAMABANDI_APPROVED'
+
+-- first row: NO 103
+AND NOT EXISTS (
+    SELECT 1
+    FROM jsonb_array_elements(f.mut_json::jsonb) e
+    WHERE e ->> 'mut_type' = '103'
+)
+
+-- last row: HAS 103
+AND EXISTS (
+    SELECT 1
+    FROM jsonb_array_elements(l.mut_json::jsonb) e
+    WHERE e ->> 'mut_type' = '103'
+)
+
+-- hiba mutation report end
+
+
+

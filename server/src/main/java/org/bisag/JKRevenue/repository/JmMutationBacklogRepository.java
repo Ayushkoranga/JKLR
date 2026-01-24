@@ -60,7 +60,7 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
             LEFT JOIN mutation_soil_detail sdetail ON bkmut.id = sdetail.mutation_id
             LEFT JOIN jk_soil_typ soiltyp ON sdetail.soil_type_id = soiltyp.soil_id
             LEFT JOIN jm_khasra_detail jmkd ON jmkd.khasra_id=bkmut.old_khasra_id
-            WHERE bkmut.village_id IN (:villId)
+            WHERE bkmut.village_id IN (:villId) AND jmkd.sft_delete= 1
                               AND (
                                   :searchText IS NULL OR :searchText = '' OR
                                   LOWER(CAST(id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText, '%'))

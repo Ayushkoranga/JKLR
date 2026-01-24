@@ -142,6 +142,8 @@ public class BacklogMutationService {
                 return mutationMap;
             }
 
+
+
             BacklogMutation existing = existingOpt.get();
             JsonNode mutationNode = json.path("mutation");
 
@@ -288,6 +290,7 @@ public class BacklogMutationService {
                 newOwn.setParentAge(ownList.path("parentage").asText());
                 newOwn.setRelation(ownList.path("relation").asText());
                 newOwn.setShare(ownList.path("share").asText());
+                newOwn.setQaomId(ownList.path("caste_id").asText());
                 newOwn.setMutationId(existing.getId());
                 newOwnersArray.add(newOwn);
             }
@@ -498,6 +501,7 @@ public class BacklogMutationService {
                 newOwn.setRelation(ownList.path("relation").asText());
                 newOwn.setShare(ownList.path("share").asText());
                 newOwn.setMutationId(jmMutDet.getId());
+                newOwn.setQaomId(ownList.path("caste_id").asText());
 
                 newOwnersArray.add(newOwn);
 

@@ -326,6 +326,7 @@ const Dashboard = () => {
 
   const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
+  const chkRole = roles.toString();
   const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
   const isTehsildar = roles.includes("ROLE_TEHSILDAR");
   const isPatwari = roles.includes("ROLE_PATWARI");
@@ -342,7 +343,8 @@ const Dashboard = () => {
     verified_count: 0,
     edited_count: 0,
     resubmitted_count: 0,
-    clarificationrequired_count: 0
+    clarificationrequired_count: 0,
+    reopened: 0
   });
 
 
@@ -590,7 +592,6 @@ const Dashboard = () => {
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       const target = e.target as HTMLInputElement;
-
       if (
         target.tagName !== "INPUT" ||
         target.type !== "checkbox" ||
@@ -599,8 +600,7 @@ const Dashboard = () => {
         return;
       }
 
-      e.preventDefault(); // Prevent native toggle
-
+      e.preventDefault();
       const id = target.dataset.jamabandiId;
       if (!id) return;
 
@@ -608,29 +608,12 @@ const Dashboard = () => {
 
       setSelectedJamabandiIds((prev) => {
         const isCurrentlyChecked = prev.includes(id);
-
         const newSelected = isCurrentlyChecked
           ? prev.filter((x) => x !== id)
           : [...prev, id];
-
-        // Log the full updated selection after toggle
-        // console.log(
-        //   "New selected IDs (" +
-        //     newSelected.length +
-        //     " items):",
-        //   newSelected
-        // );
-
-        // console.log(
-        //   isCurrentlyChecked ? "UNSELECTED" : "SELECTED",
-        //   "→",
-        //   id
-        // );
-
         return newSelected;
       });
     };
-
     document.addEventListener("click", handler);
     return () => document.removeEventListener("click", handler);
   }, []);
@@ -645,8 +628,9 @@ const Dashboard = () => {
 
     try {
       const payload = {
+        role: roles.toString(),
         jamabandiIds: selectedJamabandiIds,
-        newStatus: "JAMABANDI_REOPENED",
+        //newStatus: "JAMABANDI_REOPENED",
       };
 
       const response = await axiosPrivate.post("/api/v1/update-jamabandi-status", await e(payload));
@@ -849,21 +833,37 @@ const Dashboard = () => {
                     target="_blank"
                     className="block"
                   >
-                    <Card className="cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <Card className="h-full min-h-[120px] cursor-pointer bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300 flex flex-col justify-between">
+                      <CardHeader className="flex flex-row items-center justify-between ">
                         <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                          Pending
+                          Total Pending
                         </CardTitle>
                         <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
-                          <Info />
+                          <Info className="h-4 w-4" />
                         </div>
                       </CardHeader>
-                      <CardContent>
-                        <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                          {counts?.submitted_count}
+
+                      <CardContent className=" grid grid-cols-2 gap-6">
+                        <div className="text-center">
+                          <div className="text-sm text-muted-foreground">
+                            Pending
+                          </div>
+                          <div className="text-xl font-bold text-gray-900 dark:text-white">
+                            {counts?.submitted_count}
+                          </div>
+                        </div>
+
+                        <div className="text-center">
+                          <div className="text-sm text-muted-foreground">
+                            Unfreezed
+                          </div>
+                          <div className="text-xl font-bold text-gray-900 dark:text-white">
+                            {counts?.reopened}
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
+
                   </Link>
                 </AppTooltip>
 
@@ -1126,7 +1126,7 @@ const Dashboard = () => {
 
                           {/* Khewat */}
                           <div>
-                            <Label>Khewat Number</Label>
+                            {/* <Label>Khewat Number</Label> */}
                             <ReactSelect
                               options={khewat.map((kh) => ({
                                 value: kh.khewatid, // ID
@@ -1162,7 +1162,7 @@ const Dashboard = () => {
                           </div>
                           {/* Khata */}
                           <div>
-                            <Label>Khata Number</Label>
+                            {/* <Label>Khata Number</Label> */}
                             <ReactSelect
                               options={khata.map((ka) => ({
                                 value: ka.khataid, // ID
@@ -1197,7 +1197,7 @@ const Dashboard = () => {
 
                           {/* Khasra */}
                           <div>
-                            <Label>Khasra Number</Label>
+                            {/* <Label>Khasra Number</Label> */}
                             <ReactSelect
                               options={khasra.map((ks) => ({
                                 value: ks.khasraid, // ID
@@ -1271,13 +1271,29 @@ const Dashboard = () => {
                               className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
                               onClick={handleEnableEditing}
                             >
-                              Approve or Re-Open
+                              Approve
+                            </Button>
+                          )}
+                          {isTehsildar && (
+                            <Button
+                              className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                              onClick={handleEnableEditing}
+                            >
+                              Unfreeze
+                            </Button>
+                          )}
+                          {isNaibTehsildar && (
+                            <Button
+                              className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                              onClick={handleEnableEditing}
+                            >
+                              Verify
                             </Button>
                           )}
                         </div>
                         {selectedKhewat.id && (
                           <DataTable
-                            columns={jamabandiColumnsWithSelect(isTehsildar, selectedJamabandiIds)}
+                            columns={jamabandiColumnsWithSelect(chkRole, selectedJamabandiIds)}
                             //columns={jamabandiColumnsWithSelect(isTehsildar)}
                             data={jamabandis}
                             pageCount={Math.ceil(total / pageSize)}

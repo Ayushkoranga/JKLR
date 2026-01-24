@@ -69,18 +69,21 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [ownerStr, setOwnerStr] = useState("");
     const [patti, setPatti] = useState("");
     const [kastStr, setKastStr] = useState("");
+    const [lagganMall, setLagganMall] = useState("");
+    const [lagganSiva, setLagganSiva] = useState("");
     const [remark, setRemark] = useState("");
     const [errorDescription, setErrorDescription] = useState("");
     const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
-    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number }[]>([{
+    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number, area_sqft_marabba: number }[]>([{
         soil_id: "",
         soil_name_u: "",
         soil_name_e: "",
         soildetid: "",
         area_kanal: 0,
         area_marla: 0,
+        area_sqft_marabba: 0,
     }]);
     const [selectedMutationType, setSelectedMutationType] = useState<{ mut_no: string; mut_type: string; mutdtl_id: string; mut_type_e: string }[]>([]);
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
@@ -151,6 +154,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 setkhataId(result.khata.kh_khata_id)
                 setKhasraNo(result.khasra.khasra_no || "");
                 setKhataNo(result.khata.khata_no || "");
+                setLagganMall(result.khata?.laggan_mall ?? "");
+                setLagganSiva(result.khata?.laggan_siva ?? "");
                 setOwnerStr(result.khewat.owner_str || "");
                 setPatti(result.khewat.taraf_patti_nm || "");
                 setKastStr(result.khata.kast_str || "");
@@ -315,6 +320,8 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 ownerStr: cleanText(ownerStr),
                 kastStr: cleanText(kastStr),
                 remark: cleanText(remark),
+                lagganMall: lagganMall,
+                lagganSiva: lagganSiva,
                 selectedSoilType,
                 selectedMutationType,
                 mutationDetails,
@@ -354,7 +361,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 }
             }
         },
-        [khewatId, khasraId, khataId, khewatNo, khasraNo, khataNo, ownerStr, kastStr, remark, selectedSoilType, selectedMutationType, mutationDetails, errorDescription, selectedMasterError, selectedSubError]
+        [khewatId, khasraId, khataId, khewatNo, khasraNo, khataNo, ownerStr, kastStr, remark,lagganMall,lagganSiva, selectedSoilType, selectedMutationType, mutationDetails, errorDescription, selectedMasterError, selectedSubError]
     );
 
 
@@ -446,6 +453,16 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             valid = false;
         }
 
+        // if (!lagganSiva) {
+        //     newErrors.remark = "Add Laggan Siva";
+        //     valid = false;
+        // }
+
+        // if (!lagganMall) {
+        //     newErrors.remark = "Add Laggan Mall";
+        //     valid = false;
+        // }
+        
         if (!remark) {
             newErrors.remark = "Add Remark";
             valid = false;
@@ -749,6 +766,36 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                     />
                                                 </div>
 
+                                                {/* Area (Sqft Marabba) */}
+                                                <div className="flex flex-col">
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                        Area (Sqft Marabba)
+                                                    </label>
+                                                    <Input
+                                                        type="number"
+                                                        min={0}
+                                                        step="0.01"
+                                                        value={soil?.area_sqft_marabba ?? ""}
+                                                        onChange={(e) => {
+                                                            const raw = e.target.value;
+
+                                                            setSelectedSoilType((prev: any) => {
+                                                                const updated = prev.length ? [...prev] : [{}];
+
+                                                                updated[index] = {
+                                                                    ...updated[index],
+                                                                    area_sqft_marabba: raw === "" ? 0 : Number(raw),
+                                                                };
+
+                                                                return updated;
+                                                            });
+                                                        }}
+                                                        disabled={!isEditable}
+                                                        placeholder="Sqft (Marabba)"
+                                                    />
+                                                </div>
+
+
                                                 {/* ➕ / ➖ buttons */}
                                                 {!soil?.soildetid &&
                                                     <div className="flex gap-2 mt-6">
@@ -867,6 +914,44 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     ))}
                                 </div>
 
+                                {/* Harpreet Singh 19-01-26 */}
+                                     {/* Laggan - Mall */}
+                                        <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                            Mall (Laggan)
+                                        </label>
+                                        <Input
+                                            value={lagganMall}
+                                            onChange={(e) => {
+                                            let v = e.target.value;
+
+                                            if (/^\d*\.?\d*$/.test(v)) {
+                                                setLagganMall(v);
+                                            }
+                                            }}
+                                            disabled={!isEditable}
+                                            placeholder="Enter Mall Value"
+                                        />
+                                        </div>
+
+                                        {/* Laggan - Siva */}
+                                        <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                            Siva (Laggan)
+                                        </label>
+                                        <Input
+                                            value={lagganSiva}
+                                            onChange={(e) => {
+                                            let v = e.target.value;
+
+                                            if (/^\d*\.?\d*$/.test(v)) {
+                                                setLagganSiva(v);
+                                            }
+                                            }}
+                                            disabled={!isEditable}
+                                            placeholder="Enter Siva Value"
+                                        />
+                                        </div>
 
                                 {/* master error type */}
 
@@ -935,6 +1020,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                     </div>
 
                                 }
+                                    
 
 
                                 {/* Remark */}

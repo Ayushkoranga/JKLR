@@ -1,33 +1,26 @@
 package org.bisag.JKRevenue.controllers;
 
 import java.io.FileNotFoundException;
-import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.Principal;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.bisag.JKRevenue.DTO.ExportRequest;
 import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.JamabandiErrorMaster;
-import org.bisag.JKRevenue.models.JamabandiSubError;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.enums.AuditAction;
-import org.bisag.JKRevenue.models.enums.ExportType;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
-import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
-import org.bisag.JKRevenue.payload.request.SignupRequest;
 import org.bisag.JKRevenue.payload.request.UpdateProfileRequest;
 import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.security.ratelimit.RateLimited;
@@ -35,6 +28,7 @@ import org.bisag.JKRevenue.services.ActionHistoryService;
 import org.bisag.JKRevenue.services.BacklogMutationService;
 import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.ExportService;
+import org.bisag.JKRevenue.services.JKQaomService;
 import org.bisag.JKRevenue.services.JamabandiErrorMasterService;
 import org.bisag.JKRevenue.services.JamabandiSubErrorService;
 import org.bisag.JKRevenue.services.JkMutationService;
@@ -55,22 +49,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
-import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -141,6 +130,9 @@ public class ApiController {
 
 	@Autowired
 	ExportService exportService;
+
+	@Autowired
+	JKQaomService jkQaomService;
 
 	@PostMapping("/get-all-users")
 	@Auditable(action = AuditAction.READ, entityType = "User")
@@ -487,7 +479,6 @@ public class ApiController {
 			}
 
 			if ("MUTATION_APPROVED".equals(json.path("mutation").path("status").asText())) {
-
 				// System.out.println("mut
 				// "+json.path("mutation").path("mutation_id").asLong());
 				insertJamabandi(json.path("mutation").path("mutation_id").asLong(), p);
@@ -1043,6 +1034,19 @@ public class ApiController {
 //         exportService.exportPdf(exportRequest, response.getOutputStream());
 //     }
 // }
+
+
+	@PostMapping("/get-caste")
+	public ResponseEntity<String> getCaste() throws Exception {
+		// console.log("hello");
+		try {
+			List<Map<String, Object>> data = jkQaomService.getAllQaoms();
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
+		}
+	}
 
 	
 }
