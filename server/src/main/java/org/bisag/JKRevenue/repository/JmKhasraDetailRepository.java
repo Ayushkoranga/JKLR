@@ -225,7 +225,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         COALESCE(khata.khata_remarks, '') AS khata_remark,
                         COALESCE(khata.laggan_mall, 0) AS laggan_mall,
                         COALESCE(khata.laggan_siva, 0) AS laggan_siva,
-                        COALESCE(sum(sdetail.area_sqft_marabba),0) as area_sqft_marabba
+                        khasra.area_sqft_marabba as area_sqft_marabba
                         FROM jm_khasra_detail khasra
                         LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
                         LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id

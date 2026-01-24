@@ -563,12 +563,12 @@ public class JmKhasraDetailService {
 
             // Recalculate totals
             List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
-            BigDecimal totalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal totalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal totalMarabba = jmSoDet.stream().map(JmSoilDetail::getAreaSqftMarabba).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
             jmKhasra.setAreaKanal(totalKanal);
             jmKhasra.setAreaMarla(totalMarla);
+            jmKhasra.setAreaSqftMarabba(totalMarabba);
             jmKhasraDetailRepository.save(jmKhasra);
 
             if (!"JAMABANDI_REJECTED".equals(status)) {
