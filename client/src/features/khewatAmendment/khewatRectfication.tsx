@@ -509,6 +509,11 @@ const KhewatRectification = () => {
       if (n > 19) value = "19";
     }
 
+    if (field === "marabbaFoot") {
+      const n = Number(value);
+      if (n > 271) value = "271";
+    }
+
     setKhasraSoilAreas((prev) =>
       prev.map((row) =>
         row.soil_id === soilId ? { ...row, [field]: value } : row
@@ -1532,7 +1537,7 @@ const KhewatRectification = () => {
 
               <div className="mt-6 flex justify-end gap-3">
 
-                {/* ✅ Map Khewat Button (ONLY for ADD KHATA) */}
+                {/* Map Khewat Button (ONLY for ADD KHATA) */}
            {/*    {activeTab === "ADD KHATA" && (
                   <Button
                     variant="outline"
@@ -1544,7 +1549,7 @@ const KhewatRectification = () => {
                   </Button>
                 )}
            */}
-                {/* ✅ Map Khata Button (ONLY for ADD KHASRA) */}
+                {/* Map Khata Button (ONLY for ADD KHASRA) */}
                 {activeTab === "ADD KHASRA" && (
                   <Button
                     variant="outline"

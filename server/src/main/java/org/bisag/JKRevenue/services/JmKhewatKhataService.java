@@ -81,6 +81,7 @@ public class JmKhewatKhataService {
     public List<Map<String, Object>> getKhataByKhewatByVillage(Long villageID, String khewatId) {
         try {
             List<Map<String, Object>> khataDtls = jmKhewatKhataRepository.getKhewatByVillage(villageID, khewatId);
+            System.out.println("data for khata "+khataDtls);
             return khataDtls;
         } catch (Exception ex) {
             ex.printStackTrace();
