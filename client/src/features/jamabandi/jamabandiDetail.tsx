@@ -741,10 +741,10 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                                         Area (Marla)
                                                     </label>
-                                                    <Input
+                                                     <Input
                                                         type="number"
                                                         min={0}
-                                                        max={19.99}
+                                                        max={19.9999}
                                                         value={soil?.area_marla ?? ""}
                                                         onChange={(e) => {
                                                             const raw = e.target.value;
@@ -755,7 +755,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                                 updated[index] = {
                                                                     ...updated[index],
                                                                     area_marla:
-                                                                        raw === "" ? 0 : Math.min(Number(raw), 19.99),
+                                                                        raw === "" ? 0 : Math.min(Number(raw), 19.9999),
                                                                 };
 
                                                                 return updated;
