@@ -774,7 +774,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                             WHERE h.khasra_id = khasra.khasra_id
                         )
                     WHERE
-                        khewat.village_id = :villId
+                        khewat.village_id IN (:villageId)
                         AND (:khewatId IS NULL OR :khewatId = '' OR khasra.khewat_id = :khewatId)
                         AND (:khataId  IS NULL OR :khataId  = '' OR khasra.kh_khata_id = :khataId)
                         AND (:khasraId IS NULL OR :khasraId = '' OR khasra.khasra_id = :khasraId)

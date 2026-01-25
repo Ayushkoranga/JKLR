@@ -35,6 +35,7 @@ import { AppTooltip } from "@/components/AppTooltip";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
+import PageMeta from "@/components/PageMeta";
 
 interface ServerData<T> {
   data: T[];
@@ -478,49 +479,90 @@ const Dashboard = () => {
   const fetchLoggedInUser = async () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
-      if (response?.status === 200) {
+      if (response?.status !== 200) return;
 
-        const result = JSON.parse(await d(response.data));
+      const result = JSON.parse(await d(response.data));
 
-        const districtId = result.districtId?.toString() || "";
-        const tehsilId = result.tehsilId?.toString() || "";
-        const villId = result.villageId?.toString() || "";
-        // console.log(result)
-        //  jamabandiCount();
-        fetchDistricts();
-        if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
-          result.roles[0].name.includes(role))) {
+      const {
+        districtId,
+        tehsilId,
+        roles = [],
+        assignedVillages = [],
+      } = result;
 
-          setSelectedDistrict(districtId);
-          setSelectedTehsils(tehsilId);
-          fetchTehsil(districtId);
-          fetchVillages(tehsilId);
-          //  fetchKhewatByVillage(villId)
-        } else if (result.roles[0].name == "ROLE_PATWARI") {
+      const roleName = roles[0]?.name ?? "";
 
+      const district = districtId?.toString() || "";
+      const tehsil = tehsilId?.toString() || "";
 
-          setSelectedDistrict(districtId);
-          setSelectedTehsils(tehsilId);
-          setSelectedVillages(villId);
+      const assignedVillageIds = assignedVillages
+        .map((v: { villageId: any }) => v.villageId?.toString())
+        .filter(Boolean);
 
-          fetchTehsil(districtId);
-          fetchVillages(tehsilId);
-          fetchKhewatByVillage(villId)
+      console.log("assignedVillageIds", assignedVillageIds);
 
-          const villageFrezzedresponse = await axiosPrivate.post("/api/v1/get-isVillage-freezed", await e({ villageId: villId }));
-          setIsVillageFreezed(JSON.parse(await d(villageFrezzedresponse.data)))
+      fetchDistricts();
 
-        } else if (result.roles[0].name == "ROLE_DISTRICT_ADMIN") {
+      // Shared helpers
+      const loadDistrict = () => {
+        if (!district) return;
+        setSelectedDistrict(district);
+        fetchTehsil(district);
+      };
 
-          setSelectedDistrict(districtId);
-          fetchTehsil(districtId);
-          // fetchVillages(tehsilId);
+      const loadTehsil = () => {
+        if (!tehsil) return;
+        setSelectedTehsils(tehsil);
+        fetchVillages(tehsil);
+      };
+
+      switch (roleName) {
+        case "ROLE_TEHSILDAR":
+          loadDistrict();
+          loadTehsil();
+          break;
+
+        case "ROLE_NAIB_TEHSILDAR":
+        case "ROLE_GIRDAWAR":
+          loadDistrict();
+          loadTehsil();
+
+          // Multiple villages
+          setSelectedVillages(assignedVillageIds);
+          break;
+
+        case "ROLE_PATWARI": {
+          loadDistrict();
+          loadTehsil();
+
+          const villageId = assignedVillageIds[0];
+          if (!villageId) break;
+
+          setSelectedVillages(villageId);
+          fetchKhewatByVillage(villageId);
+
+          const freezedResponse = await axiosPrivate.post(
+            "/api/v1/get-isVillage-freezed",
+            await e({ villageId })
+          );
+
+          setIsVillageFreezed(JSON.parse(await d(freezedResponse.data)));
+          break;
         }
+
+        case "ROLE_DISTRICT_ADMIN":
+          loadDistrict();
+          break;
+
+        default:
+          console.warn("Unhandled role:", roleName);
       }
+
     } catch (error) {
       console.error("Failed to fetch User:", error);
     }
   };
+
 
   const jamabandiCount = async () => {
     try {
@@ -718,7 +760,11 @@ const Dashboard = () => {
 
   return (
     <>
-      <DocumentTitle title="Dashboard" />
+      <PageMeta
+        title="Jamabandi Dashboard"
+        description="Dashboard for managing Jamabandi records and land mutation digitally, streamlining land record management and ensuring accurate updates."
+      />
+
       <section>
         <InnerHeader />
 

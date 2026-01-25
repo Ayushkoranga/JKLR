@@ -21,6 +21,7 @@ import Analytics from "./components/Analytics/Analytics";
 import StatusReport from "./features/reports/StatusReport";
 import ReportMIS from "./features/reports/reportMIS";
 import { RoleRedirectGuard } from "./RoleRedirectGuard";
+import PageMeta from "./components/PageMeta";
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -63,7 +64,7 @@ const roleRoutes = [
     basePath: "districtAdmin",
     routes: [
       { path: "", element: <Dashboard /> },
-       { path: "reports", element: <ReportMIS /> },
+      { path: "reports", element: <ReportMIS /> },
       // { path: "users", element: <UsersData /> },
       // { path: "mutation", element: <Mutation /> },
       { path: "status-report", element: <StatusReport /> },

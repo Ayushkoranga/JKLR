@@ -25,6 +25,7 @@ import DocumentTitle from "@/components/DocumentTitle";
 import { GreetingWithName } from "@/components/GreetingWithName";
 import { Label } from "@/components/ui/label";
 import ReactSelect from "react-select";
+import PageMeta from "@/components/PageMeta";
 
 const BACKEND_STATUS: Record<string, string | string[]> = {
     approved: ["JAMABANDI_APPROVED"],
@@ -487,7 +488,10 @@ const StatusReport = () => {
 
     return (
         <>
-            <DocumentTitle title="Status Wise Report" />
+            <PageMeta
+                title="Status Wise Report"
+                description="Dashboard for managing Jamabandi records and land mutation digitally, streamlining land record management and ensuring accurate updates."
+            />
             <section>
                 <InnerHeader />
                 <Main>
@@ -725,7 +729,7 @@ const StatusReport = () => {
                                             className="text-sm"
                                             classNamePrefix="react-select"
                                             menuPlacement="auto"
-                                           // isClearable
+                                        // isClearable
                                         />
                                     </div>
                                 }

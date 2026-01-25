@@ -166,6 +166,8 @@ public class JmKhasraDetailService {
         if (!json.has("filters") || !json.get("filters").has("village")) {
             throw new IllegalArgumentException("Village is required for Jamabandi export");
         }
+        // System.out.println("json: " + json);
+        // System.out.println("user: " + user);
         List<Long> villageIds = getVillageIdsForUser(user, json);
 
         List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageIds, null,
