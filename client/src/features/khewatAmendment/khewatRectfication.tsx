@@ -506,12 +506,13 @@ const KhewatRectification = () => {
   ) => {
     if (field === "area_marla") {
       const n = Number(value);
-      if (n > 19) value = "19";
+      //if (n > 19) value = "19";
+      if (n >= 20) value = "19.9999";
     }
 
     if (field === "marabbaFoot") {
       const n = Number(value);
-      if (n > 271) value = "271";
+      if (n >= 272) value = "271";
     }
 
     setKhasraSoilAreas((prev) =>
@@ -875,7 +876,7 @@ const KhewatRectification = () => {
             soil_id: s.soil_id,
             area_kanal: Number(s.area_kanal || 0),
             area_marla: Number(s.area_marla || 0),
-            marabbaFoot: Number(s.marabbaFoot || 0),
+            area_sqft_marabba: Number(s.marabbaFoot || 0),
           })),
 
         selectedMutationType: selectedMutations.map((m) => ({
@@ -2063,12 +2064,13 @@ const KhewatRectification = () => {
                                   {/* Marla */}
                                   <div className="space-y-1">
                                     <Label className="text-xs font-medium text-muted-foreground">
-                                      Marla <span className="text-[11px]">(max 19)</span>
+                                      Marla <span className="text-[11px]">(max 19.99)</span>
                                     </Label>
                                     <Input
                                       type="number"
                                       min="0"
-                                      step="1"
+                                      step="0.0001"
+                                      //step="1"
                                       value={soil.area_marla}
                                       onChange={(e) =>
                                         updateSoilArea(soil.soil_id, "area_marla", e.target.value)
