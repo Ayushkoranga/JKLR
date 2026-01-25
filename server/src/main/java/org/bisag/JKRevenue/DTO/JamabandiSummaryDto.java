@@ -46,6 +46,10 @@ public interface JamabandiSummaryDto {
     Long getSub_error_id();
     String getError_description();
 
+    BigDecimal getLaggan_mall();
+    BigDecimal getLaggan_siva();
+    BigDecimal getArea_sqft_marabba();
+
 
    // private String soil_typ_id;
 

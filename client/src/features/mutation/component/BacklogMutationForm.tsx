@@ -25,6 +25,16 @@ interface BacklogMutationFormProps {
   onSuccess?: () => void;
 }
 
+type SelectOption = {
+  value: string;
+  label: string;
+};
+
+type Caste = {
+  casteid: string;
+  castename: string;
+};
+
 export default function BacklogMutationForm({
   districtId,
   tehsilId,
@@ -68,7 +78,7 @@ export default function BacklogMutationForm({
 
   const [editOwners, setEditOwners] = useState<{ foot: string; kanal: string; marabba: string; marla: string; name: string; share: string }[]>([]);
   const [cultivatorOptions, setCultivatorOptions] = useState<{ label: string; value: string }[]>([]);
-  const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string } | null>(null);
+  const [selectedCultivators, setSelectedCultivators] = useState<{ label: string; value: string }[]>([]);
 
   // const [editCultivators, setEditCultivators] = useState<{ name: string; share: string }[]>([]);
 
@@ -93,6 +103,20 @@ export default function BacklogMutationForm({
   };
 
   const [khasraArea, setKhasraArea] = useState<{ kanal: number, marla: number }>();
+
+  const [caste, setCaste] = useState<Caste[]>([]);
+
+  const casteOptions: SelectOption[] = caste.map(se => ({
+    value: se.casteid,
+    label: se.castename,
+  }));
+
+  const relationOptions: SelectOption[] = [
+    { value: "S/o", label: "S/o" },
+    { value: "D/o", label: "D/o" },
+    { value: "W/o", label: "W/o" },
+    { value: "Others", label: "Others" },
+  ];
 
   // ---------- NEW: soil-wise calculation states ----------
   // separate multi-select for calculations (Option C)
@@ -138,7 +162,12 @@ export default function BacklogMutationForm({
         setKhata(result);
       }
 
-      const OwnerResponse = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
+      const param2 = {
+        villageId,
+        khewatId: Array.isArray(khewatId) ? khewatId : [khewatId]
+      };
+
+      const OwnerResponse = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param2));
       if (OwnerResponse?.status === 200) {
         const ownerResult = JSON.parse(await d(OwnerResponse.data));
         if (ownerResult[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
@@ -243,6 +272,21 @@ export default function BacklogMutationForm({
     }
   };
 
+  const fetchCasteData = async () => {
+    try {
+
+      const response = await axiosPrivate.post("/api/v1/get-caste");
+
+      if (response?.status === 200) {
+        const result = JSON.parse(await d(response.data));
+        // console.log(result)
+        setCaste(result)
+      }
+    } catch (error) {
+      console.error("Failed to fetch mutation data:", error);
+    }
+  };
+
   const [isFieldsDisabled, setIsFieldsDisabled] = useState(false);
 
   const mutationData = async () => {
@@ -253,7 +297,7 @@ export default function BacklogMutationForm({
       const response = await axiosPrivate.post("/api/v1/get-backlog-mutation-by-mutation-id", await e(param));
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-       // console.log("mutResult ", result)
+        console.log("mutResult ", result)
 
         const khewatObj = {
           id: result?.mutData.oldKhewatId,
@@ -370,8 +414,14 @@ export default function BacklogMutationForm({
         setSelectedKhewat(khewatObj);
         setStrTypeSelected(result?.mutData.updateString)
         setSelectedOwners(selOwnerarr);
-        setOwners(result.newOwner)
-
+        // setOwners(result.newOwner)
+        // console.log("grouped  ",result.newOwner)
+        setOwners(
+          result.newOwner.map((o: any) => ({
+            ...o,
+            caste_id: o.caste_id
+          }))
+        );
         setNewSoilAreas(result.mutSoilDet)
 
         const newSoilType = []
@@ -406,6 +456,25 @@ export default function BacklogMutationForm({
         setEditCultivators(result?.mutCultivators)
         setMutationStatus(result?.mutData?.status)
 
+        const khataId = result.kh_khata_id; // or from props/state
+
+        const parsedOptions = result?.mutCultivators.map((ns: any, index: number) => ({
+          label: `Cultivator: ${ns.name}${ns.originalShare ? " [Share: " + ns.originalShare + "]" : ""
+            }`,
+          value: `${khataId}_${index}_${ns.name}`, // unique value
+          isEdit: ns.isEdit, // keep the flag
+        }));
+
+        // 2️⃣ Set all options
+        setCultivatorOptions(parsedOptions || []);
+
+        // 3️⃣ Set selected options — only those with isEdit === true
+        const selected = parsedOptions?.filter((opt: any) => opt.isEdit === true) || [];
+        setSelectedCultivators(selected);
+
+       // console.log(parsedOptions);
+
+
       }
     } catch (error) {
       console.error("Failed to fetch Tehsil:", error);
@@ -425,6 +494,7 @@ export default function BacklogMutationForm({
     //  console.log(mutationId)
     fetchKhewatByVillage();
     fetchOptions();
+    fetchCasteData();
   }, []);
 
   if (!districtId || !tehsilId || !villageId) {
@@ -574,7 +644,7 @@ export default function BacklogMutationForm({
 
 
   const [owners, setOwners] = useState([
-    { name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" },
+    { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" },
   ]);
 
   //const addNewOwner = () => setOwners((prev) => [...prev, { name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" }]);
@@ -587,7 +657,7 @@ export default function BacklogMutationForm({
 
   const addNewOwner = () => {
     setOwners(prev => {
-      const next = [...prev, { name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" }];
+      const next = [...prev, { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" }];
       // Clear owner errors (optional)
       setErrors(prevErr => {
         const filtered = Object.fromEntries(Object.entries(prevErr).filter(([k]) => !k.startsWith("owner_")));
@@ -780,13 +850,14 @@ export default function BacklogMutationForm({
     return updated.trim();
   };
 
-  const getOwnerString = () =>
-    owners
+  const getOwnerString = () => {
+    return owners
       .map((o) => {
         const relationPart = o.relation === "Others" && o.other_relation ? o.other_relation : o.relation;
-        return `${o.name} ${relationPart}  ${o.parentage} ${o.address} ${o.share}`;
+        return `${o.name} ${o.caste_name} ${relationPart}  ${o.parentage} ${o.address} ${o.share}`;
       })
       .join(", ");
+  };
 
   type ReplaceEntry = { old: string; new: string };
 
@@ -858,8 +929,8 @@ export default function BacklogMutationForm({
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
- const cleanText = (value: string) =>
-        value.replace(/\s+/g, " ").trim();
+  const cleanText = (value: string) =>
+    value.replace(/\s+/g, " ").trim();
 
   // ---------- Submit (includes soil_wise_deductions) ----------
   const handleMutationEntrySubmit = async (ee: React.FormEvent<HTMLFormElement>) => {
@@ -875,7 +946,7 @@ export default function BacklogMutationForm({
 
       const kast_str_label =
         (strTypeSelected === "Kast_str" || strTypeSelected === "Both")
-          ? (selectedCultivators?.label || "")
+          ? (selectedCultivators?.map((c) => c.label).join(", ") || "")
           : "";
 
       // for validation 
@@ -935,7 +1006,7 @@ export default function BacklogMutationForm({
         return;
       }
 
-      const newOwners=getOwnerString();
+      const newOwners = getOwnerString();
 
       // Attach dropdown + computed fields manually
       data["district_id"] = districtId;
@@ -994,25 +1065,24 @@ export default function BacklogMutationForm({
 
         data["is_calculation_exceed_khasra"] = true;
         //alert("New soil area should not exceeds the existing khasra area")
-       // return;
+        // return;
       }
 
-    const ownerSeller= soilCalcValuesByOwner.filter(e=>e.ownerId).map(e=>cleanText(`${e.ownerId}`)).join(",")
-    const kastSeller=getModifiedCultivators().filter(e => e.isEdited).map(e => cleanText(`${e.name} ${e.originalShare}`)).join(",");
+      const cleaned = selectedCultivators.map(c => ({
+        ...c,
+        label: cleanCultivatorName(c.label)
+      }));
+      const ownerSeller = soilCalcValuesByOwner.filter(e => e.ownerId).map(e => cleanText(`${e.ownerId}`)).join(",")
+      // const kastSeller = getModifiedCultivators().filter(e => e.isEdited).map(e => cleanText(`${e.name} ${e.originalShare}`)).join(",");
+      const kastSeller = cleaned.map(e => cleanText(`${e.label}`)).join(",");
+      const seller = strTypeSelected == "Both" ? ownerSeller + "," + kastSeller : (strTypeSelected == "Owner_str" ? ownerSeller : kastSeller);
 
-    const seller=strTypeSelected=="Both" ? ownerSeller+","+kastSeller : (strTypeSelected=="Owner_str" ? ownerSeller : kastSeller);
-  
-    data["seller"] = seller;
-    data["buyer"] = newOwners;
+      data["seller"] = seller;
+      data["buyer"] = newOwners;
 
       // const modified = getModifiedCultivators();
-
-
-
       // data["owner_selected_str"] =selectedOwners.map((o)=>{return `${o.label}`}).join(",")
-
-      //  console.log("getModifiedCultivators ",modified)
-
+      //   console.log("selectedCultivators ",kastSeller)
       // areaByOwner
 
       console.log("Submitting Mutation Data:", data);
@@ -1022,7 +1092,7 @@ export default function BacklogMutationForm({
 
       data["status"] = action;
 
-      //  console.log("action  ", action)
+      //console.log("action  ", action)
 
       setIsSubmitted(true); // disable form immediately
       setIsButtonClicked(true); //disable button 
@@ -1047,7 +1117,7 @@ export default function BacklogMutationForm({
           }, 1000);
         }
 
-      } 
+      }
 
 
     } catch (error: any) {
@@ -1059,6 +1129,13 @@ export default function BacklogMutationForm({
         toast.error("Failed to save mutation entry.");
       }
     }
+  };
+
+  const cleanCultivatorName = (label: string) => {
+    return label
+      .replace(/^Cultivator:\s*/i, "")   // remove "Cultivator:"
+      .replace(/\s*\[.*?\]\s*$/, "")     // remove "[Share: ...]"
+      .trim();
   };
 
   const getModifiedCultivators = () => {
@@ -1099,9 +1176,9 @@ export default function BacklogMutationForm({
           setEditCultivators(unifiedArray);
 
 
-          return nameShareArray.map((ns: any) => ({
-            label: `Cultivator:  ${ns.name}${ns.share ? " [Share: " + ns.share + "]" : ""}`, // e.g., "افروزہ (1/5)"
-            value: item.kh_khata_id,
+          return nameShareArray.map((ns: any, index: number) => ({
+            label: `Cultivator: ${ns.name}${ns.share ? " [Share: " + ns.share + "]" : ""}`,
+            value: `${item.kh_khata_id}_${index}_${ns.name}`, // ✅ UNIQUE
           }));
         });
 
@@ -1111,7 +1188,7 @@ export default function BacklogMutationForm({
         setCultivatorOptions(parsedOptions);
 
         // ✅ Reset selected owners (so dropdown shows placeholder)
-        setSelectedCultivators(null);
+        setSelectedCultivators([]);
         //  console.log(parsedOptions)
 
       }
@@ -1236,11 +1313,11 @@ export default function BacklogMutationForm({
         const [numStr, denStr] = val.split("/");
         const num = Number(numStr);
         const den = Number(denStr);
-        return num >= 1 && den >= 1 && den <= 99 && num <= den;
+        return num >= 1 && den >= 1 && den <= 9999 && num <= den;
       },
-       {
-        message: "Invalid share entered"
-      })
+        {
+          message: "Invalid share entered"
+        })
   })
     .superRefine((o, ctx) => {
       if (o.relation === "Others" && (!o.other_relation || o.other_relation === "")) {
@@ -1263,7 +1340,7 @@ export default function BacklogMutationForm({
         const [numStr, denStr] = val.split("/");
         const num = Number(numStr);
         const den = Number(denStr);
-        return num >= 1 && den >= 1 && den <= 99 && num <= den;
+        return num >= 1 && den >= 1 && den <= 9999 && num <= den;
       }, {
         message: "Invalid share entered"
       })
@@ -1548,21 +1625,21 @@ export default function BacklogMutationForm({
       }
 
       // 4️⃣ Deduction must not exceed original area (compare in sq ft)
-      const originalSq = toSqFt(ownerK, ownerM, ownerF);
-      const dedSq = toSqFt(totalK, totalM, totalF);
+      // const originalSq = toSqFt(ownerK, ownerM, ownerF);
+      // const dedSq = toSqFt(totalK, totalM, totalF);
 
-      if (dedSq > originalSq) {
-        newErrors[`sale_owner_${index}_area`] =
-          `Total soil deduction for ${owner.label} cannot be more than their original area ` +
-          `(${ownerK} Kanal, ${ownerM} Marla, ${ownerF} Sq Ft).`;
-        return;
-      }
+      // if (dedSq > originalSq) {
+      //   newErrors[`sale_owner_${index}_area`] =
+      //     `Total soil deduction for ${owner.label} cannot be more than their original area ` +
+      //     `(${ownerK} Kanal, ${ownerM} Marla, ${ownerF} Sq Ft).`;
+      //   return;
+      // }
 
       // 5️⃣ (Extra guard) Dimension-wise: each total cannot exceed prefilled
-      if (totalK > ownerK || totalM > ownerM || totalF > ownerF) {
-        newErrors[`sale_owner_${index}_area`] =
-          `For ${owner.label}, total deducted Kanal/Marla/Sq Ft must not exceed the prefilled values.`;
-      }
+      // if (totalK > ownerK || totalM > ownerM || totalF > ownerF) {
+      //   newErrors[`sale_owner_${index}_area`] =
+      //     `For ${owner.label}, total deducted Kanal/Marla/Sq Ft must not exceed the prefilled values.`;
+      // }
     });
 
     if (Object.keys(newErrors).length > 0) {
@@ -1644,9 +1721,9 @@ export default function BacklogMutationForm({
         if (!/[0-9]/.test(key)) e.preventDefault();
         break;
 
-         case "number-with-character":
-                if (!/^[\p{L}\p{N} ]+$/u.test(key)) e.preventDefault();
-                break;
+      case "number-with-character":
+        if (!/^[\p{L}\p{N} ]+$/u.test(key)) e.preventDefault();
+        break;
 
       case "text-with-symbols":
         if (!/[a-zA-Z0-9 ]/.test(key) && !["/", "_", "-", ",", ".", "'"].includes(key)) {
@@ -1750,7 +1827,7 @@ export default function BacklogMutationForm({
                 fetchKhataByKhewat(option.value.toString());
                 setSelectedKhata({ id: "", no: "" });
                 setSelectedKhasra({ id: "", no: "" });
-                setSelectedCultivators(null);
+                setSelectedCultivators([]);
                 setSelectedOwners([]);
                 validateFieldLive("khewat_id", option.value.toString());
               }}
@@ -2106,7 +2183,7 @@ export default function BacklogMutationForm({
                       className={`p-2 rounded border ${isAreNegetive ? "bg-red-50 text-red-700 border-red-500" : "bg-white"
                         }`}
                     > */}
-                       <p
+                    <p
                       className={`p-2 rounded border "bg-white"`}
                     >
                       {getUrduArea(owner.value)}
@@ -2117,7 +2194,7 @@ export default function BacklogMutationForm({
                       className={`p-2 rounded border ${isAreNegetive ? "bg-red-50 text-red-700 border-red-500" : "bg-white"
                         }`}
                     > */}
-                     <p
+                    <p
                       className={`p-2 rounded border "bg-white"`}
                     >
                       {getEnglishArea(owner.value)}
@@ -2128,10 +2205,23 @@ export default function BacklogMutationForm({
               );
             })}
 
-          {/* Cultivator Section */}
+          {/* Cultivator */}
           {editCultivators.length > 0 &&
             (strTypeSelected === "Kast_str" || strTypeSelected === "Both") && (
               <div className="md:col-span-2 space-y-4">
+                <div>
+                  <Label>Select Seller (Cultivator):</Label>
+                  <ReactSelect
+                    options={cultivatorOptions}
+                    value={selectedCultivators}
+                    onChange={setSelectedCultivators}
+                    placeholder="Select cultivators..."
+                    className="react-select-container"
+                    classNamePrefix="react-select"
+                    isMulti
+                  />
+                </div>
+
                 <h3 className="text-xl font-semibold text-gray-700">
                   Edit Cultivator
                 </h3>
@@ -2209,23 +2299,57 @@ export default function BacklogMutationForm({
                     )}
                   </div>
 
-                  <div className="space-y-1">
-                    <Label>Relation (S/o, D/o, W/o, Others)</Label>
-                    <select
-                      value={owner.relation}
-                      onChange={(e) => {
-                        handleChange(index, "relation", e.target.value);
-                        validateOwnerFieldLive(index, "relation", e.target.value);
+                  {/* Caste */}
+                  <div className="flex flex-col space-y-1.5" >
+                    <Label>Caste</Label>
+                    <ReactSelect
+                      options={casteOptions}
+                      value={
+                        casteOptions.find(
+                          (opt) => String(opt.value) === String(owner.caste_id)
+                        ) ?? null
+                      }
+                      onChange={(option) => {
+                        const value = option?.value ?? "";
+                        handleChange(index, "caste_id", value);
+                        handleChange(index, "caste_name", option?.label ?? "");
                       }}
-                      className="border rounded-md px-3 py-2 text-sm"
-                    >
-                      <option value="S/o">S/o</option>
-                      <option value="D/o">D/o</option>
-                      <option value="W/o">W/o</option>
-                      <option value="Others">Others</option>
-                    </select>
+                      placeholder="Select Caste"
+                      className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                      classNamePrefix="react-select"
+                      menuPlacement="auto"
+                      isClearable
+                    />
+
+                  </div>
+
+                  <div className="flex flex-col space-y-1.5">
+                    <Label>Relation (S/o, D/o, W/o, Others)</Label>
+
+                    <ReactSelect
+                      options={relationOptions}
+                      value={
+                        relationOptions.find(
+                          (opt) => opt.value === owner.relation
+                        ) ?? null
+                      }
+                      onChange={(option) => {
+                        const value = option?.value ?? "";
+
+                        handleChange(index, "relation", value);
+                        validateOwnerFieldLive(index, "relation", value);
+                      }}
+                      placeholder="Select Relation"
+                      className="w-full text-sm"
+                      classNamePrefix="react-select"
+                      menuPlacement="auto"
+                      isClearable
+                    />
+
                     {errors[`owner_${index}_relation`] && (
-                      <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_relation`]}</p>
+                      <p className="text-red-600 text-sm mt-1">
+                        {errors[`owner_${index}_relation`]}
+                      </p>
                     )}
                   </div>
                   {owner.relation === "Others" && (
@@ -2537,7 +2661,7 @@ export default function BacklogMutationForm({
                   </Button>
                 </div>
               }
-              {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_EDITED") &&
+              {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
                 <div>
                   <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
                     Verify
@@ -2569,7 +2693,7 @@ export default function BacklogMutationForm({
                     <div>
                       <Button
                         type="submit"
-                        value={"MUTATION_EDITED"}
+                        value={"MUTATION_RESUBMITTED"}
                         name="but_val"
                       >
                         Resubmit

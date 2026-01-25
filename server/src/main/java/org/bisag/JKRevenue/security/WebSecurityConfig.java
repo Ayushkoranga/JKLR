@@ -103,7 +103,7 @@ public class WebSecurityConfig {
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(PUBLIC_URLS).permitAll()
-            .requestMatchers("/api/admin/**")
+            .requestMatchers("/api/admin/**", "/api/khewat-amendment/**")
             .hasAnyRole("SUPER_ADMIN", "ADMIN")
             .requestMatchers("/api/dashboard/**", "/api/profile/**",
                 "/api/v1/**", "/api/analytics/**")

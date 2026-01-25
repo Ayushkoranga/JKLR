@@ -2,6 +2,7 @@ package org.bisag.JKRevenue.services;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -63,12 +64,21 @@ public class JmKhewatDetailService {
         }
     }
 
-    public List<Map<String, Object>> getKhewatdataByKhewatId(Long villageId, String khewatId) {
+    public List<Map<String, Object>> getKhewatdataByKhewatId(Long villageId, JsonNode khewatNode) {
         try {
             // System.out.println("lang : " + lang);
             String convertTo = "ur_in";
             boolean transrev = true;
-            List<Map<String, Object>> khataDtls = jmKhewatDetailRepository.getKhewatDataByKhewatId(villageId, khewatId);
+
+            List<String> khewatIds = new ArrayList<>();
+            if (khewatNode != null && khewatNode.isArray()) {
+                for (JsonNode node : khewatNode) {
+                    khewatIds.add(node.asText());
+                }
+            }
+            // System.out.println("khewatIds: " + khewatIds);
+            List<Map<String, Object>> khataDtls = jmKhewatDetailRepository.getKhewatDataByKhewatId(villageId,
+                    khewatIds);
 
             // System.out.println("khataDtls "+khataDtls);
             List<Map<String, Object>> modified = new ArrayList<>();
@@ -79,8 +89,6 @@ public class JmKhewatDetailService {
             throw new RuntimeException("Error getting Khata");
         }
     }
-
-   
 
     // public Map<String, String> updateKhewat(JsonNode json, User user) {
     // Map<String, String> khKhataMap = new HashMap<>();
@@ -138,31 +146,35 @@ public class JmKhewatDetailService {
             List<Map<String, Object>> data = new ArrayList<>();
             Map<String, Object> data2 = new HashMap<>();
 
-            JmKhewatDetail khewatData = findByKhewatId(mutation.getOldKhewatId());
-            // System.out.println("jmKhata "+jmKhata.getKastStr());
+            List<String> idList = Arrays.stream(mutation.getOldKhewatId().split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.toList());
 
-            data2.put("owner_str", khewatData.getOwnerStr());
-            data.add(data2);
+            List<JmKhewatDetail> khewatDataList = new ArrayList<>();
+            for (String khewatIds : idList) {
+                JmKhewatDetail khewatData = findByKhewatId(khewatIds);
 
-            List<Map<String, Object>> modified =transliterationUtil.processTransliteration(data, convertTo, transrev);
+                data2.put("owner_str", khewatData.getOwnerStr());
+                data.add(data2);
+                List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo,
+                        transrev);
 
-            // System.out.println(modified.get(0).get("owner_str"));
-            String newOwner = mutation.getNewOwners();
-            String egKastStr = modified.get(0).get("owner_str").toString() + ", " + newOwner;
+                String newOwner = mutation.getNewOwners();
+                String egKastStr = modified.get(0).get("owner_str").toString() + ", " + newOwner;
+                khewatData.setOwnerStr(egKastStr);
 
-            // System.out.println("owegKastStr "+egKastStr);
-            khewatData.setOwnerStr(egKastStr);
-            // khewatData.setOwnerStr(mutation.getUpdatedOwnerStr());
-            // String remark = "Original Owner: " + mutation.getOwnerSelectedStr() + "  Inherited To: " + newOwner
-            //         + "  Mutation Date: " + mutation.getMutationDate();
-            String remark=mutation.getRemarks();
-            khewatData.setKhewatRemark(remark);
-            // khewatData.setKhewatRemark(mutation.getRemarks());
-            jmKhewatDetailRepository.save(khewatData);
+                String remark = mutation.getRemarks();
+                khewatData.setKhewatRemark(remark);
+                khewatDataList.add(khewatData);
+
+            }
+
+            jmKhewatDetailRepository.saveAll(khewatDataList);
 
             khKhataMap.put("statusCode", "1");
-            khKhataMap.put("khewat_no", khewatData.getKhewatNo());
-            khKhataMap.put("message", "Khata Created Successfully!");
+            khKhataMap.put("khewat_no", khewatDataList.get(0).getKhewatNo());
+            khKhataMap.put("message", "Inheritance done Successfully!");
 
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -218,13 +230,14 @@ public class JmKhewatDetailService {
                 data2.put("owner_str", khewatData.getOwnerStr());
                 data.add(data2);
 
-                List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo, transrev);
+                List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo,
+                        transrev);
 
                 // System.out.println("modified "+modified.get(0).get("owner_str").toString());
                 // System.out.println("updatedOwer "+mutation.getUpdatedOwnerStr());
                 String updatedOwnerStr = updateOwnerDetails(modified.get(0).get("owner_str").toString(),
                         mutation.getUpdatedOwnerStr());
-                // System.out.println("updatedOwnerStr "+updatedOwnerStr);
+             //   System.out.println("updatedOwnerStr " + updatedOwnerStr);
                 khewatData.setOwnerStr(updatedOwnerStr);
                 khewatData.setUpdateDate(LocalDateTime.now());
                 khewatData.setUpdateBy(user.getId().toString());
@@ -257,7 +270,8 @@ public class JmKhewatDetailService {
 
             // Match name + numeric land pattern
             Pattern p = Pattern.compile(
-                    "(" + Pattern.quote(name) + "\\s+)(\\d+\\s*kanal\\s*\\d+\\s*marla\\s*\\d+\\s*marabba\\s*foot)",
+                    "(" + Pattern.quote(name) + "\\s+)" +
+                            "(-?\\d+\\s*kanal\\s*-?\\d+\\s*marla\\s*-?\\d+\\s*marabba\\s*foot)",
                     Pattern.CASE_INSENSITIVE);
 
             Matcher m = p.matcher(updatedText);
@@ -276,9 +290,11 @@ public class JmKhewatDetailService {
     private static Map<String, String> parseLandMeasurements(String input) {
         Map<String, String> map = new LinkedHashMap<>();
 
-        Pattern pattern = Pattern.compile(
-                "([a-zA-Z ]+?)\\s+(\\d+\\s*kanal\\s*\\d+\\s*marla\\s*\\d+\\s*marabba\\s*foot)",
-                Pattern.CASE_INSENSITIVE);
+       Pattern pattern = Pattern.compile(
+    "([a-zA-Z -]+?)\\s+" +
+    "(-?\\d+\\s*kanal\\s*-?\\d+\\s*marla\\s*-?\\d+\\s*marabba\\s*foot)",
+    Pattern.CASE_INSENSITIVE
+);
 
         Matcher matcher = pattern.matcher(input);
         while (matcher.find()) {

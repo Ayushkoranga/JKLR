@@ -66,7 +66,7 @@ export default function InsertJamabandi({
     <>
       {(
         (isPatwari && (status === "" || status === "MUTATION_CLARIFICATION_REQUIRED")) ||
-        (isNaibTehsildar && (status === "MUTATION_SUBMITTED" || status === "MUTATION_EDITED")) ||
+        (isNaibTehsildar && (status === "MUTATION_SUBMITTED" || status === "MUTATION_RESUBMITTED")) ||
         (isTehsildar && status === "MUTATION_VERIFIED")
       ) && (
           <DropdownMenu>

@@ -12,7 +12,9 @@ public interface NewOwnersRepository extends JpaRepository<NewOwners,Long>{
     // List<NewOwners> findByMutationId(Long mutationId);
 
     @Query(value="""
-            select address , name , parent_age as "parentage", relation, share,other_relation as "otherRelation"  from new_owners where mutation_id=:mutationId
+            select no.address , no.name , no.parent_age as "parentage", no.relation, no.share,no.other_relation as "otherRelation",no.qaom_id as "caste_id" ,qa.qaom_name_e as "caste_name"
+            from new_owners no
+            left join jk_qaom qa on qa.qaom_id=no.qaom_id where mutation_id=:mutationId
             """,
         nativeQuery = true)
     List<Map<String, Object>> findNewOwnersByMutationId(Long mutationId);

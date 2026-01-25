@@ -1,6 +1,7 @@
 import {
   IconDatabasePlus,
   IconEyePlus,
+  IconFileDiff,
   IconLayoutDashboard,
   IconMessage,
   IconNotification,
@@ -88,6 +89,7 @@ export function getSidebarData(): SidebarData {
     chats: `${dashboardUrl}/chats`,
     analytics: `${dashboardUrl}/analytics`,
     reports: `${dashboardUrl}/reports`,
+    jamabandiRectification: `${dashboardUrl}/jamabandiRectification`,
   }
 
 
@@ -150,8 +152,13 @@ export function getSidebarData(): SidebarData {
           url: urls.reports,
           icon: IconFileAnalytics,
         },
+        // {
+        //   title: 'Jamabandi Rectification',
+        //   url: urls.khewat,
+        //   icon: IconFileDiff,
+        // },
 
-            ...(isAllowed ? [
+  ...(isAllowed ? [
       {
         title: 'Mutation',
         url: urls.mutation,
@@ -220,6 +227,11 @@ export function getSidebarData(): SidebarData {
         icon: IconDatabasePlus,
       }
     ] : []),
+     {
+          title: 'Jamabandi Rectification',
+          url: urls.jamabandiRectification,
+          icon: IconFileDiff,
+        },
       ]
       : []),
   ]

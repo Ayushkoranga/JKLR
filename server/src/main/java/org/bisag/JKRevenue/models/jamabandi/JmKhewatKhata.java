@@ -74,4 +74,7 @@ public class JmKhewatKhata {
     @Column(name = "village_id")
     private BigDecimal villageId;
 
+    @Column(name = "sft_delete")
+    private Short sftDelete = 1;
+
 }

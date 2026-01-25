@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Optional;
 
 import org.bisag.JKRevenue.models.User;
-import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
@@ -33,13 +32,12 @@ public class JmSoilDetailService {
 
         @Autowired
         JmKhasraDetailRepository jmKhasraDetailRepository;
-
         
-     @Autowired
-    MutationSoilDetailRepository mutationSoilDetailRepository;
+        @Autowired
+        MutationSoilDetailRepository mutationSoilDetailRepository;
 
-    @Autowired
-    DeductedSoilAreaRepository deductedSoilAreaRepository;
+        @Autowired
+        DeductedSoilAreaRepository deductedSoilAreaRepository;
 
         public Map<String, String> insertJamabandiSoilRecord(JsonNode soilNode, User user, String khasraId, BigDecimal villId) {
         Map<String, String> khasraMap = new HashMap<>();
@@ -49,6 +47,10 @@ public class JmSoilDetailService {
         BigDecimal newKanal = new BigDecimal(soilNode.path("area_kanal").asText("0"));
         BigDecimal newMarla = new BigDecimal(soilNode.path("area_marla").asText("0"));
         BigDecimal newMarabba = new BigDecimal(soilNode.path("marabbaFoot").asText("0"));
+        BigDecimal newMarabbaSqft = BigDecimal.ZERO;
+        if (soilNode.has("area_sqft_marabba") && !soilNode.get("area_sqft_marabba").asText().isEmpty()) {
+            newMarabbaSqft = new BigDecimal(soilNode.get("area_sqft_marabba").asText("0"));
+        }
 
         BigDecimal newTotalSqFt = newKanal.multiply(new BigDecimal("20")).add(newMarla).multiply(new BigDecimal("272"));
 
@@ -57,7 +59,8 @@ public class JmSoilDetailService {
         .areaKanal(newKanal)
         .areaMarla(newMarla)
         .areaSqft(newTotalSqFt)
-        .areaSqftMarabba(newMarabba)
+        // .areaSqftMarabba(newMarabba)
+        .areaSqftMarabba(newMarabbaSqft)
         .villId(villId)
         .khasraId(khasraId)
         .build();
@@ -176,12 +179,9 @@ public class JmSoilDetailService {
                                 // Recalculate totals
                                 List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
 
-                                finalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull)
-                                                .reduce(BigDecimal.ZERO, BigDecimal::add);
-                                finalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull)
-                                                .reduce(BigDecimal.ZERO, BigDecimal::add);
-                                finalMarabba = jmSoDet.stream().map(JmSoilDetail::getAreaSqftMarabba)
-                                                .filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+                                finalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+                                finalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+                                finalMarabba = jmSoDet.stream().map(JmSoilDetail::getAreaSqftMarabba).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
 
                                 JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
                                 jmKhasra.setAreaKanal(finalKanal);

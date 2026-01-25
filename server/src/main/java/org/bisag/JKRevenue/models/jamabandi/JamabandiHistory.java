@@ -8,19 +8,19 @@ import org.bisag.JKRevenue.models.User;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.JsonNode;
-import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
-@Getter
-@Setter
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class JamabandiHistory {
@@ -111,8 +111,18 @@ public class JamabandiHistory {
     @Column(name = "khewat_remark", length = 2000)
     private String khewatRemark;
 
+    private BigDecimal lagganMall;
+    private BigDecimal lagganSiva;
+
+    @Column(name = "area_sqft_marabba")
+    private BigDecimal areaSqftMarabba;
+
+
+
      public void fromJson(JsonNode data,String status,String remark,User userData) {
-      
+        // System.out.println("HISTORY fromJson INPUT: " + data.toPrettyString());
+        // System.out.println("HISTORY area_sqft_marabba PARSED: " + getBigDecimal(data, "area_sqft_marabba"));
+
         this.khasraId = getString(data, "id");
         this.khewat_no = getString(data, "khewat_no");
         this.old_khewat_no = getString(data, "old_khewat_no");
@@ -149,6 +159,10 @@ public class JamabandiHistory {
         this.khewatRemark=getString(data, "khewat_remark");
         this.khataRemarks=getString(data,"khata_remark");
         this.khasraRemark=getString(data,"khasra_remark");
+        this.lagganMall = getBigDecimal(data, "laggan_mall");
+        this.lagganSiva = getBigDecimal(data, "laggan_siva");
+        this.areaSqftMarabba = getBigDecimal(data, "area_sqft_marabba");
+
        
         String statusValue = status;
         if (statusValue != null && !statusValue.equalsIgnoreCase("JAMABANDI_SUBMITTED")) {

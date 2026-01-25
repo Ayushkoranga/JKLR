@@ -148,6 +148,8 @@ public class BacklogMutationService {
                 return mutationMap;
             }
 
+
+
             BacklogMutation existing = existingOpt.get();
             JsonNode mutationNode = json.path("mutation");
 
@@ -159,6 +161,23 @@ public class BacklogMutationService {
                 existing.setStatus(MutationStatus.valueOf(status));
                 existing.setUpdatedById(user.getId());
                 existing.setUpdatedOn(LocalDateTime.now());
+                BacklogMutation savedBacklogMutation = backlogMutationRepository.save(existing);
+              
+                if("MUTATION_APPROVED".equals(status)){
+                List<String> idList = Arrays.stream(savedBacklogMutation.getOldKhewatId().split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
+
+                for (String khewatId : idList) {
+                    boolean isAllKhewatApproved = backlogMutationRepository.isAllKhasraApprovedInKhewat(khewatId);
+                  //  System.out.println("isAllKhewatApproved : " + isAllKhewatApproved);
+                    if (isAllKhewatApproved) {    
+                            JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(khewatId);
+                            finalKhewat.setStatus("");
+                            jmKhewatDetailRepository.save(finalKhewat);
+                     
+                    }
+                }
+                
+                }
                 mutationMap.put("statusCode", "1");
                 mutationMap.put("message", "Mutation Updated");
                 return mutationMap;
@@ -168,7 +187,13 @@ public class BacklogMutationService {
             String newOwner = mutationNode.path("new_owners").asText();
             String seller = mutationNode.path("seller").asText();
             String buyer = mutationNode.path("buyer").asText();
-            String remark = "Seller: " + seller + "; Buyer: " + buyer;
+
+            String remark = "";
+            if (mutNature.equals("INHERITANCE")) {
+                remark = "Deceased: " + seller + "; Legal Heir: " + buyer;
+            } else if (mutNature.equals("TRANSACTIONAL")) {
+                remark = "Seller: " + seller + "; Buyer: " + buyer;
+            }
             // String remark = "Seller Owners: " + newOwner;
 
             JsonNode oldKhasraArea = mutationNode.path("old_khasra_area");
@@ -289,6 +314,7 @@ public class BacklogMutationService {
                 newOwn.setParentAge(ownList.path("parentage").asText());
                 newOwn.setRelation(ownList.path("relation").asText());
                 newOwn.setShare(ownList.path("share").asText());
+                newOwn.setQaomId(ownList.path("caste_id").asText());
                 newOwn.setMutationId(existing.getId());
                 newOwnersArray.add(newOwn);
             }
@@ -307,23 +333,18 @@ public class BacklogMutationService {
                 culArr.add(muCu);
             }
 
-            boolean isAllKhewatApproved = backlogMutationRepository
-                    .isAllKhasraApprovedInKhewat(existing.getOldKhewatId());
-            if (isAllKhewatApproved) {
-                JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(existing.getOldKhewatId());
-                finalKhewat.setStatus("");
-                jmKhewatDetailRepository.save(finalKhewat);
-            }
+          
 
-            backlogMutationRepository.save(existing);
+           BacklogMutation savedBacklogMutation = backlogMutationRepository.save(existing);
+           if(savedBacklogMutation!= null){
             mutationSoilDetailRepository.saveAll(newSoilDet);
             deductedSoilAreaRepository.saveAll(dedArea);
             newOwnersRepository.saveAll(newOwnersArray);
             mutationCultivatorsRepository.saveAll(culArr);
-
+           }
             // --- Response ---
             mutationMap.put("statusCode", "1");
-            mutationMap.put("mutationId", existing.getId().toString(0));
+            mutationMap.put("mutationId", savedBacklogMutation.getId().toString(0));
             mutationMap.put("message", "Backlog Mutation Updated Successfully!");
 
         } catch (Exception ex) {
@@ -351,7 +372,13 @@ public class BacklogMutationService {
             String officerRemark = mutationNode.path("officer_remark").asText();
             String seller = mutationNode.path("seller").asText();
             String buyer = mutationNode.path("buyer").asText();
-            String remark = "Seller: " + seller + "; Buyer: " + buyer;
+
+            String remark = "";
+            if (mutNature.equals("INHERITANCE")) {
+                remark = "Deceased: " + seller + "; Legal Heir: " + buyer;
+            } else if (mutNature.equals("TRANSACTIONAL")) {
+                remark = "Seller: " + seller + "; Buyer: " + buyer;
+            }
 
             BacklogMutation backlogMutation = BacklogMutation.builder()
                     // .oldKhewatNo(mutNature=="TRANSACTIONAL" ?
@@ -397,10 +424,18 @@ public class BacklogMutationService {
 
             BacklogMutation jmMutDet = jmMutationBacklogRepository.save(backlogMutation);
 
-            JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findById(mutationNode.path("old_khewat_id").asText())
-                    .get();
-            jmKhDt.setStatus(String.valueOf(MutationStatus.MUTATION_UNDER_PROCESS));
-            jmKhewatDetailRepository.save(jmKhDt);
+            List<String> idList = Arrays.stream(mutationNode.path("old_khewat_id").asText().split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.toList());
+
+            // System.out.println("old khewat id : " + idList.size());
+
+            for (String khewatId : idList) {
+                JmKhewatDetail jmKhDt = jmKhewatDetailRepository.findById(khewatId).get();
+                jmKhDt.setStatus(String.valueOf(MutationStatus.MUTATION_UNDER_PROCESS));
+                jmKhewatDetailRepository.save(jmKhDt);
+            }
 
             BigDecimal sumNewKanal = BigDecimal.ZERO;
             BigDecimal sumNewMarla = BigDecimal.ZERO;
@@ -494,6 +529,7 @@ public class BacklogMutationService {
                 newOwn.setRelation(ownList.path("relation").asText());
                 newOwn.setShare(ownList.path("share").asText());
                 newOwn.setMutationId(jmMutDet.getId());
+                newOwn.setQaomId(ownList.path("caste_id").asText());
 
                 newOwnersArray.add(newOwn);
 
@@ -527,7 +563,7 @@ public class BacklogMutationService {
 
                 JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findById(mutationNode.path("old_khasra_id").asText())
                         .get();
-                System.out.println("oldKhasra  " + jmKhasra);
+              //  System.out.println("oldKhasra  " + jmKhasra);
 
                 jmKhasra.setAreaExceed(isCalculationExceedKhasra);
                 jmKhasraDetailRepository.save(jmKhasra);
