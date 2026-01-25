@@ -514,38 +514,41 @@ public class JmKhasraDetailService {
                 if (!soilNode.isEmpty()) {
                     for (JsonNode slDt : soilNode) {
                         if (slDt.get("soildetid") != null) {
-                            Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository
-                                    .findById(slDt.get("soildetid").asText());
+                            Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.get("soildetid").asText());
                             if (jmSoilDet.isPresent()) {
+
                                 BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
                                 BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
-                                BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla).multiply(new BigDecimal("272"));
 
-                                BigDecimal marabba = new BigDecimal(slDt.path("marabbaFoot").asText("0"));
-                                // BigDecimal marabbaSqft = BigDecimal.ZERO;
-                                // if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
-                                //     marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText("0"));
-                                // }
+                                BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20"))
+                                                            .add(marla)
+                                                            .multiply(new BigDecimal("272"));
+
+                                BigDecimal marabbaSqft = BigDecimal.ZERO;
+
+                                if (slDt.has("marabbaFoot") && !slDt.get("marabbaFoot").asText().isEmpty()) {
+                                    marabbaSqft = new BigDecimal(slDt.get("marabbaFoot").asText());
+                                } else if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
+                                    marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText());
+                                }
 
                                 jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                                 jmSoilDet.get().setAreaKanal(kanal);
                                 jmSoilDet.get().setAreaMarla(marla);
                                 jmSoilDet.get().setAreaSqft(totalSqFt);
-                                jmSoilDet.get().setAreaSqftMarabba(marabba);
-                                
+                                jmSoilDet.get().setAreaSqftMarabba(marabbaSqft);
+
                                 updatedSoilDet.add(jmSoilDet.get());
 
-                                Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository
-                                        .findById(slDt.get("soil_id").asText());
+                                Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository.findById(slDt.get("soil_id").asText());
                                 soilTypes.add(jkSoilTyp.get().getSoilNameE());
                             }
                         } else {
-                            // System.out.println("new soil detail");
-                            jmSoilDetailService.insertJamabandiSoilRecord(slDt, user, khasraId,
-                                    jmKhasra.getVillageId());
+                            jmSoilDetailService.insertJamabandiSoilRecord(slDt, user, khasraId, jmKhasra.getVillageId());
                         }
                     }
                 }
+
             }
 
             // Save entities

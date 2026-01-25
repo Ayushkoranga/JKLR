@@ -121,7 +121,6 @@ public class JamabandiHistory {
 
      public void fromJson(JsonNode data,String status,String remark,User userData) {
         // System.out.println("HISTORY fromJson INPUT: " + data.toPrettyString());
-        // System.out.println("HISTORY area_sqft_marabba PARSED: " + getBigDecimal(data, "area_sqft_marabba"));
 
         this.khasraId = getString(data, "id");
         this.khewat_no = getString(data, "khewat_no");

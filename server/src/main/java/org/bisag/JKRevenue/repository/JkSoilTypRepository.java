@@ -17,7 +17,7 @@ public interface JkSoilTypRepository extends JpaRepository<JkSoilTyp, String> {
         Map<String, Object> getDataBySoilId(String soilTypId);
 
         @Query(value = """
-                       select sd.soil_id as soilDetId, st.soil_id ,st.soil_name_e,st.soil_name_u,st.soil_name_h,sd.area_kanal, sd.area_marla,sd.area_sqft_marabba,area_sqft_marabba as "area_marabba" from  jk_soil_typ st
+                       select sd.soil_id as soilDetId, st.soil_id ,st.soil_name_e,st.soil_name_u,st.soil_name_h,sd.area_kanal, sd.area_marla,sd.area_sqft_marabba,area_sqft_marabba as "marabbaFoot" from  jk_soil_typ st
                         left join jm_soil_detail sd on sd.soil_typ_id=st.soil_id
                         where sd.khasra_id=:khasraId
                                     """, nativeQuery = true)
