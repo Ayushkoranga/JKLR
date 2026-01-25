@@ -46,14 +46,7 @@ public class JmSoilDetailService {
 
                         BigDecimal newKanal = new BigDecimal(soilNode.path("area_kanal").asText("0"));
                         BigDecimal newMarla = new BigDecimal(soilNode.path("area_marla").asText("0"));
-
-                        BigDecimal newMarabba = BigDecimal.ZERO;
-
-                        if (soilNode.has("marabbaFoot") && !soilNode.get("marabbaFoot").asText().isEmpty()) {
-                        newMarabba = new BigDecimal(soilNode.get("marabbaFoot").asText());
-                        } else if (soilNode.has("area_sqft_marabba") && !soilNode.get("area_sqft_marabba").asText().isEmpty()) {
-                        newMarabba = new BigDecimal(soilNode.get("area_sqft_marabba").asText());
-                        }
+                        BigDecimal newMarabba = new BigDecimal(soilNode.get("marabbaFoot").asText("0"));
 
                         BigDecimal newTotalSqFt =
                                 newKanal.multiply(new BigDecimal("20"))
