@@ -33,7 +33,7 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
                 COALESCE(string_agg(DISTINCT soiltyp.soil_name_e::text, ', '), '') AS soil_type , 
 				COALESCE(string_agg(DISTINCT sdetail.area_kanal::text, ', '), '') AS area_kanal ,   
 				COALESCE(string_agg(DISTINCT sdetail.area_marla::text, ', '), '') AS area_marla ,    
-				COALESCE(string_agg(DISTINCT sdetail.area_sqft_marabba::text, ', '), '') AS area_sqft_marabba,   
+				COALESCE(string_agg(DISTINCT sdetail.area_sqft_marabba::text, ', '), '') AS marabbaFoot,   
                 bkmut.status,
                 bkmut.officer_remark,
                 bkmut.mutation_nature,

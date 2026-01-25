@@ -876,7 +876,7 @@ const KhewatRectification = () => {
             soil_id: s.soil_id,
             area_kanal: Number(s.area_kanal || 0),
             area_marla: Number(s.area_marla || 0),
-            area_sqft_marabba: Number(s.marabbaFoot || 0),
+            marabbaFoot: Number(s.marabbaFoot || 0),
           })),
 
         selectedMutationType: selectedMutations.map((m) => ({

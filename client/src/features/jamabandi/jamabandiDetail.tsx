@@ -76,14 +76,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
-    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number, area_sqft_marabba: number }[]>([{
+    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number, marabbaFoot: number }[]>([{
         soil_id: "",
         soil_name_u: "",
         soil_name_e: "",
         soildetid: "",
         area_kanal: 0,
         area_marla: 0,
-        area_sqft_marabba: 0,
+        marabbaFoot: 0,
     }]);
     const [selectedMutationType, setSelectedMutationType] = useState<{ mut_no: string; mut_type: string; mutdtl_id: string; mut_type_e: string }[]>([]);
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
@@ -775,7 +775,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                         type="number"
                                                         min={0}
                                                         max={271}
-                                                        value={soil?.area_sqft_marabba ?? ""}
+                                                        value={soil?.marabbaFoot ?? ""}
                                                         onChange={(e) => {
                                                             const raw = e.target.value;
 
@@ -784,7 +784,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
                                                                 updated[index] = {
                                                                     ...updated[index],
-                                                                    area_sqft_marabba:    raw === "" ? 0 : Math.min(Number(raw), 271),
+                                                                    marabbaFoot:    raw === "" ? 0 : Math.min(Number(raw), 271),
                                                                 };
 
                                                                 return updated;

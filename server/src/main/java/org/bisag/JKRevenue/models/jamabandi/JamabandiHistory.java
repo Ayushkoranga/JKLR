@@ -161,7 +161,7 @@ public class JamabandiHistory {
         this.khasraRemark=getString(data,"khasra_remark");
         this.lagganMall = getBigDecimal(data, "laggan_mall");
         this.lagganSiva = getBigDecimal(data, "laggan_siva");
-        this.areaSqftMarabba = getBigDecimal(data, "area_sqft_marabba");
+        this.areaSqftMarabba = getBigDecimal(data, "marabbaFoot");
 
        
         String statusValue = status;
