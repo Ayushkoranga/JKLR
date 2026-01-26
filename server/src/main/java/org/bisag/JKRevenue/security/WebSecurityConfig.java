@@ -105,6 +105,8 @@ public class WebSecurityConfig {
             .requestMatchers(PUBLIC_URLS).permitAll()
             .requestMatchers("/api/admin/**", "/api/khewat-amendment/**")
             .hasAnyRole("SUPER_ADMIN", "ADMIN")
+            .requestMatchers("/api/v1/jkrp/**").hasAnyRole("JKRP")
+            .requestMatchers("/api/v1/ngdrs/**").hasAnyRole("NGDRS")
             .requestMatchers("/api/dashboard/**", "/api/profile/**",
                 "/api/v1/**", "/api/analytics/**")
             .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN",

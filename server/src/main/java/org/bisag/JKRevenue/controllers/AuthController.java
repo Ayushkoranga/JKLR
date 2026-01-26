@@ -41,6 +41,7 @@ import org.bisag.JKRevenue.models.enums.ERole;
 import org.bisag.JKRevenue.payload.request.LoginRequest;
 import org.bisag.JKRevenue.payload.request.ProfileUpdateRequest;
 import org.bisag.JKRevenue.payload.request.SignupRequest;
+import org.bisag.JKRevenue.payload.response.LoginResponse;
 import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.payload.response.UserInfoResponse;
 import org.bisag.JKRevenue.repository.AssignedVillageRepository;
@@ -78,6 +79,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -352,6 +354,28 @@ public class AuthController {
 		} else {
 			strRoles.forEach(role -> {
 				switch (role) {
+					case "JKRP" -> {
+						Role jkrpRole = roleRepository.findByName(ERole.ROLE_JKRP)
+								.orElse(null);
+
+						if (jkrpRole == null) {
+							jkrpRole = new Role();
+							jkrpRole.setName(ERole.ROLE_JKRP);
+							roleRepository.save(jkrpRole);
+						}
+						roles.add(jkrpRole);
+					}
+					case "NGDRS" -> {
+						Role ngdrsRole = roleRepository.findByName(ERole.ROLE_NGDRS)
+								.orElse(null);
+
+						if (ngdrsRole == null) {
+							ngdrsRole = new Role();
+							ngdrsRole.setName(ERole.ROLE_NGDRS);
+							roleRepository.save(ngdrsRole);
+						}
+						roles.add(ngdrsRole);
+					}
 					case "MASTER_ADMIN" -> {
 						Role masterAdminRole = roleRepository.findByName(ERole.ROLE_MASTER_ADMIN)
 								.orElse(null);
@@ -594,6 +618,24 @@ public class AuthController {
 					} else {
 						for (String role : strRoles) {
 							switch (role) {
+								case "JKRP" -> {
+									Role jkrpRole = roleRepository.findByName(ERole.ROLE_JKRP)
+											.orElseGet(() -> {
+												Role r = new Role();
+												r.setName(ERole.ROLE_JKRP);
+												return roleRepository.save(r);
+											});
+									roles.add(jkrpRole);
+								}
+								case "NGDRS" -> {
+									Role ngdrsRole = roleRepository.findByName(ERole.ROLE_NGDRS)
+											.orElseGet(() -> {
+												Role r = new Role();
+												r.setName(ERole.ROLE_NGDRS);
+												return roleRepository.save(r);
+											});
+									roles.add(ngdrsRole);
+								}
 								case "MASTER_ADMIN" -> {
 									Role masterAdminRole = roleRepository.findByName(ERole.ROLE_MASTER_ADMIN)
 											.orElseGet(() -> {
@@ -1006,6 +1048,38 @@ public class AuthController {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(null);
 		}
+	}
+
+	@PostMapping("/generate-token")
+	@RateLimited(key = "generateToken", perUser = false, perIp = true)
+	@Auditable(action = AuditAction.LOGIN, entityType = "User")
+	public ResponseEntity<LoginResponse> generateToken(
+			@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest httpReq) {
+
+		Authentication authentication = null;
+		try {
+			authentication = authenticationManager.authenticate(
+					new UsernamePasswordAuthenticationToken(
+							loginRequest.getUsername(),
+							loginRequest.getPassword()));
+		} catch (Exception e) {
+			AuditEvent auditEvent = auditService.loginFailureLog(httpReq);
+			auditService.publish(auditEvent);
+		}
+
+		SecurityContextHolder.getContext().setAuthentication(authentication);
+
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+
+		String jwtToken = jwtUtils.generateTokenFromUuid(
+				userDetails.getUuid(),
+				userDetails.getAuthorities());
+
+		RefreshToken refreshToken = refreshTokenService
+				.createRefreshToken(userDetails.getId());
+
+		return ResponseEntity.ok(
+				new LoginResponse(jwtToken, refreshToken.getToken()));
 	}
 
 }

@@ -53,6 +53,11 @@ public class RateLimitAspect {
                 duration = 1;
                 unitStr = "MINUTES";
             }
+            case "generateToken" -> {
+                capacity = 3;
+                duration = 1;
+                unitStr = "MINUTES";
+            }
             default -> {
                 capacity = 10;
                 duration = 1;
@@ -66,8 +71,9 @@ public class RateLimitAspect {
         int expireSeconds = (int) (windowMillis / 1000) + 1;
 
         // console.log(
-        //         "basekey: %s, capacity: %s, duration: %s, unitStr: %s, unit: %s, windowMillis: %s, expireSeconds: %s",
-        //         baseKey, capacity, duration, unitStr, unit, windowMillis, expireSeconds);
+        // "basekey: %s, capacity: %s, duration: %s, unitStr: %s, unit: %s,
+        // windowMillis: %s, expireSeconds: %s",
+        // baseKey, capacity, duration, unitStr, unit, windowMillis, expireSeconds);
 
         // get request
         ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();

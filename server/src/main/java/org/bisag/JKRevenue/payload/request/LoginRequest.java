@@ -14,7 +14,7 @@ public class LoginRequest {
 	@NotBlank
 	private String password;
 
-	@NotBlank
+	// @NotBlank
 	private String otp;
 
 }
