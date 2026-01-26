@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 public interface JamabandiSummaryDto {
 
-   String getId();
+    String getId();
     String getKhewat_no();
     String getOld_khewat_no();
     String getTaraf_patti_nm();

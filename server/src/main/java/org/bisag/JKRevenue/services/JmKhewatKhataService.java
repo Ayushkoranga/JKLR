@@ -236,7 +236,7 @@ public class JmKhewatKhataService {
         }
 
             khKhataMap.put("statusCode", "1");
-            khKhataMap.put("newKhKhataId", jmKhewatKhata.getKhKhataId());
+            khKhataMap.put("newKhKhataId", saveKhata.getKhKhataId());
             khKhataMap.put("message", "Khata Created Successfully!");
 
         } catch (Exception ex) {

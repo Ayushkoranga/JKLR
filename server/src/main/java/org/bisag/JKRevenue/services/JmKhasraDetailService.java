@@ -340,13 +340,13 @@ public class JmKhasraDetailService {
             // ✅ Save history before any update (if not exists)
             List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraId(khasraId);
             if (existingHistory.isEmpty()) {
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), "", "", user));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), "", "", user,"JAMABANDI"));
             }
 
             // Decide if rollback or normal update
             if ("JAMABANDI_REJECTED".equals(status)) {
 
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user,"JAMABANDI"));
                 // Rollback from first history
                 List<JamabandiHistory> firstHistory = jamabandiHistoryRepository.findFirstEntryByKhasrId(khasraId);
                 JsonNode mutationJson = mapper.readTree(firstHistory.get(0).getMutJson());
@@ -577,7 +577,7 @@ public class JmKhasraDetailService {
 
             if (!"JAMABANDI_REJECTED".equals(status)) {
                 jamabandiHistoryRepository
-                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user));
+                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user,"JAMABANDI"));
             }
             // ✅ Save history after update/rollback
             // if(!"JAMABANDI_REJECTED".equals(status)){
@@ -626,10 +626,10 @@ public class JmKhasraDetailService {
         return jamabandiData;
     }
 
-    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData) {
+    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData, String submissionType) {
         // System.out.println("JSON BEFORE HISTORY: " + json.toPrettyString());
         JamabandiHistory history = new JamabandiHistory();
-        history.fromJson(json, status, remark, userData);
+        history.fromJson(json, status, remark, userData, submissionType);
         return history;
     }
 
@@ -844,12 +844,12 @@ public class JmKhasraDetailService {
                     .sftDelete((short)1)
                     .build();
 
-            jmKhasraDetailRepository.save(jmKhasraDetail);
+          JmKhasraDetail saveKhasra = jmKhasraDetailRepository.save(jmKhasraDetail);
 
             // System.out.println("origKhasra "+origKhasra);
             khasraMap.put("message", "Khasra Created Successfully!");
             khasraMap.put("newKhKhataId", newKhKahataID);
-            khasraMap.put("newKhasraId", jmKhasraDetail.getKhasraId());
+            khasraMap.put("newKhasraId", saveKhasra.getKhasraId());
             khasraMap.put("statusCode", "1");
 
         } catch (Exception ex) {
@@ -1435,7 +1435,7 @@ public class JmKhasraDetailService {
             }
 
             jamabandiHistoryRepository.save(
-                createHistoryFromJson(getJamabandiByKhasraId(khasraId), newStatus, remark, user)
+                createHistoryFromJson(getJamabandiByKhasraId(khasraId), newStatus, remark, user,"JAMABANDI")
             );
             jmKhasra.setStatus(newStatus);
             jmKhasraDetailRepository.save(jmKhasra);
