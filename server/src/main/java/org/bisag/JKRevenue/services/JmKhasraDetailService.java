@@ -941,6 +941,8 @@ public class JmKhasraDetailService {
             boolean isDistrictAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_DISTRICT_ADMIN));
             boolean isMasterAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_MASTER_ADMIN));
             boolean isSuperAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_SUPER_ADMIN));
+            
+            boolean applyVillageFilter = true;
 
             if (isPatwari) {
                 villages = Collections.singletonList(user.getVillageId());
@@ -971,14 +973,16 @@ public class JmKhasraDetailService {
                 } else if (selectedDistrictId > 0) {
                     villages = jkVillageService.getVillageListByDistrict(selectedDistrictId);
                 } else {
-                    villages = null;  
+                    //villages = null;  
+                    villages = Collections.emptyList();
+                    applyVillageFilter = false;
                 }
             }
 
             PageRequest pageable = PageRequest.of(page, size);
             Page<JamabandiSummaryDto> pageResult = jmKhasraDetailRepository.findAllJamabandiByStatus(
                     statusList, villages,
-                    khewatId, khataId,
+                    khewatId, khataId,applyVillageFilter,
                     khasraId, search,
                     pageable);
 

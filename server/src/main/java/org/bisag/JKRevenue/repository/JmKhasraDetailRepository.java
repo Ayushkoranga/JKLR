@@ -380,8 +380,11 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         WHERE
                 (:status IS NULL OR khasra.status IN (:status))
             AND khasra.sft_delete=1
-            AND (:villageId IS NULL OR khasra.village_id IN (:villageId))
-
+            AND (
+                :applyVillageFilter = FALSE
+                OR khasra.village_id IN (:villageId)
+            )
+           
             AND ('' = :khewatId OR khasra.khewat_id = :khewatId)
             AND ('' = :khataId OR khasra.kh_khata_id = :khataId)
             AND ('' = :khasraId OR khasra.khasra_id = :khasraId)
@@ -456,6 +459,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             @Param("villageId") List<Long> villageId,
             @Param("khewatId") String khewatId,
             @Param("khataId") String khataId,
+            @Param("applyVillageFilter") boolean applyVillageFilter,
             @Param("khasraId") String khasraId,
             @Param("searchText") String searchText,
             PageRequest pageable);
