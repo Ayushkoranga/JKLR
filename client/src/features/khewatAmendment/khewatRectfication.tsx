@@ -499,20 +499,53 @@ const KhewatRectification = () => {
     });
   };
 
+  // const updateSoilArea = (
+  //   soilId: string,
+  //   field: "area_kanal" | "area_marla" | "marabbaFoot",
+  //   value: string
+  // ) => {
+  //   if (field === "area_marla") {
+  //     const n = Number(value);
+  //     //if (n > 19) value = "19";
+  //     if (n >= 20) value = "19.9999";
+  //   }
+
+  //   if (field === "marabbaFoot") {
+  //     const n = Number(value);
+  //     if (n >= 272) value = "271";
+  //   }
+
+  //   setKhasraSoilAreas((prev) =>
+  //     prev.map((row) =>
+  //       row.soil_id === soilId ? { ...row, [field]: value } : row
+  //     )
+  //   );
+  // };
+
   const updateSoilArea = (
     soilId: string,
     field: "area_kanal" | "area_marla" | "marabbaFoot",
     value: string
   ) => {
+
+    if (field === "area_kanal") {
+      if (!/^\d*$/.test(value)) return;
+    }
+
     if (field === "area_marla") {
+      if (!/^\d*\.?\d*$/.test(value)) return;
+      if (value.includes(".")) {
+        const [, dec] = value.split(".");
+        if (dec.length > 4) return;
+      }
+
       const n = Number(value);
-      //if (n > 19) value = "19";
       if (n >= 20) value = "19.9999";
     }
 
     if (field === "marabbaFoot") {
-      const n = Number(value);
-      if (n >= 272) value = "271";
+      if (!/^\d*$/.test(value)) return;
+      if (Number(value) >= 272) value = "271";
     }
 
     setKhasraSoilAreas((prev) =>
@@ -521,6 +554,8 @@ const KhewatRectification = () => {
       )
     );
   };
+
+
 
   const handleMutationMultiSelect = (options: any) => {
     const selected = options ?? [];
@@ -2049,15 +2084,14 @@ const KhewatRectification = () => {
                                       Kanal
                                     </Label>
                                     <Input
-                                      type="number"
-                                      min="0"
-                                      step="1"
+                                      type="text"
+                                      inputMode="numeric"
                                       value={soil.area_kanal}
+                                      placeholder="0"
+                                      className="h-10"
                                       onChange={(e) =>
                                         updateSoilArea(soil.soil_id, "area_kanal", e.target.value)
                                       }
-                                      className="h-10"
-                                      placeholder="0"
                                     />
                                   </div>
 
@@ -2067,16 +2101,14 @@ const KhewatRectification = () => {
                                       Marla <span className="text-[11px]">(max 19.99)</span>
                                     </Label>
                                     <Input
-                                      type="number"
-                                      min="0"
-                                      step="0.0001"
-                                      //step="1"
+                                      type="text"
+                                      inputMode="decimal"
                                       value={soil.area_marla}
+                                      placeholder="0"
+                                      className="h-10"
                                       onChange={(e) =>
                                         updateSoilArea(soil.soil_id, "area_marla", e.target.value)
                                       }
-                                      className="h-10"
-                                      placeholder="0"
                                     />
                                   </div>
 
