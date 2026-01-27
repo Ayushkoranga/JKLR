@@ -52,7 +52,7 @@ export default function BacklogMutationForm({
   type Khewats = { khewatno: string; khewatid: string };
   type Khatas = { khatano: string; khataid: string };
   type Khasras = { khasrano: string; khasraid: string };
-  type SoilTypes = { soil_id: string; soil_name_e: string; soil_name_u: string, soildetid: string, area_kanal: number, area_marla: number, area_marabba: number };
+  type SoilTypes = { soil_id: string; soil_name_e: string; soil_name_u: string, soildetid: string, area_kanal: number, area_marla: number, marabbaFoot: number };
   type MutationTypes = { mut_id: number; mut_type_e: string; mut_type_u: string };
 
   // States (existing)
@@ -125,7 +125,7 @@ export default function BacklogMutationForm({
     label: string;
     area_kanal: string;
     area_marla: string;
-    area_marabba: string;
+    marabbaFoot: string;
     soil_type_id: string
   };
   const [calcSoilTypes, setCalcSoilTypes] = useState<SoilOption[]>([]);
@@ -344,7 +344,7 @@ export default function BacklogMutationForm({
             label: ow.soilTypeName,
             area_kanal: ow.areaKanal,
             area_marla: ow.areaMarla,
-            area_marabba: ow.areaSqftMarabba,
+            marabbaFoot: ow.areaSqftMarabba,
             soil_type_id: ow.soilTypeId,
           };
 
@@ -2071,7 +2071,7 @@ export default function BacklogMutationForm({
                         label: sl.soil_name_e,
                         area_kanal: sl.area_kanal.toString(),
                         area_marla: sl.area_marla.toString(),
-                        area_marabba: sl.area_marabba.toString(),
+                        marabbaFoot: sl.marabbaFoot.toString(),
                         soil_type_id: sl.soil_id
                       }))}
                       value={soilList}

@@ -62,13 +62,80 @@ async function getBackLogMutationEntry({
 
     const res = await axiosPrivate.post(`/api/v1/get-backlog-mutation`, await e(params));
     const parsed = JSON.parse(await d(res.data));
-    console.log('DATA: ', parsed);
+    const groupedData = groupByKhasraWithSoilAndMutation(parsed.data);
+//     const updatedParsed = {
+//   ...parsed,
+//    groupedData,
+// };
+   //console.log('DATA: ', groupedData);
+  //  console.log('DATA: ', parsed);
     return {
-        data: parsed.data,
+        data: groupedData,
         total: parsed.recordsTotal,
         filteredTotal: parsed.recordsFiltered,
     };
 }
+
+  function normalizeArea(kanal: number, marla: number) {
+    if (marla >= 20) {
+      kanal = kanal + Math.floor(marla / 20);
+      marla = Math.round((marla % 20) * 1e6) / 1e6;
+    }
+    return { kanal, marla };
+  }
+
+ function groupByKhasraWithSoilAndMutation(data: any[]) {
+    const khasraRows: any[] = [];
+
+    data.forEach((row) => {
+      let kanal = parseFloat(row.areaKanal) || 0;
+      let marla = parseFloat(row.areaMarla) || 0;
+      ({ kanal, marla } = normalizeArea(kanal, marla));
+
+      const existing = khasraRows.find((r) => r.id === row.id);
+
+      // prepare soil item
+      const soilItem =
+        row.qismZameen || row.areaKanal || row.areaMarla
+          ? {
+            qismZameen: row.qismZameen || "-",
+            areaKanal: kanal,
+            areaMarla: marla,
+          }
+          : null;
+
+      if (existing) {
+        // add soil (avoid duplicates)
+        if (soilItem) {
+          const alreadySoil = existing.soil_details.some(
+            (s: any) =>
+              s.qismZameen === soilItem.qismZameen &&
+              s.areaKanal === soilItem.areaKanal &&
+              s.areaMarla === soilItem.areaMarla
+          );
+
+          if (!alreadySoil) {
+            existing.soil_details.push(soilItem);
+
+            existing.totalKanal += kanal;
+            existing.totalMarla += marla;
+
+            const normalized = normalizeArea(existing.totalKanal, existing.totalMarla);
+            existing.totalKanal = normalized.kanal;
+            existing.totalMarla = normalized.marla;
+          }
+        }
+      } else {
+        khasraRows.push({
+          ...row,
+          soil_details: soilItem ? [soilItem] : [],
+          totalKanal: soilItem ? kanal : 0,
+          totalMarla: soilItem ? marla : 0,
+        });
+      }
+    });
+    return khasraRows;
+  }
 
 
 const Mutation = () => {

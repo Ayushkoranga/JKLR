@@ -16,29 +16,24 @@ public class BacklogMutationDto {
 
     private Long id;
     private Long districtID;
-    private String districtName;
     private Long tehsilID;
-    private String tehsilName;
     private Long villageID;
-    private String villageName;
     private String oldKhewatNo;
     private String oldKhataNo;
-    private String newKhataNo;
     private String oldKhasraNo;
+    private String newKhataNo;
     private String newKhasraNo;
-    private String mutationNo;
-    private String mutationType;
-    // private String mutTypeId;
-    // private String soilTypeId;
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
-    private Date mutationDate;
-    private String remarks;
-    private String ownerName;
-    private String patwariName;
-    private String soilType;
+    private String newOwners;
     private String areaKanal;
     private String areaMarla;
-    private String areaSqftMarabba;
+    private String qismZameen;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
+    private Date mutationDate;
+    private String mutationNo;
+    private String mutationType;
+    private String remarks;
+    private String updatedOwnerStr;
+    private String patwariName;
     private String status;
     private String officerRemark;
     private String mutationNature;
@@ -57,5 +52,6 @@ public class BacklogMutationDto {
     private BigDecimal sumAreaMarla;
     private BigDecimal sumAreaKanal;
     private boolean isAreaExceed;
+    private String action_list;
 
 }
