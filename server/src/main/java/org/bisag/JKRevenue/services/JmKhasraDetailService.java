@@ -406,10 +406,7 @@ public class JmKhasraDetailService {
                             BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
                             BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla).multiply(new BigDecimal("272"));
                             BigDecimal marabbaSqft = new BigDecimal(slDt.path("marabbaFoot").asText("0"));
-                            // BigDecimal marabbaSqft = BigDecimal.ZERO;
-                            // if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
-                            //     marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText("0"));
-                            // }
+                        
 
                             jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                             jmSoilDet.get().setAreaKanal(kanal);
@@ -934,36 +931,7 @@ public class JmKhasraDetailService {
             Long selectedVillageId = selectedData.path("village").asLong(0);
             Long selectedTehsilId = selectedData.path("tehsil").asLong(0);
             Long selectedDistrictId = selectedData.path("district").asLong(0);
-
-            boolean isPatwari = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_PATWARI));
-            boolean isTehsildar = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_TEHSILDAR));
-            boolean isNaib = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR));
-            boolean isDistrictAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_DISTRICT_ADMIN));
-            boolean isMasterAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_MASTER_ADMIN));
-            boolean isSuperAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_SUPER_ADMIN));
-
-            if (isPatwari) {
-                villages = Collections.singletonList(user.getVillageId());
-            }
-            else if (isTehsildar || isNaib) {
-                if (selectedVillageId > 0) {
-                    villages = Collections.singletonList(selectedVillageId);
-                } else {
-                    villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
-                }
-            }
-            else if (isDistrictAdmin) {
-                if (selectedVillageId > 0) {
-                    villages = Collections.singletonList(selectedVillageId);
-                }
-                else if (selectedTehsilId > 0) {
-                    villages = jkVillageService.getVillageListByTehsil(selectedTehsilId);
-                }
-                else {
-                    villages = jkVillageService.getVillageListByDistrict(user.getDistrictId());
-                }
-            }
-            else if (isMasterAdmin || isSuperAdmin) {
+      
                 if (selectedVillageId > 0) {
                     villages = Collections.singletonList(selectedVillageId);
                 } else if (selectedTehsilId > 0) {
@@ -971,11 +939,11 @@ public class JmKhasraDetailService {
                 } else if (selectedDistrictId > 0) {
                     villages = jkVillageService.getVillageListByDistrict(selectedDistrictId);
                 } else {
-                    villages = null;  
-                   // villages = Collections.emptyList();
+                    villages = List.of();  
                 }
-            }
+       
 
+        //    System.out.println("statusList: " + statusList + ", villages: " + villages + ", khewatId: " + khewatId + ", khataId: " + khataId + ", khasraId: " + khasraId);
             PageRequest pageable = PageRequest.of(page, size);
             Page<JamabandiSummaryDto> pageResult = jmKhasraDetailRepository.findAllJamabandiByStatus(
                     statusList, villages,
@@ -1004,7 +972,7 @@ public class JmKhasraDetailService {
             } else {
                 response.put("message", "Export failed");
             }
-            e.printStackTrace();
+         //   e.printStackTrace();
         }
         return response;
     }
