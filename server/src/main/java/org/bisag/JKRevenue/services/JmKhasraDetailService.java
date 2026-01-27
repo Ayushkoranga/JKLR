@@ -940,17 +940,85 @@ public class JmKhasraDetailService {
 
             // role handling
 
-            for (Role r : user.getRoles()) {
-                if (r.getName().equals(ERole.ROLE_TEHSILDAR) || r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR)) {
+            // for (Role r : user.getRoles()) {
+            //     if (r.getName().equals(ERole.ROLE_TEHSILDAR) || r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR)) {
+            //         villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
+            //         break;
+            //     } else if (r.getName().equals(ERole.ROLE_PATWARI)) {
+            //         villages = Collections.singletonList(user.getVillageId());
+            //         break;
+            //     }
+            // }
+
+            System.out.println("check the id is coming - "+selectedData.path("village").asLong(0));
+            Long selectedVillageId = selectedData.path("village").asLong(0);
+            Long selectedTehsilId = selectedData.path("tehsil").asLong(0);
+            Long selectedDistrictId = selectedData.path("district").asLong(0);
+
+            boolean isPatwari = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_PATWARI));
+            boolean isTehsildar = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_TEHSILDAR));
+            boolean isNaib = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR));
+            boolean isDistrictAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_DISTRICT_ADMIN));
+            boolean isMasterAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_MASTER_ADMIN));
+            boolean isSuperAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_SUPER_ADMIN));
+
+
+            // for (Role r : user.getRoles()) {
+            //     if (r.getName().equals(ERole.ROLE_PATWARI)) {
+            //         villages = Collections.singletonList(user.getVillageId());
+            //         break;
+            //     }
+
+            //     // TEHSILDAR / NAIB → allow filter by selected village
+            //     if (r.getName().equals(ERole.ROLE_TEHSILDAR) || r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR)) {
+
+            //         if (selectedVillageId != null && selectedVillageId > 0) {
+            //             villages = Collections.singletonList(selectedVillageId);
+            //         } else {
+            //             villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
+            //         }
+            //         break;
+            //     }
+            // }
+            if (isPatwari) {
+                villages = Collections.singletonList(user.getVillageId());
+            }
+            else if (isTehsildar || isNaib) {
+                // If village selected -> only that
+                if (selectedVillageId != null && selectedVillageId > 0) {
+                    villages = Collections.singletonList(selectedVillageId);
+                } else {
                     villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
-                    break;
-                } else if (r.getName().equals(ERole.ROLE_PATWARI)) {
-                    villages = Collections.singletonList(user.getVillageId());
-                    break;
+                }
+            }
+            else if (isDistrictAdmin) {
+                // District admin can see whole district villages
+                // If user selected village -> filter that village
+                if (selectedVillageId != null && selectedVillageId > 0) {
+                    villages = Collections.singletonList(selectedVillageId);
+                }
+                // else if tehsil selected -> filter tehsil villages
+                else if (selectedTehsilId != null && selectedTehsilId > 0) {
+                    villages = jkVillageService.getVillageListByTehsil(selectedTehsilId);
+                }
+                // else -> all villages of district
+                else {
+                    villages = jkVillageService.getVillageListByDistrict(user.getDistrictId());
+                }
+            }
+            else if (isMasterAdmin || isSuperAdmin) {
+                // Admin can filter using payload
+                if (selectedVillageId != null && selectedVillageId > 0) {
+                    villages = Collections.singletonList(selectedVillageId);
+                } else if (selectedTehsilId != null && selectedTehsilId > 0) {
+                    villages = jkVillageService.getVillageListByTehsil(selectedTehsilId);
+                } else if (selectedDistrictId != null && selectedDistrictId > 0) {
+                    villages = jkVillageService.getVillageListByDistrict(selectedDistrictId);
+                } else {
+                    villages = null; // means no village restriction
                 }
             }
 
-            // System.out.println("villages=================================== " + villages);
 
             // making it pageable
             PageRequest pageable = PageRequest.of(page, size);
@@ -962,7 +1030,7 @@ public class JmKhasraDetailService {
                     pageable);
 
             // System.out.println("pageable " + pageable);
-            // System.out.println("pageResult " + pageResult);
+             System.out.println("pageResult " + pageResult);
 
             List<Map<String, Object>> map = objectMapper.convertValue(
                     pageResult.getContent(),
@@ -970,6 +1038,8 @@ public class JmKhasraDetailService {
                     });
 
             List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
+            System.out.println("pageResult " + pageResult);
+            
 
             response.put("draw", draw);
             response.put("data", modified);
