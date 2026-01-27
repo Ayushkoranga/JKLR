@@ -1,18 +1,25 @@
 package org.bisag.JKRevenue.payload.response;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
 import lombok.Getter;
-import lombok.Setter;
 
 @Getter
-@Setter
+@JsonPropertyOrder({ "token", "generatedAt", "message" })
 public class LoginResponse {
 
-    private String accessToken;
-    private String refreshToken;
-    private String tokenType = "Bearer";
+    private final String token;
+    private final String message;
+    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
+    private final LocalDateTime generatedAt;
 
-    public LoginResponse(String accessToken, String refreshToken) {
-        this.accessToken = accessToken;
-        this.refreshToken = refreshToken;
+    public LoginResponse(String token, String message) {
+        this.token = token;
+        this.message = message;
+        this.generatedAt = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
     }
 }

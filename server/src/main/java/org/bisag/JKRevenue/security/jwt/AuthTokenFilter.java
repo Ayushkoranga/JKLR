@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.bisag.JKRevenue.repository.TokenBlacklistRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
+import org.bisag.JKRevenue.security.services.UserDetailsImpl;
 import org.bisag.JKRevenue.security.services.UserDetailsServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -87,14 +88,69 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
+            // Client header binding (ONLY for integration (jkrevenue+ and NGDRS) APIs)
+            if (isIntegrationApi(request)) {
+                if (!validateClientHeaders(request, (UserDetailsImpl) userDetails, response)) {
+                    return;
+                }
+            }
+
         } catch (Exception e) {
             logger.info("JWT authentication failed: {}", e.getMessage());
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.getWriter().write("Authentication error");
+            reject(response, HttpServletResponse.SC_UNAUTHORIZED, "AUTHENTICATION_ERROR");
             return; // 🚫 Important: Stop filter chain here
         }
 
         // ✅ Only reach here if everything passed successfully
         filterChain.doFilter(request, response);
     }
+
+    private boolean isIntegrationApi(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return path.startsWith("/api/v1/jkrp")
+                || path.startsWith("/api/v1/ngdrs");
+    }
+
+    private boolean validateClientHeaders(
+            HttpServletRequest request,
+            UserDetailsImpl user,
+            HttpServletResponse response) throws IOException {
+
+        String clientType = request.getHeader("X-Client-Type");
+        String clientKey = request.getHeader("X-Client-Key");
+
+        // Null OR blank check
+        if (isBlank(clientType) || isBlank(clientKey)) {
+            reject(response, HttpServletResponse.SC_FORBIDDEN, "MISSING_CLIENT_HEADERS");
+            return false;
+        }
+
+        // Client type enforcement (STRICT)
+        if (!"web".equalsIgnoreCase(clientType.trim())) {
+            reject(response, HttpServletResponse.SC_FORBIDDEN, "INVALID_CLIENT_TYPE");
+            return false;
+        }
+
+        // UUID format validation
+        UUID clientUuid = UUID.fromString(clientKey.trim());
+
+        // User ↔ client binding check
+        if (!user.getUuid().equals(clientUuid)) {
+            reject(response, HttpServletResponse.SC_FORBIDDEN, "CLIENT_ID_MISMATCH");
+            return false;
+        }
+
+        return true;
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    private void reject(HttpServletResponse response, int status, String message)
+            throws IOException {
+        response.setStatus(status);
+        response.getWriter().write(message);
+    }
+
 }

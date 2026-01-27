@@ -33,111 +33,111 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/api/v1/jkrp")
-@PreAuthorize("hasRole('JKRP')")
+@PreAuthorize("hasAnyRole('MASTER_ADMIN', 'JKRP')")
 public class JKRevenueIntegrationController {
 
-    @Autowired
-    private ObjectMapper objectMapper;
+        @Autowired
+        private ObjectMapper objectMapper;
 
-    @Autowired
-    private DistrictMasterService districtMasterService;
+        @Autowired
+        private DistrictMasterService districtMasterService;
 
-    @Autowired
-    private TehsilMasterService tehsilMasterService;
+        @Autowired
+        private TehsilMasterService tehsilMasterService;
 
-    @Autowired
-    private VillageMasterService villageMasterService;
+        @Autowired
+        private VillageMasterService villageMasterService;
 
-    @Autowired
-    private JmKhewatDetailService jmKhewatDetailService;
+        @Autowired
+        private JmKhewatDetailService jmKhewatDetailService;
 
-    @Autowired
-    private JmKhewatKhataService jmKhewatKhataService;
+        @Autowired
+        private JmKhewatKhataService jmKhewatKhataService;
 
-    @Autowired
-    private JmKhasraDetailService jmKhasraDetailService;
+        @Autowired
+        private JmKhasraDetailService jmKhasraDetailService;
 
-    // ---------------- DISTRICTS ----------------
-    @PostMapping("/outbound/districts")
-    public ResponseEntity<ApiResponse<List<DistrictMasters>>> getDistricts() {
-        return ResponseEntity.ok(
-                ApiResponse.success(districtMasterService.getDsirticts()));
-    }
-
-    // ---------------- TEHSIL ----------------
-    @PostMapping("/outbound/tehsil/by-district")
-    public ResponseEntity<ApiResponse<List<TehsilMaster>>> getTehsil(
-            @RequestBody DistrictIdRequest request) {
-
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        tehsilMasterService.getTehsilByDistrict(request.getDistrict())));
-    }
-
-    // ---------------- VILLAGE ----------------
-    @PostMapping("/outbound/village/by-tehsil")
-    public ResponseEntity<ApiResponse<List<VillageMaster>>> getVillage(
-            @RequestBody TehsilIdRequest request) {
-
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        villageMasterService.getVillageBytehsil(request.getTehsil())));
-    }
-
-    // ---------------- KHEWAT ----------------
-    @PostMapping("/outbound/khewat/by-village")
-    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getKhewat(
-            @RequestBody VillageIdRequest request) {
-
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        jmKhewatDetailService.getKhewatByVillage(request.getVillageId())));
-    }
-
-    // ---------------- KHATA ----------------
-    @PostMapping("/outbound/khata/by-village-and-khewat")
-    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getKhata(
-            @RequestBody KhewatRequest request) {
-
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        jmKhewatKhataService.getKhataByKhewatByVillage(
-                                request.getVillageId(),
-                                request.getKhewatId())));
-    }
-
-    // ---------------- KHASRA ----------------
-    @PostMapping("/outbound/khata/by-village-and-khata")
-    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getKhasra(
-            @RequestBody KhasraRequest request) {
-
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        jmKhasraDetailService.getKhasraByKhataByVillage(
-                                request.getVillageId(),
-                                request.getKhataId())));
-    }
-
-    // ---------------- JAMABANDI ----------------
-    @PostMapping("/outbound/jamabandi/by-khewat-and-khata-and-khasra")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getJamabandi(
-            @RequestBody JamabandiRequest request,
-            HttpServletResponse httpResponse) {
-
-        JsonNode jsonNode = objectMapper.valueToTree(
-                Map.of(
-                        "selectedData", Map.of(
-                                "khewat", request.getKhewatId(),
-                                "khata", request.getKhataId(),
-                                "khasra", request.getKhasraId())));
-
-        Map<String, Object> result = jmKhasraDetailService.getJamabandi(jsonNode, null, httpResponse);
-
-        if (httpResponse.isCommitted()) {
-            return ResponseEntity.noContent().build();
+        // ---------------- DISTRICTS ----------------
+        @PostMapping("/outbound/districts")
+        public ResponseEntity<ApiResponse<List<DistrictMasters>>> getDistricts() {
+                return ResponseEntity.ok(
+                                ApiResponse.success(districtMasterService.getDsirticts()));
         }
 
-        return ResponseEntity.ok(ApiResponse.success(result));
-    }
+        // ---------------- TEHSIL ----------------
+        @PostMapping("/outbound/tehsil/by-district")
+        public ResponseEntity<ApiResponse<List<TehsilMaster>>> getTehsil(
+                        @RequestBody DistrictIdRequest request) {
+
+                return ResponseEntity.ok(
+                                ApiResponse.success(
+                                                tehsilMasterService.getTehsilByDistrict(request.getDistrict())));
+        }
+
+        // ---------------- VILLAGE ----------------
+        @PostMapping("/outbound/village/by-tehsil")
+        public ResponseEntity<ApiResponse<List<VillageMaster>>> getVillage(
+                        @RequestBody TehsilIdRequest request) {
+
+                return ResponseEntity.ok(
+                                ApiResponse.success(
+                                                villageMasterService.getVillageBytehsil(request.getTehsil())));
+        }
+
+        // ---------------- KHEWAT ----------------
+        @PostMapping("/outbound/khewat/by-village")
+        public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getKhewat(
+                        @RequestBody VillageIdRequest request) {
+
+                return ResponseEntity.ok(
+                                ApiResponse.success(
+                                                jmKhewatDetailService.getKhewatByVillage(request.getVillageId())));
+        }
+
+        // ---------------- KHATA ----------------
+        @PostMapping("/outbound/khata/by-village-and-khewat")
+        public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getKhata(
+                        @RequestBody KhewatRequest request) {
+
+                return ResponseEntity.ok(
+                                ApiResponse.success(
+                                                jmKhewatKhataService.getKhataByKhewatByVillage(
+                                                                request.getVillageId(),
+                                                                request.getKhewatId())));
+        }
+
+        // ---------------- KHASRA ----------------
+        @PostMapping("/outbound/khata/by-village-and-khata")
+        public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getKhasra(
+                        @RequestBody KhasraRequest request) {
+
+                return ResponseEntity.ok(
+                                ApiResponse.success(
+                                                jmKhasraDetailService.getKhasraByKhataByVillage(
+                                                                request.getVillageId(),
+                                                                request.getKhataId())));
+        }
+
+        // ---------------- JAMABANDI ----------------
+        @PostMapping("/outbound/jamabandi/by-khewat-and-khata-and-khasra")
+        public ResponseEntity<ApiResponse<Map<String, Object>>> getJamabandi(
+                        @RequestBody JamabandiRequest request,
+                        HttpServletResponse httpResponse) {
+
+                JsonNode jsonNode = objectMapper.valueToTree(
+                                Map.of(
+                                                "selectedData", Map.of(
+                                                                "khewat", request.getKhewatId(),
+                                                                "khata", request.getKhataId(),
+                                                                "khasra", request.getKhasraId())));
+
+                Map<String, Object> result = jmKhasraDetailService.getJamabandi(jsonNode, null, httpResponse);
+
+                if (httpResponse.isCommitted()) {
+                        return ResponseEntity.noContent().build();
+                }
+
+                return ResponseEntity.ok(ApiResponse.success(result));
+        }
 
 }

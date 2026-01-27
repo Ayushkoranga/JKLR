@@ -61,16 +61,32 @@ const Login = () => {
 
   const verifyCredentials = async () => {
     try {
-      const encrypted = await e(JSON.stringify({ username: user, password }));
-      await axios.post("/api/auth/verify-credentials", encrypted, {
-        headers: { "Content-Type": "text/plain" }
-      });
-      // ✅ Only if successful, load CAPTCHA image
+      const payload = JSON.stringify({ username: user, password });
+      const encrypted = await e(payload);
+
+      await axios.post(
+        "/api/auth/verify-credentials",
+        encrypted,
+        { headers: { "Content-Type": "text/plain" } }
+      );
+
       fetchCaptcha();
-    } catch (err) {
-      toast.error("Invalid username or password.");
+
+    } catch ({ response }) {
+      const messageMap = {
+        401: "Invalid username or password.",
+        403: "Your role is not permitted to login here.",
+        404: "User not found.",
+        500: "Internal server error."
+      };
+
+      toast.error(
+        messageMap[response?.status] ??
+        "Unable to verify credentials. Please try again."
+      );
     }
   };
+
 
   const fetchCaptcha = async () => {
     try {
@@ -161,7 +177,7 @@ const Login = () => {
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
 
-  
+
   useEffect(() => {
     userRef?.current?.focus();
   }, []);
@@ -193,11 +209,11 @@ const Login = () => {
 
   const validateText = (value: string) => {
     return /^[a-zA-Z0-9\s._-]*$/.test(value);
-};
+  };
 
-const validatePassword = (value: string) => {
-  return /^[a-zA-Z0-9\s.,،!?()@_'":\-\/]*$/.test(value);
-};
+  const validatePassword = (value: string) => {
+    return /^[a-zA-Z0-9\s.,،!?()@_'":\-\/]*$/.test(value);
+  };
 
   return (
     <>
@@ -222,29 +238,30 @@ const validatePassword = (value: string) => {
               {step === "credentials" && (
                 <form onSubmit={handleCredentialSubmit}>
                   <input
-                   type="text"
-                   ref={userRef}
-                   placeholder="Username"
-                   {...userAttributes}
-                   onChange={(e) => {
-                    const value = e.target.value;
-                    if (!validateText(value)) return;
-                    userAttributes.onChange(e);
-                  }}
-                   autoComplete="off"
-                   required
-                   className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
-                  <input 
-                  type="password"
-                  placeholder="Password"
-                  value={password} 
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    if (!validatePassword(value)) return;
-                    setPassword(e.target.value)}
-                  }
+                    type="text"
+                    ref={userRef}
+                    placeholder="Username"
+                    {...userAttributes}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (!validateText(value)) return;
+                      userAttributes.onChange(e);
+                    }}
+                    autoComplete="off"
                     required
-                  className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
+                    className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
+                  <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (!validatePassword(value)) return;
+                      setPassword(e.target.value)
+                    }
+                    }
+                    required
+                    className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
                   <button type="submit" className="w-full py-2 text-white font-bold rounded-md bg-green-600 hover:bg-green-700">Next</button>
                 </form>
               )}
@@ -299,12 +316,13 @@ const validatePassword = (value: string) => {
                   <input
                     type="text"
                     value={captchaInput}
-                    onChange={(e) =>{
+                    onChange={(e) => {
                       const value = e.target.value;
                       if (!validateText(value)) return;
-                       setCaptchaInput(e.target.value)}
+                      setCaptchaInput(e.target.value)
                     }
-                       placeholder="Enter CAPTCHA"
+                    }
+                    placeholder="Enter CAPTCHA"
                     required
                     className="w-full px-3 py-2 border text-black dark:text-white border-gray-300 rounded-md mb-3"
                   />

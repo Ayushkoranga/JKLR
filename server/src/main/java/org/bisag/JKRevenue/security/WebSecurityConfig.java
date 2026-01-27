@@ -85,7 +85,8 @@ public class WebSecurityConfig {
     corsConfig.setAllowedMethods(Arrays.asList("GET", "POST"));
 
     // corsConfig.setAllowedHeaders(Arrays.asList("*"));
-    corsConfig.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Client-Type", "X-Forwarded-For"));
+    corsConfig.setAllowedHeaders(
+        Arrays.asList("Authorization", "Content-Type", "X-Client-Type", "X-Forwarded-For", "X-Client-Key"));
     corsConfig.setAllowCredentials(true);
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -105,8 +106,8 @@ public class WebSecurityConfig {
             .requestMatchers(PUBLIC_URLS).permitAll()
             .requestMatchers("/api/admin/**", "/api/khewat-amendment/**")
             .hasAnyRole("SUPER_ADMIN", "ADMIN")
-            .requestMatchers("/api/v1/jkrp/**").hasAnyRole("JKRP")
-            .requestMatchers("/api/v1/ngdrs/**").hasAnyRole("NGDRS")
+            .requestMatchers("/api/v1/jkrp/**").hasAnyRole("MASTER_ADMIN", "JKRP")
+            .requestMatchers("/api/v1/ngdrs/**").hasAnyRole("MASTER_ADMIN", "NGDRS")
             .requestMatchers("/api/dashboard/**", "/api/profile/**",
                 "/api/v1/**", "/api/analytics/**")
             .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN",

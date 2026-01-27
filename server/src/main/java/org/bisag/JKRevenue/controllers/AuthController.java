@@ -78,6 +78,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -158,6 +159,9 @@ public class AuthController {
 
 	@Value("${logging.file.name}")
 	private String logFilePath;
+
+	@Autowired
+	private ElasticService elasticService;
 
 	@PostMapping("/signin")
 	// @RateLimited(key = "auth", perUser = false, perIp = true)
@@ -834,18 +838,40 @@ public class AuthController {
 	}
 
 	@PostMapping("/verify-credentials")
-	public ResponseEntity<?> verify(@RequestBody String encryptedJson, HttpServletRequest httpReq) throws Exception {
+	public ResponseEntity<?> verify(
+			@RequestBody String encryptedJson,
+			HttpServletRequest httpReq) throws Exception {
+
 		LoginRequest loginRequest = Json.deserialize(LoginRequest.class, encryptedJson);
 
 		try {
-			authenticationManager.authenticate(
-					new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+			Authentication authentication = authenticationManager.authenticate(
+					new UsernamePasswordAuthenticationToken(
+							loginRequest.getUsername(),
+							loginRequest.getPassword()));
+
+			// Block JKRP & NGDRS roles
+			boolean isBlockedRole = authentication.getAuthorities().stream()
+					.map(a -> a.getAuthority())
+					.anyMatch(role -> role.equals(ERole.ROLE_JKRP.name()) ||
+							role.equals(ERole.ROLE_NGDRS.name()));
+
+			if (isBlockedRole) {
+				return ResponseEntity
+						.status(HttpStatus.FORBIDDEN)
+						.body("Access denied for this role");
+			}
+
 			return ResponseEntity.ok("Valid");
+
 		} catch (BadCredentialsException e) {
 			// Audit log for login failure
 			AuditEvent auditEvent = auditService.loginFailureLog(httpReq);
 			auditService.publish(auditEvent);
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
+
+			return ResponseEntity
+					.status(HttpStatus.UNAUTHORIZED)
+					.body("Invalid credentials");
 		}
 	}
 
@@ -1030,9 +1056,6 @@ public class AuthController {
 				.body(resource);
 	}
 
-	@Autowired
-	private ElasticService elasticService;
-
 	@PostMapping("/get-all-documents")
 	public ResponseEntity<List<Map>> getAllDocuments(@RequestBody Map<String, Object> body) throws Exception {
 		try {
@@ -1054,32 +1077,65 @@ public class AuthController {
 	@RateLimited(key = "generateToken", perUser = false, perIp = true)
 	@Auditable(action = AuditAction.LOGIN, entityType = "User")
 	public ResponseEntity<LoginResponse> generateToken(
-			@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest httpReq) {
+			@Valid @RequestBody LoginRequest loginRequest,
+			HttpServletRequest request) {
 
-		Authentication authentication = null;
+		// 1️⃣ Validate required headers
+		String clientType = request.getHeader("X-Client-Type");
+		String clientKey = request.getHeader("X-Client-Key");
+
+		if (clientKey == null || clientType == null) {
+			return ResponseEntity
+					.status(HttpStatus.BAD_REQUEST)
+					.body(new LoginResponse(null, "MISSING_CLIENT_HEADERS"));
+		}
+
+		UUID clientUuid = UUID.fromString(clientKey);
+
+		// 2️⃣ Authenticate user
+		Authentication authentication;
 		try {
 			authentication = authenticationManager.authenticate(
 					new UsernamePasswordAuthenticationToken(
 							loginRequest.getUsername(),
 							loginRequest.getPassword()));
-		} catch (Exception e) {
-			AuditEvent auditEvent = auditService.loginFailureLog(httpReq);
-			auditService.publish(auditEvent);
+		} catch (AuthenticationException ex) {
+			auditService.publish(auditService.loginFailureLog(request));
+			return ResponseEntity
+					.status(HttpStatus.UNAUTHORIZED)
+					.body(new LoginResponse(null, "INVALID_CREDENTIALS"));
+		}
+
+		// 3️⃣ Role check (ONLY JKRP & NGDRS)
+		boolean isAllowed = authentication.getAuthorities().stream()
+				.map(GrantedAuthority::getAuthority)
+				.anyMatch(role -> role.equals(ERole.ROLE_JKRP.name()) ||
+						role.equals(ERole.ROLE_NGDRS.name()));
+
+		if (!isAllowed) {
+			return ResponseEntity
+					.status(HttpStatus.FORBIDDEN)
+					.body(new LoginResponse(null, "ROLE_NOT_ALLOWED"));
+		}
+
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+
+		// 4️⃣ Validate client UUID against DB & authenticated user
+		if (!userDetails.getUuid().equals(clientUuid)) {
+			return ResponseEntity
+					.status(HttpStatus.FORBIDDEN)
+					.body(new LoginResponse(null, "CLIENT_ID_MISMATCH"));
 		}
 
 		SecurityContextHolder.getContext().setAuthentication(authentication);
 
-		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-
+		// 5️⃣ Generate JWT
 		String jwtToken = jwtUtils.generateTokenFromUuid(
 				userDetails.getUuid(),
 				userDetails.getAuthorities());
 
-		RefreshToken refreshToken = refreshTokenService
-				.createRefreshToken(userDetails.getId());
-
 		return ResponseEntity.ok(
-				new LoginResponse(jwtToken, refreshToken.getToken()));
+				new LoginResponse(jwtToken, "SUCCESS"));
 	}
 
 }
