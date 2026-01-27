@@ -18,6 +18,7 @@ import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.enums.AuditAction;
+import org.bisag.JKRevenue.models.jamabandi.JKQaom;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
@@ -1065,5 +1066,35 @@ public class ApiController {
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
 		}
 	}
+
+	@PostMapping("/qaom")
+	public ResponseEntity<?> createQaom(@RequestBody Map<String, String> req, Principal p) throws Exception {
+		try {
+			String en = req.get("qaomNameE");
+			String ur = req.get("qaomNameU");
+			String hi = req.get("qaomNameH");
+
+			JKQaom saved = jkQaomService.createQaom(en, ur, hi);
+			return ResponseEntity.ok(saved);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error saving Qaom"));
+		}
+	}
+
+	@PostMapping("/qaom/bulk")
+	public ResponseEntity<?> createQaomBulk(@RequestBody List<Map<String, String>> reqList, Principal p) throws Exception {
+		try {
+			List<JKQaom> savedList = jkQaomService.createBulkQaom(reqList);
+			return ResponseEntity.ok(savedList);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error saving Qaom"));
+		}
+	}
+
+
 
 }
