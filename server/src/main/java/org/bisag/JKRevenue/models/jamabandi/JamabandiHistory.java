@@ -122,7 +122,7 @@ public class JamabandiHistory {
 
 
      public void fromJson(JsonNode data,String status,String remark,User userData,String submissionType) {
-         System.out.println("HISTORY fromJson INPUT: " + data);
+        //  System.out.println("HISTORY fromJson INPUT: " + data);
 
         this.khasraId = getString(data, "id");
         this.khewat_no = getString(data, "khewat_no");

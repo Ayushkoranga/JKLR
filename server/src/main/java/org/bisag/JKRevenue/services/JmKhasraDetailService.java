@@ -517,20 +517,19 @@ public class JmKhasraDetailService {
                             Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.get("soildetid").asText());
                             if (jmSoilDet.isPresent()) {
 
+                                System.out.println("slDt: " + slDt);
                                 BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
                                 BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
 
-                                BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20"))
-                                                            .add(marla)
-                                                            .multiply(new BigDecimal("272"));
+                                BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla).multiply(new BigDecimal("272"));
+                                BigDecimal marabbaSqft = new BigDecimal(slDt.get("marabbaFoot").asText("0"));
 
-                                BigDecimal marabbaSqft = BigDecimal.ZERO;
-
-                                if (slDt.has("marabbaFoot") && !slDt.get("marabbaFoot").asText().isEmpty()) {
-                                    marabbaSqft = new BigDecimal(slDt.get("marabbaFoot").asText());
-                                } else if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
-                                    marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText());
-                                }
+                                System.out.println("marla: " + marla);
+                                // if (slDt.has("marabbaFoot") && !slDt.get("marabbaFoot").asText().isEmpty()) {
+                                //     marabbaSqft = new BigDecimal(slDt.get("marabbaFoot").asText());
+                                // } else if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
+                                //     marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText());
+                                // }
 
                                 jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                                 jmSoilDet.get().setAreaKanal(kanal);
