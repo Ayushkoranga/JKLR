@@ -973,6 +973,7 @@ public class JmKhasraDetailService {
                     villages = jkVillageService.getVillageListByDistrict(selectedDistrictId);
                 } else {
                     villages = null;  
+                   // villages = Collections.emptyList();
                 }
             }
 

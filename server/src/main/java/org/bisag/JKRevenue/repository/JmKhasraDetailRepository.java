@@ -381,6 +381,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 (:status IS NULL OR khasra.status IN (:status))
             AND khasra.sft_delete=1
             AND (:villageId IS NULL OR khasra.village_id IN (:villageId))
+            
 
             AND ('' = :khewatId OR khasra.khewat_id = :khewatId)
             AND ('' = :khataId OR khasra.kh_khata_id = :khataId)
