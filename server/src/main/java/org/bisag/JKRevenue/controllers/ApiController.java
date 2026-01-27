@@ -536,11 +536,11 @@ public class ApiController {
 				}
 				// String mutDtlId = mutationDtlRes.get("mutDtlId");
 				// Step 5: update owner_str
-				var khewatRes = jmKhewatDetailService.updateOwnerInKhewat(mutData, user);
-				if (!"1".equals(khewatRes.get("statusCode"))) {
-					return ResponseEntity.badRequest()
-							.body(Json.serialize("Something went wrong while creating new mutation detail!"));
-				}
+				// var khewatRes = jmKhewatDetailService.updateOwnerInKhewat(mutData, user);
+				// if (!"1".equals(khewatRes.get("statusCode"))) {
+				// 	return ResponseEntity.badRequest()
+				// 			.body(Json.serialize("Something went wrong while creating new mutation detail!"));
+				// }
 
 				// Step 6: update khasra and khata id in backlog mutation
 				var backlogMutationRes = backlogMutationService.updateBacklogMutation(mutData,khKhataId,khasraId);

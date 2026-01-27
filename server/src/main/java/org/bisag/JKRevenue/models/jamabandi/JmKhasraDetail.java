@@ -72,7 +72,7 @@ public class JmKhasraDetail {
 
     private String status;
 
-    @Column(name = "khasra_remark", length = 3000)
+    @Column(name = "khasra_remark", length = 5000)
     private String khasraRemark;
 
     @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")

@@ -110,8 +110,9 @@ export async function getJamabandiByStatus({
     const dRes = JSON.parse(await d(res.data));
     // console.log("res",JSON.parse(await d(res.data)))
     const processed = groupByKhasraAndKhata(dRes.data);
-    //   console.log("processed", processed)
-    // const parsed = JSON.parse(await d(res.data));
+       console.log("processed", processed.length)
+     const parsed = JSON.parse(await d(res.data));
+     console.log("processed", parsed)
     return {
         data: processed,
         total: dRes.recordsTotal,
@@ -206,6 +207,8 @@ const StatusReport = () => {
     const isTehsildar = roles.includes("ROLE_TEHSILDAR");
     const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
     const isPatwari = roles.includes("ROLE_PATWARI");
+    const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
+    const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
 
     const pendingUnfreezed: StatusOption[] = [
         { value: "JAMABANDI_SUBMITTED", label: "Pending" },
@@ -220,18 +223,65 @@ const StatusReport = () => {
     };
 
 
+    // useEffect(() => {
+    //     const fetchUser = async () => {
+    //         const res = await axiosPrivate.post("/api/v1/get-loggedin-user");
+    //         const user = JSON.parse(await d(res.data));
+
+    //         fetchDistricts();
+
+    //         // PATWARI: everything fixed
+    //         if (isPatwari) {
+    //             const distId = user.districtId.toString();
+    //             const tehId = user.tehsilId.toString();
+    //             const villId = user.villageId.toString();
+
+    //             setSelectedDistrict(distId);
+    //             setSelectedTehsils(tehId);
+    //             setSelectedVillages(villId);
+
+    //             fetchTehsil(distId);
+    //             fetchVillages(tehId);
+
+    //             fetchKhewatByVillage(villId);
+
+    //             return;
+    //         }
+
+    //         // TEHSILDAR / NAIB
+    //         if (isTehsildar || isNaibTehsildar) {
+    //             const distId = user.districtId.toString();
+    //             const tehId = user.tehsilId.toString();
+
+    //             setSelectedDistrict(distId);
+    //             setSelectedTehsils(tehId);
+    //             setSelectedVillages("");
+    //             fetchTehsil(distId);
+    //             fetchVillages(tehId);
+    //             return;
+    //         }
+
+    //         // MASTER ADMIN
+    //         if (isMasterAdmin) {
+    //             fetchDistricts();
+    //         }
+    //     };
+
+    //     fetchUser();
+    // }, [roles]);
+
     useEffect(() => {
         const fetchUser = async () => {
+            try {
             const res = await axiosPrivate.post("/api/v1/get-loggedin-user");
             const user = JSON.parse(await d(res.data));
 
             fetchDistricts();
-
-            // PATWARI: everything fixed
+             
             if (isPatwari) {
-                const distId = user.districtId.toString();
-                const tehId = user.tehsilId.toString();
-                const villId = user.villageId.toString();
+                const distId = user.districtId?.toString() || "";
+                const tehId = user.tehsilId?.toString() || "";
+                const villId = user.villageId?.toString() || "";
 
                 setSelectedDistrict(distId);
                 setSelectedTehsils(tehId);
@@ -239,33 +289,59 @@ const StatusReport = () => {
 
                 fetchTehsil(distId);
                 fetchVillages(tehId);
-
                 fetchKhewatByVillage(villId);
 
                 return;
             }
-
-            // TEHSILDAR / NAIB
+             
             if (isTehsildar || isNaibTehsildar) {
-                const distId = user.districtId.toString();
-                const tehId = user.tehsilId.toString();
+                const distId = user.districtId?.toString() || "";
+                const tehId = user.tehsilId?.toString() || "";
 
                 setSelectedDistrict(distId);
                 setSelectedTehsils(tehId);
                 setSelectedVillages("");
+
                 fetchTehsil(distId);
                 fetchVillages(tehId);
+
                 return;
             }
 
-            // MASTER ADMIN
+            if (isDistrictAdmin) {
+                const distId = user.districtId?.toString() || "";
+
+                setSelectedDistrict(distId);
+                setSelectedTehsils("");
+                setSelectedVillages("");
+
+                // Reset dependent selections (safe)
+                setSelectedKhewat({ id: "", no: "" });
+                setSelectedKhata({ id: "", no: "" });
+                setSelectedKhasra({ id: "", no: "" });
+
+                fetchTehsil(distId);
+                return;
+            }
+            if (isSuperAdmin) {
+                fetchDistricts();
+                return;
+            }
+
             if (isMasterAdmin) {
                 fetchDistricts();
+                return;
+            }
+            } catch (error) {
+            console.error("Failed to fetch logged-in user:", error);
             }
         };
 
         fetchUser();
-    }, [roles]);
+    }, [
+    roles,
+    ]);
+
 
     const fetchDistricts = async () => {
         try {
@@ -427,6 +503,9 @@ const StatusReport = () => {
         finalBackendStatus,
         pageIndex,
         pageSize,
+        selectedDistrict,
+        selectedTehsils,   
+        selectedVillage,
         selectedKhewat.id,
         selectedKhata.id,
         selectedKhasra.id,
@@ -532,7 +611,7 @@ const StatusReport = () => {
                                                 setSelectedDistrict(value);
                                                 fetchTehsil(value);
                                             }}
-                                            disabled={isTehsildar || isPatwari || isNaibTehsildar}
+                                            disabled={isTehsildar || isPatwari || isNaibTehsildar || isDistrictAdmin}
                                         >
                                             <SelectTrigger className="w-full sm:w-48">
                                                 <SelectValue placeholder="Select District" />
