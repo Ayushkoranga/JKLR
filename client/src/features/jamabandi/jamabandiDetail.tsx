@@ -623,7 +623,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Khewat Remark</label>
                                     <Textarea
-                                        maxLength={2000}
+                                        maxLength={5000}
                                         value={khewatRemark}
                                         onChange={(e) => validateText(e.target.value) && setKhewatRemark(e.target.value)}
                                         disabled={!isEditable}
@@ -639,7 +639,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Khata Remark</label>
                                     <Textarea
-                                        maxLength={1000}
+                                        maxLength={5000}
                                         value={khataRemark}
                                         onChange={(e) => validateText(e.target.value) && setKhataRemark(e.target.value)}
                                         disabled={!isEditable}
@@ -655,7 +655,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                   <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Khasra Remark</label>
                                     <Textarea
-                                        maxLength={3000}
+                                        maxLength={5000}
                                         value={khasraRemark}
                                         onChange={(e) => validateText(e.target.value) && setKhasraRemark(e.target.value)}
                                         disabled={!isEditable}
