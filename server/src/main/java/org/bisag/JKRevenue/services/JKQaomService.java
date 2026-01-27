@@ -1,8 +1,12 @@
 package org.bisag.JKRevenue.services;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.models.jamabandi.JKQaom;
 import org.bisag.JKRevenue.repository.JKQaomRepository;
@@ -26,26 +30,32 @@ public class JKQaomService {
             throw new RuntimeException("Error getting data");
         }
     }
-    
-    public JKQaom createQaom(String nameE, String nameU, String nameH) {
-        String last = jkQaomRepository.findLastQaomId();
-        int nextId = (last == null) ? 1 : Integer.parseInt(last) + 1;
 
-        JKQaom qaom = new JKQaom();
-        qaom.setQaomId(String.valueOf(nextId));
-        qaom.setQaomNameE(nameE);
-        qaom.setQaomNameU(nameU);
-        qaom.setQaomNameH(nameH);
-        qaom.setMutOnline((short) 0);
-        qaom.setQaomSeq((short) 1);
-        qaom.setShowInReport((short) 0);
-
-        return jkQaomRepository.save(qaom);
-    }
-
+    @Transactional
     public List<JKQaom> createBulkQaom(List<Map<String, String>> reqList) {
 
-        // Get last existing ID
+        // Fetch existing lowercased Qaom english names
+        List<String> existingLowerList = jkQaomRepository.findAllEnglishLower();
+        Set<String> existingLower = existingLowerList.stream()
+                .filter(Objects::nonNull)
+                .map(s -> s.trim().toLowerCase())
+                .collect(Collectors.toSet());
+
+        // Check duplicates
+        List<String> dup = new ArrayList<>();
+        for (Map<String, String> r : reqList) {
+            String en = r.get("qaomNameE");
+            if (en == null) continue;
+            String norm = en.trim().toLowerCase();
+            if (existingLower.contains(norm)) {
+                dup.add(en.trim());
+            }
+        }
+
+        if (!dup.isEmpty()) {
+            throw new RuntimeException("Duplicate Qaoms already exist: " + String.join(", ", dup));
+        }
+
         String lastIdStr = jkQaomRepository.findMaxQaomId();
         int lastId = lastIdStr == null ? 0 : Integer.parseInt(lastIdStr);
 
@@ -57,14 +67,13 @@ public class JKQaomService {
             String hi = r.get("qaomNameH");
 
             lastId++;
+
             JKQaom q = new JKQaom();
-
             q.setQaomId(String.valueOf(lastId));
-            q.setQaomNameE(en);
-            q.setQaomNameU(ur);
-            q.setQaomNameH(hi);
+            q.setQaomNameE(en != null ? en.trim() : null);
+            q.setQaomNameU(ur != null ? ur.trim() : null);
+            q.setQaomNameH(hi != null ? hi.trim() : null);
 
-            // Defaults
             q.setMutOnline((short) 0);
             q.setShowInReport((short) 0);
             q.setQaomSeq((short) 1);
@@ -74,6 +83,24 @@ public class JKQaomService {
 
         return jkQaomRepository.saveAll(result);
     }
+
+
+    public Map<String, Object> getPagedQaoms(int page, int size, String search) {
+        int offset = page * size;
+        search = (search == null || search.isBlank()) ? null : search.trim();
+
+        List<JKQaom> data = jkQaomRepository.findAllPaged(search, size, offset);
+        int total = jkQaomRepository.countAll(search);
+
+        Map<String, Object> res = new HashMap<>();
+        res.put("content", data);
+        res.put("total", total);
+        res.put("page", page);
+        res.put("size", size);
+
+        return res;
+    }
+
 
 
 }

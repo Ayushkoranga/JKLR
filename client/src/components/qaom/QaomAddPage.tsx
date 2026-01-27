@@ -1,6 +1,7 @@
 import useAuth from "@/hooks/useAuth"
 import type { AuthType } from "@/context/AuthProvider"
 import { QaomForm } from "./QaomForm"
+import { QaomTable } from "./QaomTable"
 import { Main } from "@/components/layout/main"
 
 const SUPER_ADMIN = "ROLE_SUPER_ADMIN"
@@ -18,6 +19,7 @@ export function QaomAddPage() {
       <div className="p-4">
         <h2 className="text-xl font-semibold">Add Qaom</h2>
         <QaomForm />
+        <QaomTable />
       </div>
     </Main>
   )

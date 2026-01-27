@@ -53,9 +53,11 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -1064,22 +1066,6 @@ public class ApiController {
 		}
 	}
 
-	@PostMapping("/qaom")
-	public ResponseEntity<?> createQaom(@RequestBody Map<String, String> req, Principal p) throws Exception {
-		try {
-			String en = req.get("qaomNameE");
-			String ur = req.get("qaomNameU");
-			String hi = req.get("qaomNameH");
-
-			JKQaom saved = jkQaomService.createQaom(en, ur, hi);
-			return ResponseEntity.ok(saved);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			return ResponseEntity.badRequest().body(Json.serialize("Error saving Qaom"));
-		}
-	}
-
 	@PostMapping("/qaom/bulk")
 	public ResponseEntity<?> createQaomBulk(@RequestBody List<Map<String, String>> reqList, Principal p) throws Exception {
 		try {
@@ -1092,6 +1078,19 @@ public class ApiController {
 		}
 	}
 
-
+	@GetMapping("/qaom")
+	public ResponseEntity<?> getQaomPaged(
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size,
+			@RequestParam(required = false) String search
+	) throws Exception {
+		try {
+			Map<String, Object> res = jkQaomService.getPagedQaoms(page, size, search);
+			return ResponseEntity.ok(res);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error fetching Qaom list"));
+		}
+	}
 
 }
