@@ -215,25 +215,25 @@ public class JmKhewatKhataService {
            JmKhewatKhata saveKhata= jmKhewatKhataRepository.save(jmKhewatKhata);
 
             // update old khata
-            if(saveKhata!=null && !mutation.getUpdateString().equals("Owner_str")){
+        //     if(saveKhata!=null && !mutation.getUpdateString().equals("Owner_str")){
 
-            JmKhewatKhata origKhata = jmKhewatKhataRepository.findById(oldKhataId).get();
+        //     JmKhewatKhata origKhata = jmKhewatKhataRepository.findById(oldKhataId).get();
 
-            data2.put("kast_str", origKhata.getKastStr());
-            data.add(data2);
+        //     data2.put("kast_str", origKhata.getKastStr());
+        //     data.add(data2);
 
-            List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo, transrev);
+        //     List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo, transrev);
 
-            String updatedKastStr= updateShares(modified.get(0).get("kast_str").toString(),mutation.getUpdatedKastStr());
-           // System.out.println("updatedKastStr "+updatedKastStr);
+        //     String updatedKastStr= updateShares(modified.get(0).get("kast_str").toString(),mutation.getUpdatedKastStr());
+        //    // System.out.println("updatedKastStr "+updatedKastStr);
 
-            origKhata.setKastStr(updatedKastStr);
-            origKhata.setUpdateBy(user.getId().toString());
-            origKhata.setUpdateDate(Timestamp.from(Instant.now()));
-            jmKhewatKhataRepository.save(origKhata);
+        //     origKhata.setKastStr(updatedKastStr);
+        //     origKhata.setUpdateBy(user.getId().toString());
+        //     origKhata.setUpdateDate(Timestamp.from(Instant.now()));
+        //     jmKhewatKhataRepository.save(origKhata);
 
-            // System.out.println("origKhata "+origKhata);
-        }
+        //     // System.out.println("origKhata "+origKhata);
+        // }
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("newKhKhataId", saveKhata.getKhKhataId());
