@@ -26,18 +26,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/api/v1/jkrp")
 @PreAuthorize("hasAnyRole('MASTER_ADMIN', 'JKRP')")
 public class JKRevenueIntegrationController {
-
-        @Autowired
-        private ObjectMapper objectMapper;
 
         @Autowired
         private DistrictMasterService districtMasterService;
@@ -120,24 +114,13 @@ public class JKRevenueIntegrationController {
 
         // ---------------- JAMABANDI ----------------
         @PostMapping("/outbound/jamabandi/by-khewat-and-khata-and-khasra")
-        public ResponseEntity<ApiResponse<Map<String, Object>>> getJamabandi(
+        public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getJamabandi(
                         @RequestBody JamabandiRequest request,
                         HttpServletResponse httpResponse) {
 
-                JsonNode jsonNode = objectMapper.valueToTree(
-                                Map.of(
-                                                "selectedData", Map.of(
-                                                                "khewat", request.getKhewatId(),
-                                                                "khata", request.getKhataId(),
-                                                                "khasra", request.getKhasraId())));
-
-                Map<String, Object> result = jmKhasraDetailService.getJamabandi(jsonNode, null, httpResponse);
-
-                if (httpResponse.isCommitted()) {
-                        return ResponseEntity.noContent().build();
-                }
-
-                return ResponseEntity.ok(ApiResponse.success(result));
+                return ResponseEntity.ok(
+                                ApiResponse.success(jmKhasraDetailService
+                                                .getJamabandiForIntegration(request.getKhasraId())));
         }
 
 }

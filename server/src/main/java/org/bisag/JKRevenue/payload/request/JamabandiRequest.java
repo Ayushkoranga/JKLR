@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class JamabandiRequest {
-    private String khewatId;
-    private String khataId;
+    // private String khewatId;
+    // private String khataId;
     private String khasraId;
 }
