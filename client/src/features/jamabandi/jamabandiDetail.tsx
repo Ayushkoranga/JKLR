@@ -207,8 +207,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
         }
     };
 
-
-
     const fetchSubError = async (masterErrorId: Number) => {
 
         try {
@@ -335,7 +333,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 khasraRemark:cleanText(khasraRemark)
             };
 
-           //   console.log("payload  ", payload)
+             // console.log("payload  ", payload)
             try {
                 setIsButtonClicked(true); //disable button 
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
@@ -828,32 +826,11 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                 
 
                                                 {/* Area (Sqft Marabba) */}
-                                                <div className="flex flex-col">
+                                                {/* <div className="flex flex-col">
                                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                                         Area (Sqft)
                                                     </label>
-                                                    {/* <Input
-                                                        type="number"
-                                                        min={0}
-                                                        max={271}
-                                                        value={soil?.marabbaFoot ?? ""}
-                                                        onChange={(e) => {
-                                                            const raw = e.target.value;
-
-                                                            setSelectedSoilType((prev: any) => {
-                                                                const updated = prev.length ? [...prev] : [{}];
-
-                                                                updated[index] = {
-                                                                    ...updated[index],
-                                                                    marabbaFoot:    raw === "" ? 0 : Math.min(Number(raw), 271),
-                                                                };
-
-                                                                return updated;
-                                                            });
-                                                        }}
-                                                        disabled={!isEditable}
-                                                        placeholder="area (Sqft)"
-                                                    /> */}
+                                                
                                                     <Input
                                                         type="text"
                                                         inputMode="numeric"
@@ -880,7 +857,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                         disabled={!isEditable}
                                                         placeholder="Area (Sqft)"
                                                     />
-                                                </div>
+                                                </div> */}
 
                                                 {/* ➕ / ➖ buttons */}
                                                 {!soil?.soildetid &&

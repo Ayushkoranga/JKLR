@@ -46,7 +46,7 @@ public class JmSoilDetailService {
 
                         BigDecimal newKanal = new BigDecimal(soilNode.path("area_kanal").asText("0"));
                         BigDecimal newMarla = new BigDecimal(soilNode.path("area_marla").asText("0"));
-                        BigDecimal newMarabba = new BigDecimal(soilNode.get("marabbaFoot").asText("0"));
+                        BigDecimal newMarabba = new BigDecimal(soilNode.path("marabbaFoot").asText("0"));
 
                         BigDecimal newTotalSqFt =
                                 newKanal.multiply(new BigDecimal("20"))

@@ -2098,7 +2098,7 @@ const KhewatRectification = () => {
                                   {/* Marla */}
                                   <div className="space-y-1">
                                     <Label className="text-xs font-medium text-muted-foreground">
-                                      Marla <span className="text-[11px]">(max 19.99)</span>
+                                      Marla <span className="text-[11px]">(max 19.9999)</span>
                                     </Label>
                                     <Input
                                       type="text"
@@ -2113,7 +2113,7 @@ const KhewatRectification = () => {
                                   </div>
 
                                   {/* Sq Ft */}
-                                  <div className="space-y-1">
+                                  {/* <div className="space-y-1">
                                     <Label className="text-xs font-medium text-muted-foreground">
                                       Sq. Ft
                                     </Label>
@@ -2128,7 +2128,7 @@ const KhewatRectification = () => {
                                       className="h-10"
                                       placeholder="0"
                                     />
-                                  </div>
+                                  </div> */}
                                 </div>
                               </div>
                             ))}
