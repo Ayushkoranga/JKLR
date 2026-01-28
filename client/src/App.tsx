@@ -49,6 +49,7 @@ const roleRoutes = [
       { path: "fileManager", element: <FileManager /> },
       { path: "status-report", element: <StatusReport /> },
       { path: "reports", element: <ReportMIS /> },
+      { path: "qaom", element: <QaomAddPage /> },
     ],
   },
   {
@@ -61,7 +62,7 @@ const roleRoutes = [
       { path: "mutation-status-report", element: <MutationStatusReport /> },
       { path: "reports", element: <ReportMIS /> },
       { path: "status-report", element: <StatusReport /> },
-      { path: "qaom", element: <QaomAddPage /> },
+      // { path: "qaom", element: <QaomAddPage /> },
       // { path: "khewat", element: <KhewatRectification /> },
     ],
   },
