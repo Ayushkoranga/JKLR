@@ -25,9 +25,6 @@ import {
   type BacklogMutation,
 } from "@/features/jamabandi/columns";
 
-/* =======================================================
-   STATUS MAPPING (Final & Correct)
-   ======================================================= */
 const MUTATION_BACKEND_STATUS: Record<string, string[]> = {
   approved: ["MUTATION_APPROVED"],
   rejected: ["MUTATION_REJECTED"],
@@ -51,9 +48,6 @@ const MUTATION_STATUS_LABEL: Record<string, string> = {
   clarification: "Sent for Clarification",
 };
 
-/* =======================================================
-   GROUPING LOGIC (Mutation - Khasra + Soil)
-   ======================================================= */
 function normalizeArea(kanal: number, marla: number) {
   if (marla >= 20) {
     kanal = kanal + Math.floor(marla / 20);
@@ -113,9 +107,6 @@ function groupByKhasraWithSoilAndMutation(data: any[]) {
   return khasraRows;
 }
 
-/* =======================================================
-   API GETTER
-   ======================================================= */
 async function getMutationByStatus({
   pageIndex,
   pageSize,
@@ -165,9 +156,6 @@ async function getMutationByStatus({
   };
 }
 
-/* =======================================================
-   MAIN COMPONENT
-   ======================================================= */
 const MutationStatusReport = () => {
   const [searchParams] = useSearchParams();
   const urlStatus = searchParams.get("status")?.toLowerCase() || "";

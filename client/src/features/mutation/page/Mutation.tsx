@@ -64,12 +64,9 @@ async function getBackLogMutationEntry({
     const res = await axiosPrivate.post(`/api/v1/get-backlog-mutation`, await e(params));
     const parsed = JSON.parse(await d(res.data));
     const groupedData = groupByKhasraWithSoilAndMutation(parsed.data);
-//     const updatedParsed = {
-//   ...parsed,
-//    groupedData,
-// };
+
    //console.log('DATA: ', groupedData);
-  //  console.log('DATA: ', parsed);
+
     return {
         data: groupedData,
         total: parsed.recordsTotal,
@@ -339,7 +336,6 @@ const Mutation = () => {
     const [globalFilter, setGlobalFilter] = useState("");
 
     const fetchMutationData = async () => {
-        // if (!selectedVillage) return;
 
         const res = await getBackLogMutationEntry({
             pageIndex,
@@ -358,11 +354,10 @@ const Mutation = () => {
     // For server-side
     useEffect(() => {
         fetchLoggedInUser();
-
         
             fetchMutationData();
         
-    }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage]);
+    }, [pageIndex, pageSize, sorting, filters, globalFilter,selectedDistrict,selectedTehsils,selectedVillage]);
 
     return (
         <section>
@@ -567,6 +562,12 @@ const Mutation = () => {
                                                         if (!option) return;
                                                         setSelectedDistrict(option.value.toString());
                                                         // if (isMasterAdmin) { fetchTehsil(option.value.toString()) }
+                                                        setSelectedData(prev => ({
+                                                        ...prev,
+                                                        district: option.value.toString(),
+                                                        tehsil: "",
+                                                        village: "",
+                                                        }));
                                                         fetchTehsil(option.value.toString())
                                                     }}
                                                     isDisabled={isPatwari || isNaibTehsildar || isTehsildar}
@@ -594,6 +595,11 @@ const Mutation = () => {
                                                     onChange={(option) => {
                                                         if (!option) return;
                                                         setSelectedTehsils(option.value.toString());
+                                                        setSelectedData(prev => ({
+                                                        ...prev,
+                                                        tehsil: option.value.toString(),
+                                                        village: "",
+                                                        }));
                                                         setSelectedVillages("");
                                                         fetchVillages(option.value.toString());
                                                     }}

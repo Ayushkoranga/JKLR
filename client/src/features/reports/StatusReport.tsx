@@ -102,7 +102,7 @@ export async function getJamabandiByStatus({
         },
     };
 
-    console.log(params)
+   // console.log(params)
     const res = await axiosPrivate.post(
         "/api/v1/get-jamabandi-by-status",
         await e(params)
@@ -110,9 +110,9 @@ export async function getJamabandiByStatus({
     const dRes = JSON.parse(await d(res.data));
     // console.log("res",JSON.parse(await d(res.data)))
     const processed = groupByKhasraAndKhata(dRes.data);
-       console.log("processed", processed.length)
-     const parsed = JSON.parse(await d(res.data));
-     console.log("processed", parsed)
+      // console.log("processed", processed.length)
+  //   const parsed = JSON.parse(await d(res.data));
+   //  console.log("processed", parsed)
     return {
         data: processed,
         total: dRes.recordsTotal,
@@ -270,14 +270,14 @@ const StatusReport = () => {
     //     fetchUser();
     // }, [roles]);
 
-    useEffect(() => {
-        const fetchUser = async () => {
-            try {
+useEffect(() => {
+    const fetchUser = async () => {
+        try {
             const res = await axiosPrivate.post("/api/v1/get-loggedin-user");
             const user = JSON.parse(await d(res.data));
 
             fetchDistricts();
-             
+
             if (isPatwari) {
                 const distId = user.districtId?.toString() || "";
                 const tehId = user.tehsilId?.toString() || "";
@@ -287,60 +287,44 @@ const StatusReport = () => {
                 setSelectedTehsils(tehId);
                 setSelectedVillages(villId);
 
-                fetchTehsil(distId);
-                fetchVillages(tehId);
-                fetchKhewatByVillage(villId);
-
-                return;
+                await fetchTehsil(distId);
+                await fetchVillages(tehId);
+                await fetchKhewatByVillage(villId);
             }
-             
-            if (isTehsildar || isNaibTehsildar) {
+
+            else if (isTehsildar || isNaibTehsildar) {
                 const distId = user.districtId?.toString() || "";
                 const tehId = user.tehsilId?.toString() || "";
 
                 setSelectedDistrict(distId);
                 setSelectedTehsils(tehId);
-                setSelectedVillages("");
 
-                fetchTehsil(distId);
-                fetchVillages(tehId);
-
-                return;
+                await fetchTehsil(distId);
+                await fetchVillages(tehId);
             }
 
-            if (isDistrictAdmin) {
+            else if (isDistrictAdmin) {
                 const distId = user.districtId?.toString() || "";
-
                 setSelectedDistrict(distId);
-                setSelectedTehsils("");
-                setSelectedVillages("");
-
-                // Reset dependent selections (safe)
-                setSelectedKhewat({ id: "", no: "" });
-                setSelectedKhata({ id: "", no: "" });
-                setSelectedKhasra({ id: "", no: "" });
-
-                fetchTehsil(distId);
-                return;
+                await fetchTehsil(distId);
             }
-            if (isSuperAdmin) {
+
+            else {
                 fetchDistricts();
-                return;
             }
 
-            if (isMasterAdmin) {
-                fetchDistricts();
-                return;
-            }
-            } catch (error) {
-            console.error("Failed to fetch logged-in user:", error);
-            }
-        };
+            // ✅ THIS IS THE KEY
+            setIsReady(true);
 
-        fetchUser();
-    }, [
-    roles,
-    ]);
+        } catch (err) {
+            console.error(err);
+            setIsReady(true); // prevent deadlock
+        }
+    };
+
+    fetchUser();
+}, [roles]);
+
 
 
     const fetchDistricts = async () => {
@@ -474,65 +458,64 @@ const StatusReport = () => {
         return Array.isArray(urlStatus) ? urlStatus : [urlStatus];
     }, [status, urlStatus, pendingOverrideStatus]);
 
+const [isReady, setIsReady] = useState(false);
 
-    useEffect(() => {
-        if (!backendStatus || backendStatus.length === 0) return;
+  useEffect(() => {
+    if (!isReady) return;                 // ⛔ STOP
+    if (!backendStatus?.length) return;   // ⛔ STOP
 
-        const fetchData = async () => {
-            setIsLoading(true);
+    const fetchData = async () => {
+      //  console.count("FETCH JAMABANDI"); // DEBUG
+        setIsLoading(true);
 
-            const res = await getJamabandiByStatus({
-                pageIndex,
-                pageSize,
-                status: finalBackendStatus,
-                districtId: selectedDistrict ? Number(selectedDistrict) : 0,
-                tehsilId: selectedTehsils ? Number(selectedTehsils) : 0,
-                villageId: selectedVillage ? Number(selectedVillage) : 0,
-                khewatId: selectedKhewat.id ? String(selectedKhewat.id) : "",
-                khataId: selectedKhata.id ? String(selectedKhata.id) : "",
-                khasraId: selectedKhasra.id ? String(selectedKhasra.id) : "",
-            });
+        const res = await getJamabandiByStatus({
+            pageIndex,
+            pageSize,
+            status: finalBackendStatus,
+            districtId: selectedDistrict ? Number(selectedDistrict) : 0,
+            tehsilId: selectedTehsils ? Number(selectedTehsils) : 0,
+            villageId: selectedVillage ? Number(selectedVillage) : 0,
+            khewatId: selectedKhewat.id ? String(selectedKhewat.id) : "",
+            khataId: selectedKhata.id ? String(selectedKhata.id) : "",
+            khasraId: selectedKhasra.id ? String(selectedKhasra.id) : "",
+        });
 
-            setData(res.data);
-            setTotal(res.total);
-            setIsLoading(false);
-        };
+        setData(res.data);
+        setTotal(res.total);
+        setIsLoading(false);
+    };
 
-        fetchData();
-    }, [
-        finalBackendStatus,
-        pageIndex,
-        pageSize,
-        selectedDistrict,
-        selectedTehsils,   
-        selectedVillage,
-        selectedKhewat.id,
-        selectedKhata.id,
-        selectedKhasra.id,
-        selectedPendingUnfreezed
-    ]);
-
-    useEffect(() => {
-        setPageIndex(0);
-    }, [
-        finalBackendStatus,
-        selectedKhewat.id,
-        selectedKhata.id,
-        selectedKhasra.id,
-        selectedPendingUnfreezed
-    ]);
+    fetchData();
+}, [
+    isReady,              // ✅ critical
+    pageIndex,
+    pageSize,
+    finalBackendStatus,
+    selectedDistrict,
+    selectedTehsils,
+    selectedVillage,
+    selectedKhewat.id,
+    selectedKhata.id,
+    selectedKhasra.id,
+    selectedPendingUnfreezed,
+]);
 
 
+  useEffect(() => {
+    if (!isReady) return;
+    setPageIndex(0);
+}, [
+    isReady,
+    finalBackendStatus,
+    selectedDistrict,
+    selectedTehsils,
+    selectedVillage,
+    selectedKhewat.id,
+    selectedKhata.id,
+    selectedKhasra.id,
+    selectedPendingUnfreezed,
+]);
 
-    useEffect(() => {
-        setPageIndex(0);
-    }, [
-        backendStatus,
-        selectedKhewat.id,
-        selectedKhata.id,
-        selectedKhasra.id,
-        selectedPendingUnfreezed
-    ]);
 
 
     // const handleExport = async (type: "EXCEL" | "PDF") => {

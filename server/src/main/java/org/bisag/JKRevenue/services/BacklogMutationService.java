@@ -685,9 +685,6 @@ public class BacklogMutationService {
                     ? json.get("selectedData").get("tehsil").asLong()
                     : null;
 
-
-            System.out.println("villId "+ villId +" district "+district+" tehsil "+tehsil);
-
             JsonNode statusNode = json.get("selectedData").get("status");
             List<String> statuses = new ArrayList<>();
 
