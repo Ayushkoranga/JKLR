@@ -27,10 +27,10 @@ public class JmSoilDetail {
     @Column(name = "soil_typ_id", length = 100)
     private String soilTypId;
 
-    @Column(name = "area_kanal")
+    @Column(name = "area_kanal", precision = 38, scale = 2)
     private BigDecimal areaKanal;
 
-    @Column(name = "area_marla")
+    @Column(name = "area_marla", precision = 38, scale = 4)
     private BigDecimal areaMarla;
 
     @Column(name = "vill_id")

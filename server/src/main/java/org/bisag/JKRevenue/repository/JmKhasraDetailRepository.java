@@ -192,7 +192,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         'soil_id', sdetail.soil_typ_id,
                         'soildetid', sdetail.soil_id,
                         'area_kanal', sdetail.area_kanal,
-                        'area_marla', sdetail.area_marla
+                        'area_marla', sdetail.area_marla,
+                        'area_sqft_marabba', sdetail.area_sqft_marabba
                         )
                             ) FILTER (WHERE sdetail.soil_id IS NOT NULL),
                                 '[]'
@@ -225,7 +226,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         COALESCE(khata.khata_remarks, '') AS khata_remark,
                         COALESCE(khata.laggan_mall, 0) AS laggan_mall,
                         COALESCE(khata.laggan_siva, 0) AS laggan_siva,
-                        khasra.area_sqft_marabba as area_sqft_marabba
+                        khasra.area_sqft_marabba as marabbaFoot
                         FROM jm_khasra_detail khasra
                         LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
                         LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
@@ -381,6 +382,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 (:status IS NULL OR khasra.status IN (:status))
             AND khasra.sft_delete=1
             AND (:villageId IS NULL OR khasra.village_id IN (:villageId))
+            
 
             AND ('' = :khewatId OR khasra.khewat_id = :khewatId)
             AND ('' = :khataId OR khasra.kh_khata_id = :khataId)
@@ -438,10 +440,9 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             LEFT JOIN jm_mutation_detail mutdtl
                 ON khasra.khasra_id = mutdtl.khasra_id
             WHERE
-                (:status IS NULL OR khasra.status IN (:status))
+            (:status IS NULL OR khasra.status IN (:status))
             AND khasra.sft_delete=1
-            AND (:villageId IS NULL OR khasra.village_id IN :villageId)
-
+            AND (:villageId IS NULL OR khasra.village_id IN (:villageId))
             AND ('' = :khewatId OR khasra.khewat_id = :khewatId)
             AND ('' = :khataId OR khasra.kh_khata_id = :khataId)
             AND ('' = :khasraId OR khasra.khasra_id = :khasraId)

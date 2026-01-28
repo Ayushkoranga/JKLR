@@ -76,14 +76,14 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
     const [jamabandiStatus, setJamabandiStatus] = useState("")
     //const [action, setAction] = useState("");
 
-    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number, area_sqft_marabba: number }[]>([{
+    const [selectedSoilType, setSelectedSoilType] = useState<{ soil_id: string; soil_name_u: string, soil_name_e: string; soildetid: string, area_kanal: number, area_marla: number, marabbaFoot: number }[]>([{
         soil_id: "",
         soil_name_u: "",
         soil_name_e: "",
         soildetid: "",
         area_kanal: 0,
         area_marla: 0,
-        area_sqft_marabba: 0,
+        marabbaFoot: 0,
     }]);
     const [selectedMutationType, setSelectedMutationType] = useState<{ mut_no: string; mut_type: string; mutdtl_id: string; mut_type_e: string }[]>([]);
     const [isMutExist, setIsMutExist] = useState<boolean>(false);
@@ -206,8 +206,6 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
             console.error("Options fetch failed", err);
         }
     };
-
-
 
     const fetchSubError = async (masterErrorId: Number) => {
 
@@ -335,7 +333,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                 khasraRemark:cleanText(khasraRemark)
             };
 
-           //   console.log("payload  ", payload)
+             // console.log("payload  ", payload)
             try {
                 setIsButtonClicked(true); //disable button 
                 const res = await axiosPrivate.post("/api/v1/update-jamabandi", await e({ jamabandi: payload }));
@@ -623,7 +621,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Khewat Remark</label>
                                     <Textarea
-                                        maxLength={2000}
+                                        maxLength={5000}
                                         value={khewatRemark}
                                         onChange={(e) => validateText(e.target.value) && setKhewatRemark(e.target.value)}
                                         disabled={!isEditable}
@@ -639,7 +637,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Khata Remark</label>
                                     <Textarea
-                                        maxLength={1000}
+                                        maxLength={5000}
                                         value={khataRemark}
                                         onChange={(e) => validateText(e.target.value) && setKhataRemark(e.target.value)}
                                         disabled={!isEditable}
@@ -655,7 +653,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                   <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Khasra Remark</label>
                                     <Textarea
-                                        maxLength={3000}
+                                        maxLength={5000}
                                         value={khasraRemark}
                                         onChange={(e) => validateText(e.target.value) && setKhasraRemark(e.target.value)}
                                         disabled={!isEditable}
@@ -713,7 +711,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                                         Area (Kanal)
                                                     </label>
-                                                    <Input
+                                                    {/* <Input
                                                         type="number"
                                                         min={0}
                                                         value={soil?.area_kanal ?? ""}
@@ -733,18 +731,43 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                         }}
                                                         disabled={!isEditable}
                                                         placeholder="Area (Kanal)"
+                                                    /> */}
+
+                                                    <Input
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        value={soil?.area_kanal ?? ""}
+                                                        onChange={(e) => {
+                                                            const raw = e.target.value;
+
+                                                            // allow only digits
+                                                            if (!/^\d*$/.test(raw)) return;
+
+                                                            setSelectedSoilType((prev: any) => {
+                                                            const updated = prev.length ? [...prev] : [{}];
+
+                                                            updated[index] = {
+                                                                ...updated[index],
+                                                                area_kanal: raw === "" ? 0 : Number(raw),
+                                                            };
+
+                                                            return updated;
+                                                            });
+                                                        }}
+                                                        disabled={!isEditable}
+                                                        placeholder="Area (Kanal)"
                                                     />
                                                 </div>
 
                                                 {/* Area (Marla) */}
-                                                <div className="flex flex-col">
+                                                 <div className="flex flex-col">
                                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                                         Area (Marla)
                                                     </label>
-                                                    <Input
+                                                     {/* <Input
                                                         type="number"
                                                         min={0}
-                                                        max={19.99}
+                                                        max={19.9999}
                                                         value={soil?.area_marla ?? ""}
                                                         onChange={(e) => {
                                                             const raw = e.target.value;
@@ -755,7 +778,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                                 updated[index] = {
                                                                     ...updated[index],
                                                                     area_marla:
-                                                                        raw === "" ? 0 : Math.min(Number(raw), 19.99),
+                                                                        raw === "" ? 0 : Math.min(Number(raw), 19.9999),
                                                                 };
 
                                                                 return updated;
@@ -763,38 +786,78 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                         }}
                                                         disabled={!isEditable}
                                                         placeholder="Area (Marla)"
-                                                    />
-                                                </div>
-
-                                                {/* Area (Sqft Marabba) */}
-                                                <div className="flex flex-col">
-                                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                        Area (Sqft)
-                                                    </label>
+                                                    /> */}
                                                     <Input
-                                                        type="number"
-                                                        min={0}
-                                                        max={271}
-                                                        value={soil?.area_sqft_marabba ?? ""}
+                                                        type="text"
+                                                        inputMode="decimal"
+                                                        value={soil?.area_marla ?? ""}
                                                         onChange={(e) => {
-                                                            const raw = e.target.value;
+                                                            let raw = e.target.value;
+
+                                                            // allow only digits + one dot
+                                                            if (!/^\d*\.?\d*$/.test(raw)) return;
+
+                                                            // allow max 4 digits after decimal
+                                                            if (raw.includes(".")) {
+                                                            const [, dec] = raw.split(".");
+                                                            if (dec.length > 4) return;
+                                                            }
+
+                                                            // restrict numeric max (but DO NOT convert yet)
+                                                            if (raw !== "" && Number(raw) >= 20) {
+                                                            raw = "19.9999";
+                                                            }
 
                                                             setSelectedSoilType((prev: any) => {
-                                                                const updated = prev.length ? [...prev] : [{}];
+                                                            const updated = prev.length ? [...prev] : [{}];
 
-                                                                updated[index] = {
-                                                                    ...updated[index],
-                                                                    area_sqft_marabba:    raw === "" ? 0 : Math.min(Number(raw), 271),
-                                                                };
+                                                            updated[index] = {
+                                                                ...updated[index],
+                                                                area_marla: raw, // ✅ KEEP AS STRING
+                                                            };
 
-                                                                return updated;
+                                                            return updated;
                                                             });
                                                         }}
                                                         disabled={!isEditable}
-                                                        placeholder="area (Sqft)"
+                                                        placeholder="Area (Marla)"
                                                     />
-                                                </div>
+                                                </div>  
+                                                
 
+                                                {/* Area (Sqft Marabba) */}
+                                                {/* <div className="flex flex-col">
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                        Area (Sqft)
+                                                    </label>
+                                                
+                                                    <Input
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        value={soil?.marabbaFoot ?? ""}
+                                                        onChange={(e) => {
+                                                            let raw = e.target.value;
+
+                                                            if (!/^\d*$/.test(raw)) return;
+
+                                                            let num = raw === "" ? 0 : Number(raw);
+                                                            if (num > 271) num = 271;
+
+                                                            setSelectedSoilType((prev: any) => {
+                                                            const updated = prev.length ? [...prev] : [{}];
+
+                                                            updated[index] = {
+                                                                ...updated[index],
+                                                                marabbaFoot: num,
+                                                            };
+
+                                                            return updated;
+                                                            });
+                                                        }}
+                                                        disabled={!isEditable}
+                                                        placeholder="Area (Sqft)"
+                                                    />
+                                                </div> */}
 
                                                 {/* ➕ / ➖ buttons */}
                                                 {!soil?.soildetid &&

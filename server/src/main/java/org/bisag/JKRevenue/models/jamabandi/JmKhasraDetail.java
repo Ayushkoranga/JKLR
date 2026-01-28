@@ -43,7 +43,7 @@ public class JmKhasraDetail {
     @Column(name = "area_kanal", precision = 38, scale = 0)
     private BigDecimal areaKanal;
 
-    @Column(name = "area_marla", precision = 38, scale = 2)
+    @Column(name = "area_marla", precision = 38, scale = 4)
     private BigDecimal areaMarla;
 
     // Stored as char(1) in Postgres, mapped to String in Java
@@ -72,7 +72,7 @@ public class JmKhasraDetail {
 
     private String status;
 
-    @Column(name = "khasra_remark", length = 3000)
+    @Column(name = "khasra_remark", length = 5000)
     private String khasraRemark;
 
     @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")

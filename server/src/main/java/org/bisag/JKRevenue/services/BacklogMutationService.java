@@ -18,6 +18,7 @@ import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
 import org.bisag.JKRevenue.models.enums.MutationStatus;
+import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
@@ -27,6 +28,7 @@ import org.bisag.JKRevenue.models.mutation.MutationSoilDetail;
 import org.bisag.JKRevenue.models.mutation.NewOwners;
 import org.bisag.JKRevenue.repository.BacklogMutationRepository;
 import org.bisag.JKRevenue.repository.DeductedSoilAreaRepository;
+import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmMutationBacklogRepository;
@@ -43,6 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 @Service
 public class BacklogMutationService {
@@ -73,6 +76,9 @@ public class BacklogMutationService {
 
     @Autowired
     JmMutationBacklogRepository jmMutationBacklogRepository;
+
+    @Autowired
+    JamabandiHistoryRepository jamabandiHistoryRepository;
 
     public Map<String, Object> getMutationCount(User user) {
         try {
@@ -148,8 +154,6 @@ public class BacklogMutationService {
                 return mutationMap;
             }
 
-
-
             BacklogMutation existing = existingOpt.get();
             JsonNode mutationNode = json.path("mutation");
 
@@ -162,22 +166,29 @@ public class BacklogMutationService {
                 existing.setUpdatedById(user.getId());
                 existing.setUpdatedOn(LocalDateTime.now());
                 BacklogMutation savedBacklogMutation = backlogMutationRepository.save(existing);
-              
-                if("MUTATION_APPROVED".equals(status)){
-                List<String> idList = Arrays.stream(savedBacklogMutation.getOldKhewatId().split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
 
-                for (String khewatId : idList) {
-                    boolean isAllKhewatApproved = backlogMutationRepository.isAllKhasraApprovedInKhewat(khewatId);
-                  //  System.out.println("isAllKhewatApproved : " + isAllKhewatApproved);
-                    if (isAllKhewatApproved) {    
+                if ("MUTATION_APPROVED".equals(status)) {
+                    List<String> idList = Arrays.stream(savedBacklogMutation.getOldKhewatId().split(","))
+                            .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
+
+                    for (String khewatId : idList) {
+                        boolean isAllKhewatApproved = backlogMutationRepository.isAllKhasraApprovedInKhewat(khewatId);
+                        // System.out.println("isAllKhewatApproved : " + isAllKhewatApproved);
+                        if (isAllKhewatApproved) {
                             JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(khewatId);
                             finalKhewat.setStatus("");
                             jmKhewatDetailRepository.save(finalKhewat);
-                     
+
+                        }
                     }
+
                 }
-                
-                }
+
+                ObjectMapper objectMapper = new ObjectMapper();
+                ObjectNode jsonNode = objectMapper.createObjectNode();
+                jsonNode.put("mutationId", mutationId);
+                jamabandiHistoryRepository
+                        .save(createHistoryFromJson(jsonNode, status, officerRemark, user, "MUTATION"));
                 mutationMap.put("statusCode", "1");
                 mutationMap.put("message", "Mutation Updated");
                 return mutationMap;
@@ -333,16 +344,19 @@ public class BacklogMutationService {
                 culArr.add(muCu);
             }
 
-          
+            BacklogMutation savedBacklogMutation = backlogMutationRepository.save(existing);
+            if (savedBacklogMutation != null) {
+                mutationSoilDetailRepository.saveAll(newSoilDet);
+                deductedSoilAreaRepository.saveAll(dedArea);
+                newOwnersRepository.saveAll(newOwnersArray);
+                mutationCultivatorsRepository.saveAll(culArr);
+            }
 
-           BacklogMutation savedBacklogMutation = backlogMutationRepository.save(existing);
-           if(savedBacklogMutation!= null){
-            mutationSoilDetailRepository.saveAll(newSoilDet);
-            deductedSoilAreaRepository.saveAll(dedArea);
-            newOwnersRepository.saveAll(newOwnersArray);
-            mutationCultivatorsRepository.saveAll(culArr);
-           }
-            // --- Response ---
+            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectNode jsonNode = objectMapper.createObjectNode();
+            jsonNode.put("mutationId", mutationId);
+            jamabandiHistoryRepository.save(createHistoryFromJson(jsonNode, status, officerRemark, user, "MUTATION"));
+
             mutationMap.put("statusCode", "1");
             mutationMap.put("mutationId", savedBacklogMutation.getId().toString(0));
             mutationMap.put("message", "Backlog Mutation Updated Successfully!");
@@ -367,6 +381,7 @@ public class BacklogMutationService {
             String updatingString = mutationNode.path("updation_string").asText();
             JsonNode NewSoilArea = mutationNode.path("new_soil_area");
             boolean isCalculationExceedKhasra = mutationNode.path("is_calculation_exceed_khasra").asBoolean();
+            String status = mutationNode.path("status").asText();
 
             String mutNature = mutationNode.path("mutation_nature").asText();
             String officerRemark = mutationNode.path("officer_remark").asText();
@@ -413,7 +428,7 @@ public class BacklogMutationService {
                     .districtId(mutationNode.path("district_id").asLong())
                     .tehsilId(mutationNode.path("tehsil_id").asLong())
                     .villageId(mutationNode.path("village_id").asLong())
-                    .status(MutationStatus.valueOf(mutationNode.path("status").asText()))
+                    .status(MutationStatus.valueOf(status))
                     .mutationNature(mutNature)
                     .updateString(updatingString)
                     .createdById(user.getId())
@@ -563,12 +578,17 @@ public class BacklogMutationService {
 
                 JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findById(mutationNode.path("old_khasra_id").asText())
                         .get();
-              //  System.out.println("oldKhasra  " + jmKhasra);
+                // System.out.println("oldKhasra " + jmKhasra);
 
                 jmKhasra.setAreaExceed(isCalculationExceedKhasra);
                 jmKhasraDetailRepository.save(jmKhasra);
 
             }
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectNode jsonNode = objectMapper.createObjectNode();
+            jsonNode.put("mutationId", jmMutDet.getId());
+            jamabandiHistoryRepository.save(createHistoryFromJson(jsonNode, status, officerRemark, user, "MUTATION"));
 
             mutationMap.put("statusCode", "1");
             mutationMap.put("mutationId", jmMutDet.getId().toString(0));
@@ -579,6 +599,14 @@ public class BacklogMutationService {
         }
 
         return mutationMap;
+    }
+
+    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData,
+            String submissionType) {
+        // System.out.println("JSON BEFORE HISTORY: " + json.toPrettyString());
+        JamabandiHistory history = new JamabandiHistory();
+        history.fromJson(json, status, remark, userData, submissionType);
+        return history;
     }
 
     public Map<String, String> insertInheritanceMutation(JsonNode json, User user) {
@@ -642,14 +670,48 @@ public class BacklogMutationService {
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
-            Long villId = json.get("selectedData").get("village").asLong();
+            Long villId = (json.get("selectedData").has("village")
+                    && !json.get("selectedData").get("village").isNull()
+                    && json.get("selectedData").get("village").asLong() != 0)
+                    ? json.get("selectedData").get("village").asLong()
+                    : null;
+
+            Long district = (json.get("selectedData").has("district")
+                    && !json.get("selectedData").get("district").isNull()
+                    && json.get("selectedData").get("district").asLong() != 0)
+                    ? json.get("selectedData").get("district").asLong()
+                    : null;
+
+            Long tehsil = (json.get("selectedData").has("tehsil")
+                    && !json.get("selectedData").get("tehsil").isNull()
+                    && json.get("selectedData").get("tehsil").asLong() != 0)
+                    ? json.get("selectedData").get("tehsil").asLong()
+                    : null;
+
+            JsonNode statusNode = json.get("selectedData").get("status");
+            List<String> statuses = new ArrayList<>();
+
+            if (statusNode != null && statusNode.isArray()) {
+                statusNode.forEach(s -> statuses.add(s.asText()));
+            }
+            int statusesSize = statuses.size();
+
+
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
-            Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,
-                    pageable);
+            // Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,pageable);
+            Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(
+                search,
+                district,
+                tehsil,
+                villId,
+                statuses,
+                statusesSize,
+                pageable
+            );
 
             // System.out.println("result "+result.getContent());
             response.put("draw", draw);
@@ -664,6 +726,31 @@ public class BacklogMutationService {
             e.printStackTrace();
         }
         return response;
+    }
+
+    public Map<String, Object> updateBacklogMutation(BacklogMutation mutation, String khKhataId, String khasraId) {
+
+        Map<String, Object> khasraMap = new HashMap<>();
+        try {
+
+            var mutId = mutation.getId();
+
+            BacklogMutation updateMutation = jmMutationBacklogRepository.findById(mutId).get();
+            updateMutation.setNewKhataId(khKhataId);
+            updateMutation.setNewKhasraId(khasraId);
+            BacklogMutation saveMutation = jmMutationBacklogRepository.save(updateMutation);
+
+            // System.out.println("origKhasra "+origKhasra);
+            khasraMap.put("message", "Khasra Created Successfully!");
+            khasraMap.put("mutationId", saveMutation.getId().toString());
+            khasraMap.put("statusCode", "1");
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error saving khasra: " + ex.getMessage(), ex);
+        }
+
+        return khasraMap;
     }
 
 }

@@ -48,7 +48,7 @@ public class JmKhewatKhata {
     @Column(name = "laggan_remarks", length = 1000)
     private String lagganRemarks;
 
-    @Column(name = "khata_remarks", length = 1000)
+    @Column(name = "khata_remarks", length = 5000)
     private String khataRemarks;
 
     @Column(name = "kast_str", columnDefinition = "text")

@@ -40,71 +40,71 @@ public class JmSoilDetailService {
         DeductedSoilAreaRepository deductedSoilAreaRepository;
 
         public Map<String, String> insertJamabandiSoilRecord(JsonNode soilNode, User user, String khasraId, BigDecimal villId) {
-        Map<String, String> khasraMap = new HashMap<>();
+                Map<String, String> khasraMap = new HashMap<>();
 
-        try {
-    
-        BigDecimal newKanal = new BigDecimal(soilNode.path("area_kanal").asText("0"));
-        BigDecimal newMarla = new BigDecimal(soilNode.path("area_marla").asText("0"));
-        BigDecimal newMarabba = new BigDecimal(soilNode.path("marabbaFoot").asText("0"));
-        BigDecimal newMarabbaSqft = BigDecimal.ZERO;
-        if (soilNode.has("area_sqft_marabba") && !soilNode.get("area_sqft_marabba").asText().isEmpty()) {
-            newMarabbaSqft = new BigDecimal(soilNode.get("area_sqft_marabba").asText("0"));
-        }
+                try {
 
-        BigDecimal newTotalSqFt = newKanal.multiply(new BigDecimal("20")).add(newMarla).multiply(new BigDecimal("272"));
+                        BigDecimal newKanal = new BigDecimal(soilNode.path("area_kanal").asText("0"));
+                        BigDecimal newMarla = new BigDecimal(soilNode.path("area_marla").asText("0"));
+                        BigDecimal newMarabba = new BigDecimal(soilNode.path("marabbaFoot").asText("0"));
 
-        JmSoilDetail newSoilAreaData = JmSoilDetail.builder()
-        .soilTypId(soilNode.path("soil_id").asText())
-        .areaKanal(newKanal)
-        .areaMarla(newMarla)
-        .areaSqft(newTotalSqFt)
-        // .areaSqftMarabba(newMarabba)
-        .areaSqftMarabba(newMarabbaSqft)
-        .villId(villId)
-        .khasraId(khasraId)
-        .build();
+                        BigDecimal newTotalSqFt =
+                                newKanal.multiply(new BigDecimal("20"))
+                                        .add(newMarla)
+                                        .multiply(new BigDecimal("272"));
 
-        JmSoilDetail saveSoilDetail =jmSoilDetailRepository.save(newSoilAreaData);
+                        JmSoilDetail newSoilAreaData = JmSoilDetail.builder()
+                                .soilTypId(soilNode.path("soil_id").asText())
+                                .areaKanal(newKanal)
+                                .areaMarla(newMarla)
+                                .areaSqft(newTotalSqFt)
+                                .areaSqftMarabba(newMarabba)
+                                .villId(villId)
+                                .khasraId(khasraId)
+                                .build();
 
-        BigDecimal finalKanal = new BigDecimal(0);
-        BigDecimal finalMarla = new BigDecimal(0);
-        BigDecimal finalMarabba = new BigDecimal(0);
+                        JmSoilDetail saveSoilDetail = jmSoilDetailRepository.save(newSoilAreaData);
 
-    
-        if (saveSoilDetail!=null) {
+                        BigDecimal finalKanal = BigDecimal.ZERO;
+                        BigDecimal finalMarla = BigDecimal.ZERO;
+                        BigDecimal finalMarabba = BigDecimal.ZERO;
 
-        // Recalculate totals
-        List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
+                        if (saveSoilDetail != null) {
 
-        finalKanal =jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
-        finalMarla =jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
-        finalMarabba = jmSoDet.stream().map(JmSoilDetail::getAreaSqftMarabba).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
+                        // Recalculate totals
+                        List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
 
-        JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
-        jmKhasra.setAreaKanal(finalKanal);
-        jmKhasra.setAreaMarla(finalMarla);
-        jmKhasra.setAreaSqftMarabba(finalMarabba);
+                        finalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        jmKhasraDetailRepository.save(jmKhasra);
-      
-        }
+                        finalMarla = jmSoDet.stream().map(JmSoilDetail::getAreaMarla).filter(Objects::nonNull)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // System.out.println("totalSoilArea "+totalSoilArea);
+                        finalMarabba = jmSoDet.stream().map(JmSoilDetail::getAreaSqftMarabba).filter(Objects::nonNull)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        khasraMap.put("message", "Soil Created Successfully!");
-        khasraMap.put("finalKanal", finalKanal.toString());
-        khasraMap.put("finalMarla", finalMarla.toString());
-        khasraMap.put("finalMarabba", finalMarabba.toString());
-        khasraMap.put("statusCode", "1");
+                        JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
+                        jmKhasra.setAreaKanal(finalKanal);
+                        jmKhasra.setAreaMarla(finalMarla);
+                        jmKhasra.setAreaSqftMarabba(finalMarabba);
 
-        } catch (Exception ex) {
-        ex.printStackTrace();
-        throw new RuntimeException("Error saving soil: " + ex.getMessage(), ex);
-        }
+                        jmKhasraDetailRepository.save(jmKhasra);
+                        }
 
-        return khasraMap;
-        }
+                        khasraMap.put("message", "Soil Created Successfully!");
+                        khasraMap.put("finalKanal", finalKanal.toString());
+                        khasraMap.put("finalMarla", finalMarla.toString());
+                        khasraMap.put("finalMarabba", finalMarabba.toString());
+                        khasraMap.put("statusCode", "1");
+
+                } catch (Exception ex) {
+                        ex.printStackTrace();
+                        throw new RuntimeException("Error saving soil: " + ex.getMessage(), ex);
+                }
+
+                return khasraMap;
+                }
+
 
         public Map<String, String> insertSoilRecord(BacklogMutation mutation, User user, String khasraId) {
                 Map<String, String> khasraMap = new HashMap<>();

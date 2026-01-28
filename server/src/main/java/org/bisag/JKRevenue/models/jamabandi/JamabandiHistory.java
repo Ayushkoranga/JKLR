@@ -117,11 +117,12 @@ public class JamabandiHistory {
     @Column(name = "area_sqft_marabba")
     private BigDecimal areaSqftMarabba;
 
+    private Long mutationId;
+    private String submissionType;
 
 
-     public void fromJson(JsonNode data,String status,String remark,User userData) {
-        // System.out.println("HISTORY fromJson INPUT: " + data.toPrettyString());
-        // System.out.println("HISTORY area_sqft_marabba PARSED: " + getBigDecimal(data, "area_sqft_marabba"));
+     public void fromJson(JsonNode data,String status,String remark,User userData,String submissionType) {
+        //  System.out.println("HISTORY fromJson INPUT: " + data);
 
         this.khasraId = getString(data, "id");
         this.khewat_no = getString(data, "khewat_no");
@@ -161,7 +162,9 @@ public class JamabandiHistory {
         this.khasraRemark=getString(data,"khasra_remark");
         this.lagganMall = getBigDecimal(data, "laggan_mall");
         this.lagganSiva = getBigDecimal(data, "laggan_siva");
-        this.areaSqftMarabba = getBigDecimal(data, "area_sqft_marabba");
+        this.areaSqftMarabba = getBigDecimal(data, "marabbaFoot");
+        this.mutationId=getLong(data, "mutationId");
+        this.submissionType=submissionType;
 
        
         String statusValue = status;

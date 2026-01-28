@@ -1549,19 +1549,15 @@ export type BacklogMutation = {
   mutationDate: string,
   remarks: string,
   ownerName: string,
-  areaKanal: number,
-  areaMarla: number,
-  areaSqftMarabba: number
-  patwariName: string,
-  soilType: string,
+   soil_details?: {
+    areaKanal: number;
+    areaMarla: number;
+    qismZameen: string;
+  }[];
   status: string,
-  officerRemark: string,
   mutationNature: string,
-  oldKhasraAreaKanal:Number,
-  oldKhasraAreaMarla:Number
-  sumAreaMarla:Number,
-  sumAreaKanal:Number,
-  isAreaExceed:boolean
+  totalMarla?:number,
+  totalKanal?:number,
 };
 
 export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
@@ -1596,7 +1592,224 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
     }
 
   },
+
   {
+    accessorKey: "oldKhewatNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Khewat No" />
+    ),
+  },
+  {
+    accessorKey: "oldKhataNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Khata No" />
+    ),
+  },
+   {
+    accessorKey: "oldKhasraNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Khasra No" />
+    ),
+  },
+  {
+    accessorKey: "newKhataNo",
+    id: "newKhataDisplay",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="New Khata" />
+    )
+
+  },
+ 
+  {
+    accessorKey: "newKhasraNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="New Khasra" />
+    ),
+  },
+
+   {
+    accessorKey: "newOwners",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Buyer Details" />
+    ),
+  },
+  // {
+  //   accessorKey: "newOwners",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Buyer Details: New Cultivator_str" />
+  //   ),
+  // },
+
+   {
+    header: "Area",
+    columns: [
+      {
+        accessorKey: "soilType",
+        header: "Qism Zameen",
+        cell: ({ row }) => {
+         //  console.log(row.original)
+          const soils = row.original.soil_details || [];
+
+       //   console.log(soils)
+
+          return (
+            <div>
+              {soils.map((soil, index) => (
+                <div
+                  key={index}
+                  className={`py-1 ${
+                    index < soils.length - 1 ? "border-b border-gray-300" : ""
+                  }`}
+                  style={{ whiteSpace: "nowrap" }}
+                >
+                  {soil.qismZameen}
+                </div>
+              ))}
+
+              {/* ✅ only khasra total */}
+              <div className="font-bold pt-2" style={{ whiteSpace: "nowrap" }}>
+                <span>Total</span>
+              </div>
+            </div>
+          );
+        },
+        size: 200,
+      },
+
+      {
+        id: "marla",
+        header: "Marla",
+        cell: ({ row }) => {
+          const soils = row.original.soil_details || [];
+          const totals = row.original.totalMarla ?? 0;
+
+          return (
+            <div>
+              {soils.map((soil, index) => (
+                <div
+                  key={index}
+                  className={`py-1 ${
+                    index < soils.length - 1 ? "border-b border-gray-300" : ""
+                  }`}
+                  style={{ whiteSpace: "nowrap" }}
+                >
+                  {soil.areaMarla}
+                </div>
+              ))}
+
+              <div className="pt-2 font-bold" style={{ whiteSpace: "nowrap" }}>
+                <span>{totals}</span>
+              </div>
+            </div>
+          );
+        },
+        size: 100,
+      },
+
+      {
+        id: "kanal",
+        header: "Kanal",
+        cell: ({ row }) => {
+          const soils = row.original.soil_details || [];
+          const totals = row.original.totalKanal ?? 0;
+
+          return (
+            <div>
+              {soils.map((soil, index) => (
+                <div
+                  key={index}
+                  className={`py-1 ${
+                    index < soils.length - 1 ? "border-b border-gray-300" : ""
+                  }`}
+                  style={{ whiteSpace: "nowrap" }}
+                >
+                  {soil.areaKanal}
+                </div>
+              ))}
+
+              <div className="pt-2 font-bold" style={{ whiteSpace: "nowrap" }}>
+                <span>{totals}</span>
+              </div>
+            </div>
+          );
+        },
+        size: 100,
+      },
+    ],
+  },
+ 
+    {
+    accessorKey: "mutationDate",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Mutation Date" />
+    ),
+  },
+
+  {
+    accessorKey: "mutationNo",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Mutation No" />
+    ),
+  },
+  {
+    accessorKey: "mutationType",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Mutation Type" />
+    ),
+  },
+
+ 
+    // {
+    //   header: "Action Taken By",
+    //   columns: [
+        {
+          accessorKey: "action_list",
+          header: "Action Taken By",
+          cell: ({ row }) => {
+            const actions = parseActionList(row.original.action_list);
+
+            return (
+              <div className="space-y-1 text-sm leading-tight">
+                {actions.Maker && (
+                  <div>
+                    <span className="font-semibold">Data Entered by:</span>{" "}
+                    {actions.Maker.updatedBy},{" "}
+                    <span className="italic">{actions.Maker.village}</span>,{" "}
+                    <span className="text-muted-foreground">
+                      {formatDateTime(actions.Maker.updatedDate)}
+                    </span>
+                  </div>
+                )}
+
+                {actions.Checker && (
+                  <div>
+                    <span className="font-semibold">Data Verified by:</span>{" "}
+                    {actions.Checker.updatedBy},{" "}
+                    <span className="italic">{actions.Checker.tehsil}</span>,{" "}
+                    <span className="text-muted-foreground">
+                      {formatDateTime(actions.Checker.updatedDate)}
+                    </span>
+                  </div>
+                )}
+
+                {actions.Approver && (
+                  <div>
+                    <span className="font-semibold">Data Approved by:</span>{" "}
+                    {actions.Approver.updatedBy},{" "}
+                    <span className="italic">{actions.Approver.tehsil}</span>,{" "}
+                    <span className="text-muted-foreground">
+                      {formatDateTime(actions.Approver.updatedDate)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          },
+        },
+    //   ],
+    // },
+ 
+    {
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
@@ -1625,139 +1838,6 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
           return "";
       }
     }
-  },
-  
-  // {
-  //   accessorKey: "districtName",
-  //   header: ({ column }) => (
-  //     <DataTableColumnHeader column={column} title="District" />
-  //   ),
-  // },
-  // {
-  //   accessorKey: "tehsilName",
-  //   header: ({ column }) => (
-  //     <DataTableColumnHeader column={column} title="Tehsil" />
-  //   ),
-  // },
-  // {
-  //   accessorKey: "villageName",
-  //   header: ({ column }) => (
-  //     <DataTableColumnHeader column={column} title="Village" />
-  //   ),
-  // },
-  {
-    accessorKey: "oldKhewatNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khewat No" />
-    ),
-  },
-  {
-    accessorKey: "oldKhataNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Old Khata No" />
-    ),
-  },
-  {
-    accessorKey: "newKhataNo",
-    id: "newKhataDisplay",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="New Khata No" />
-    ),
-    // cell: ({ row }) => {
-    //   const newKhata = row.original.newKhataNo;
-    //   const oldKhata = row.original.oldKhataNo;
-
-    //   return (
-    //     <>
-    //       {oldKhata && (
-    //         <span className="underline block">{oldKhata}</span>
-    //       )}
-    //       {newKhata && (
-    //         <span className="text-red-500 block">{newKhata}</span>
-    //       )}
-    //     </>
-    //   );
-    // },
-  },
-  {
-    accessorKey: "oldKhasraNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Old Khasra No" />
-    ),
-  },
-  {
-    accessorKey: "newKhasraNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="New Khasra No" />
-    ),
-  },
-  {
-    accessorKey: "mutationNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation No" />
-    ),
-  },
-  {
-    accessorKey: "mutationType",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation Type" />
-    ),
-  },
-  {
-    accessorKey: "mutationDate",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation Date" />
-    ),
-  },
-  {
-    accessorKey: "remarks",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Soil Remark" />
-    ),
-  },
-  // {
-  //   accessorKey: "ownerName",
-  //   header: ({ column }) => (
-  //     <DataTableColumnHeader column={column} title="Owner Name" />
-  //   ),
-  // },
-  {
-    accessorKey: "areaKanal",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Area Kanal" />
-    ),
-  },
-  {
-    accessorKey: "areaMarla",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Area Marla" />
-    ),
-  },
-
-  {
-    accessorKey: "areaSqftMarabba",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Area Sqft" />
-    ),
-  },
-
-  {
-    accessorKey: "patwariName",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Patwari Name" />
-    ),
-  },
-  {
-    accessorKey: "soilType",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Soil Type" />
-    ),
-  },
-
-  {
-    accessorKey: "officerRemark",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Officer Remark" />
-    ),
   }
+ 
 ];

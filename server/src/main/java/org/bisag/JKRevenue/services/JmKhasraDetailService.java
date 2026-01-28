@@ -356,14 +356,13 @@ public class JmKhasraDetailService {
             // ✅ Save history before any update (if not exists)
             List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraId(khasraId);
             if (existingHistory.isEmpty()) {
-                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), "", "", user));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), "", "", user,"JAMABANDI"));
             }
 
             // Decide if rollback or normal update
             if ("JAMABANDI_REJECTED".equals(status)) {
 
-                jamabandiHistoryRepository
-                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user));
+                jamabandiHistoryRepository.save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user,"JAMABANDI"));
                 // Rollback from first history
                 List<JamabandiHistory> firstHistory = jamabandiHistoryRepository.findFirstEntryByKhasrId(khasraId);
                 JsonNode mutationJson = mapper.readTree(firstHistory.get(0).getMutJson());
@@ -422,12 +421,9 @@ public class JmKhasraDetailService {
                         if (jmSoilDet.isPresent()) {
                             BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
                             BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
-                            BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla)
-                                    .multiply(new BigDecimal("272"));
-                            BigDecimal marabbaSqft = BigDecimal.ZERO;
-                            if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
-                                marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText("0"));
-                            }
+                            BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla).multiply(new BigDecimal("272"));
+                            BigDecimal marabbaSqft = new BigDecimal(slDt.path("marabbaFoot").asText("0"));
+                        
 
                             jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                             jmSoilDet.get().setAreaKanal(kanal);
@@ -532,18 +528,22 @@ public class JmKhasraDetailService {
                 if (!soilNode.isEmpty()) {
                     for (JsonNode slDt : soilNode) {
                         if (slDt.get("soildetid") != null) {
-                            Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository
-                                    .findById(slDt.get("soildetid").asText());
+                            Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.get("soildetid").asText());
                             if (jmSoilDet.isPresent()) {
+
+                               // System.out.println("slDt: " + slDt);
                                 BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
                                 BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
-                                BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla)
-                                        .multiply(new BigDecimal("272"));
-                                BigDecimal marabbaSqft = BigDecimal.ZERO;
-                                if (slDt.has("area_sqft_marabba")
-                                        && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
-                                    marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText("0"));
-                                }
+
+                                BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla).multiply(new BigDecimal("272"));
+                                BigDecimal marabbaSqft = new BigDecimal(slDt.get("marabbaFoot").asText("0"));
+
+                               // System.out.println("marla: " + marla);
+                                // if (slDt.has("marabbaFoot") && !slDt.get("marabbaFoot").asText().isEmpty()) {
+                                //     marabbaSqft = new BigDecimal(slDt.get("marabbaFoot").asText());
+                                // } else if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
+                                //     marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText());
+                                // }
 
                                 jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                                 jmSoilDet.get().setAreaKanal(kanal);
@@ -553,17 +553,15 @@ public class JmKhasraDetailService {
 
                                 updatedSoilDet.add(jmSoilDet.get());
 
-                                Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository
-                                        .findById(slDt.get("soil_id").asText());
+                                Optional<JkSoilTyp> jkSoilTyp = jkSoilTypRepository.findById(slDt.get("soil_id").asText());
                                 soilTypes.add(jkSoilTyp.get().getSoilNameE());
                             }
                         } else {
-                            // System.out.println("new soil detail");
-                            jmSoilDetailService.insertJamabandiSoilRecord(slDt, user, khasraId,
-                                    jmKhasra.getVillageId());
+                            jmSoilDetailService.insertJamabandiSoilRecord(slDt, user, khasraId, jmKhasra.getVillageId());
                         }
                     }
                 }
+
             }
 
             // Save entities
@@ -596,7 +594,7 @@ public class JmKhasraDetailService {
 
             if (!"JAMABANDI_REJECTED".equals(status)) {
                 jamabandiHistoryRepository
-                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user));
+                        .save(createHistoryFromJson(getJamabandiByKhasraId(khasraId), status, remark, user,"JAMABANDI"));
             }
             // ✅ Save history after update/rollback
             // if(!"JAMABANDI_REJECTED".equals(status)){
@@ -645,10 +643,10 @@ public class JmKhasraDetailService {
         return jamabandiData;
     }
 
-    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData) {
+    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData, String submissionType) {
         // System.out.println("JSON BEFORE HISTORY: " + json.toPrettyString());
         JamabandiHistory history = new JamabandiHistory();
-        history.fromJson(json, status, remark, userData);
+        history.fromJson(json, status, remark, userData, submissionType);
         return history;
     }
 
@@ -865,12 +863,12 @@ public class JmKhasraDetailService {
                     .sftDelete((short) 1)
                     .build();
 
-            jmKhasraDetailRepository.save(jmKhasraDetail);
+          JmKhasraDetail saveKhasra = jmKhasraDetailRepository.save(jmKhasraDetail);
 
             // System.out.println("origKhasra "+origKhasra);
             khasraMap.put("message", "Khasra Created Successfully!");
             khasraMap.put("newKhKhataId", newKhKahataID);
-            khasraMap.put("newKhasraId", jmKhasraDetail.getKhasraId());
+            khasraMap.put("newKhasraId", saveKhasra.getKhasraId());
             khasraMap.put("statusCode", "1");
 
         } catch (Exception ex) {
@@ -926,9 +924,6 @@ public class JmKhasraDetailService {
                 handleJamabandiExport(json, user, httpResponse);
                 return null;
             }
-
-            // System.out.println("json: " + json);
-
             int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
@@ -942,8 +937,6 @@ public class JmKhasraDetailService {
                     statusList.add(status.asText());
                 }
             }
-
-            // System.out.println("statusList: " + statusList);
 
             List<Long> villages = new ArrayList<>();
             String khewatId = selectedData.path("khewat").asText(null);
@@ -960,31 +953,39 @@ public class JmKhasraDetailService {
 
             // role handling
 
-            for (Role r : user.getRoles()) {
-                if (r.getName().equals(ERole.ROLE_TEHSILDAR)) {
-                    villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
-                    break;
-                } else if (r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR) || r.getName().equals(ERole.ROLE_GIRDAWAR)
-                        || r.getName().equals(ERole.ROLE_PATWARI)) {
-                    villages = getVillageIdsForUser(user, json);
-                    break;
+            // for (Role r : user.getRoles()) {
+            //     if (r.getName().equals(ERole.ROLE_TEHSILDAR)) {
+            //         villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
+            //         break;
+            //     } else if (r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR) || r.getName().equals(ERole.ROLE_GIRDAWAR)
+            //             || r.getName().equals(ERole.ROLE_PATWARI)) {
+            //         villages = getVillageIdsForUser(user, json);
+            //         break;
+            //     }
+            // }
+            
+            Long selectedVillageId = selectedData.path("village").asLong(0);
+            Long selectedTehsilId = selectedData.path("tehsil").asLong(0);
+            Long selectedDistrictId = selectedData.path("district").asLong(0);
+      
+                if (selectedVillageId > 0) {
+                    villages = Collections.singletonList(selectedVillageId);
+                } else if (selectedTehsilId > 0) {
+                    villages = jkVillageService.getVillageListByTehsil(selectedTehsilId);
+                } else if (selectedDistrictId > 0) {
+                    villages = jkVillageService.getVillageListByDistrict(selectedDistrictId);
+                } else {
+                    villages = List.of();  
                 }
-            }
+       
 
-            // System.out.println("villages=================================== " +
-            // villages);
-
-            // making it pageable
+        //    System.out.println("statusList: " + statusList + ", villages: " + villages + ", khewatId: " + khewatId + ", khataId: " + khataId + ", khasraId: " + khasraId);
             PageRequest pageable = PageRequest.of(page, size);
-
             Page<JamabandiSummaryDto> pageResult = jmKhasraDetailRepository.findAllJamabandiByStatus(
                     statusList, villages,
                     khewatId, khataId,
                     khasraId, search,
                     pageable);
-
-            // System.out.println("pageable " + pageable);
-            // System.out.println("pageResult " + pageResult);
 
             List<Map<String, Object>> map = objectMapper.convertValue(
                     pageResult.getContent(),
@@ -1007,145 +1008,87 @@ public class JmKhasraDetailService {
             } else {
                 response.put("message", "Export failed");
             }
-            e.printStackTrace();
+         //   e.printStackTrace();
         }
         return response;
     }
 
     // private List<Long> resolveVillages(
-    // User user,
-    // Long districtId,
-    // Long tehsilId,
-    // Long villageId) {
+    //         User user,
+    //         Long districtId,
+    //         Long tehsilId,
+    //         Long villageId) {
 
-    // if (hasRole(user, ERole.ROLE_PATWARI)) {
-    // return List.of(user.getVillageId());
+    //     if (hasRole(user, ERole.ROLE_PATWARI)) {
+    //         return List.of(user.getVillageId());
+    //     }
+
+    //     if (hasRole(user, ERole.ROLE_TEHSILDAR) || hasRole(user, ERole.ROLE_NAIB_TEHSILDAR)) {
+    //         if (villageId != null && villageId > 0) {
+    //             return List.of(villageId);
+    //         }
+    //         return jkVillageService.getVillageListByTehsil(user.getTehsilId());
+    //     }
+
+    //     if (hasRole(user, ERole.ROLE_MASTER_ADMIN) || (hasRole(user, ERole.ROLE_SUPER_ADMIN))) {
+    //         if (villageId != null && villageId > 0) {
+    //             return List.of(villageId);
+    //         }
+    //         if (tehsilId != null && tehsilId > 0) {
+    //             return jkVillageService.getVillageListByTehsil(tehsilId);
+    //         }
+    //         if (districtId != null && districtId > 0) {
+    //             return jkVillageService.getVillageListByDistrict(districtId);
+    //         }
+    //         return Collections.emptyList();
+    //     }
+    //     return Collections.emptyList();
     // }
 
-    // if (hasRole(user, ERole.ROLE_TEHSILDAR) || hasRole(user,
-    // ERole.ROLE_NAIB_TEHSILDAR)) {
-    // if (villageId != null && villageId > 0) {
-    // return List.of(villageId);
+    // private boolean hasRole(User user, ERole role) {
+    //     return user.getRoles()
+    //             .stream()
+    //             .anyMatch(r -> r.getName() == role);
     // }
-    // return jkVillageService.getVillageListByTehsil(user.getTehsilId());
+ 
+    // private byte[] generateExcel(List<Map<String, Object>> data) {
+    //     try (Workbook workbook = new XSSFWorkbook()) {
+    //         Sheet sheet = workbook.createSheet("Jamabandi Report");
+    //         int totalColumns = createExcelHeaders(sheet, workbook, JamabandiExportSchema.COLUMNS);
+
+    //         // 2️⃣ Data cell style
+    //         CellStyle dataStyle = workbook.createCellStyle();
+    //         dataStyle.setBorderBottom(BorderStyle.THIN);
+    //         dataStyle.setBorderTop(BorderStyle.THIN);
+    //         dataStyle.setBorderLeft(BorderStyle.THIN);
+    //         dataStyle.setBorderRight(BorderStyle.THIN);
+    //         dataStyle.setVerticalAlignment(VerticalAlignment.TOP);
+
+    //         int rowIndex = 3; // DATA starts after headers
+
+    //         // 3️⃣ Write data rows
+    //         for (Map<String, Object> dto : data) {
+    //             Row row = sheet.createRow(rowIndex++);
+    //             int colIndex = 0;
+    //             for (ExportColumn<Map<String, Object>> col : JamabandiExportSchema.COLUMNS) {
+    //                 Cell cell = row.createCell(colIndex++);
+    //                 String value = col.valueGetter().apply(dto);
+    //                 cell.setCellValue(value == null ? "" : value);
+    //                 cell.setCellStyle(dataStyle);
+    //             }
+    //         }
+
+    //         // 4️⃣ Auto-size columns
+    //         for (int i = 0; i < totalColumns; i++) {
+    //             sheet.autoSizeColumn(i);
+    //         }
+    //         ByteArrayOutputStream out = new ByteArrayOutputStream();
+    //         workbook.write(out);
+    //         return out.toByteArray();
+    //     } catch (Exception e) {
+    //         throw new RuntimeException("Excel export failed", e);
+    //     }
     // }
-
-    // if (hasRole(user, ERole.ROLE_MASTER_ADMIN) || (hasRole(user,
-    // ERole.ROLE_SUPER_ADMIN))) {
-    // if (villageId != null && villageId > 0) {
-    // return List.of(villageId);
-    // }
-    // if (tehsilId != null && tehsilId > 0) {
-    // return jkVillageService.getVillageListByTehsil(tehsilId);
-    // }
-    // if (districtId != null && districtId > 0) {
-    // return jkVillageService.getVillageListByDistrict(districtId);
-    // }
-    // return Collections.emptyList();
-    // }
-    // return Collections.emptyList();
-    // }
-
-    private boolean hasRole(User user, ERole role) {
-        return user.getRoles()
-                .stream()
-                .anyMatch(r -> r.getName() == role);
-    }
-
-    // excel and pdf download -NIKHIL 17122025
-    // public byte[] exportJamabandiExcel(JsonNode json, User user) {
-    // List<JamabandiSummaryDto> data = getFilteredData(json, user);
-    // JsonNode langNode = json.path("selectedData").path("lang");
-    // String lang = (langNode.isMissingNode() || langNode.asText().isEmpty()) ?
-    // "en_in" : langNode.asText();
-    // String convertTo = "ur_in";
-    // boolean transrev = "en_in".equals(lang) ? true : false;
-    // List<Map<String, Object>> map = objectMapper.convertValue(data,
-    // new TypeReference<List<Map<String, Object>>>() {
-    // });
-    // List<Map<String, Object>> modified =
-    // transliterationUtil.processTransliteration(map, convertTo, transrev);
-    // return generateExcel(modified);
-    // }
-
-    // public byte[] exportJamabandiPdf(JsonNode json, User user) {
-    // List<JamabandiSummaryDto> data = getFilteredData(json, user);
-    // JsonNode langNode = json.path("selectedData").path("lang");
-    // String lang = (langNode.isMissingNode() || langNode.asText().isEmpty())
-    // ? "en_in"
-    // : langNode.asText();
-    // String convertTo = "ur_in";
-    // boolean transrev = "en_in".equals(lang);
-    // List<Map<String, Object>> map = objectMapper.convertValue(data, new
-    // TypeReference<>() {
-    // });
-    // List<Map<String, Object>> modified =
-    // transliterationUtil.processTransliteration(map, convertTo, transrev);
-    // return generatePdf(modified);
-    // }
-
-    // private List<JamabandiSummaryDto> getFilteredData(JsonNode json, User user) {
-    // List<String> statuses = new ArrayList<>();
-    // JsonNode statusNode = json.path("status");
-
-    // if (statusNode.isArray()) {
-    // for (JsonNode s : statusNode) {
-    // statuses.add(s.asText());
-    // }
-    // } else {
-    // statuses.add(statusNode.asText());
-    // }
-
-    // JsonNode selectedData = json.path("selectedData");
-
-    // Long districtId = selectedData.path("district").asLong(0);
-    // Long tehsilId = selectedData.path("tehsil").asLong(0);
-    // Long villageId = selectedData.path("village").asLong(0);
-
-    // List<Long> villages = resolveVillages(user, districtId, tehsilId, villageId);
-    // boolean filterByVillage = !villages.isEmpty();
-    // return jmKhasraDetailRepository.findAllJamabandiByStatus(villages, statuses,
-    // filterByVillage);
-    // }
-
-    private byte[] generateExcel(List<Map<String, Object>> data) {
-        try (Workbook workbook = new XSSFWorkbook()) {
-            Sheet sheet = workbook.createSheet("Jamabandi Report");
-            int totalColumns = createExcelHeaders(sheet, workbook, JamabandiExportSchema.COLUMNS);
-
-            // 2️⃣ Data cell style
-            CellStyle dataStyle = workbook.createCellStyle();
-            dataStyle.setBorderBottom(BorderStyle.THIN);
-            dataStyle.setBorderTop(BorderStyle.THIN);
-            dataStyle.setBorderLeft(BorderStyle.THIN);
-            dataStyle.setBorderRight(BorderStyle.THIN);
-            dataStyle.setVerticalAlignment(VerticalAlignment.TOP);
-
-            int rowIndex = 3; // DATA starts after headers
-
-            // 3️⃣ Write data rows
-            for (Map<String, Object> dto : data) {
-                Row row = sheet.createRow(rowIndex++);
-                int colIndex = 0;
-                for (ExportColumn<Map<String, Object>> col : JamabandiExportSchema.COLUMNS) {
-                    Cell cell = row.createCell(colIndex++);
-                    String value = col.valueGetter().apply(dto);
-                    cell.setCellValue(value == null ? "" : value);
-                    cell.setCellStyle(dataStyle);
-                }
-            }
-
-            // 4️⃣ Auto-size columns
-            for (int i = 0; i < totalColumns; i++) {
-                sheet.autoSizeColumn(i);
-            }
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            workbook.write(out);
-            return out.toByteArray();
-        } catch (Exception e) {
-            throw new RuntimeException("Excel export failed", e);
-        }
-    }
 
     private <T> void mergeSameHeaders(
             Sheet sheet,
@@ -1464,7 +1407,8 @@ public class JmKhasraDetailService {
             }
 
             jamabandiHistoryRepository.save(
-                    createHistoryFromJson(getJamabandiByKhasraId(khasraId), newStatus, remark, user));
+                createHistoryFromJson(getJamabandiByKhasraId(khasraId), newStatus, remark, user,"JAMABANDI")
+            );
             jmKhasra.setStatus(newStatus);
             jmKhasraDetailRepository.save(jmKhasra);
         }

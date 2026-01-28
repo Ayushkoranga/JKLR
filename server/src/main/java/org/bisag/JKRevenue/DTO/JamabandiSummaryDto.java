@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 public interface JamabandiSummaryDto {
 
-   String getId();
+    String getId();
     String getKhewat_no();
     String getOld_khewat_no();
     String getTaraf_patti_nm();
@@ -48,7 +48,8 @@ public interface JamabandiSummaryDto {
 
     BigDecimal getLaggan_mall();
     BigDecimal getLaggan_siva();
-    BigDecimal getArea_sqft_marabba();
+    BigDecimal getMarabbaFoot();
+
 
 
    // private String soil_typ_id;
