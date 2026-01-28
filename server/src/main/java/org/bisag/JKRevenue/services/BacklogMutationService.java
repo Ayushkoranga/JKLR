@@ -667,14 +667,48 @@ public class BacklogMutationService {
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
-            Long villId = json.get("selectedData").get("village").asLong();
+            Long villId = (json.get("selectedData").has("village")
+                    && !json.get("selectedData").get("village").isNull()
+                    && json.get("selectedData").get("village").asLong() != 0)
+                    ? json.get("selectedData").get("village").asLong()
+                    : null;
+
+            Long district = (json.get("selectedData").has("district")
+                    && !json.get("selectedData").get("district").isNull()
+                    && json.get("selectedData").get("district").asLong() != 0)
+                    ? json.get("selectedData").get("district").asLong()
+                    : null;
+
+            Long tehsil = (json.get("selectedData").has("tehsil")
+                    && !json.get("selectedData").get("tehsil").isNull()
+                    && json.get("selectedData").get("tehsil").asLong() != 0)
+                    ? json.get("selectedData").get("tehsil").asLong()
+                    : null;
+
+            JsonNode statusNode = json.get("selectedData").get("status");
+            List<String> statuses = new ArrayList<>();
+
+            if (statusNode != null && statusNode.isArray()) {
+                statusNode.forEach(s -> statuses.add(s.asText()));
+            }
+            int statusesSize = statuses.size();
+
+
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
-            Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,
-                    pageable);
+            // Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,pageable);
+            Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(
+                search,
+                district,
+                tehsil,
+                villId,
+                statuses,
+                statusesSize,
+                pageable
+            );
 
             // System.out.println("result "+result.getContent());
             response.put("draw", draw);

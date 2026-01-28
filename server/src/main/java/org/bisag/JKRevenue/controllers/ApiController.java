@@ -18,6 +18,7 @@ import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.enums.AuditAction;
+import org.bisag.JKRevenue.models.jamabandi.JKQaom;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
@@ -52,9 +53,11 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -1060,6 +1063,33 @@ public class ApiController {
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
+		}
+	}
+
+	@PostMapping("/qaom/bulk")
+	public ResponseEntity<?> createQaomBulk(@RequestBody List<Map<String, String>> reqList, Principal p) throws Exception {
+		try {
+			List<JKQaom> savedList = jkQaomService.createBulkQaom(reqList);
+			return ResponseEntity.ok(savedList);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error saving Qaom"));
+		}
+	}
+
+	@GetMapping("/qaom")
+	public ResponseEntity<?> getQaomPaged(
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size,
+			@RequestParam(required = false) String search
+	) throws Exception {
+		try {
+			Map<String, Object> res = jkQaomService.getPagedQaoms(page, size, search);
+			return ResponseEntity.ok(res);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error fetching Qaom list"));
 		}
 	}
 
