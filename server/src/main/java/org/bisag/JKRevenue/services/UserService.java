@@ -261,29 +261,18 @@ public class UserService {
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
-            String status = json.has("status") ? json.get("status").asText() : "";
             JsonNode filterNode = json.has("filter") ? json.get("filter") : null;
             UserFilterDTO filter = new ObjectMapper().treeToValue(filterNode, UserFilterDTO.class);
+
             // Roles Filter
             List<String> roles = (filter == null || filter.getRole() == null)
                     ? Collections.emptyList()
                     : filter.getRole();
 
-            System.out.println("roles : " + roles);
-
-            List<String> statusList = Arrays.stream(status.split(","))
-                    .map(String::trim)
-                    .collect(Collectors.toList());
-
-            System.out.println("statusList : " + statusList);
-
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-            boolean checkEmpty = status.isBlank();
-
-            System.out.println("checkEmpty : " + checkEmpty);
 
             boolean isMasterAdmin = false;
             Long districtId = null;
@@ -291,8 +280,6 @@ public class UserService {
 
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             UserDetailsImpl user = (UserDetailsImpl) auth.getPrincipal();
-
-            System.out.println("user : " + user.getId());
 
             for (GrantedAuthority authority : auth.getAuthorities()) {
 
@@ -321,11 +308,8 @@ public class UserService {
                     isMasterAdmin,
                     districtId,
                     tehsilId,
+                    user.getId(),
                     pageable);
-
-            System.out.println("isMasterAdmin : " + isMasterAdmin);
-            System.out.println("districtId : " + districtId);
-            System.out.println("tehsilId : " + tehsilId);
 
             response.put("draw", draw);
             response.put("data", result.getContent());

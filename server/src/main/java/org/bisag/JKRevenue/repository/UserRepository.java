@@ -67,6 +67,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
                     :isMasterAdmin = TRUE
                     OR ur.role <> 'MASTER ADMIN'
                 )
+                AND (id <> :id)
             """, countQuery = """
                 SELECT COUNT(*)
                 FROM registrations ur
@@ -87,6 +88,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
                     :isMasterAdmin = TRUE
                     OR ur.role <> 'MASTER ADMIN'
                 )
+                AND (id <> :id)
             """, nativeQuery = true)
     Page<UserDto> findAllUsers(
             @Param("searchText") String searchText,
@@ -94,6 +96,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("isMasterAdmin") boolean isMasterAdmin,
             @Param("districtId") Long districtId,
             @Param("tehsilId") Long tehsilId,
+            @Param("id") Long id,
             Pageable pageable);
 
     // For role based check - District Admin
