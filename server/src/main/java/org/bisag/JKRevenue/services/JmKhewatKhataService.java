@@ -215,25 +215,25 @@ public class JmKhewatKhataService {
            JmKhewatKhata saveKhata= jmKhewatKhataRepository.save(jmKhewatKhata);
 
             // update old khata
-        //     if(saveKhata!=null && !mutation.getUpdateString().equals("Owner_str")){
+            if(saveKhata!=null && !mutation.getUpdateString().equals("Owner_str")){
 
-        //     JmKhewatKhata origKhata = jmKhewatKhataRepository.findById(oldKhataId).get();
+            JmKhewatKhata origKhata = jmKhewatKhataRepository.findById(oldKhataId).get();
 
-        //     data2.put("kast_str", origKhata.getKastStr());
-        //     data.add(data2);
+            data2.put("kast_str", origKhata.getKastStr());
+            data.add(data2);
 
-        //     List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo, transrev);
+            List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo, transrev);
 
-        //     String updatedKastStr= updateShares(modified.get(0).get("kast_str").toString(),mutation.getUpdatedKastStr());
-        //    // System.out.println("updatedKastStr "+updatedKastStr);
+            String updatedKastStr= updateShares(modified.get(0).get("kast_str").toString(),mutation.getUpdatedKastStr());
+           // System.out.println("updatedKastStr "+updatedKastStr);
 
-        //     origKhata.setKastStr(updatedKastStr);
-        //     origKhata.setUpdateBy(user.getId().toString());
-        //     origKhata.setUpdateDate(Timestamp.from(Instant.now()));
-        //     jmKhewatKhataRepository.save(origKhata);
+            origKhata.setKastStr(updatedKastStr);
+            origKhata.setUpdateBy(user.getId().toString());
+            origKhata.setUpdateDate(Timestamp.from(Instant.now()));
+            jmKhewatKhataRepository.save(origKhata);
 
-        //     // System.out.println("origKhata "+origKhata);
-        // }
+            // System.out.println("origKhata "+origKhata);
+        }
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("newKhKhataId", saveKhata.getKhKhataId());
@@ -397,18 +397,21 @@ public class JmKhewatKhataService {
 
            
             JmKhewatKhata jmKhata = findByKhKhataId(mutation.getOldKhataId());
-           data2.put("kast_str", jmKhata.getKastStr());
-           data.add(data2);
+           //data2.put("kast_str", jmKhata.getKastStr());
+           //data.add(data2);
 
-           List<Map<String, Object>> modified =transliterationUtil.processTransliteration(data, convertTo, transrev);
+         //  List<Map<String, Object>> modified =transliterationUtil.processTransliteration(data, convertTo, transrev);
 
           // System.out.println(modified.get(0).get("kast_str"));
-           String newOwner = mutation.getNewOwners();
-           String egKastStr = modified.get(0).get("kast_str").toString() + ", " + newOwner;
+        //    String newOwner = mutation.getNewOwners();
+        //    String oldKastStr = mutation.getKastSelectedStr();
+       //    String egKastStr = modified.get(0).get("kast_str").toString() + ", " + newOwner;
         //    String remark = "Original Owner: " + mutation.getKastSelectedStr() + "  Inherited To: " + newOwner+ "  Mutation Date: " + mutation.getMutationDate();
-          String remark= mutation.getRemarks();
+           String remark= mutation.getRemarks();
+           String updatedKastStr = mutation.getUpdatedKastStr();
+         //  String updatedKastStr = modified.get(0).get("kast_str").toString().replace(oldKastStr, newOwner);
         //   System.out.println("egKastStr "+egKastStr);
-            jmKhata.setKastStr(egKastStr);
+            jmKhata.setKastStr(updatedKastStr);
             jmKhata.setKhataRemarks(remark);
           //  jmKhata.setKastStr(mutation.getUpdatedKastStr());
           //  jmKhata.setKhataRemarks(mutation.getRemarks());

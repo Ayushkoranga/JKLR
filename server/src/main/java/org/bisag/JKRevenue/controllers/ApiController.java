@@ -478,8 +478,7 @@ public class ApiController {
 			}
 
 			if ("MUTATION_APPROVED".equals(json.path("mutation").path("status").asText())) {
-				// System.out.println("mut
-				// "+json.path("mutation").path("mutation_id").asLong());
+				// System.out.println("mut"+json.path("mutation").path("mutation_id").asLong());
 				insertJamabandi(json.path("mutation").path("mutation_id").asLong(), p);
 			}
 
@@ -536,11 +535,11 @@ public class ApiController {
 				}
 				// String mutDtlId = mutationDtlRes.get("mutDtlId");
 				// Step 5: update owner_str
-				// var khewatRes = jmKhewatDetailService.updateOwnerInKhewat(mutData, user);
-				// if (!"1".equals(khewatRes.get("statusCode"))) {
-				// 	return ResponseEntity.badRequest()
-				// 			.body(Json.serialize("Something went wrong while creating new mutation detail!"));
-				// }
+				var khewatRes = jmKhewatDetailService.updateOwnerInKhewat(mutData, user);
+				if (!"1".equals(khewatRes.get("statusCode"))) {
+					return ResponseEntity.badRequest()
+							.body(Json.serialize("Something went wrong while creating new mutation detail!"));
+				}
 
 				// Step 6: update khasra and khata id in backlog mutation
 				var backlogMutationRes = backlogMutationService.updateBacklogMutation(mutData,khKhataId,khasraId);
@@ -553,8 +552,8 @@ public class ApiController {
 
 				// save when mutation nature is INHERITANCE
 				String updatingString = mutData.getUpdateString();
-				// boolean isCultivator = updatingString.equals("Owner_str") ? false : true;
-				// if (isCultivator) {
+				boolean isCultivator = updatingString.equals("Owner_str") ? false : true;
+				if (isCultivator) {
 				if (updatingString.equals("Kast_str") || updatingString.equals("Both")) {
 					var khataRes = jmKhewatKhataService.updateKhata(mutData, user);
 					if (!"1".equals(khataRes.get("statusCode"))) {
@@ -573,8 +572,8 @@ public class ApiController {
 
 				String khewatId = mutData.getOldKhewatId();
 				String khataId = mutData.getOldKhataId();
-				// System.out.println("khataId "+khataId);
-				// Update mutation
+				// // System.out.println("khataId "+khataId);
+				// // Update mutation
 				List<Map<String, Object>> khasraData = jmKhasraDetailService.getDataByKhewatId(khewatId, khataId);
 				for (Map<String, Object> kh : khasraData) {
 					var mutRes = jmMutationDetailService.getMutationByKhasra(mutData, user,
@@ -583,10 +582,10 @@ public class ApiController {
 						return ResponseEntity.badRequest()
 								.body(Json.serialize("Something went wrong while creating new khewat khata!"));
 					}
-				}
+				 }
 
 			}
-
+		}
 			return ResponseEntity.ok(Json.serialize(null));
 		} catch (
 

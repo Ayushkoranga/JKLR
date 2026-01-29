@@ -82,7 +82,7 @@ export default function BacklogMutationForm({
 
   // const [editCultivators, setEditCultivators] = useState<{ name: string; share: string }[]>([]);
 
-  const [editCultivators, setEditCultivators] = useState<{ name: string; originalShare: string; share: string }[]>([]);
+  const [editCultivators, setEditCultivators] = useState<{ name: string; originalShare: string; share: string; area_kanal: number; area_marla: number; marabba_foot: number }[]>([]);
 
   const [originalKastString, setOriginalKastString] = useState("");
   const [mutationStatus, setMutationStatus] = useState("")
@@ -450,7 +450,7 @@ export default function BacklogMutationForm({
           const formattedDate = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
           setMutationDate(formattedDate);
         }
-        setPatwariName(result?.mutData?.patwariName)
+        // setPatwariName(result?.mutData?.patwariName)
         setNewKhata(result?.mutData?.newKhataNo)
         setNewKhasra(result?.mutData?.newKhasraNo)
         setEditCultivators(result?.mutCultivators)
@@ -472,7 +472,7 @@ export default function BacklogMutationForm({
         const selected = parsedOptions?.filter((opt: any) => opt.isEdit === true) || [];
         setSelectedCultivators(selected);
 
-       // console.log(parsedOptions);
+        // console.log(parsedOptions);
 
 
       }
@@ -508,23 +508,74 @@ export default function BacklogMutationForm({
   }
 
   // ---------- Helper parsers ----------
+  // const NameShareParser = (entry: string) => {
+  //   if (!entry) return [];
+  //   const parts = entry.split(",").map((p) => p.trim()).filter(Boolean);
+  //   const parseSingle = (text: string) => {
+  //     const orig = text;
+  //     text = text.replace(/[()\[\]]+/g, " ").trim();
+  //     const match = text.match(/(\d+\s*\/\s*\d+)/u);
+  //     if (match) {
+  //       const share = match[1].replace(/\s+/g, "");
+  //       let name = text.replace(match[1], "").trim();
+  //       name = name.replace(/[-\s]+$/u, "").trim();
+  //       return { name: name === "" ? orig : name, share };
+  //     }
+  //     return { name: text, share: "" };
+  //   };
+  //   return parts.map(parseSingle);
+  // };
+
   const NameShareParser = (entry: string) => {
     if (!entry) return [];
-    const parts = entry.split(",").map((p) => p.trim()).filter(Boolean);
-    const parseSingle = (text: string) => {
-      const orig = text;
-      text = text.replace(/[()\[\]]+/g, " ").trim();
-      const match = text.match(/(\d+\s*\/\s*\d+)/u);
-      if (match) {
-        const share = match[1].replace(/\s+/g, "");
-        let name = text.replace(match[1], "").trim();
-        name = name.replace(/[-\s]+$/u, "").trim();
-        return { name: name === "" ? orig : name, share };
-      }
-      return { name: text, share: "" };
-    };
-    return parts.map(parseSingle);
+
+    return entry
+      .split(",")
+      .map((e) => e.trim())
+      .filter(Boolean)
+      .map((text) => {
+        const original = text;
+
+        // ---- SHARE ----
+        const shareMatch = text.match(/(\d+\s*\/\s*\d+)/);
+        const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
+
+        // ---- AREA (inside parentheses) ----
+        const areaMatch = text.match(/\(([^)]+)\)/);
+
+        let kanal = Number(0);
+        let marla = Number(0);
+        let sqft = Number(0);
+
+        if (areaMatch) {
+          const areaText = areaMatch[1];
+
+          const k = areaText.match(/(\d+)\s*kanal/i);
+          const m = areaText.match(/(\d+)\s*marla/i);
+          const s = areaText.match(/(\d+)\s*sqft/i);
+
+          kanal = k ? Number(k[1]) : 0;
+          marla = m ? Number(m[1]) : 0;
+          sqft = s ? Number(s[1]) : 0;
+        }
+
+        // ---- NAME ----
+        let name = text;
+
+        if (shareMatch) {
+          name = name.substring(0, shareMatch.index).trim();
+        }
+
+        return {
+          name,
+          share,
+          kanal,
+          marla,
+          sqft,
+        };
+      });
   };
+
 
   const OwnerShareParser = (entry: string) => {
     if (!entry) return [];
@@ -644,7 +695,7 @@ export default function BacklogMutationForm({
 
 
   const [owners, setOwners] = useState([
-    { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "",area_kanal:"",area_marla:"",marabba_foot:"" },
+    { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "", area_kanal: 0, area_marla: 0, marabba_foot: 0 },
   ]);
 
   //const addNewOwner = () => setOwners((prev) => [...prev, { name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" }]);
@@ -657,7 +708,7 @@ export default function BacklogMutationForm({
 
   const addNewOwner = () => {
     setOwners(prev => {
-      const next = [...prev, { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "",area_kanal:"",area_marla:"",marabba_foot:"" }];
+      const next = [...prev, { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "", area_kanal: 0, area_marla: 0, marabba_foot: 0 }];
       // Clear owner errors (optional)
       setErrors(prevErr => {
         const filtered = Object.fromEntries(Object.entries(prevErr).filter(([k]) => !k.startsWith("owner_")));
@@ -854,7 +905,7 @@ export default function BacklogMutationForm({
     return owners
       .map((o) => {
         const relationPart = o.relation === "Others" && o.other_relation ? o.other_relation : o.relation;
-        return `${o.name} ${relationPart} ${o.parentage} ${o.caste_name} ${o.address} ${o.share} (${o.area_kanal} kanal ${o.area_marla} marla ${o.marabba_foot} sqft)`;
+        return `${o.name.trim()} ${relationPart} ${o.parentage.trim()} ${o.caste_name.trim()} ${o.address.trim()} ${o.share.trim()} (${o.area_kanal} kanal ${o.area_marla} marla ${o.marabba_foot} sqft)`;
       })
       .join(", ");
   };
@@ -901,48 +952,48 @@ export default function BacklogMutationForm({
     return updated;
   };
 
- function consolidateSoilWise(values: any[]) {
-  const soilMap: Record<string, any> = {
-    TOTAL: {
-      soilId: 'TOTAL',
-      deducted_Kanal: 0,
-      deducted_Marla: 0,
-      deducted_Marabba: 0
-    }
-  };
-
-  values.forEach(item => {
-    const soilId = item.soilId;
-
-    if (!soilMap[soilId]) {
-      soilMap[soilId] = {
-        soilId,
+  function consolidateSoilWise(values: any[]) {
+    const soilMap: Record<string, any> = {
+      TOTAL: {
+        soilId: 'TOTAL',
         deducted_Kanal: 0,
         deducted_Marla: 0,
         deducted_Marabba: 0
-      };
-    }
+      }
+    };
 
-    const kanal = Number(item.ded_kanal || 0);
-    const marla = Number(item.ded_marla || 0);
-    const marabba = Number(item.ded_foot || 0);
+    values.forEach(item => {
+      const soilId = item.soilId;
 
-    // Soil-wise sum
-    soilMap[soilId].deducted_Kanal += kanal;
-    soilMap[soilId].deducted_Marla += marla;
-    soilMap[soilId].deducted_Marabba += marabba;
+      if (!soilMap[soilId]) {
+        soilMap[soilId] = {
+          soilId,
+          deducted_Kanal: 0,
+          deducted_Marla: 0,
+          deducted_Marabba: 0
+        };
+      }
 
-    // Grand total sum
-    soilMap.TOTAL.deducted_Kanal += kanal;
-    soilMap.TOTAL.deducted_Marla += marla;
-    soilMap.TOTAL.deducted_Marabba += marabba;
-  });
+      const kanal = Number(item.ded_kanal || 0);
+      const marla = Number(item.ded_marla || 0);
+      const marabba = Number(item.ded_foot || 0);
 
-  return {
-    soilWise: Object.values(soilMap).filter(v => v.soilId !== 'TOTAL'),
-    grandTotal: soilMap.TOTAL
-  };
-}
+      // Soil-wise sum
+      soilMap[soilId].deducted_Kanal += kanal;
+      soilMap[soilId].deducted_Marla += marla;
+      soilMap[soilId].deducted_Marabba += marabba;
+
+      // Grand total sum
+      soilMap.TOTAL.deducted_Kanal += kanal;
+      soilMap.TOTAL.deducted_Marla += marla;
+      soilMap.TOTAL.deducted_Marabba += marabba;
+    });
+
+    return {
+      soilWise: Object.values(soilMap).filter(v => v.soilId !== 'TOTAL'),
+      grandTotal: soilMap.TOTAL
+    };
+  }
 
 
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -990,7 +1041,7 @@ export default function BacklogMutationForm({
         ),
 
         // 🔹 Patwari
-        patwari_name: patwariName,
+        // patwari_name: patwariName,
         owners,
         strTypeSelected,
         owner_str_label,
@@ -1062,7 +1113,7 @@ export default function BacklogMutationForm({
       data["updated_owner_str"] = ['Owner_str', 'Both'].includes(strTypeSelected) ? replaceOwnerSubstring(originalOwnerString, replaceAreaByOwner) : "NA";
       data["new_owner_objects"] = JSON.stringify(owners);
 
-       const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
+      const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
       data["individual_deductions"] = soilCalcValuesByOwner;
       data["consolidate_deductions"] = newConsolidateSoilArea;
       data["updation_string"] = strTypeSelected;
@@ -1105,9 +1156,9 @@ export default function BacklogMutationForm({
       //   console.log("selectedCultivators ",kastSeller)
       // areaByOwner
 
-       console.log("Submitting Mutation Data:", data);
+
       // console.log("consolidatedSoil:", consolidatedSoil.grandTotal);
-    
+
 
       var kanalGrandTotal = Number(0);
       var marlaGrandTotal = Number(0);
@@ -1118,46 +1169,48 @@ export default function BacklogMutationForm({
         marabbaGrandTotal += Number(owner.marabba_foot) || 0;
       })
 
-        // console.log("kanalGrandTotal:", kanalGrandTotal);
-        // console.log("marlaGrandTotal:", marlaGrandTotal);
-        // console.log("marabbaGrandTotal:", marabbaGrandTotal);
-
-        if(kanalGrandTotal != consolidatedSoil.grandTotal.deducted_Kanal || marlaGrandTotal != consolidatedSoil.grandTotal.deducted_Marla || marabbaGrandTotal != consolidatedSoil.grandTotal.deducted_Marabba){
-          alert("Total quantum of soil is not equal to deducted soil area")
-          return;
-        }
-
       const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
       const action = submitter?.value; // e.g. MUTATION_APPROVED
 
       data["status"] = action;
 
-     // console.log("action  ", action)
+      console.log("Submitting Mutation Data:", data);
+
+      // console.log("kanalGrandTotal:", kanalGrandTotal);
+      // console.log("marlaGrandTotal:", marlaGrandTotal);
+      // console.log("marabbaGrandTotal:", marabbaGrandTotal);
+
+      if ((kanalGrandTotal != consolidatedSoil.grandTotal.deducted_Kanal || marlaGrandTotal != consolidatedSoil.grandTotal.deducted_Marla || marabbaGrandTotal != consolidatedSoil.grandTotal.deducted_Marabba) && ['Owner_str', 'Both'].includes(strTypeSelected)) {
+        toast.error("Total quantum of soil is not equal to deducted soil area")
+        return;
+      }
+
+      // console.log("action  ", action)
 
       // setIsSubmitted(true); // disable form immediately
       // setIsButtonClicked(true); //disable button 
-      if (action == "MUTATION_SUBMITTED") {
-        const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-        if (res?.status === 200) {
-          const result = JSON.parse(await d(res.data));
-          toast.success(result?.message || "Mutation saved successfully!");
-          // optionally call onSuccess
-          onSuccess?.();
-        }
-      } else {
+      // if (action == "MUTATION_SUBMITTED") {
+      //   const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+      //   if (res?.status === 200) {
+      //     const result = JSON.parse(await d(res.data));
+      //     toast.success(result?.message || "Mutation saved successfully!");
+      //     // optionally call onSuccess
+      //     onSuccess?.();
+      //   }
+      // } else {
 
-        const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
-        if (res?.status === 200) {
-          const result = JSON.parse(await d(res.data));
-          toast.success(result?.message || "Mutation updated successfully!");
+      //   const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
+      //   if (res?.status === 200) {
+      //     const result = JSON.parse(await d(res.data));
+      //     toast.success(result?.message || "Mutation updated successfully!");
 
-          // Reload after 2 seconds (2000 milliseconds)
-          setTimeout(() => {
-            window.location.reload();
-          }, 1000);
-        }
+      //     // Reload after 2 seconds (2000 milliseconds)
+      //     setTimeout(() => {
+      //       window.location.reload();
+      //     }, 1000);
+      //   }
 
-      }
+      // }
 
 
     } catch (error: any) {
@@ -1185,6 +1238,9 @@ export default function BacklogMutationForm({
         name: c.name,
         originalShare: c.originalShare,
         editedShare: c.share,
+        area_kanal: c.area_kanal,
+        area_marla: c.area_marla,
+        marabba_foot: c.marabba_foot,
         isEdited: isEdited
       };
     });
@@ -1205,14 +1261,20 @@ export default function BacklogMutationForm({
       if (response2?.status === 200) {
         const result2 = JSON.parse(await d(response2.data));
         setOriginalKastString(result2[0].kast_str)
+        console.log(result2[0].kast_str)
         const parsedOptions = result2.flatMap((item: any) => {
           const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}
+          //  console.log(nameShareArray)
           //  setEditCultivators(nameShareArray);
           const unifiedArray = nameShareArray.map((c) => ({
             name: c.name,
             originalShare: c.share, // store original
-            share: c.share          // editable value
+            share: c.share,
+            area_kanal: c.kanal,
+            area_marla: c.marla,
+            marabba_foot: c.sqft
           }));
+          //  console.log(unifiedArray)
           setEditCultivators(unifiedArray);
 
 
@@ -1315,7 +1377,7 @@ export default function BacklogMutationForm({
 
   const [mutationNumber, setMutationNumber] = useState("");
   const [mutationDate, setMutationDate] = useState("");
-  const [patwariName, setPatwariName] = useState("");
+  //const [patwariName, setPatwariName] = useState("");
   const [officerRemark, setOfficerRemark] = useState("");
 
 
@@ -1338,6 +1400,10 @@ export default function BacklogMutationForm({
     parentage: z.coerce.string()
       .trim()
       .min(1, "Please enter parentage"),
+
+    caste_id: z.coerce.string()
+      .trim()
+      .min(1, "Please select caste"),
     //.regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
 
     address: z.string()
@@ -1370,6 +1436,7 @@ export default function BacklogMutationForm({
     });
 
   const cultivatorSchema = z.object({
+    selectedCultivators: z.array(z.string()).min(1, "Please select at least one cultivator"),
     name: z.string().trim().min(1),
     share: z.string()
       .trim()
@@ -1383,7 +1450,7 @@ export default function BacklogMutationForm({
         return num >= 1 && den >= 1 && den <= 9999 && num <= den;
       }, {
         message: "Invalid share entered"
-      })
+      }),
   });
 
 
@@ -1465,10 +1532,10 @@ export default function BacklogMutationForm({
     soil_types: z.array(z.string())
       .min(1, "Please select at least one soil type"),
 
-    patwari_name: z.string()
-      .trim()
-      .min(1, "Please enter patwari name")
-      .regex(/^[\p{L}\s]+$/u, "Patwari name can't be empty and must contain letters only"),
+    // patwari_name: z.string()
+    //   .trim()
+    //   .min(1, "Please enter patwari name")
+    //   .regex(/^[\p{L}\s]+$/u, "Patwari name can't be empty and must contain letters only"),
     officer_remark: z.string().trim().min(1, "Please enter remark"),
 
     owners: z.array(ownerSchema).min(1, "Please add at least one owner"),
@@ -1499,7 +1566,7 @@ export default function BacklogMutationForm({
     mutation_number: "mutation_number",
     mutation_date: "mutation_date",
     mutation_type: "mutation_type",
-    patwari_name: "patwari_name",
+    // patwari_name: "patwari_name",
     new_khata_no: "new_khata_no",
     new_khasra_no: "new_khasra_no",
     soil_types: "soil_types",
@@ -1829,7 +1896,7 @@ export default function BacklogMutationForm({
 
 
   // function handleGrandTotalChange(index: number, field: string, value: string) {
-  
+
   //    const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
   //   // console.log("consolidatedSoil", consolidatedSoil.grandTotal.deducted_Kanal)
 
@@ -2271,6 +2338,9 @@ export default function BacklogMutationForm({
                     classNamePrefix="react-select"
                     isMulti
                   />
+                  {errors[`selectedCultivators`] && (
+                    <p className="text-red-600 text-sm mt-1"> {errors[`selectedCultivators`]} </p>
+                  )}
                 </div>
 
                 <h3 className="text-xl font-semibold text-gray-700">
@@ -2301,6 +2371,44 @@ export default function BacklogMutationForm({
                         }
                         onKeyDown={(e) => restrictInputKeys(e, "share")}
                       />
+
+                      <div className="space-y-1">
+                        <Label>Kanal</Label>
+                        <Input
+                          value={cultivator.area_kanal}
+                          onChange={(e) => {
+                            handleInputChange(index, "area_kanal", e.target.value);
+                            validateOwnerFieldLive(index, "area_kanal", e.target.value);
+                          }}
+                          className="w-full"
+                        />
+                      </div>
+
+                      {/* Marla */}
+                      <div className="space-y-1">
+                        <Label>Marla</Label>
+                        <Input
+                          value={cultivator.area_marla}
+                          onChange={(e) => {
+                            handleInputChange(index, "area_marla", e.target.value);
+                            validateOwnerFieldLive(index, "area_marla", e.target.value);
+                          }}
+                          className="w-full"
+                        />
+                      </div>
+
+                      {/* Sq Ft */}
+                      <div className="space-y-1">
+                        <Label>Sq Ft</Label>
+                        <Input
+                          value={cultivator.marabba_foot}
+                          onChange={(e) => {
+                            handleInputChange(index, "marabba_foot", e.target.value);
+                            validateOwnerFieldLive(index, "marabba_foot", e.target.value);
+                          }}
+                          className="w-full"
+                        />
+                      </div>
                       {errors[`cultivator_${index}_share`] && (
                         <p className="text-red-600 text-sm mt-1"> {errors[`cultivator_${index}_share`]} </p>
                       )}
@@ -2411,7 +2519,7 @@ export default function BacklogMutationForm({
                     )}
                   </div>
 
-                   {/* Caste */}
+                  {/* Caste */}
                   <div className="flex flex-col space-y-1.5" >
                     <Label>Caste</Label>
                     <ReactSelect
@@ -2425,6 +2533,7 @@ export default function BacklogMutationForm({
                         const value = option?.value ?? "";
                         handleChange(index, "caste_id", value);
                         handleChange(index, "caste_name", option?.label ?? "");
+                        validateOwnerFieldLive(index, "caste_id", value);
                       }}
                       placeholder="Select Caste"
                       className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
@@ -2432,6 +2541,9 @@ export default function BacklogMutationForm({
                       menuPlacement="auto"
                       isClearable
                     />
+                    {errors[`owner_${index}_caste_id`] && (
+                      <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_caste_id`]}</p>
+                    )}
                   </div>
 
                   <div className="space-y-1">
@@ -2455,8 +2567,8 @@ export default function BacklogMutationForm({
                     <Input
                       value={owner.share}
                       onChange={(e) => {
-                         handleChange(index, "share", e.target.value);
-                         //handleGrandTotalChange(index, "share", e.target.value);
+                        handleChange(index, "share", e.target.value);
+                        //handleGrandTotalChange(index, "share", e.target.value);
                         validateOwnerFieldLive(index, "share", e.target.value);
                       }} placeholder="Enter share (e.g., 1/2)"
                       onKeyDown={(e) => restrictInputKeys(e, "share")}
@@ -2466,47 +2578,49 @@ export default function BacklogMutationForm({
                     )}
                   </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Kanal */}
-                <div className="space-y-1">
-                  <Label>Kanal</Label>
-                  <Input
-                    value={owner.area_kanal}
-                      onChange={(e) => {
-                        handleChange(index, "area_kanal", e.target.value);
-                        validateOwnerFieldLive(index, "area_kanal", e.target.value);
-                      }}
-                    className="w-full"
-                  />
-                </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Kanal */}
+                    <div className="space-y-1">
+                      <Label>Kanal</Label>
+                      <Input
+                        type="number"
+                        value={owner.area_kanal}
+                        onChange={(e) => {
+                          handleChange(index, "area_kanal", e.target.value);
+                          validateOwnerFieldLive(index, "area_kanal", e.target.value);
+                        }}
+                        className="w-full"
+                      />
+                    </div>
 
-                {/* Marla */}
-                <div className="space-y-1">
-                  <Label>Marla</Label>
-                  <Input
-                    value={owner.area_marla}
-                      onChange={(e) => {
-                        handleChange(index, "area_marla", e.target.value);
-                        validateOwnerFieldLive(index, "area_marla", e.target.value);
-                      }}
-                    className="w-full"
-                  />
-                </div>
+                    {/* Marla */}
+                    <div className="space-y-1">
+                      <Label>Marla</Label>
+                      <Input
+                        type="number"
+                        value={owner.area_marla}
+                        onChange={(e) => {
+                          handleChange(index, "area_marla", e.target.value);
+                          validateOwnerFieldLive(index, "area_marla", e.target.value);
+                        }}
+                        className="w-full"
+                      />
+                    </div>
 
-                {/* Sq Ft */}
-                <div className="space-y-1">
-                  <Label>Sq Ft</Label>
-                  <Input
-                    type="number"
-                    value={owner.marabba_foot}
-                      onChange={(e) => {
-                        handleChange(index, "marabba_foot", e.target.value);
-                        validateOwnerFieldLive(index, "marabba_foot", e.target.value);
-                      }}
-                    className="w-full"
-                  />
-                </div>
-              </div>
+                    {/* Sq Ft */}
+                    <div className="space-y-1">
+                      <Label>Sq Ft</Label>
+                      <Input
+                        type="number"
+                        value={owner.marabba_foot}
+                        onChange={(e) => {
+                          handleChange(index, "marabba_foot", e.target.value);
+                          validateOwnerFieldLive(index, "marabba_foot", e.target.value);
+                        }}
+                        className="w-full"
+                      />
+                    </div>
+                  </div>
 
                 </CardContent>
               </Card>
@@ -2700,25 +2814,24 @@ export default function BacklogMutationForm({
           ))}
 
           {/* Patwari */}
-          <div className="space-y-1">
-            <Label>Patwari Name</Label>
-            {/* <Input name="patwari_name" placeholder="Enter Patwari Name" required /> */}
-            <Input
-              type="text"
-              name="patwari_name"
-              placeholder="Enter Patwari Name"
-              value={patwariName}
-              onChange={(e) => {
-                const value = e.target.value;
-                setPatwariName(value);
-                validateFieldLive("patwari_name", value);
-              }}
-              onKeyDown={(e) => restrictInputKeys(e, "name")}
-            />
-            {errors["patwari_name"] && (
-              <p className="text-red-600 text-sm mt-1">{errors["patwari_name"]}</p>
-            )}
-          </div>
+          {/* <div className="space-y-1">
+              <Label>Patwari Name</Label>
+              <Input
+                type="text"
+                name="patwari_name"
+                placeholder="Enter Patwari Name"
+                value={patwariName}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setPatwariName(value);
+                  validateFieldLive("patwari_name", value);
+                }}
+                onKeyDown={(e) => restrictInputKeys(e, "name")}
+              />
+              {errors["patwari_name"] && (
+                <p className="text-red-600 text-sm mt-1">{errors["patwari_name"]}</p>
+              )}
+            </div> */}
 
         </fieldset>
 

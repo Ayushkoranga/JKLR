@@ -340,6 +340,9 @@ public class BacklogMutationService {
                 muCu.setOriginalShare(cul.path("originalShare").asText().trim());
                 muCu.setEditedShare(cul.path("editedShare").asText().trim());
                 muCu.setEdited(cul.path("isEdited").asBoolean());
+                muCu.setAreaKanal(new BigDecimal(cul.path("area_kanal").asText("0")));
+                muCu.setAreaMarla(new BigDecimal(cul.path("area_marla").asText("0")));
+                muCu.setAreaSqftMarabba(new BigDecimal(cul.path("marabba_foot").asText("0")));
                 culArr.add(muCu);
             }
 
@@ -553,7 +556,7 @@ public class BacklogMutationService {
             }
 
             JsonNode mutCultivatorsObjectsJson = mutationNode.path("cultivators_object");
-            // System.out.println("mutCultivatorsObjectsJson "+ mutCultivatorsObjectsJson);
+             System.out.println("mutCultivatorsObjectsJson "+ mutCultivatorsObjectsJson);
             // JsonNode mutCultivatorsObjectsList =
             // mapper.readValue(mutCultivatorsObjectsJson, new TypeReference<JsonNode>()
             // {});
@@ -566,10 +569,13 @@ public class BacklogMutationService {
                 muCu.setOriginalShare(cul.path("originalShare").asText().trim());
                 muCu.setEditedShare(cul.path("editedShare").asText().trim());
                 muCu.setEdited(cul.path("isEdited").asBoolean());
+                muCu.setAreaKanal(new BigDecimal(cul.path("area_kanal").asText("0")));
+                muCu.setAreaMarla(new BigDecimal(cul.path("area_marla").asText("0")));
+                muCu.setAreaSqftMarabba(new BigDecimal(cul.path("marabba_foot").asText("0")));
                 culArr.add(muCu);
             }
 
-            // System.out.println("culArr "+culArr);
+             System.out.println("culArr "+culArr);
             mutationSoilDetailRepository.saveAll(newSoilDet);
             deductedSoilAreaRepository.saveAll(dedArea);
             newOwnersRepository.saveAll(newOwnersArray);
