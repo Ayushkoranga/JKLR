@@ -31,6 +31,7 @@ import org.bisag.JKRevenue.payload.request.UpdateProfileRequest;
 import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.repository.AssignedVillageRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
+import org.bisag.JKRevenue.security.services.UserDetailsImpl;
 import org.bisag.JKRevenue.services.FileValidation.ImageValidationService;
 import org.bisag.JKRevenue.utils.Json;
 import org.bisag.JKRevenue.utils.SendMail;
@@ -268,9 +269,13 @@ public class UserService {
                     ? Collections.emptyList()
                     : filter.getRole();
 
+            System.out.println("roles : " + roles);
+
             List<String> statusList = Arrays.stream(status.split(","))
                     .map(String::trim)
                     .collect(Collectors.toList());
+
+            System.out.println("statusList : " + statusList);
 
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
@@ -278,12 +283,49 @@ public class UserService {
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
             boolean checkEmpty = status.isBlank();
 
-            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            boolean isMasterAdmin = auth.getAuthorities()
-                    .stream()
-                    .anyMatch(a -> a.getAuthority().equals("ROLE_MASTER_ADMIN"));
+            System.out.println("checkEmpty : " + checkEmpty);
 
-            Page<UserDto> result = userRepository.findAllUsers(search, roles, checkEmpty, isMasterAdmin, pageable);
+            boolean isMasterAdmin = false;
+            Long districtId = null;
+            Long tehsilId = null;
+
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            UserDetailsImpl user = (UserDetailsImpl) auth.getPrincipal();
+
+            System.out.println("user : " + user.getId());
+
+            for (GrantedAuthority authority : auth.getAuthorities()) {
+
+                switch (authority.getAuthority()) {
+
+                    case "ROLE_MASTER_ADMIN":
+                        isMasterAdmin = true;
+                        break;
+
+                    case "ROLE_DISTRICT_ADMIN":
+                        districtId = userRepository.findById(user.getId()).get().getDistrictId();
+                        break;
+
+                    case "ROLE_TEHSILDAR":
+                        tehsilId = userRepository.findById(user.getId()).get().getTehsilId();
+                        break;
+
+                    default:
+                        break;
+                }
+            }
+
+            Page<UserDto> result = userRepository.findAllUsers(
+                    search,
+                    roles,
+                    isMasterAdmin,
+                    districtId,
+                    tehsilId,
+                    pageable);
+
+            System.out.println("isMasterAdmin : " + isMasterAdmin);
+            System.out.println("districtId : " + districtId);
+            System.out.println("tehsilId : " + tehsilId);
 
             response.put("draw", draw);
             response.put("data", result.getContent());

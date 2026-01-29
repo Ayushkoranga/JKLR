@@ -27,13 +27,13 @@ const Missing = () => {
           <Button variant="outline" onClick={() => history.go(-1)}>
             Go Back
           </Button>
-          <Button
+          {/* <Button
             onClick={() =>
               navigate(auth?.roles?.includes("ROLE_USER") ? "/user" : "/admin")
             }
           >
             Back to Home
-          </Button>
+          </Button> */}
         </div>
       </div>
     </div>

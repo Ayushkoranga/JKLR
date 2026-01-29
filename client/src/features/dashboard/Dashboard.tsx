@@ -526,9 +526,6 @@ const Dashboard = () => {
         case "ROLE_GIRDAWAR":
           loadDistrict();
           loadTehsil();
-
-          // Multiple villages
-          setSelectedVillages(assignedVillageIds);
           break;
 
         case "ROLE_PATWARI": {

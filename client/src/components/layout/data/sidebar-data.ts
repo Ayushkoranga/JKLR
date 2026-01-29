@@ -132,13 +132,13 @@ export function getSidebarData(): SidebarData {
       },
 
       ...(isAllowed ? [
+        {
+          title: 'Mutation',
+          url: urls.mutation,
+          icon: IconDatabasePlus,
+        }
+      ] : []),
       {
-        title: 'Mutation',
-        url: urls.mutation,
-        icon: IconDatabasePlus,
-      }
-    ] : []),
-     {
         title: 'Qaom',
         url: urls.qaom,
         icon: IconFileAnalytics,
@@ -158,40 +158,40 @@ export function getSidebarData(): SidebarData {
           url: urls.reports,
           icon: IconFileAnalytics,
         },
-      //   {
-      //   title: 'Qaom',
-      //   url: urls.qaom,
-      //   icon: IconFileAnalytics,
-      // },
+        //   {
+        //   title: 'Qaom',
+        //   url: urls.qaom,
+        //   icon: IconFileAnalytics,
+        // },
         // {
         //   title: 'Jamabandi Rectification',
         //   url: urls.khewat,
         //   icon: IconFileDiff,
         // },
 
-  ...(isAllowed ? [
-      {
-        title: 'Mutation',
-        url: urls.mutation,
-        icon: IconDatabasePlus,
-      }
-    ] : []),
-       
+        ...(isAllowed ? [
+          {
+            title: 'Mutation',
+            url: urls.mutation,
+            icon: IconDatabasePlus,
+          }
+        ] : []),
+
       ]
       : []),
 
     ...(isDistrictAdmin
       ? [
-        // {
-        //   title: 'Create Users',
-        //   url: urls.users,
-        //   icon: IconUsers,
-        // },
-         {
-        title: 'Reports',
-        url: urls.reports,
-        icon: IconFileAnalytics,
-      },
+        {
+          title: 'Manage Users',
+          url: urls.users,
+          icon: IconUsers,
+        },
+        {
+          title: 'Reports',
+          url: urls.reports,
+          icon: IconFileAnalytics,
+        },
       ]
       : []),
 
@@ -202,13 +202,13 @@ export function getSidebarData(): SidebarData {
         //   url: urls.mutation,
         //   icon: IconDatabasePlus,
         // },
-            ...(isAllowed ? [
-      {
-        title: 'Mutation',
-        url: urls.mutation,
-        icon: IconDatabasePlus,
-      }
-    ] : []),
+        ...(isAllowed ? [
+          {
+            title: 'Mutation',
+            url: urls.mutation,
+            icon: IconDatabasePlus,
+          }
+        ] : []),
       ]
       : []),
 
@@ -219,26 +219,26 @@ export function getSidebarData(): SidebarData {
         //   url: urls.mutation,
         //   icon: IconDatabasePlus,
         // },
-            ...(isAllowed ? [
-      {
-        title: 'Mutation',
-        url: urls.mutation,
-        icon: IconDatabasePlus,
-      }
-    ] : []),
+        ...(isAllowed ? [
+          {
+            title: 'Mutation',
+            url: urls.mutation,
+            icon: IconDatabasePlus,
+          }
+        ] : []),
       ]
       : []),
 
     ...(isPatwari
       ? [
-            ...(isAllowed ? [
-      {
-        title: 'Mutation',
-        url: urls.mutation,
-        icon: IconDatabasePlus,
-      }
-    ] : []),
-     {
+        ...(isAllowed ? [
+          {
+            title: 'Mutation',
+            url: urls.mutation,
+            icon: IconDatabasePlus,
+          }
+        ] : []),
+        {
           title: 'Jamabandi Rectification',
           url: urls.jamabandiRectification,
           icon: IconFileDiff,

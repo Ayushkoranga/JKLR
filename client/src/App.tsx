@@ -72,8 +72,8 @@ const roleRoutes = [
     basePath: "districtAdmin",
     routes: [
       { path: "", element: <Dashboard /> },
+      { path: "users", element: <UsersData /> },
       { path: "reports", element: <ReportMIS /> },
-      // { path: "users", element: <UsersData /> },
       // { path: "mutation", element: <Mutation /> },
       { path: "status-report", element: <StatusReport /> },
 
@@ -83,6 +83,7 @@ const roleRoutes = [
     role: ROLES.TEHSILDAR,
     basePath: "tehsildar",
     routes: [{ path: "", element: <Dashboard /> },
+    { path: "users", element: <UsersData /> },
     { path: "mutation", element: <Mutation /> },
     { path: "mutation-status-report", element: <MutationStatusReport /> },
     { path: "status-report", element: <StatusReport /> },
