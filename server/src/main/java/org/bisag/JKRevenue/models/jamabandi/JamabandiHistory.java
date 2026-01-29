@@ -102,13 +102,13 @@ public class JamabandiHistory {
 	@Column(length = 10)
 	private String updatedByMobile;
 
-    @Column(name = "khasra_remark", length = 3000)
+    @Column(name = "khasra_remark", length = 5000)
     private String khasraRemark;
 
-    @Column(name = "khata_remarks", length = 1000)
+    @Column(name = "khata_remarks", length = 5000)
     private String khataRemarks;
 
-    @Column(name = "khewat_remark", length = 2000)
+    @Column(name = "khewat_remark", length = 5000)
     private String khewatRemark;
 
     private BigDecimal lagganMall;

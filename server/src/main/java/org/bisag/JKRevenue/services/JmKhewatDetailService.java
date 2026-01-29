@@ -155,16 +155,22 @@ public class JmKhewatDetailService {
             for (String khewatIds : idList) {
                 JmKhewatDetail khewatData = findByKhewatId(khewatIds);
 
-                data2.put("owner_str", khewatData.getOwnerStr());
-                data.add(data2);
-                List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo,
-                        transrev);
+                //data2.put("owner_str", khewatData.getOwnerStr());
+                //data.add(data2);
+                //List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo,
+                        //transrev);
 
-                String newOwner = mutation.getNewOwners();
-                String egKastStr = modified.get(0).get("owner_str").toString() + ", " + newOwner;
-                khewatData.setOwnerStr(egKastStr);
+              
 
+                //String newOwner = mutation.getNewOwners();
+                //String oldOwner = mutation.getOwnerSelectedStr();
                 String remark = mutation.getRemarks();
+                String updatedOwnerStr=mutation.getUpdatedOwnerStr();
+                //String egKastStr = modified.get(0).get("owner_str").toString() + ", " + newOwner;
+                //String modifiedOwner=modified.get(0).get("owner_str").toString().replace(oldOwner, newOwner);
+             //  System.out.println("old  :  "+oldOwner+"  new : "+ newOwner);
+              // System.out.println("modified : "+modifiedOwner);
+                khewatData.setOwnerStr(updatedOwnerStr);
                 khewatData.setKhewatRemark(remark);
                 khewatDataList.add(khewatData);
 
