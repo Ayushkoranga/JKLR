@@ -286,12 +286,36 @@ const Mutation = () => {
                 if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
                     result.roles[0].name.includes(role))) {
 
-                    setSelectedDistrict(districtId);
-                    setSelectedTehsils(tehsilId);
-                    fetchTehsil(districtId);
-                    fetchVillages(tehsilId);
-                    //  fetchKhewatByVillage(villId)
-                } else if (result.roles[0].name == "ROLE_PATWARI") {
+                setSelectedDistrict(districtId);
+                setSelectedTehsils(tehsilId);
+
+                setSelectedData(prev => ({
+                    ...prev,
+                    district: districtId,
+                    tehsil: tehsilId,
+                    village: "",
+                }));
+
+                fetchTehsil(districtId);
+                fetchVillages(tehsilId);
+                }
+
+                else if (["ROLE_DISTRICT_ADMIN"].some(role =>
+                    result.roles[0].name.includes(role))) {
+
+                setSelectedDistrict(districtId);
+
+                setSelectedData(prev => ({
+                    ...prev,
+                    district: districtId,
+                    tehsil: "",
+                    village: "",
+                }));
+
+                fetchTehsil(districtId);
+                }
+
+                else if (result.roles[0].name == "ROLE_PATWARI") {
 
 
                     setSelectedData((prev) => ({
