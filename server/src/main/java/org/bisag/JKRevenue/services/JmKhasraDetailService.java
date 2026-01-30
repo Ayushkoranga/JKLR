@@ -152,13 +152,19 @@ public class JmKhasraDetailService {
         List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageId, null, null,
                 null);
         List<Map<String, Object>> exportRows = exportService.buildJamabandiExportMaps(rawRows);
-        exportService.export(json, exportRows, response);
+        Map<String, Object> counts = jmKhasraDetailRepository.getVillageKhewatKhataKhasraCount(villageId);
+        Map<String, Object> exportContext = new HashMap<>();
+        exportContext.put("villageId", villageId);
+        exportContext.put("totalKhewat", counts.get("total_khewat"));
+        exportContext.put("totalKhata", counts.get("total_khata"));
+        exportContext.put("totalKhasra", counts.get("total_khasra"));
+        exportService.export(json, exportRows, response, exportContext);
     }
 
     private boolean isExportRequest(JsonNode json) {
         return json != null
-                && json.has("reportKey")
-                && !json.get("reportKey").asText().isEmpty();
+            && json.has("reportKey")
+            && !json.get("reportKey").asText().isEmpty();
     }
 
     public Map<String, Object> getJamabandi(JsonNode json, User user, HttpServletResponse httpResponse) {

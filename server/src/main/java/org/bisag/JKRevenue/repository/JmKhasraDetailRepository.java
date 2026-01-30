@@ -1071,6 +1071,20 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
     );
 
 
+    @Query(value = """
+        SELECT
+            COUNT(DISTINCT kd.khewat_id)   AS total_khewat,
+            COUNT(DISTINCT kd.kh_khata_id) AS total_khata,
+            COUNT(DISTINCT kd.khasra_id)   AS total_khasra
+        FROM jm_khasra_detail kd
+        WHERE kd.village_id = :villageId
+        AND COALESCE(kd.sft_delete, 1) = 1
+    """, nativeQuery = true)
+    Map<String, Object> getVillageKhewatKhataKhasraCount(
+            @Param("villageId") Long villageId
+    );
+
+
 
 
 }

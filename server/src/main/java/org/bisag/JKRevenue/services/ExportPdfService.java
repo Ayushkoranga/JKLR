@@ -1,5 +1,21 @@
 package org.bisag.JKRevenue.services;
 
+import java.io.OutputStream;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.bisag.JKRevenue.DTO.ExportColumn;
+import org.bisag.JKRevenue.DTO.ExportRequest;
+import org.bisag.JKRevenue.reports.JamabandiDashboardSchema;
+import org.bisag.JKRevenue.repository.JkVillageRepository;
+import org.bisag.JKRevenue.utils.PdfHeaderFooterEventHandler;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.itextpdf.io.font.PdfEncodings;
+import com.itextpdf.io.font.constants.StandardFonts;
 import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.kernel.events.PdfDocumentEvent;
@@ -14,35 +30,69 @@ import com.itextpdf.layout.borders.SolidBorder;
 import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.element.Text;
 import com.itextpdf.layout.properties.BaseDirection;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.itextpdf.layout.properties.VerticalAlignment;
-import com.itextpdf.io.font.PdfEncodings;
-import com.itextpdf.layout.element.Text;
- 
-
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
-import org.bisag.JKRevenue.DTO.ExportColumn;
-import org.bisag.JKRevenue.DTO.ExportRequest;
-import org.bisag.JKRevenue.reports.JamabandiDashboardSchema;
-import org.bisag.JKRevenue.utils.PdfHeaderFooterEventHandler;
-import org.springframework.stereotype.Service;
-
-import com.itextpdf.io.font.constants.StandardFonts;
 
 @Service
 public class ExportPdfService {
+    
+    @Autowired
+    private JkVillageRepository jkVillageRepository;
 
-    public void exportPdfWithGroupedHeaders(
-            ExportRequest req,
-            List<Map<String, Object>> data,
-            OutputStream os
-    ) throws Exception {
+
+    private Cell labelCell(String text, PdfFont font, Color color) {
+        return new Cell()
+            .add(new Paragraph(text)
+                .setFont(font)
+                .setFontSize(10)
+                .setFontColor(color))
+            .setPadding(6)
+            .setBorder(Border.NO_BORDER);
+    }
+
+    private Cell valueCell(String text, Color color) {
+        return new Cell()
+            .add(new Paragraph(text)
+                .setFontSize(10)
+                .setFontColor(color))
+            .setPadding(6)
+            .setBorder(Border.NO_BORDER);
+    }
+
+     
+
+    public void exportPdfWithGroupedHeaders(ExportRequest req, List<Map<String, Object>> data, OutputStream os,Map<String, Object> context) throws Exception {
+        Long villageId = (Long) context.get("villageId");
+
+        String villageName = "";
+        String tehsilName = "";
+        String districtName = "";
+
+        if (villageId != null) {
+            Object result = jkVillageRepository.getVillageSummary(villageId);
+
+            Object[] row = null;
+
+            if (result instanceof Object[]) {
+                Object[] temp = (Object[]) result;
+
+                // Hibernate wrapped row case
+                if (temp.length == 1 && temp[0] instanceof Object[]) {
+                    row = (Object[]) temp[0];
+                } else {
+                    row = temp;
+                }
+            }
+
+            if (row != null) {
+                villageName  = row.length > 0 && row[0] != null ? row[0].toString() : "";
+                tehsilName   = row.length > 1 && row[1] != null ? row[1].toString() : "";
+                districtName = row.length > 2 && row[2] != null ? row[2].toString() : "";
+            }
+        }
 
         PdfWriter writer = new PdfWriter(os);
         PdfDocument pdf = new PdfDocument(writer);
@@ -72,6 +122,152 @@ public class ExportPdfService {
 
         List<ExportColumn> columns = JamabandiDashboardSchema.columns();
         List<ExportColumn> flatColumns = flattenColumnsSafe(columns);
+        BigDecimal totalKanal = BigDecimal.ZERO;
+        BigDecimal totalMarla = BigDecimal.ZERO;
+
+        for (Map<String, Object> row : data) {
+            if (Boolean.TRUE.equals(row.get("isKhewatTotalRow"))) {
+                totalKanal = totalKanal.add(new BigDecimal(row.get("totalKanal").toString()));
+                totalMarla = totalMarla.add(new BigDecimal(row.get("totalMarla").toString()));
+            }
+        }
+
+        BigDecimal[] villageTotal = normalizeArea(totalKanal, totalMarla);
+
+        Color headerBlue  = new DeviceRgb(33, 78, 130);
+        Color cardBg      = new DeviceRgb(248, 249, 251);
+        Color labelGrey   = new DeviceRgb(120, 120, 120);
+        Color valueBlack  = new DeviceRgb(30, 30, 30);
+        Color areaGreen   = new DeviceRgb(220, 240, 225);
+        //Color locationLight = new DeviceRgb(230, 238, 248); 
+        Color locationHeaderBg = new DeviceRgb(225, 235, 245);
+
+ 
+
+        // ================= FIRST PAGE SUMMARY =================
+        Long totalKhewat = context.get("totalKhewat") != null
+                ? ((Number) context.get("totalKhewat")).longValue()
+                : 0L;
+
+        Long totalKhata = context.get("totalKhata") != null
+                ? ((Number) context.get("totalKhata")).longValue()
+                : 0L;
+
+        Long totalKhasra = context.get("totalKhasra") != null
+                ? ((Number) context.get("totalKhasra")).longValue()
+                : 0L;
+
+        // ---------- HEADER BAND ----------
+        Table headerSummary = new Table(1);
+        headerSummary.setWidth(UnitValue.createPercentValue(100));
+
+        Cell headerCell = new Cell()
+            .add(new Paragraph("JAMABANDI SUMMARY")
+                .setFont(boldFont)
+                .setFontSize(18)
+                .setFontColor(new DeviceRgb(255, 255, 255))
+                .setTextAlignment(TextAlignment.LEFT))
+            .add(new Paragraph(
+                districtName + "  •  " + tehsilName + "  •  " + villageName)
+                .setFont(regularFont)
+                .setFontSize(10)
+                .setFontColor(new DeviceRgb(230, 230, 230)))
+            .setBackgroundColor(headerBlue)
+            .setPadding(15)
+            .setBorder(Border.NO_BORDER);
+
+        headerSummary.addCell(headerCell);
+        document.add(headerSummary);
+        document.add(new Paragraph("\n"));
+
+
+        // ---------- MAIN CONTENT (2 COLUMNS) ----------
+        Table mainLayout = new Table(new float[]{1, 1});
+        mainLayout.setWidth(UnitValue.createPercentValue(100));
+
+
+        // ===== LEFT CARD : LOCATION INFO =====
+        Table locationCard = new Table(new float[]{3, 7});
+        locationCard.setWidth(UnitValue.createPercentValue(100));
+
+        Cell locTitle = new Cell(1, 2)
+            .add(new Paragraph("LOCATION DETAILS")
+                .setFont(boldFont)
+                .setFontSize(12))
+            .setBackgroundColor(locationHeaderBg)
+            .setPadding(8)
+            .setBorder(Border.NO_BORDER);
+
+        locationCard.addCell(locTitle);
+
+        locationCard.addCell(labelCell("District", boldFont, labelGrey));
+        locationCard.addCell(valueCell(districtName, valueBlack));
+
+        locationCard.addCell(labelCell("Tehsil", boldFont, labelGrey));
+        locationCard.addCell(valueCell(tehsilName, valueBlack));
+
+        locationCard.addCell(labelCell("Village", boldFont, labelGrey));
+        locationCard.addCell(valueCell(villageName, valueBlack));
+
+        Cell locationWrapper = new Cell()
+            .add(locationCard)
+            .setPadding(10)
+            .setBorder(Border.NO_BORDER)
+            .setBackgroundColor(cardBg);
+
+
+        // ===== RIGHT CARD : AREA INFO =====
+        Table areaCard = new Table(new float[]{5, 5});
+        areaCard.setWidth(UnitValue.createPercentValue(100));
+
+        Cell areaTitle = new Cell(1, 2)
+            .add(new Paragraph("AREA SUMMARY")
+                .setFont(boldFont)
+                .setFontSize(12))
+            .setBackgroundColor(areaGreen)
+            .setPadding(8)
+            .setBorder(Border.NO_BORDER);
+
+        areaCard.addCell(areaTitle);
+
+        areaCard.addCell(labelCell("Total Area (Kanal)", boldFont, labelGrey));
+        areaCard.addCell(valueCell(villageTotal[0].toPlainString(), valueBlack));
+
+        areaCard.addCell(labelCell("Total Area (Marla)", boldFont, labelGrey));
+        areaCard.addCell(valueCell(villageTotal[1].toPlainString(), valueBlack));
+
+        areaCard.addCell(labelCell("Total Khewat", boldFont, labelGrey));
+        areaCard.addCell(valueCell(String.valueOf(totalKhewat), valueBlack));
+
+        areaCard.addCell(labelCell("Total Khata", boldFont, labelGrey));
+        areaCard.addCell(valueCell(String.valueOf(totalKhata), valueBlack));
+
+        areaCard.addCell(labelCell("Total Khasra", boldFont, labelGrey));
+        areaCard.addCell(valueCell(String.valueOf(totalKhasra), valueBlack));
+
+        Cell areaWrapper = new Cell()
+            .add(areaCard)
+            .setPadding(10)
+            .setBorder(Border.NO_BORDER)
+            .setBackgroundColor(cardBg);
+
+
+        // ADD BOTH CARDS
+        mainLayout.addCell(locationWrapper);
+        mainLayout.addCell(areaWrapper);
+
+        document.add(mainLayout);
+
+
+        // ---------- PAGE BREAK ----------
+        document.add(new com.itextpdf.layout.element.AreaBreak(
+            com.itextpdf.layout.properties.AreaBreakType.NEXT_PAGE
+        ));
+
+        // ================= END SUMMARY =================
+
+
+
 
         float[] columnWidths = {
                 4, 10, 6, 6, 6, 5, 6, 4, 4,
@@ -175,22 +371,28 @@ public class ExportPdfService {
                     "khata_no".equals(col.getAccessorKey()))
                     && value.contains("\n-\n")
                 ) {
-
                     String[] parts = value.split("\n-\n", 2);
 
                     // NEW value (normal)
                     p.add(new Text(parts[0]).setFont(font));
 
                     // separator
-                    p.add(new Text("\n-\n").setFont(font));
+                    // p.add(new Text("\n-\n").setFont(font));
 
-                    // OLD value (RED)
-                    p.add(
-                        new Text(parts[1])
-                            .setFont(font)
-                            .setFontColor(new DeviceRgb(200, 0, 0))
-                    );
-
+                    // // OLD value (RED)
+                    // p.add(
+                    //     new Text(parts[1])
+                    //         .setFont(font)
+                    //         .setFontColor(new DeviceRgb(200, 0, 0))
+                    // );
+                    if (parts.length > 1) {
+                        p.add(new Text("\n-\n").setFont(font));
+                        p.add(
+                            new Text(parts[1])
+                                .setFont(font)
+                                .setFontColor(new DeviceRgb(200, 0, 0))
+                        );
+                    }
                 } else {
                     // Normal rendering for all other columns
                     p.add(new Text(value).setFont(font));
@@ -247,5 +449,19 @@ public class ExportPdfService {
             count += countLeafColumns(c);
         }
         return count;
+    }
+
+    private static final BigDecimal TWENTY = new BigDecimal("20");
+
+    private BigDecimal[] normalizeArea(BigDecimal kanal, BigDecimal marla) {
+        if (kanal == null) kanal = BigDecimal.ZERO;
+        if (marla == null) marla = BigDecimal.ZERO;
+
+        if (marla.compareTo(TWENTY) >= 0) {
+            BigDecimal extraKanal = marla.divideToIntegralValue(TWENTY);
+            marla = marla.remainder(TWENTY);
+            kanal = kanal.add(extraKanal);
+        }
+        return new BigDecimal[]{kanal, marla};
     }
 }

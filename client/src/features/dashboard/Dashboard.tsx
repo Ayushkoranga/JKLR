@@ -1250,7 +1250,7 @@ const Dashboard = () => {
                       <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                         {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
                         <div className="mb-3 flex flex-wrap items-center gap-3">
-                          {isVillageFreezed &&
+                          {!isVillageFreezed &&
                             <div className="flex items-center gap-2">
                               <ExportButton
                                 reportKey="JAMABANDI"

@@ -71,7 +71,39 @@ public class ExportService {
             } else {
                 exportExcel(exportRequest, data, response.getOutputStream());
             }
-            return;
+        } else {
+            response.setContentType("application/pdf");
+            response.setHeader(
+                "Content-Disposition",
+                "attachment; filename=" + exportRequest.getReportKey() + ".pdf"
+            );
+            // if ("JAMABANDI".equals(exportRequest.getReportKey())) {
+            //     exportPdfService.exportPdfWithGroupedHeaders(exportRequest, data, response.getOutputStream());
+            // } else {
+            //     exportPdf(exportRequest, data, response.getOutputStream());
+            // }
+            exportPdf(exportRequest, data, response.getOutputStream());
+        }
+    }
+
+    public void export(JsonNode json, List<Map<String, Object>> data, HttpServletResponse response, Map<String, Object> context) throws Exception {
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        ExportRequest exportRequest = objectMapper.treeToValue(json, ExportRequest.class);
+        if ("EXCEL".equals(exportRequest.getFormat())) {
+            response.setContentType(
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            );
+            response.setHeader(
+                "Content-Disposition",
+                "attachment; filename=\"" + exportRequest.getReportKey() + ".xlsx\""
+            );
+
+            if ("JAMABANDI".equals(exportRequest.getReportKey())) {
+                exportExcelJamabandi(exportRequest, data, response.getOutputStream());
+            } else {
+                exportExcel(exportRequest, data, response.getOutputStream());
+            }
         } else {
             response.setContentType("application/pdf");
             response.setHeader(
@@ -79,7 +111,7 @@ public class ExportService {
                 "attachment; filename=" + exportRequest.getReportKey() + ".pdf"
             );
             if ("JAMABANDI".equals(exportRequest.getReportKey())) {
-                exportPdfService.exportPdfWithGroupedHeaders(exportRequest, data, response.getOutputStream());
+                exportPdfService.exportPdfWithGroupedHeaders(exportRequest, data, response.getOutputStream(),context);
             } else {
                 exportPdf(exportRequest, data, response.getOutputStream());
             }
@@ -236,117 +268,7 @@ public class ExportService {
         }
         return flat;
     }
- 
-    // public void exportExcelJamabandi(ExportRequest req, List<Map<String, Object>> data, OutputStream os ) throws Exception {
-    //     List<ExportColumn> columns = JamabandiDashboardSchema.columns();
-    //     List<ExportColumn> flatColumns = flattenColumnsSafe(columns);
-    //     SXSSFWorkbook wb = new SXSSFWorkbook(100);
-    //     Sheet sheet = wb.createSheet("Jamabandi");
-    //     ((SXSSFSheet) sheet).trackAllColumnsForAutoSizing();
 
-    //     sheet.setDisplayGridlines(false);
-    //     sheet.setPrintGridlines(false);
-
-    //     CellStyle headerStyle = wb.createCellStyle();
-    //     Font headerFont = wb.createFont();
-    //     headerFont.setBold(true);
-    //     headerFont.setFontHeightInPoints((short) 11);
-    //     headerStyle.setFont(headerFont);
-    //     headerStyle.setAlignment(HorizontalAlignment.CENTER);
-    //     headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-    //     headerStyle.setBorderTop(BorderStyle.THIN);
-    //     headerStyle.setBorderBottom(BorderStyle.THIN);
-    //     headerStyle.setBorderLeft(BorderStyle.THIN);
-    //     headerStyle.setBorderRight(BorderStyle.THIN);
-    //     headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
-    //     headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-
-    //     // Slightly darker for top rows
-    //     CellStyle headerTopStyle = wb.createCellStyle();
-    //     headerTopStyle.cloneStyleFrom(headerStyle);
-    //     headerTopStyle.setFillForegroundColor(IndexedColors.GREY_40_PERCENT.getIndex());
-
-    //     renderArabicHeaderRow(sheet, columns, headerTopStyle);
-    //     renderExcelGroupTitleRow(sheet, columns, headerTopStyle);
-    //     renderExcelLeafHeaderRow(sheet, columns, headerStyle);
-    //     CellStyle normalStyle = wb.createCellStyle();
-    //     normalStyle.setAlignment(HorizontalAlignment.LEFT);
-    //     normalStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-
-    //     // KEEP vertical (column) borders
-    //     normalStyle.setBorderLeft(BorderStyle.THIN);
-    //     normalStyle.setBorderRight(BorderStyle.THIN);
-
-    //     // REMOVE horizontal (row) borders
-    //     normalStyle.setBorderTop(BorderStyle.NONE);
-    //     normalStyle.setBorderBottom(BorderStyle.NONE);
-    //     CellStyle totalStyle = wb.createCellStyle();
-    //     totalStyle.setBorderTop(BorderStyle.THIN);
-    //     totalStyle.setAlignment(HorizontalAlignment.RIGHT);
-    //     int rowNum = 3;
-
-    //     // Khasra total – Light Blue
-    //     CellStyle khasraTotalStyle = wb.createCellStyle();
-    //     khasraTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_CORNFLOWER_BLUE.getIndex());
-    //     khasraTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-    //     khasraTotalStyle.setBorderTop(BorderStyle.THIN);
-    //     khasraTotalStyle.setBorderBottom(BorderStyle.THIN);
-    //     khasraTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
-    //     Font khasraFont = wb.createFont();
-    //     khasraFont.setBold(true);
-    //     khasraTotalStyle.setFont(khasraFont);
-
-    //     // Khata total – Light Green
-    //     CellStyle khataTotalStyle = wb.createCellStyle();
-    //     khataTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
-    //     khataTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-    //     khataTotalStyle.setBorderTop(BorderStyle.THIN);
-    //     khataTotalStyle.setBorderBottom(BorderStyle.THIN);
-    //     khataTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
-    //     Font khataFont = wb.createFont();
-    //     khataFont.setBold(true);
-    //     khataTotalStyle.setFont(khataFont);
-
-    //     // Khewat total – Light Orange
-    //     CellStyle khewatTotalStyle = wb.createCellStyle();
-    //     khewatTotalStyle.setFillForegroundColor(IndexedColors.LIGHT_ORANGE.getIndex());
-    //     khewatTotalStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-    //     khewatTotalStyle.setBorderTop(BorderStyle.MEDIUM);
-    //     khewatTotalStyle.setBorderBottom(BorderStyle.MEDIUM);
-    //     khewatTotalStyle.setAlignment(HorizontalAlignment.RIGHT);
-    //     Font khewatFont = wb.createFont();
-    //     khewatFont.setBold(true);
-    //     khewatTotalStyle.setFont(khewatFont);
-
-    //     for (Map<String, Object> row : data) {
-    //         Row excelRow = sheet.createRow(rowNum++);
-    //         int colIdx = 0;
-    //         boolean isKhasraTotal = Boolean.TRUE.equals(row.get("isKhasraTotalRow"));
-    //         boolean isKhataTotal = Boolean.TRUE.equals(row.get("isKhataTotalRow"));
-    //         boolean isKhewatTotal = Boolean.TRUE.equals(row.get("isKhewatTotalRow"));
-    //         for (ExportColumn col : flatColumns) {
-    //             Cell cell = excelRow.createCell(colIdx++);
-    //             Object value = row.get(col.getAccessorKey());
-    //             cell.setCellValue(value == null ? "" : value.toString());
-    //             if (isKhewatTotal) {
-    //                 cell.setCellStyle(khewatTotalStyle);
-    //             } else if (isKhataTotal) {
-    //                 cell.setCellStyle(khataTotalStyle);
-    //             } else if (isKhasraTotal) {
-    //                 cell.setCellStyle(khasraTotalStyle);
-    //             } else {
-    //                 cell.setCellStyle(normalStyle);
-    //             }
-    //         }
-    //     }
-    //     for (int i = 0; i < flatColumns.size(); i++) {
-    //         sheet.autoSizeColumn(i);
-    //     }
-    //     wb.write(os);
-    //     os.flush();
-    //     wb.dispose();
-    //     wb.close();
-    // }
  
     public void exportExcelJamabandi(ExportRequest req, List<Map<String, Object>> data, OutputStream os) throws Exception {
         List<ExportColumn> columns = JamabandiDashboardSchema.columns();
@@ -752,7 +674,7 @@ public class ExportService {
 
     private static final BigDecimal TWENTY = new BigDecimal("20");
 
-    private BigDecimal[] normalizeArea(BigDecimal kanal, BigDecimal marla) {
+    public BigDecimal[] normalizeArea(BigDecimal kanal, BigDecimal marla) {
         if (kanal == null) kanal = BigDecimal.ZERO;
         if (marla == null) marla = BigDecimal.ZERO;
 
