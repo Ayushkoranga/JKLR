@@ -1556,8 +1556,8 @@ export type BacklogMutation = {
   }[];
   status: string,
   mutationNature: string,
-  sumAreaMarla?:number,
-  sumAreaKanal?:number,
+  totalMarla?:number,
+  totalKanal?:number,
 };
 
 export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
@@ -1681,7 +1681,7 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
         header: "Marla",
         cell: ({ row }) => {
           const soils = row.original.soil_details || [];
-          const totals = row.original.sumAreaMarla ?? 0;
+          const totals = row.original.totalMarla ?? 0;
 
           return (
             <div>
@@ -1711,7 +1711,7 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
         header: "Kanal",
         cell: ({ row }) => {
           const soils = row.original.soil_details || [];
-          const totals = row.original.sumAreaKanal ?? 0;
+          const totals = row.original.totalKanal ?? 0;
 
           return (
             <div>

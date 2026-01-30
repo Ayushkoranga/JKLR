@@ -13,6 +13,11 @@ public interface JamabandiHistoryRepository extends JpaRepository<JamabandiHisto
 
   List<JamabandiHistory> findTop1ByKhasraIdOrderByIdDesc(String khasraId);
 
+  @Query(value = """
+      select *
+      from jamabandi_history
+      where khasra_id=:khasraId and submission_type='JAMABANDI'
+      """, nativeQuery = true)
   List<JamabandiHistory> findByKhasraId(String khasraId);
 
   @Query(value = """

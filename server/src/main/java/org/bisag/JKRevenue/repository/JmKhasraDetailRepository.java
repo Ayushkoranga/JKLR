@@ -192,7 +192,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         'soil_id', sdetail.soil_typ_id,
                         'soildetid', sdetail.soil_id,
                         'area_kanal', sdetail.area_kanal,
-                        'area_marla', sdetail.area_marla
+                        'area_marla', sdetail.area_marla,
+                        'area_sqft_marabba', sdetail.area_sqft_marabba
                         )
                             ) FILTER (WHERE sdetail.soil_id IS NOT NULL),
                                 '[]'
@@ -380,11 +381,9 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         WHERE
                 (:status IS NULL OR khasra.status IN (:status))
             AND khasra.sft_delete=1
-            AND (
-                :applyVillageFilter = FALSE
-                OR khasra.village_id IN (:villageId)
-            )
-           
+            AND (:villageId IS NULL OR khasra.village_id IN (:villageId))
+            
+
             AND ('' = :khewatId OR khasra.khewat_id = :khewatId)
             AND ('' = :khataId OR khasra.kh_khata_id = :khataId)
             AND ('' = :khasraId OR khasra.khasra_id = :khasraId)
@@ -394,7 +393,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 LOWER(CAST(khasra.khasra_id AS TEXT))
                 LIKE LOWER(CONCAT('%', :searchText, '%'))
             )
-
                         AND (
                         :searchText IS NULL OR :searchText = '' OR
                         LOWER(CAST(khasra.khasra_id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText))
@@ -443,7 +441,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             WHERE
             (:status IS NULL OR khasra.status IN (:status))
             AND khasra.sft_delete=1
-            AND (:villageId IS NULL OR khasra.village_id IN :villageId)
+            AND (:villageId IS NULL OR khasra.village_id IN (:villageId))
             AND ('' = :khewatId OR khasra.khewat_id = :khewatId)
             AND ('' = :khataId OR khasra.kh_khata_id = :khataId)
             AND ('' = :khasraId OR khasra.khasra_id = :khasraId)
@@ -459,7 +457,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             @Param("villageId") List<Long> villageId,
             @Param("khewatId") String khewatId,
             @Param("khataId") String khataId,
-            @Param("applyVillageFilter") boolean applyVillageFilter,
             @Param("khasraId") String khasraId,
             @Param("searchText") String searchText,
             PageRequest pageable);

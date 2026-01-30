@@ -1,27 +1,31 @@
 package org.bisag.JKRevenue.services;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.bisag.JKRevenue.DTO.JamabandiHistoryDto;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.Role;
@@ -36,7 +40,6 @@ import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
-import org.bisag.JKRevenue.models.mutation.MutationSoilDetail;
 import org.bisag.JKRevenue.reports.ExportColumn;
 import org.bisag.JKRevenue.reports.JamabandiExportSchema;
 import org.bisag.JKRevenue.repository.BacklogMutationRepository;
@@ -60,27 +63,17 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import jakarta.servlet.http.HttpServletResponse;
-import org.apache.poi.ss.formula.functions.T;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Font;
-import org.apache.poi.ss.usermodel.HorizontalAlignment;
-import org.apache.poi.ss.usermodel.VerticalAlignment;
-
 import com.itextpdf.text.Document;
+import com.itextpdf.text.Element;
 import com.itextpdf.text.PageSize;
 import com.itextpdf.text.Paragraph;
 import com.itextpdf.text.Phrase;
-import com.itextpdf.text.pdf.PdfWriter;
-
 import com.itextpdf.text.pdf.BaseFont;
 import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
-import com.itextpdf.text.Element;
-import java.util.function.Function;
+import com.itextpdf.text.pdf.PdfWriter;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 @Service
 public class JmKhasraDetailService {
@@ -406,10 +399,7 @@ public class JmKhasraDetailService {
                             BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
                             BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla).multiply(new BigDecimal("272"));
                             BigDecimal marabbaSqft = new BigDecimal(slDt.path("marabbaFoot").asText("0"));
-                            // BigDecimal marabbaSqft = BigDecimal.ZERO;
-                            // if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
-                            //     marabbaSqft = new BigDecimal(slDt.get("area_sqft_marabba").asText("0"));
-                            // }
+                        
 
                             jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
                             jmSoilDet.get().setAreaKanal(kanal);
@@ -517,14 +507,14 @@ public class JmKhasraDetailService {
                             Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.get("soildetid").asText());
                             if (jmSoilDet.isPresent()) {
 
-                                System.out.println("slDt: " + slDt);
+                               // System.out.println("slDt: " + slDt);
                                 BigDecimal kanal = new BigDecimal(slDt.path("area_kanal").asText("0"));
                                 BigDecimal marla = new BigDecimal(slDt.path("area_marla").asText("0"));
 
                                 BigDecimal totalSqFt = kanal.multiply(new BigDecimal("20")).add(marla).multiply(new BigDecimal("272"));
                                 BigDecimal marabbaSqft = new BigDecimal(slDt.get("marabbaFoot").asText("0"));
 
-                                System.out.println("marla: " + marla);
+                               // System.out.println("marla: " + marla);
                                 // if (slDt.has("marabbaFoot") && !slDt.get("marabbaFoot").asText().isEmpty()) {
                                 //     marabbaSqft = new BigDecimal(slDt.get("marabbaFoot").asText());
                                 // } else if (slDt.has("area_sqft_marabba") && !slDt.get("area_sqft_marabba").asText().isEmpty()) {
@@ -935,54 +925,20 @@ public class JmKhasraDetailService {
             Long selectedTehsilId = selectedData.path("tehsil").asLong(0);
             Long selectedDistrictId = selectedData.path("district").asLong(0);
 
-            boolean isPatwari = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_PATWARI));
-            boolean isTehsildar = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_TEHSILDAR));
-            boolean isNaib = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_NAIB_TEHSILDAR));
-            boolean isDistrictAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_DISTRICT_ADMIN));
-            boolean isMasterAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_MASTER_ADMIN));
-            boolean isSuperAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals(ERole.ROLE_SUPER_ADMIN));
-            
-            boolean applyVillageFilter = true;
-
-            if (isPatwari) {
-                villages = Collections.singletonList(user.getVillageId());
-            }
-            else if (isTehsildar || isNaib) {
-                if (selectedVillageId > 0) {
-                    villages = Collections.singletonList(selectedVillageId);
-                } else {
-                    villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
-                }
-            }
-            else if (isDistrictAdmin) {
-                if (selectedVillageId > 0) {
-                    villages = Collections.singletonList(selectedVillageId);
-                }
-                else if (selectedTehsilId > 0) {
-                    villages = jkVillageService.getVillageListByTehsil(selectedTehsilId);
-                }
-                else {
-                    villages = jkVillageService.getVillageListByDistrict(user.getDistrictId());
-                }
-            }
-            else if (isMasterAdmin || isSuperAdmin) {
-                if (selectedVillageId > 0) {
-                    villages = Collections.singletonList(selectedVillageId);
-                } else if (selectedTehsilId > 0) {
-                    villages = jkVillageService.getVillageListByTehsil(selectedTehsilId);
-                } else if (selectedDistrictId > 0) {
-                    villages = jkVillageService.getVillageListByDistrict(selectedDistrictId);
-                } else {
-                    //villages = null;  
-                    villages = Collections.emptyList();
-                    applyVillageFilter = false;
-                }
+            if (selectedVillageId > 0) {
+                villages = Collections.singletonList(selectedVillageId);
+            } else if (selectedTehsilId > 0) {
+                villages = jkVillageService.getVillageListByTehsil(selectedTehsilId);
+            } else if (selectedDistrictId > 0) {
+                villages = jkVillageService.getVillageListByDistrict(selectedDistrictId);
+            } else {
+                villages = List.of();  
             }
 
             PageRequest pageable = PageRequest.of(page, size);
             Page<JamabandiSummaryDto> pageResult = jmKhasraDetailRepository.findAllJamabandiByStatus(
                     statusList, villages,
-                    khewatId, khataId,applyVillageFilter,
+                    khewatId, khataId,
                     khasraId, search,
                     pageable);
 
@@ -1007,7 +963,7 @@ public class JmKhasraDetailService {
             } else {
                 response.put("message", "Export failed");
             }
-            e.printStackTrace();
+         //   e.printStackTrace();
         }
         return response;
     }

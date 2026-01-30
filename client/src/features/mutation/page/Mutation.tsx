@@ -63,12 +63,9 @@ async function getBackLogMutationEntry({
     const res = await axiosPrivate.post(`/api/v1/get-backlog-mutation`, await e(params));
     const parsed = JSON.parse(await d(res.data));
     const groupedData = groupByKhasraWithSoilAndMutation(parsed.data);
-//     const updatedParsed = {
-//   ...parsed,
-//    groupedData,
-// };
+
    //console.log('DATA: ', groupedData);
-  //  console.log('DATA: ', parsed);
+
     return {
         data: groupedData,
         total: parsed.recordsTotal,

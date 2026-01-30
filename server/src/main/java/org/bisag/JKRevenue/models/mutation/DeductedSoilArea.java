@@ -28,6 +28,7 @@ public class DeductedSoilArea {
     private String soilTypeId;
     private String soilTypeName;
     private BigDecimal areaKanal;
+    @Column(name = "area_marla", precision = 38, scale = 4)
     private BigDecimal areaMarla;
     private BigDecimal villId;
     private Long mutationId;
