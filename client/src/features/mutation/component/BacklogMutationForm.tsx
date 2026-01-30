@@ -153,6 +153,8 @@ export default function BacklogMutationForm({
     }
   };
 
+  const [khewatErrorMsg, setKhewatErrorMsg] = useState("")
+
   const fetchKhataByKhewat = async (khewatId: string) => {
     try {
       const param = { villageId: villageId, khewatId: khewatId };
@@ -172,8 +174,10 @@ export default function BacklogMutationForm({
         const ownerResult = JSON.parse(await d(OwnerResponse.data));
         if (ownerResult[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
           setIskhewatUnderProcess(true)
+          setKhewatErrorMsg("The selected khewat record is under modification.")
         } else {
           setIskhewatUnderProcess(false)
+          setKhewatErrorMsg("")
         }
         const parsedOptions = ownerResult[0].owner_str;
         setOriginalOwnerString(parsedOptions);
@@ -185,6 +189,29 @@ export default function BacklogMutationForm({
           };
         });
         setOwnerOptions(OwnerParsedOptions);
+      }
+
+      isKhewatUnderProcessForMutation(khewatId)
+      
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
+
+   const isKhewatUnderProcessForMutation = async (khewatId: string) => {
+    try {
+      const param = {khewatId: khewatId };
+     const approvedMutationResponse = await axiosPrivate.post("/api/v1/get-approved-mutation-by-khewat-id", await e(param));
+      if (approvedMutationResponse?.status === 200) {
+        const approvedMutationResult = JSON.parse(await d(approvedMutationResponse.data));
+        if (approvedMutationResult) {
+          setIskhewatUnderProcess(false)
+          setKhewatErrorMsg("")
+        } else {
+          setIskhewatUnderProcess(true)
+          setKhewatErrorMsg("The selected khewat record is under mutation.")
+        }
       }
     } catch (error) {
       console.error("Failed to fetch Tehsil:", error);
@@ -1174,8 +1201,6 @@ export default function BacklogMutationForm({
 
       data["status"] = action;
 
-      console.log("Submitting Mutation Data:", data);
-
       // console.log("kanalGrandTotal:", kanalGrandTotal);
       // console.log("marlaGrandTotal:", marlaGrandTotal);
       // console.log("marabbaGrandTotal:", marabbaGrandTotal);
@@ -1185,32 +1210,38 @@ export default function BacklogMutationForm({
         return;
       }
 
+      if (selectedCultivators.length === 0 && ['Kast_str', 'Both'].includes(strTypeSelected)) {
+        toast.error("Please select at least one cultivator");
+        return;
+      }
+
+       console.log("Submitting Mutation Data:", data);
       // console.log("action  ", action)
 
-      // setIsSubmitted(true); // disable form immediately
-      // setIsButtonClicked(true); //disable button 
-      // if (action == "MUTATION_SUBMITTED") {
-      //   const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-      //   if (res?.status === 200) {
-      //     const result = JSON.parse(await d(res.data));
-      //     toast.success(result?.message || "Mutation saved successfully!");
-      //     // optionally call onSuccess
-      //     onSuccess?.();
-      //   }
-      // } else {
+      setIsSubmitted(true); // disable form immediately
+      setIsButtonClicked(true); //disable button 
+      if (action == "MUTATION_SUBMITTED") {
+        const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+        if (res?.status === 200) {
+          const result = JSON.parse(await d(res.data));
+          toast.success(result?.message || "Mutation saved successfully!");
+          // optionally call onSuccess
+          onSuccess?.();
+        }
+      } else {
 
-      //   const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
-      //   if (res?.status === 200) {
-      //     const result = JSON.parse(await d(res.data));
-      //     toast.success(result?.message || "Mutation updated successfully!");
+        const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
+        if (res?.status === 200) {
+          const result = JSON.parse(await d(res.data));
+          toast.success(result?.message || "Mutation updated successfully!");
 
-      //     // Reload after 2 seconds (2000 milliseconds)
-      //     setTimeout(() => {
-      //       window.location.reload();
-      //     }, 1000);
-      //   }
+          // Reload after 2 seconds (2000 milliseconds)
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        }
 
-      // }
+      }
 
 
     } catch (error: any) {
@@ -1957,7 +1988,7 @@ export default function BacklogMutationForm({
             {iskhewatUnderProcess && (
               <div className="w-full flex justify-center">
                 <Label className="text-red-600 text-sm mt-1">
-                  The selected khewat record is under modification.
+                  {khewatErrorMsg}
                 </Label>
               </div>
             )}
@@ -2361,17 +2392,18 @@ export default function BacklogMutationForm({
                         value={cultivator.name}
                         readOnly
                       />
-
-                      <Input
-                        type="text"
-                        className="w-32"
-                        value={cultivator.share}
-                        onChange={(e) =>
-                          handleInputChange(index, "share", e.target.value)
-                        }
-                        onKeyDown={(e) => restrictInputKeys(e, "share")}
-                      />
-
+                      <div className="space-y-1">
+                        <Label>Share</Label>
+                        <Input
+                          type="text"
+                          className="w-32"
+                          value={cultivator.share}
+                          onChange={(e) =>
+                            handleInputChange(index, "share", e.target.value)
+                          }
+                          onKeyDown={(e) => restrictInputKeys(e, "share")}
+                        />
+                      </div>
                       <div className="space-y-1">
                         <Label>Kanal</Label>
                         <Input
@@ -2856,7 +2888,7 @@ export default function BacklogMutationForm({
           </div>
 
           {/* Action Buttons */}
-          {!iskhewatUnderProcess &&
+          {/* {(!iskhewatUnderProcess && isPatwari) && */}
             <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
               {isTehsildar && mutationStatus == "MUTATION_VERIFIED" &&
                 <div>
@@ -2879,7 +2911,7 @@ export default function BacklogMutationForm({
                 </div>
               }
 
-              {isPatwari && (
+              {isPatwari && !iskhewatUnderProcess && (
                 <>
                   {(mutationStatus === "") && (
 
@@ -2911,7 +2943,7 @@ export default function BacklogMutationForm({
               )}
 
             </div>
-          }
+          {/* } */}
         </fieldset>
       </form>
     </>

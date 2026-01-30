@@ -120,7 +120,8 @@ public class BacklogMutationService {
             List<Map<String, Object>> newOwner = newOwnersRepository.findNewOwnersByMutationId(mutationId);
             List<Map<String, Object>> mutSoilDet = mutationSoilDetailRepository.findMutationByMutationId(mutationId);
             List<DeductedSoilArea> dedSoilArea = deductedSoilAreaRepository.findByMutationId(mutationId);
-            List<Map<String, Object>> cultivators = mutationCultivatorsRepository.findCultivatorsByMutationId(mutationId);
+            List<Map<String, Object>> cultivators = mutationCultivatorsRepository
+                    .findCultivatorsByMutationId(mutationId);
 
             mutationRecord.put("mutData", mutData);
             mutationRecord.put("newOwner", newOwner);
@@ -556,7 +557,7 @@ public class BacklogMutationService {
             }
 
             JsonNode mutCultivatorsObjectsJson = mutationNode.path("cultivators_object");
-             System.out.println("mutCultivatorsObjectsJson "+ mutCultivatorsObjectsJson);
+            System.out.println("mutCultivatorsObjectsJson " + mutCultivatorsObjectsJson);
             // JsonNode mutCultivatorsObjectsList =
             // mapper.readValue(mutCultivatorsObjectsJson, new TypeReference<JsonNode>()
             // {});
@@ -575,7 +576,7 @@ public class BacklogMutationService {
                 culArr.add(muCu);
             }
 
-             System.out.println("culArr "+culArr);
+            System.out.println("culArr " + culArr);
             mutationSoilDetailRepository.saveAll(newSoilDet);
             deductedSoilAreaRepository.saveAll(dedArea);
             newOwnersRepository.saveAll(newOwnersArray);
@@ -681,20 +682,20 @@ public class BacklogMutationService {
             Long villId = (json.get("selectedData").has("village")
                     && !json.get("selectedData").get("village").isNull()
                     && json.get("selectedData").get("village").asLong() != 0)
-                    ? json.get("selectedData").get("village").asLong()
-                    : null;
+                            ? json.get("selectedData").get("village").asLong()
+                            : null;
 
             Long district = (json.get("selectedData").has("district")
                     && !json.get("selectedData").get("district").isNull()
                     && json.get("selectedData").get("district").asLong() != 0)
-                    ? json.get("selectedData").get("district").asLong()
-                    : null;
+                            ? json.get("selectedData").get("district").asLong()
+                            : null;
 
             Long tehsil = (json.get("selectedData").has("tehsil")
                     && !json.get("selectedData").get("tehsil").isNull()
                     && json.get("selectedData").get("tehsil").asLong() != 0)
-                    ? json.get("selectedData").get("tehsil").asLong()
-                    : null;
+                            ? json.get("selectedData").get("tehsil").asLong()
+                            : null;
 
             JsonNode statusNode = json.get("selectedData").get("status");
             List<String> statuses = new ArrayList<>();
@@ -704,21 +705,21 @@ public class BacklogMutationService {
             }
             int statusesSize = statuses.size();
 
-
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
-            PageRequest pageable = PageRequest.of(page, size,Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+            PageRequest pageable = PageRequest.of(page, size,
+                    Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
-            // Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,pageable);
+            // Page<BacklogMutationDto> result =
+            // jmMutationBacklogRepository.findAllBacklogMutation(search, villId,pageable);
             Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(
-                search,
-                district,
-                tehsil,
-                villId,
-                statuses,
-                statusesSize,
-                pageable
-            );
+                    search,
+                    district,
+                    tehsil,
+                    villId,
+                    statuses,
+                    statusesSize,
+                    pageable);
 
             // System.out.println("result "+result.getContent());
             response.put("draw", draw);
@@ -758,6 +759,20 @@ public class BacklogMutationService {
         }
 
         return khasraMap;
+    }
+
+    public boolean getApprovedMutationByKhewatId(String khewatId) {
+        try {
+
+           //  System.out.println("khewatId "+khewatId);
+            boolean isAllKhasraApproved = backlogMutationRepository.isAllKhasraApprovedInKhewat(khewatId);
+
+            return isAllKhasraApproved;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Something went wrong: " + ex.getMessage(), ex);
+        }
+
     }
 
 }

@@ -1092,4 +1092,19 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/get-approved-mutation-by-khewat-id")
+	public ResponseEntity<String> getApprovedMutationByKhewatId(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("JSON: " + jsonData.get("khewatId").asText());
+			String khewatId = jsonData.get("khewatId").asText();
+
+			boolean data = backlogMutationService.getApprovedMutationByKhewatId(khewatId);
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
 }
