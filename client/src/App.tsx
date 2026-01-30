@@ -83,7 +83,6 @@ const roleRoutes = [
     role: ROLES.TEHSILDAR,
     basePath: "tehsildar",
     routes: [{ path: "", element: <Dashboard /> },
-    { path: "users", element: <UsersData /> },
     { path: "mutation", element: <Mutation /> },
     { path: "mutation-status-report", element: <MutationStatusReport /> },
     { path: "status-report", element: <StatusReport /> },

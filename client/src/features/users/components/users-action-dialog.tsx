@@ -37,6 +37,8 @@ import { useEffect, useState } from "react";
 import { d, e } from "@/components/utils/crypto";
 import { toast } from "sonner";
 import MultiSelect from "@/components/ui/MultiSelect";
+import useAuth from "@/hooks/useAuth";
+import type { AuthType } from "@/context/AuthProvider";
 
 
 
@@ -201,17 +203,24 @@ interface Props {
 //const errRef = useRef<HTMLParagraphElement>(null);
 
 export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
+
+  const { auth } = useAuth() as { auth: AuthType };
+  const roles = auth?.roles ?? [];
+  const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
+
   const isEdit = !!currentRow;
 
-  const EDITABLE_FIELDS = [
+  const EDITABLE_FIELDS = isDistrictAdmin ? ["email", "mobile"] : ["firstname", "middlename", "lastname", "email", "mobile", "password", "confirmpassword"] as const;
+
+  const READONLY_FIELDS_FOR_DISTRICT_ADMIN = [
+    "username",
     "firstname",
     "middlename",
     "lastname",
-    "email",
-    "mobile",
     "password",
     "confirmpassword",
   ] as const;
+
 
   type EditableField = (typeof EDITABLE_FIELDS)[number];
 
@@ -386,8 +395,8 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
           return;
         }
         payload.id = currentRow!.id;
-        url = "/api/v1/update-profile";
-        // console.log('payload', payload)
+        url = "/api/v1/update-profile1";
+        console.log('payload', payload)
       } else {
         payload = {
           ...data,
@@ -473,6 +482,8 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       form.setValue("village", villageIds);
     }
   }, [isEdit, currentRow]);
+
+
 
 
   return (
@@ -686,7 +697,19 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                             maxLength={maxLength}
                             autoComplete="off"
                             {...field}
+                            readOnly={
+                              isEdit &&
+                              isDistrictAdmin &&
+                              READONLY_FIELDS_FOR_DISTRICT_ADMIN.includes(name as any)
+                            }
                             onChange={(e) => {
+                              if (
+                                isEdit &&
+                                isDistrictAdmin &&
+                                READONLY_FIELDS_FOR_DISTRICT_ADMIN.includes(name as any)
+                              ) {
+                                return; // 🔒 hard stop
+                              }
                               handleSpecialCharacters(e);
                               field.onChange(e);
                             }}

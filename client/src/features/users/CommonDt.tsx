@@ -8,6 +8,8 @@ import { GenericDialogs } from "./components/server-side/GenericDialogs";
 import { UsersActionDialog } from "./components/users-action-dialog";
 import { UsersInviteDialog } from "./components/users-invite-dialog";
 import { UsersDeleteDialog } from "./components/users-delete-dialog";
+import useAuth from '@/hooks/useAuth';
+import type { AuthType } from '@/context/AuthProvider';
 
 export default function CommonDt() {
 
@@ -20,6 +22,10 @@ export default function CommonDt() {
         { label: "Add User", icon: <IconUserPlus size={18} />, variant: "default", action: "add" },
     ]
 
+    const { auth } = useAuth() as { auth: AuthType };
+    const roles = auth?.roles ?? [];
+    const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
+
     return (
         <>
             <Main>
@@ -31,10 +37,13 @@ export default function CommonDt() {
                         </p>
                     </div>
                     {/* ✅ Dynamic Generic Buttons */}
-                    <GenericPrimaryButtons
-                        buttons={buttons}
-                        onAction={(action) => setOpen(action)}
-                    />
+
+                    {
+                        !isDistrictAdmin && <GenericPrimaryButtons
+                            buttons={buttons}
+                            onAction={(action) => setOpen(action)}
+                        />
+                    }
                 </div>
                 <div className='-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
                     <ServerSideDataTable fetchData={fetchUsersFromServer} testFilter={{
