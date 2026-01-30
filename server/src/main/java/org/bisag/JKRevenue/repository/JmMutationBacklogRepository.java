@@ -1,5 +1,7 @@
 package org.bisag.JKRevenue.repository;
 
+import java.util.List;
+
 import org.bisag.JKRevenue.DTO.BacklogMutationDto;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
 import org.springframework.data.domain.Page;
@@ -84,7 +86,11 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
             LEFT JOIN mutation_soil_detail sdetail ON bkmut.id = sdetail.mutation_id
             LEFT JOIN jk_soil_typ soiltyp ON sdetail.soil_type_id = soiltyp.soil_id
             LEFT JOIN jm_khasra_detail jmkd ON jmkd.khasra_id=bkmut.old_khasra_id
-            WHERE bkmut.village_id IN (:villId)
+            WHERE
+            (:district IS NULL OR bkmut.district_id = :district)
+            AND (:tehsil IS NULL OR bkmut.tehsil_id = :tehsil)
+            AND (:villId IS NULL OR bkmut.village_id = :villId)
+            AND (:statusesSize = 0 OR bkmut.status IN (:statuses))
                             
              GROUP BY
              bkmut.id,
@@ -97,10 +103,23 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
 			 soiltyp.soil_name_e
                             ORDER BY id DESC
                         """,
-                        countQuery = "SELECT COUNT(*) FROM jm_backlog_mutation bkmut WHERE bkmut.village_id IN (:villId)", nativeQuery = true)
+                        countQuery = """
+                            SELECT COUNT(*)
+                            FROM jm_backlog_mutation bkmut
+                            WHERE
+                                (:district IS NULL OR bkmut.district_id = :district)
+                            AND (:tehsil IS NULL OR bkmut.tehsil_id = :tehsil)
+                            AND (:villId IS NULL OR bkmut.village_id = :villId)
+                            AND (:statusesSize = 0 OR bkmut.status IN (:statuses))
+                        """,
+                        nativeQuery = true)
     Page<BacklogMutationDto> findAllBacklogMutation(
             @Param("searchText") String searchText,
+            @Param("district") Long district,
+            @Param("tehsil") Long tehsil,
             @Param("villId") Long villId,
+            @Param("statuses") List<String> statuses,
+            @Param("statusesSize") int statusesSize,
             Pageable pageable);
 
 }

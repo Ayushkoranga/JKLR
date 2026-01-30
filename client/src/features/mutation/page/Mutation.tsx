@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import ReactSelect from "react-select";
 import BacklogInheritanceMutationForm from "../component/InheritanceMutation";
 import { GreetingWithName } from "@/components/GreetingWithName";
+import { Link } from "react-router-dom";
 
 
 interface ServerData<T> {
@@ -180,6 +181,15 @@ const Mutation = () => {
     const isTehsildar = roles.includes("ROLE_TEHSILDAR");
     const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
 
+    const getRoleBase = () => {
+    if (isPatwari) return "patwari";
+    if (isNaibTehsildar) return "naib";
+    if (isTehsildar) return "tehsildar";
+    if (isMasterAdmin) return "masterAdmin";
+    return "superAdmin";
+    };
+
+
     const [counts, setCounts] = useState({
         total_count: 0,
         approved_count: 0,
@@ -273,13 +283,22 @@ const Mutation = () => {
                 //     fetchDistricts();
                 // }
 
-                if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
+               if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
                     result.roles[0].name.includes(role))) {
 
-                    setSelectedDistrict(districtId);
-                    setSelectedTehsils(tehsilId);
-                    fetchTehsil(districtId);
-                    fetchVillages(tehsilId);
+                setSelectedDistrict(districtId);
+                setSelectedTehsils(tehsilId);
+
+                setSelectedData(prev => ({
+                    ...prev,
+                    district: districtId,
+                    tehsil: tehsilId,
+                    village: "",
+                }));
+
+                fetchTehsil(districtId);
+                fetchVillages(tehsilId);
+                
                     //  fetchKhewatByVillage(villId)
                 } else if (result.roles[0].name == "ROLE_PATWARI") {
 
@@ -326,7 +345,6 @@ const Mutation = () => {
     const [globalFilter, setGlobalFilter] = useState("");
 
     const fetchMutationData = async () => {
-        if (!selectedVillage) return;
 
         const res = await getBackLogMutationEntry({
             pageIndex,
@@ -345,11 +363,10 @@ const Mutation = () => {
     // For server-side
     useEffect(() => {
         fetchLoggedInUser();
-
-        if (selectedVillage) {
+        
             fetchMutationData();
-        }
-    }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedVillage]);
+        
+    }, [pageIndex, pageSize, sorting, filters, globalFilter,selectedDistrict,selectedTehsils,selectedVillage]);
 
     return (
         <section>
@@ -370,9 +387,10 @@ const Mutation = () => {
 
 
                     <TabsContent value="overview" className="space-y-4">
-
+                        {/* here the tabs work */}
                         {/* Counts Div */}
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            {/* <Link to={`/superAdmin/mutation-status-report?status=${status}`} target="_blank"> */}
                             <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -388,7 +406,9 @@ const Mutation = () => {
                                     </div>
                                 </CardContent>
                             </Card>
+                            {/* </Link> */}
 
+                            <Link to={`/${getRoleBase()}/mutation-status-report?status=approved`} target="_blank">
                             <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -404,8 +424,9 @@ const Mutation = () => {
                                     </div>
                                 </CardContent>
                             </Card>
+                            </Link>
 
-
+                            <Link to={`/${getRoleBase()}/mutation-status-report?status=rejected`} target="_blank">
                             <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -421,7 +442,9 @@ const Mutation = () => {
                                     </div>
                                 </CardContent>
                             </Card>
+                            </Link>
 
+                            <Link to={`/${getRoleBase()}/mutation-status-report?status=pending`} target="_blank">
                             <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -437,7 +460,9 @@ const Mutation = () => {
                                     </div>
                                 </CardContent>
                             </Card>
+                            </Link>
 
+                            <Link to={`/${getRoleBase()}/mutation-status-report?status=verified`} target="_blank">
                             <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -453,7 +478,9 @@ const Mutation = () => {
                                     </div>
                                 </CardContent>
                             </Card>
+                            </Link>
 
+                            <Link to={`/${getRoleBase()}/mutation-status-report?status=edited`} target="_blank">
                             <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -469,7 +496,9 @@ const Mutation = () => {
                                     </div>
                                 </CardContent>
                             </Card>
+                            </Link>
 
+                            <Link to={`/${getRoleBase()}/mutation-status-report?status=resubmitted`} target="_blank">
                             <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -485,7 +514,9 @@ const Mutation = () => {
                                     </div>
                                 </CardContent>
                             </Card>
+                            </Link>
 
+                            <Link to={`/${getRoleBase()}/mutation-status-report?status=clarification`} target="_blank">
                             <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
                                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                                     <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
@@ -501,6 +532,7 @@ const Mutation = () => {
                                     </div>
                                 </CardContent>
                             </Card>
+                            </Link>
                         </div>
 
 
@@ -539,6 +571,12 @@ const Mutation = () => {
                                                         if (!option) return;
                                                         setSelectedDistrict(option.value.toString());
                                                         // if (isMasterAdmin) { fetchTehsil(option.value.toString()) }
+                                                        setSelectedData(prev => ({
+                                                        ...prev,
+                                                        district: option.value.toString(),
+                                                        tehsil: "",
+                                                        village: "",
+                                                        }));
                                                         fetchTehsil(option.value.toString())
                                                     }}
                                                     isDisabled={isPatwari || isNaibTehsildar || isTehsildar}
@@ -566,6 +604,11 @@ const Mutation = () => {
                                                     onChange={(option) => {
                                                         if (!option) return;
                                                         setSelectedTehsils(option.value.toString());
+                                                        setSelectedData(prev => ({
+                                                        ...prev,
+                                                        tehsil: option.value.toString(),
+                                                        village: "",
+                                                        }));
                                                         setSelectedVillages("");
                                                         fetchVillages(option.value.toString());
                                                     }}
@@ -668,7 +711,7 @@ const Mutation = () => {
 
                                         <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
 
-                                            {selectedVillage && (
+                                            
                                                 <DataTable
                                                     columns={backlogMutationColumns}
                                                     data={backlogmutation}
@@ -697,7 +740,7 @@ const Mutation = () => {
                                                         setPageIndex(pageIndex);
                                                         setPageSize(pageSize);
                                                     }} isLoading={false} />
-                                            )}
+                                            
                                         </div>
 
                                     </Main>

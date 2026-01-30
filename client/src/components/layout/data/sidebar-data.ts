@@ -89,6 +89,7 @@ export function getSidebarData(): SidebarData {
     chats: `${dashboardUrl}/chats`,
     analytics: `${dashboardUrl}/analytics`,
     reports: `${dashboardUrl}/reports`,
+    qaom: `${dashboardUrl}/qaom`,
     jamabandiRectification: `${dashboardUrl}/jamabandiRectification`,
   }
 
@@ -137,6 +138,11 @@ export function getSidebarData(): SidebarData {
         icon: IconDatabasePlus,
       }
     ] : []),
+     {
+        title: 'Qaom',
+        url: urls.qaom,
+        icon: IconFileAnalytics,
+      },
 
     ] : []),
 
@@ -152,6 +158,11 @@ export function getSidebarData(): SidebarData {
           url: urls.reports,
           icon: IconFileAnalytics,
         },
+      //   {
+      //   title: 'Qaom',
+      //   url: urls.qaom,
+      //   icon: IconFileAnalytics,
+      // },
         // {
         //   title: 'Jamabandi Rectification',
         //   url: urls.khewat,

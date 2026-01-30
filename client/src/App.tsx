@@ -22,6 +22,8 @@ import StatusReport from "./features/reports/StatusReport";
 import ReportMIS from "./features/reports/reportMIS";
 import { RoleRedirectGuard } from "./RoleRedirectGuard";
 import KhewatRectification from "./features/khewatAmendment/khewatRectfication";
+import { QaomAddPage } from "./components/qaom/QaomAddPage";
+import MutationStatusReport from "./features/mutation/MutationStatusReport";
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -41,11 +43,13 @@ const roleRoutes = [
       { path: "analytics", element: <Analytics /> },
       { path: "users", element: <UsersData /> },
       { path: "mutation", element: <Mutation /> },
+      { path: "mutation-status-report", element: <MutationStatusReport /> },
       { path: "tasks", element: <AdminTasks /> },
       { path: "chats", element: <Chats /> },
       { path: "fileManager", element: <FileManager /> },
       { path: "status-report", element: <StatusReport /> },
       { path: "reports", element: <ReportMIS /> },
+      { path: "qaom", element: <QaomAddPage /> },
     ],
   },
   {
@@ -55,8 +59,10 @@ const roleRoutes = [
       { path: "", element: <Dashboard /> },
       { path: "users", element: <UsersData /> },
       { path: "mutation", element: <Mutation /> },
+      { path: "mutation-status-report", element: <MutationStatusReport /> },
       { path: "reports", element: <ReportMIS /> },
       { path: "status-report", element: <StatusReport /> },
+      // { path: "qaom", element: <QaomAddPage /> },
       // { path: "khewat", element: <KhewatRectification /> },
     ],
   },
@@ -77,6 +83,7 @@ const roleRoutes = [
     basePath: "tehsildar",
     routes: [{ path: "", element: <Dashboard /> },
     { path: "mutation", element: <Mutation /> },
+    { path: "mutation-status-report", element: <MutationStatusReport /> },
     { path: "status-report", element: <StatusReport /> },
 
     ],
@@ -87,6 +94,7 @@ const roleRoutes = [
     basePath: "naibTehsildar",
     routes: [{ path: "", element: <Dashboard /> },
     { path: "mutation", element: <Mutation /> },
+    { path: "mutation-status-report", element: <MutationStatusReport /> },
     { path: "status-report", element: <StatusReport /> },
     ],
   },
@@ -96,6 +104,7 @@ const roleRoutes = [
     routes: [
       { path: "", element: <Dashboard /> },
       { path: "mutation", element: <Mutation /> },
+      { path: "mutation-status-report", element: <MutationStatusReport /> },
       { path: "status-report", element: <StatusReport /> },
       { path: "jamabandiRectification", element: <KhewatRectification /> },
     ],

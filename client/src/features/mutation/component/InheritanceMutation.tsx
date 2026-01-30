@@ -161,7 +161,7 @@ export default function BacklogInheritanceMutationForm({
             const mutation_number = formData.get("mutation_number")?.toString() || "";
             const mutation_date = formData.get("mutation_date")?.toString() || "";
             const mutation_type = selectedMutType.id?.toString() || "";
-            const patwari_name = formData.get("patwari_name")?.toString() || "";
+           // const patwari_name = formData.get("patwari_name")?.toString() || "";
 
             //  const action = mutationRecord !== "" ? "UPDATE" : "SAVE";
             //  console.log("Button Action =>", action);
@@ -177,7 +177,7 @@ export default function BacklogInheritanceMutationForm({
                 mutation_number,
                 mutation_date,
                 mutation_type,
-                patwari_name,
+               // patwari_name,
                 owners,
             };
 
@@ -204,12 +204,16 @@ export default function BacklogInheritanceMutationForm({
                 .filter((str: string) => str.trim() !== "")
                 .join(",");
 
+            const newOwnerString = getOwnerString();
+            const updatedOwnerString = originalOwnerString.replace(selectedOwners?.label || "",newOwnerString);
+            const updatedKastString = originalKastString.replace(selectedCultivators?.label || "",newOwnerString);
+
             // All validations passed, prepare data for submission
             formData.append("owner_selected_str", ['Owner_str', 'Both'].includes(strTypeSelected) ? selectedOwners?.label || "" : "");
             formData.append("kast_selected_str", ['Kast_str', 'Both'].includes(strTypeSelected) ? selectedCultivators?.label || "" : "");
             formData.append("old_khata_id", selectedCultivators?.value || "");
             formData.append("old_khata_no", selectedKhata?.no || "");
-            const newOwnerString = getOwnerString();
+           
             formData.append("new_owners", newOwnerString);
             formData.append("updation_string", strTypeSelected);
 
@@ -222,8 +226,10 @@ export default function BacklogInheritanceMutationForm({
             data["district_id"] = districtId;
             data["tehsil_id"] = tehsilId;
             data["village_id"] = villageId;
-            data["updated_owner_str"] = ['Owner_str', 'Both'].includes(strTypeSelected) ? originalOwnerString + "," + newOwnerString : "";
-            data["updated_kast_str"] = ['Kast_str', 'Both'].includes(strTypeSelected) ? originalKastString + "," + newOwnerString : "";
+            // data["updated_owner_str"] = ['Owner_str', 'Both'].includes(strTypeSelected) ? originalOwnerString + "," + newOwnerString : "";
+            // data["updated_kast_str"] = ['Kast_str', 'Both'].includes(strTypeSelected) ? originalKastString + "," + newOwnerString : "";
+            data["updated_owner_str"] = ['Owner_str', 'Both'].includes(strTypeSelected) ? updatedOwnerString : "";
+            data["updated_kast_str"] = ['Kast_str', 'Both'].includes(strTypeSelected) ? updatedKastString : "";
             data["new_owner_objects"] = JSON.stringify(owners);
             data["mutation_nature"] = "INHERITANCE";
 
@@ -245,7 +251,7 @@ export default function BacklogInheritanceMutationForm({
             data["buyer"] = newOwnerString;
             //  data["btn_action"] = action;
 
-          //  console.log("data", data)
+            console.log("data", data)
             //setIsSubmitted(true); // disable form immediately
 
             try {
@@ -356,10 +362,10 @@ export default function BacklogInheritanceMutationForm({
         mutation_date: z.string().min(1, "Please enter mutation date").trim(),
         mutation_type: z.string().min(1, "Please select mutation type").trim(),
 
-        patwari_name: z.string()
-            .trim()
-            .min(1, "Please enter patwari name")
-            .regex(/^[\p{L}\s]+$/u, "Patwari name can't be empty and must contain letters only"),
+        // patwari_name: z.string()
+        //     .trim()
+        //     .min(1, "Please enter patwari name")
+        //     .regex(/^[\p{L}\s]+$/u, "Patwari name can't be empty and must contain letters only"),
 
         officer_remark: z.string().trim().min(1, "Please enter remark"),
 
@@ -406,7 +412,7 @@ export default function BacklogInheritanceMutationForm({
         mutation_number: "mutation_number",
         mutation_date: "mutation_date",
         mutation_type: "mutation_type",
-        patwari_name: "patwari_name",
+     //   patwari_name: "patwari_name",
         officer_remark: "officer_remark"
     };
 
@@ -729,7 +735,7 @@ export default function BacklogInheritanceMutationForm({
         return owners
             .map((o) => {
                 const relationPart = o.relation === "Others" && o.other_relation ? o.other_relation : o.relation;
-                return `${o.name} ${o.caste_name} ${relationPart}  ${o.parentage} ${o.address} ${o.share}`;
+                return `${o.name.trim()} ${relationPart} ${o.parentage.trim()} ${o.caste_name.trim()} ${o.address.trim()} ${o.share.trim()}`;
             })
             .join(", ");
     };
@@ -775,7 +781,7 @@ export default function BacklogInheritanceMutationForm({
 
     const [mutationNo, setMutationNo] = useState<string>("");
     const [mutationDate, setMutationDate] = useState<string>("");
-    const [patwariName, setPatwariName] = useState<string>("");
+   // const [patwariName, setPatwariName] = useState<string>("");
     const [officerRemark, setOfficerRemark] = useState<string>("");
 
     // Convert "dd-MM-yyyy HH:mm:ss" → "yyyy-MM-dd"
@@ -838,7 +844,7 @@ export default function BacklogInheritanceMutationForm({
         setMutationDate(
             formatDate(mutationRecord?.mutationDate ?? mutationRecord?.mutation_date ?? "")
         );
-        setPatwariName(mutationRecord?.patwariName ?? mutationRecord?.patwari_name ?? "");
+      //  setPatwariName(mutationRecord?.patwariName ?? mutationRecord?.patwari_name ?? "");
         setMutationStatus(mutationRecord?.status)
 
 
@@ -1250,30 +1256,6 @@ export default function BacklogInheritanceMutationForm({
                                             )}
                                         </div>
 
-                                        {/* Caste */}
-                                        <div className="flex flex-col space-y-1.5" >
-                                            <Label>Caste</Label>
-                                            <ReactSelect
-                                                options={casteOptions}
-                                                value={
-                                                    casteOptions.find(
-                                                        (opt) => String(opt.value) === String(owner.caste_id)
-                                                    ) ?? null
-                                                }
-                                                onChange={(option) => {
-                                                    const value = option?.value ?? "";
-                                                    handleChange(index, "caste_id", value);
-                                                    handleChange(index, "caste_name", option?.label ?? "");
-                                                }}
-                                                placeholder="Select Caste"
-                                                className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
-                                                classNamePrefix="react-select"
-                                                menuPlacement="auto"
-                                                isClearable
-                                            />
-
-                                        </div>
-
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Relation (S/o, D/o, W/o, Others)</Label>
 
@@ -1336,6 +1318,31 @@ export default function BacklogInheritanceMutationForm({
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_parentage`]}</p>
                                             )}
                                         </div>
+
+                                         {/* Caste */}
+                                        <div className="flex flex-col space-y-1.5" >
+                                            <Label>Caste</Label>
+                                            <ReactSelect
+                                                options={casteOptions}
+                                                value={
+                                                    casteOptions.find(
+                                                        (opt) => String(opt.value) === String(owner.caste_id)
+                                                    ) ?? null
+                                                }
+                                                onChange={(option) => {
+                                                    const value = option?.value ?? "";
+                                                    handleChange(index, "caste_id", value);
+                                                    handleChange(index, "caste_name", option?.label ?? "");
+                                                }}
+                                                placeholder="Select Caste"
+                                                className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
+                                                classNamePrefix="react-select"
+                                                menuPlacement="auto"
+                                                isClearable
+                                            />
+
+                                        </div>
+
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Address</Label>
                                             <Input value={owner.address}
@@ -1369,7 +1376,7 @@ export default function BacklogInheritanceMutationForm({
                             <Button onClick={addNewOwner} type="button" className="mt-2">➕ Add New Owner</Button>
                         </div>
                     </section>
-                    <div>
+                    {/* <div>
                         <Label>Patwari Name</Label>
                         <Input name="patwari_name" placeholder="Enter Patwari Name" value={patwariName}
                             onChange={(e) => {
@@ -1381,7 +1388,7 @@ export default function BacklogInheritanceMutationForm({
                         {errors["patwari_name"] && (
                             <p className="text-red-600 text-sm mt-1">{errors["patwari_name"]}</p>
                         )}
-                    </div>
+                    </div> */}
 
                     {/* Remarks */}
                     {/* <div className="col-span-1 md:col-span-2">

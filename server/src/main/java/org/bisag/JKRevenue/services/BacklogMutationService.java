@@ -120,8 +120,7 @@ public class BacklogMutationService {
             List<Map<String, Object>> newOwner = newOwnersRepository.findNewOwnersByMutationId(mutationId);
             List<Map<String, Object>> mutSoilDet = mutationSoilDetailRepository.findMutationByMutationId(mutationId);
             List<DeductedSoilArea> dedSoilArea = deductedSoilAreaRepository.findByMutationId(mutationId);
-            List<Map<String, Object>> cultivators = mutationCultivatorsRepository
-                    .findCultivatorsByMutationId(mutationId);
+            List<Map<String, Object>> cultivators = mutationCultivatorsRepository.findCultivatorsByMutationId(mutationId);
 
             mutationRecord.put("mutData", mutData);
             mutationRecord.put("newOwner", newOwner);
@@ -324,6 +323,9 @@ public class BacklogMutationService {
                 newOwn.setShare(ownList.path("share").asText());
                 newOwn.setQaomId(ownList.path("caste_id").asText());
                 newOwn.setMutationId(existing.getId());
+                newOwn.setAreaKanal(new BigDecimal(ownList.path("area_kanal").asText("0")));
+                newOwn.setAreaMarla(new BigDecimal(ownList.path("area_marla").asText("0")));
+                newOwn.setAreaSqftMarabba(new BigDecimal(ownList.path("marabba_foot").asText("0")));
                 newOwnersArray.add(newOwn);
             }
 
@@ -338,6 +340,9 @@ public class BacklogMutationService {
                 muCu.setOriginalShare(cul.path("originalShare").asText().trim());
                 muCu.setEditedShare(cul.path("editedShare").asText().trim());
                 muCu.setEdited(cul.path("isEdited").asBoolean());
+                muCu.setAreaKanal(new BigDecimal(cul.path("area_kanal").asText("0")));
+                muCu.setAreaMarla(new BigDecimal(cul.path("area_marla").asText("0")));
+                muCu.setAreaSqftMarabba(new BigDecimal(cul.path("marabba_foot").asText("0")));
                 culArr.add(muCu);
             }
 
@@ -542,13 +547,16 @@ public class BacklogMutationService {
                 newOwn.setShare(ownList.path("share").asText());
                 newOwn.setMutationId(jmMutDet.getId());
                 newOwn.setQaomId(ownList.path("caste_id").asText());
+                newOwn.setAreaKanal(new BigDecimal(ownList.path("area_kanal").asText("0")));
+                newOwn.setAreaMarla(new BigDecimal(ownList.path("area_marla").asText("0")));
+                newOwn.setAreaSqftMarabba(new BigDecimal(ownList.path("marabba_foot").asText("0")));
 
                 newOwnersArray.add(newOwn);
 
             }
 
             JsonNode mutCultivatorsObjectsJson = mutationNode.path("cultivators_object");
-            // System.out.println("mutCultivatorsObjectsJson "+ mutCultivatorsObjectsJson);
+             System.out.println("mutCultivatorsObjectsJson "+ mutCultivatorsObjectsJson);
             // JsonNode mutCultivatorsObjectsList =
             // mapper.readValue(mutCultivatorsObjectsJson, new TypeReference<JsonNode>()
             // {});
@@ -561,10 +569,13 @@ public class BacklogMutationService {
                 muCu.setOriginalShare(cul.path("originalShare").asText().trim());
                 muCu.setEditedShare(cul.path("editedShare").asText().trim());
                 muCu.setEdited(cul.path("isEdited").asBoolean());
+                muCu.setAreaKanal(new BigDecimal(cul.path("area_kanal").asText("0")));
+                muCu.setAreaMarla(new BigDecimal(cul.path("area_marla").asText("0")));
+                muCu.setAreaSqftMarabba(new BigDecimal(cul.path("marabba_foot").asText("0")));
                 culArr.add(muCu);
             }
 
-            // System.out.println("culArr "+culArr);
+             System.out.println("culArr "+culArr);
             mutationSoilDetailRepository.saveAll(newSoilDet);
             deductedSoilAreaRepository.saveAll(dedArea);
             newOwnersRepository.saveAll(newOwnersArray);
@@ -667,14 +678,47 @@ public class BacklogMutationService {
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
-            Long villId = json.get("selectedData").get("village").asLong();
+            Long villId = (json.get("selectedData").has("village")
+                    && !json.get("selectedData").get("village").isNull()
+                    && json.get("selectedData").get("village").asLong() != 0)
+                    ? json.get("selectedData").get("village").asLong()
+                    : null;
+
+            Long district = (json.get("selectedData").has("district")
+                    && !json.get("selectedData").get("district").isNull()
+                    && json.get("selectedData").get("district").asLong() != 0)
+                    ? json.get("selectedData").get("district").asLong()
+                    : null;
+
+            Long tehsil = (json.get("selectedData").has("tehsil")
+                    && !json.get("selectedData").get("tehsil").isNull()
+                    && json.get("selectedData").get("tehsil").asLong() != 0)
+                    ? json.get("selectedData").get("tehsil").asLong()
+                    : null;
+
+            JsonNode statusNode = json.get("selectedData").get("status");
+            List<String> statuses = new ArrayList<>();
+
+            if (statusNode != null && statusNode.isArray()) {
+                statusNode.forEach(s -> statuses.add(s.asText()));
+            }
+            int statusesSize = statuses.size();
+
+
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
-            PageRequest pageable = PageRequest.of(page, size,
-                    Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+            PageRequest pageable = PageRequest.of(page, size,Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
-            Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,
-                    pageable);
+            // Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(search, villId,pageable);
+            Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(
+                search,
+                district,
+                tehsil,
+                villId,
+                statuses,
+                statusesSize,
+                pageable
+            );
 
             // System.out.println("result "+result.getContent());
             response.put("draw", draw);
