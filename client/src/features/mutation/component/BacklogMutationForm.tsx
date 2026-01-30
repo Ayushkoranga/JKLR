@@ -192,17 +192,17 @@ export default function BacklogMutationForm({
       }
 
       isKhewatUnderProcessForMutation(khewatId)
-      
+
     } catch (error) {
       console.error("Failed to fetch Tehsil:", error);
     }
   };
 
 
-   const isKhewatUnderProcessForMutation = async (khewatId: string) => {
+  const isKhewatUnderProcessForMutation = async (khewatId: string) => {
     try {
-      const param = {khewatId: khewatId };
-     const approvedMutationResponse = await axiosPrivate.post("/api/v1/get-approved-mutation-by-khewat-id", await e(param));
+      const param = { khewatId: khewatId };
+      const approvedMutationResponse = await axiosPrivate.post("/api/v1/get-approved-mutation-by-khewat-id", await e(param));
       if (approvedMutationResponse?.status === 200) {
         const approvedMutationResult = JSON.parse(await d(approvedMutationResponse.data));
         if (approvedMutationResult) {
@@ -481,6 +481,7 @@ export default function BacklogMutationForm({
         setNewKhata(result?.mutData?.newKhataNo)
         setNewKhasra(result?.mutData?.newKhasraNo)
         setEditCultivators(result?.mutCultivators)
+        //console.log("result?.mutData?.status",result?.mutData?.status)
         setMutationStatus(result?.mutData?.status)
 
         const khataId = result.kh_khata_id; // or from props/state
@@ -1215,7 +1216,7 @@ export default function BacklogMutationForm({
         return;
       }
 
-       console.log("Submitting Mutation Data:", data);
+      console.log("Submitting Mutation Data:", data);
       // console.log("action  ", action)
 
       setIsSubmitted(true); // disable form immediately
@@ -2889,38 +2890,39 @@ export default function BacklogMutationForm({
 
           {/* Action Buttons */}
           {/* {(!iskhewatUnderProcess && isPatwari) && */}
-            <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
-              {isTehsildar && mutationStatus == "MUTATION_VERIFIED" &&
-                <div>
-                  <Button type="submit" variant="outline" name="but_val" value={"MUTATION_APPROVED"}>
-                    Approve
-                  </Button>
-                  <Button type="submit" variant="outline" name="but_val" value={"MUTATION_REJECTED"}>
-                    Reject
-                  </Button>
-                </div>
-              }
-              {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
-                <div>
-                  <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
-                    Verify
-                  </Button>
-                  <Button type="submit" variant="outline" name="but_val" value={"MUTATION_CLARIFICATION_REQUIRED"}>
-                    Seek Clarification
-                  </Button>
-                </div>
-              }
+          <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
+            {isTehsildar && mutationStatus == "MUTATION_VERIFIED" &&
+              <div>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_APPROVED"}>
+                  Approve
+                </Button>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_REJECTED"}>
+                  Reject
+                </Button>
+              </div>
+            }
+            {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
+              <div>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
+                  Verify
+                </Button>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_CLARIFICATION_REQUIRED"}>
+                  Seek Clarification
+                </Button>
+              </div>
+            }
 
-              {isPatwari && !iskhewatUnderProcess && (
+            {(
+              (isPatwari && !iskhewatUnderProcess && mutationStatus === "") ||
+              (isPatwari && mutationStatus === "MUTATION_CLARIFICATION_REQUIRED")
+            ) && (
                 <>
-                  {(mutationStatus === "") && (
-
+                  {mutationStatus === "" && (
                     <div>
-
                       <Button
                         className="mx-2"
                         type="submit"
-                        value={"MUTATION_SUBMITTED"}
+                        value="MUTATION_SUBMITTED"
                         name="but_val"
                       >
                         Submit
@@ -2932,7 +2934,7 @@ export default function BacklogMutationForm({
                     <div>
                       <Button
                         type="submit"
-                        value={"MUTATION_RESUBMITTED"}
+                        value="MUTATION_RESUBMITTED"
                         name="but_val"
                       >
                         Resubmit
@@ -2942,7 +2944,8 @@ export default function BacklogMutationForm({
                 </>
               )}
 
-            </div>
+
+          </div>
           {/* } */}
         </fieldset>
       </form>

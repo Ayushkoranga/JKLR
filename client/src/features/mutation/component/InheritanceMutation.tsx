@@ -93,6 +93,9 @@ export default function BacklogInheritanceMutationForm({
 
     const [caste, setCaste] = useState<Caste[]>([]);
 
+    const [khewatErrorMsg, setKhewatErrorMsg] = useState("")
+    
+
     // Khewat API
     const fetchKhewatByVillage = async () => {
         try {
@@ -251,7 +254,7 @@ export default function BacklogInheritanceMutationForm({
             data["buyer"] = newOwnerString;
             //  data["btn_action"] = action;
 
-            console.log("data", data)
+          //  console.log("data", data)
             //setIsSubmitted(true); // disable form immediately
 
             try {
@@ -647,6 +650,8 @@ export default function BacklogInheritanceMutationForm({
                 } else {
                     setSelectedOwners(null);
                 }
+
+                isKhewatUnderProcessForMutation(khewatId.toString())
             }
         } catch (error) {
             console.error("Failed to fetch khewat data:", error);
@@ -948,6 +953,26 @@ export default function BacklogInheritanceMutationForm({
         { value: "Others", label: "Others" },
     ];
 
+     const isKhewatUnderProcessForMutation = async (khewatId: string) => {
+        try {
+          const param = {khewatId: khewatId };
+         const approvedMutationResponse = await axiosPrivate.post("/api/v1/get-approved-mutation-by-khewat-id", await e(param));
+        // console.log("approvedMutationResponse",JSON.parse(await d(approvedMutationResponse.data)))
+          if (approvedMutationResponse?.status === 200) {
+            const approvedMutationResult = JSON.parse(await d(approvedMutationResponse.data));
+            if (approvedMutationResult) {
+              setIskhewatUnderProcess(false)
+              setKhewatErrorMsg("")
+            } else {
+              setIskhewatUnderProcess(true)
+              setKhewatErrorMsg("The selected khewat record is under mutation.")
+            }
+          }
+        } catch (error) {
+          console.error("Failed to fetch Tehsil:", error);
+        }
+      };
+
 
     return (
         <>
@@ -1025,7 +1050,7 @@ export default function BacklogInheritanceMutationForm({
                                 {iskhewatUnderProcess && (
                                     <div className="w-full flex justify-center">
                                         <Label className="text-red-600 text-sm mt-1">
-                                            The selected khewat record is under modification.
+                                            {khewatErrorMsg}
                                         </Label>
                                     </div>
                                 )}
@@ -1445,7 +1470,10 @@ export default function BacklogInheritanceMutationForm({
                             </div>
                         }
 
-                        {isPatwari && (
+                       {(
+              (isPatwari && !iskhewatUnderProcess && mutationStatus === "") ||
+              (isPatwari && mutationStatus === "MUTATION_CLARIFICATION_REQUIRED")
+            ) && (
                             <>
                                 {(mutationStatus === "") && (
                                     <div>
