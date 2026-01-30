@@ -140,6 +140,8 @@ public class BacklogMutationService {
         Map<String, String> mutationMap = new HashMap<>();
 
         try {
+
+            ObjectMapper mapper = new ObjectMapper();
             Long mutationId = json.path("mutation").path("mutation_id").asLong();
             Optional<BacklogMutation> existingOpt = backlogMutationRepository.findById(mutationId);
 
@@ -156,7 +158,7 @@ public class BacklogMutationService {
 
             String officerRemark = mutationNode.path("officer_remark").asText();
 
-            if (!"MUTATION_SUBMITTED".equals(status) && !"MUTATION_EDITED".equals(status)) {
+            if (!"MUTATION_SUBMITTED".equals(status) && !"MUTATION_RESUBMITTED".equals(status)) {
                 // System.out.println("status "+status);
                 existing.setOfficerRemarks(officerRemark);
                 existing.setStatus(MutationStatus.valueOf(status));
@@ -198,7 +200,7 @@ public class BacklogMutationService {
 
             String remark = "";
             if (mutNature.equals("INHERITANCE")) {
-                remark = "Deceased: " + seller + "; Legal Heir: " + buyer;
+                remark = "Inheritance Of Deceased: " + seller + "; Legal Heir: " + buyer;
             } else if (mutNature.equals("TRANSACTIONAL")) {
                 remark = "Seller: " + seller + "; Buyer: " + buyer;
             }
@@ -309,7 +311,6 @@ public class BacklogMutationService {
 
             // --- Re-insert New Owners ---
             String newOwnerObjectsJson = mutationNode.path("new_owner_objects").asText();
-            ObjectMapper mapper = new ObjectMapper();
             JsonNode NewOwnersList = mapper.readValue(newOwnerObjectsJson, new TypeReference<JsonNode>() {
             });
             List<NewOwners> newOwnersArray = new ArrayList<>();
@@ -393,7 +394,7 @@ public class BacklogMutationService {
 
             String remark = "";
             if (mutNature.equals("INHERITANCE")) {
-                remark = "Deceased: " + seller + "; Legal Heir: " + buyer;
+                remark = "Inheritance Of Deceased: " + seller + "; Legal Heir: " + buyer;
             } else if (mutNature.equals("TRANSACTIONAL")) {
                 remark = "Seller: " + seller + "; Buyer: " + buyer;
             }
