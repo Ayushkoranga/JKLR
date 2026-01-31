@@ -428,7 +428,7 @@ export default function BacklogMutationForm({
 
 
         setSelectedOwners(selOwnerarr);
-        setCalcSoilTypesByOwner(grouped);
+        //  setCalcSoilTypesByOwner(grouped);
         setSoilCalcValuesByOwner(dedSoils);
 
         setNewConsolidateSoilArea(consolidateSoilWise(dedSoils).soilWise);
@@ -493,6 +493,7 @@ export default function BacklogMutationForm({
           isEdit: ns.isEdit, // keep the flag
         }));
 
+        // console.log("parsedOptions", parsedOptions)
         // 2️⃣ Set all options
         setCultivatorOptions(parsedOptions || []);
 
@@ -554,55 +555,111 @@ export default function BacklogMutationForm({
   //   return parts.map(parseSingle);
   // };
 
+  // const NameShareParser = (entry: string) => {
+  //   if (!entry) return [];
+
+  //   return entry
+  //     .split(",")
+  //     .map((e) => e.trim())
+  //     .filter(Boolean)
+  //     .map((text) => {
+  //       const original = text;
+
+  //       // ---- SHARE ----
+  //       const shareMatch = text.match(/(\d+\s*\/\s*\d+)/);
+  //       const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
+
+  //       // ---- AREA (inside parentheses) ----
+  //       const areaMatch = text.match(/\(([^)]+)\)/);
+
+  //       let kanal = Number(0);
+  //       let marla = Number(0);
+  //       let sqft = Number(0);
+
+  //       if (areaMatch) {
+  //         const areaText = areaMatch[1];
+
+  //         const k = areaText.match(/(\d+)\s*kanal/i);
+  //         const m = areaText.match(/(\d+)\s*marla/i);
+  //         const s = areaText.match(/(\d+)\s*sqft/i);
+
+  //         kanal = k ? Number(k[1]) : 0;
+  //         marla = m ? Number(m[1]) : 0;
+  //         sqft = s ? Number(s[1]) : 0;
+  //       }
+
+  //       // ---- NAME ----
+  //       let name = text;
+
+  //       if (shareMatch) {
+  //         name = name.substring(0, shareMatch.index).trim();
+  //       }
+
+  //       return {
+  //         name,
+  //         share,
+  //         kanal,
+  //         marla,
+  //         sqft,
+  //       };
+  //     });
+  // };
+
   const NameShareParser = (entry: string) => {
     if (!entry) return [];
 
-    return entry
+    const parts = entry
       .split(",")
-      .map((e) => e.trim())
-      .filter(Boolean)
-      .map((text) => {
-        const original = text;
+      .map((p) => p.trim())
+      .filter(Boolean);
 
-        // ---- SHARE ----
-        const shareMatch = text.match(/(\d+\s*\/\s*\d+)/);
-        const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
+    const parseSingle = (text: string) => {
+      const original = text;
 
-        // ---- AREA (inside parentheses) ----
-        const areaMatch = text.match(/\(([^)]+)\)/);
+      // ---- SHARE ----
+      const shareMatch = text.match(/(\d+\s*\/\s*\d+)/u);
+      const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
 
-        let kanal = Number(0);
-        let marla = Number(0);
-        let sqft = Number(0);
+      // ---- AREA ----
+      let kanal = 0;
+      let marla = 0;
+      let sqft = 0;
 
-        if (areaMatch) {
-          const areaText = areaMatch[1];
+      const areaMatch = text.match(/\(([^)]+)\)/u);
+      if (areaMatch) {
+        const areaText = areaMatch[1];
 
-          const k = areaText.match(/(\d+)\s*kanal/i);
-          const m = areaText.match(/(\d+)\s*marla/i);
-          const s = areaText.match(/(\d+)\s*sqft/i);
+        const k = areaText.match(/(\d+)\s*kanal/i);
+        const m = areaText.match(/(\d+)\s*marla/i);
+        const s = areaText.match(/(\d+)\s*sqft/i);
 
-          kanal = k ? Number(k[1]) : 0;
-          marla = m ? Number(m[1]) : 0;
-          sqft = s ? Number(s[1]) : 0;
-        }
+        kanal = k ? Number(k[1]) : 0;
+        marla = m ? Number(m[1]) : 0;
+        sqft = s ? Number(s[1]) : 0;
+      }
 
-        // ---- NAME ----
-        let name = text;
+      // ---- NAME ----
+      let name = text
+        .replace(/\([^)]*\)/g, " ") // remove area
+        .replace(shareMatch?.[1] ?? "", " ")
+        .replace(/[()\[\]]+/g, " ")
+        .replace(/[-\s]+$/u, "")
+        .trim();
 
-        if (shareMatch) {
-          name = name.substring(0, shareMatch.index).trim();
-        }
+      if (!name) name = original;
 
-        return {
-          name,
-          share,
-          kanal,
-          marla,
-          sqft,
-        };
-      });
+      return {
+        name,
+        share,
+        kanal,
+        marla,
+        sqft,
+      };
+    };
+
+    return parts.map(parseSingle);
   };
+
 
 
   const OwnerShareParser = (entry: string) => {
@@ -1185,8 +1242,14 @@ export default function BacklogMutationForm({
       // areaByOwner
 
 
-      // console.log("consolidatedSoil:", consolidatedSoil.grandTotal);
+      // console.log("soilCalcValuesByOwner:", soilCalcValuesByOwner);
+      // console.log("newSoilAreas:", newSoilAreas);
 
+      // const error = getAreaError(soilCalcValuesByOwner, newSoilAreas);
+      // if (error) {
+      //   toast.error(error);
+      //   return;
+      // }
 
       var kanalGrandTotal = Number(0);
       var marlaGrandTotal = Number(0);
@@ -1216,7 +1279,7 @@ export default function BacklogMutationForm({
         return;
       }
 
-      console.log("Submitting Mutation Data:", data);
+      //console.log("Submitting Mutation Data:", data);
       // console.log("action  ", action)
 
       setIsSubmitted(true); // disable form immediately
@@ -1256,6 +1319,66 @@ export default function BacklogMutationForm({
     }
   };
 
+
+  const getAreaError = (
+  deductions: {
+    soil_type_id: string;
+    soil_type_name: string;
+    ded_kanal: string;
+    ded_marla: string;
+    ded_foot: string;
+  }[],
+  soils: {
+    soilId: string;
+    soilName: string;
+    kanal: string;
+    marla: string;
+    marabbaFoot: string;
+  }[]
+) => {
+  // ---- aggregate deductions by soil ----
+  const totals: Record<
+    string,
+    { kanal: number; marla: number; foot: number; name: string }
+  > = {};
+
+  for (const d of deductions) {
+    if (!totals[d.soil_type_id]) {
+      totals[d.soil_type_id] = {
+        kanal: 0,
+        marla: 0,
+        foot: 0,
+        name: d.soil_type_name,
+      };
+    }
+
+    totals[d.soil_type_id].kanal += Number(d.ded_kanal);
+    totals[d.soil_type_id].marla += Number(d.ded_marla);
+    totals[d.soil_type_id].foot  += Number(d.ded_foot);
+  }
+
+  // ---- compare with soil master ----
+  for (const soil of soils) {
+    const total = totals[soil.soilId];
+
+    if (!total) {
+      return `Soil missing: ${soil.soilName}`;
+    }
+
+    if (
+      total.kanal !== Number(soil.kanal) ||
+      total.marla !== Number(soil.marla) ||
+      total.foot  !== Number(soil.marabbaFoot)
+    ) {
+      return `Area mismatch for soil: ${soil.soilName}`;
+    }
+  }
+
+  return ""; // ✅ all good
+};
+
+
+
   const cleanCultivatorName = (label: string) => {
     return label
       .replace(/^Cultivator:\s*/i, "")   // remove "Cultivator:"
@@ -1293,7 +1416,7 @@ export default function BacklogMutationForm({
       if (response2?.status === 200) {
         const result2 = JSON.parse(await d(response2.data));
         setOriginalKastString(result2[0].kast_str)
-        console.log(result2[0].kast_str)
+        // console.log(result2[0].kast_str)
         const parsedOptions = result2.flatMap((item: any) => {
           const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}
           //  console.log(nameShareArray)
@@ -1468,7 +1591,7 @@ export default function BacklogMutationForm({
     });
 
   const cultivatorSchema = z.object({
-    selectedCultivators: z.array(z.string()).min(1, "Please select at least one cultivator"),
+    // selectedCultivators: z.array(z.string()).min(1, "Please select at least one cultivator"),
     name: z.string().trim().min(1),
     share: z.string()
       .trim()
@@ -2225,12 +2348,28 @@ export default function BacklogMutationForm({
                         soil_type_id: sl.soil_id
                       }))}
                       value={soilList}
-                      onChange={(options) =>
+                      onChange={(options) => {
+                        const selected = options ?? [];
+
+                        // extract selected soil ids
+                        const selectedSoilIds = selected.map(o => o.soil_type_id);
+
+                        // 🔑 remove only deselected soil areas
+                        setSoilCalcValuesByOwner(prev =>
+                          prev.filter(
+                            item =>
+                              item.ownerId !== ownerId ||
+                              selectedSoilIds.includes(item.soil_type_id)
+                          )
+                        );
+
+                        // update selected soils
                         setCalcSoilTypesByOwner((prev) => ({
                           ...prev,
                           [ownerId]: [...(options ?? [])],
                         }))
-                      }
+                      }}
+
                       placeholder="Select soil types"
                       className="react-select-container"
                       classNamePrefix="react-select"
