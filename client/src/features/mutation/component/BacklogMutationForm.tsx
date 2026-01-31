@@ -732,6 +732,16 @@ export default function BacklogMutationForm({
 
   // ---------- Existing handlers ----------
   const handleInputChange = (index: number, field: any, value: any) => {
+
+         if (field === "area_marla") {
+      const n = Number(value);
+      if (n > 19) value = "19";
+    }
+    // restrict marabba foot to max 271
+    if (field === "marabba_foot") {
+      const n = Number(value);
+      if (n > 271) value = "271";
+    }
     // used for editCultivators currently and also earlier owner fields possibly
     setEditCultivators((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
   };
@@ -819,6 +829,17 @@ export default function BacklogMutationForm({
   };
 
   const handleChange = (index: number, field: string, value: any) => {
+
+     if (field === "area_marla") {
+      const n = Number(value);
+      if (n > 19) value = "19";
+    }
+    // restrict marabba foot to max 271
+    if (field === "marabba_foot") {
+      const n = Number(value);
+      if (n > 271) value = "271";
+    }
+    
     setOwners((prev) => {
       const next = [...prev];
       next[index] = { ...next[index], [field]: value };
@@ -1245,11 +1266,11 @@ export default function BacklogMutationForm({
       // console.log("soilCalcValuesByOwner:", soilCalcValuesByOwner);
       // console.log("newSoilAreas:", newSoilAreas);
 
-      // const error = getAreaError(soilCalcValuesByOwner, newSoilAreas);
-      // if (error) {
-      //   toast.error(error);
-      //   return;
-      // }
+      const error = getAreaError(soilCalcValuesByOwner, newSoilAreas);
+      if (error) {
+        toast.error(error);
+        return;
+      }
 
       var kanalGrandTotal = Number(0);
       var marlaGrandTotal = Number(0);
@@ -1357,7 +1378,19 @@ export default function BacklogMutationForm({
     totals[d.soil_type_id].foot  += Number(d.ded_foot);
   }
 
-  // ---- compare with soil master ----
+  // ---- create soil master lookup ----
+  const soilMap = new Map(
+    soils.map(s => [s.soilId, s])
+  );
+
+  // check for extra deduction soils
+  for (const soilId in totals) {
+    if (!soilMap.has(soilId)) {
+      return `Extra soil deduction found: ${totals[soilId].name}`;
+    }
+  }
+
+  // ---- compare areas ----
   for (const soil of soils) {
     const total = totals[soil.soilId];
 
@@ -1370,12 +1403,13 @@ export default function BacklogMutationForm({
       total.marla !== Number(soil.marla) ||
       total.foot  !== Number(soil.marabbaFoot)
     ) {
-      return `Area mismatch for soil: ${soil.soilName}`;
+      return `Area of deducted soil '${soil.soilName}' is not matching with new soil area`;
     }
   }
 
   return ""; // ✅ all good
 };
+
 
 
 
@@ -1540,7 +1574,8 @@ export default function BacklogMutationForm({
   //validation starts here 
 
   // ---------- ownerSchema ----------
-  const ownerSchema = z.object({
+ const ownerSchema = z
+  .object({
     name: z.string()
       .trim()
       .min(1, "Please enter owner name")
@@ -1548,9 +1583,7 @@ export default function BacklogMutationForm({
 
     relation: z.enum(["S/o", "D/o", "W/o", "Others"]),
 
-    other_relation: z.string()
-      .trim()
-      .optional(),
+    other_relation: z.string().trim().optional(),
 
     parentage: z.coerce.string()
       .trim()
@@ -1559,7 +1592,6 @@ export default function BacklogMutationForm({
     caste_id: z.coerce.string()
       .trim()
       .min(1, "Please select caste"),
-    //.regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
 
     address: z.string()
       .trim()
@@ -1568,27 +1600,47 @@ export default function BacklogMutationForm({
     share: z.string()
       .trim()
       .min(1, "Please enter share (e.g., 1/2)")
-      .regex(/^\d+\/\d+$/, "Share must be in format(eg. 1/2)")
+      .regex(/^\d+\/\d+$/, "Share must be in format (eg. 1/2)")
       .refine((val) => {
-        if (val === "" || !/^\d+\/\d+$/.test(val)) return true;
         const [numStr, denStr] = val.split("/");
         const num = Number(numStr);
         const den = Number(denStr);
         return num >= 1 && den >= 1 && den <= 9999 && num <= den;
-      },
-        {
-          message: "Invalid share entered"
-        })
+      }, { message: "Invalid share entered" }),
+
+    // 👇 IMPORTANT: use coerce.string()
+    // area_kanal: z.coerce.string().trim().optional(),
+    // area_marla: z.coerce.string().trim().optional(),
+    // marabba_foot: z.coerce.string().trim().optional(),
   })
-    .superRefine((o, ctx) => {
-      if (o.relation === "Others" && (!o.other_relation || o.other_relation === "")) {
-        ctx.addIssue({
-          path: ["other_relation"],
-          code: z.ZodIssueCode.custom,
-          message: "Please enter owner relation",
-        });
-      }
+.superRefine((o, ctx) => {
+  // Relation validation
+  if (o.relation === "Others" && !o.other_relation?.trim()) {
+    ctx.addIssue({
+      path: ["other_relation"],
+      code: z.ZodIssueCode.custom,
+      message: "Please enter owner relation",
     });
+  }
+
+  // Convert area fields to numbers safely
+  // const kanal = o.area_kanal?.trim() ? Number(o.area_kanal) : 0;
+  // const marla = o.area_marla?.trim() ? Number(o.area_marla) : 0;
+  // const foot = o.marabba_foot?.trim() ? Number(o.marabba_foot) : 0;
+
+  // Add error ONLY if all fields are zero
+  // if (kanal === 0 && marla === 0 && foot === 0) {
+  //   ["area_kanal", "area_marla", "marabba_foot"].forEach((field) => {
+  //     ctx.addIssue({
+  //       path: [field],
+  //       code: z.ZodIssueCode.custom,
+  //       message: "At least one area value is required",
+  //     });
+  //   });
+  // }
+  // ELSE case: do nothing
+  // Zod will automatically remove errors from all fields when any value is non-zero
+});
 
   const cultivatorSchema = z.object({
     // selectedCultivators: z.array(z.string()).min(1, "Please select at least one cultivator"),
@@ -2547,6 +2599,7 @@ export default function BacklogMutationForm({
                       <div className="space-y-1">
                         <Label>Kanal</Label>
                         <Input
+                        type="number"
                           value={cultivator.area_kanal}
                           onChange={(e) => {
                             handleInputChange(index, "area_kanal", e.target.value);
@@ -2560,6 +2613,7 @@ export default function BacklogMutationForm({
                       <div className="space-y-1">
                         <Label>Marla</Label>
                         <Input
+                        type="number"
                           value={cultivator.area_marla}
                           onChange={(e) => {
                             handleInputChange(index, "area_marla", e.target.value);
@@ -2573,6 +2627,7 @@ export default function BacklogMutationForm({
                       <div className="space-y-1">
                         <Label>Sq Ft</Label>
                         <Input
+                        type="number"
                           value={cultivator.marabba_foot}
                           onChange={(e) => {
                             handleInputChange(index, "marabba_foot", e.target.value);
@@ -2763,6 +2818,9 @@ export default function BacklogMutationForm({
                         }}
                         className="w-full"
                       />
+                       {errors[`owner_${index}_area_kanal`] && (
+                      <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_area_kanal`]}</p>
+                    )}
                     </div>
 
                     {/* Marla */}
@@ -2777,6 +2835,9 @@ export default function BacklogMutationForm({
                         }}
                         className="w-full"
                       />
+                       {errors[`owner_${index}_area_marla`] && (
+                      <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_area_marla`]}</p>
+                    )}
                     </div>
 
                     {/* Sq Ft */}
@@ -2791,6 +2852,9 @@ export default function BacklogMutationForm({
                         }}
                         className="w-full"
                       />
+                       {errors[`owner_${index}_marabba_foot`] && (
+                      <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_marabba_foot`]}</p>
+                    )}
                     </div>
                   </div>
 
