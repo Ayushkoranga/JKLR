@@ -93,6 +93,9 @@ export default function BacklogInheritanceMutationForm({
 
     const [caste, setCaste] = useState<Caste[]>([]);
 
+    const [khewatErrorMsg, setKhewatErrorMsg] = useState("")
+
+
     // Khewat API
     const fetchKhewatByVillage = async () => {
         try {
@@ -161,7 +164,7 @@ export default function BacklogInheritanceMutationForm({
             const mutation_number = formData.get("mutation_number")?.toString() || "";
             const mutation_date = formData.get("mutation_date")?.toString() || "";
             const mutation_type = selectedMutType.id?.toString() || "";
-           // const patwari_name = formData.get("patwari_name")?.toString() || "";
+            // const patwari_name = formData.get("patwari_name")?.toString() || "";
 
             //  const action = mutationRecord !== "" ? "UPDATE" : "SAVE";
             //  console.log("Button Action =>", action);
@@ -177,7 +180,7 @@ export default function BacklogInheritanceMutationForm({
                 mutation_number,
                 mutation_date,
                 mutation_type,
-               // patwari_name,
+                // patwari_name,
                 owners,
             };
 
@@ -205,15 +208,15 @@ export default function BacklogInheritanceMutationForm({
                 .join(",");
 
             const newOwnerString = getOwnerString();
-            const updatedOwnerString = originalOwnerString.replace(selectedOwners?.label || "",newOwnerString);
-            const updatedKastString = originalKastString.replace(selectedCultivators?.label || "",newOwnerString);
+            const updatedOwnerString = originalOwnerString.replace(selectedOwners?.label || "", newOwnerString);
+            const updatedKastString = originalKastString.replace(selectedCultivators?.label || "", newOwnerString);
 
             // All validations passed, prepare data for submission
             formData.append("owner_selected_str", ['Owner_str', 'Both'].includes(strTypeSelected) ? selectedOwners?.label || "" : "");
             formData.append("kast_selected_str", ['Kast_str', 'Both'].includes(strTypeSelected) ? selectedCultivators?.label || "" : "");
             formData.append("old_khata_id", selectedCultivators?.value || "");
             formData.append("old_khata_no", selectedKhata?.no || "");
-           
+
             formData.append("new_owners", newOwnerString);
             formData.append("updation_string", strTypeSelected);
 
@@ -251,7 +254,7 @@ export default function BacklogInheritanceMutationForm({
             data["buyer"] = newOwnerString;
             //  data["btn_action"] = action;
 
-            console.log("data", data)
+            //  console.log("data", data)
             //setIsSubmitted(true); // disable form immediately
 
             try {
@@ -412,7 +415,7 @@ export default function BacklogInheritanceMutationForm({
         mutation_number: "mutation_number",
         mutation_date: "mutation_date",
         mutation_type: "mutation_type",
-     //   patwari_name: "patwari_name",
+        //   patwari_name: "patwari_name",
         officer_remark: "officer_remark"
     };
 
@@ -647,6 +650,8 @@ export default function BacklogInheritanceMutationForm({
                 } else {
                     setSelectedOwners(null);
                 }
+
+                isKhewatUnderProcessForMutation(khewatId.toString())
             }
         } catch (error) {
             console.error("Failed to fetch khewat data:", error);
@@ -781,7 +786,7 @@ export default function BacklogInheritanceMutationForm({
 
     const [mutationNo, setMutationNo] = useState<string>("");
     const [mutationDate, setMutationDate] = useState<string>("");
-   // const [patwariName, setPatwariName] = useState<string>("");
+    // const [patwariName, setPatwariName] = useState<string>("");
     const [officerRemark, setOfficerRemark] = useState<string>("");
 
     // Convert "dd-MM-yyyy HH:mm:ss" → "yyyy-MM-dd"
@@ -844,7 +849,7 @@ export default function BacklogInheritanceMutationForm({
         setMutationDate(
             formatDate(mutationRecord?.mutationDate ?? mutationRecord?.mutation_date ?? "")
         );
-      //  setPatwariName(mutationRecord?.patwariName ?? mutationRecord?.patwari_name ?? "");
+        //  setPatwariName(mutationRecord?.patwariName ?? mutationRecord?.patwari_name ?? "");
         setMutationStatus(mutationRecord?.status)
 
 
@@ -948,6 +953,26 @@ export default function BacklogInheritanceMutationForm({
         { value: "Others", label: "Others" },
     ];
 
+    const isKhewatUnderProcessForMutation = async (khewatId: string) => {
+        try {
+            const param = { khewatId: khewatId };
+            const approvedMutationResponse = await axiosPrivate.post("/api/v1/get-approved-mutation-by-khewat-id", await e(param));
+            // console.log("approvedMutationResponse",JSON.parse(await d(approvedMutationResponse.data)))
+            if (approvedMutationResponse?.status === 200) {
+                const approvedMutationResult = JSON.parse(await d(approvedMutationResponse.data));
+                if (approvedMutationResult) {
+                    setIskhewatUnderProcess(false)
+                    setKhewatErrorMsg("")
+                } else {
+                    setIskhewatUnderProcess(true)
+                    setKhewatErrorMsg("The selected khewat record is under mutation.")
+                }
+            }
+        } catch (error) {
+            console.error("Failed to fetch Tehsil:", error);
+        }
+    };
+
 
     return (
         <>
@@ -1025,7 +1050,7 @@ export default function BacklogInheritanceMutationForm({
                                 {iskhewatUnderProcess && (
                                     <div className="w-full flex justify-center">
                                         <Label className="text-red-600 text-sm mt-1">
-                                            The selected khewat record is under modification.
+                                            {khewatErrorMsg}
                                         </Label>
                                     </div>
                                 )}
@@ -1319,7 +1344,7 @@ export default function BacklogInheritanceMutationForm({
                                             )}
                                         </div>
 
-                                         {/* Caste */}
+                                        {/* Caste */}
                                         <div className="flex flex-col space-y-1.5" >
                                             <Label>Caste</Label>
                                             <ReactSelect
@@ -1445,34 +1470,37 @@ export default function BacklogInheritanceMutationForm({
                             </div>
                         }
 
-                        {isPatwari && (
-                            <>
-                                {(mutationStatus === "") && (
-                                    <div>
-                                        <Button
-                                            className="mx-2"
-                                            type="submit"
-                                            value={"MUTATION_SUBMITTED"}
-                                            name="but_val"
-                                        >
-                                            Submit
-                                        </Button>
-                                    </div>
-                                )}
+                        {(
+                            (isPatwari && !iskhewatUnderProcess && mutationStatus === "") ||
+                            (isPatwari && mutationStatus === "MUTATION_CLARIFICATION_REQUIRED")
+                        ) && (
+                                <>
+                                    {(mutationStatus === "") && (
+                                        <div>
+                                            <Button
+                                                className="mx-2"
+                                                type="submit"
+                                                value={"MUTATION_SUBMITTED"}
+                                                name="but_val"
+                                            >
+                                                Submit
+                                            </Button>
+                                        </div>
+                                    )}
 
-                                {mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" && (
-                                    <div>
-                                        <Button
-                                            type="submit"
-                                            value={"MUTATION_RESUBMITTED"}
-                                            name="but_val"
-                                        >
-                                            Resubmit
-                                        </Button>
-                                    </div>
-                                )}
-                            </>
-                        )}
+                                    {mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" && (
+                                        <div>
+                                            <Button
+                                                type="submit"
+                                                value={"MUTATION_RESUBMITTED"}
+                                                name="but_val"
+                                            >
+                                                Resubmit
+                                            </Button>
+                                        </div>
+                                    )}
+                                </>
+                            )}
                     </div>
                 }
             </form>

@@ -298,9 +298,24 @@ const Mutation = () => {
 
                 fetchTehsil(districtId);
                 fetchVillages(tehsilId);
-                
-                    //  fetchKhewatByVillage(villId)
-                } else if (result.roles[0].name == "ROLE_PATWARI") {
+                }
+
+                else if (["ROLE_DISTRICT_ADMIN"].some(role =>
+                    result.roles[0].name.includes(role))) {
+
+                setSelectedDistrict(districtId);
+
+                setSelectedData(prev => ({
+                    ...prev,
+                    district: districtId,
+                    tehsil: "",
+                    village: "",
+                }));
+
+                fetchTehsil(districtId);
+                }
+
+                else if (result.roles[0].name == "ROLE_PATWARI") {
 
 
                     setSelectedData((prev) => ({

@@ -509,7 +509,7 @@ public class ApiController {
 		try {
 			User user = userService.getCurrentUser(p.getName());
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			// System.out.println("JSON: " + json);
+			 //System.out.println("JSON: " + json);
 
 			// Step 1: Insert new record in Backlog Mutation
 			var backlogMutationUpdation = backlogMutationService.editMutation(json, user);
@@ -1130,6 +1130,21 @@ public class ApiController {
 		} catch (Exception e) {
 			e.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Error fetching Qaom list"));
+		}
+	}
+
+	@PostMapping("/get-approved-mutation-by-khewat-id")
+	public ResponseEntity<String> getApprovedMutationByKhewatId(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("JSON: " + jsonData.get("khewatId").asText());
+			String khewatId = jsonData.get("khewatId").asText();
+
+			boolean data = backlogMutationService.getApprovedMutationByKhewatId(khewatId);
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}
 

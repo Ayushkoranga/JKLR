@@ -77,8 +77,8 @@ public class JmKhewatDetailService {
                 }
             }
             // System.out.println("khewatIds: " + khewatIds);
-            List<Map<String, Object>> khataDtls = jmKhewatDetailRepository.getKhewatDataByKhewatId(villageId,
-                    khewatIds);
+            List<Map<String, Object>> khataDtls = jmKhewatDetailRepository.getKhewatDataByKhewatId(villageId,khewatIds);
+            
 
             // System.out.println("khataDtls "+khataDtls);
             List<Map<String, Object>> modified = new ArrayList<>();

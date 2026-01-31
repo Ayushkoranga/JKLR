@@ -153,6 +153,8 @@ export default function BacklogMutationForm({
     }
   };
 
+  const [khewatErrorMsg, setKhewatErrorMsg] = useState("")
+
   const fetchKhataByKhewat = async (khewatId: string) => {
     try {
       const param = { villageId: villageId, khewatId: khewatId };
@@ -172,8 +174,10 @@ export default function BacklogMutationForm({
         const ownerResult = JSON.parse(await d(OwnerResponse.data));
         if (ownerResult[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
           setIskhewatUnderProcess(true)
+          setKhewatErrorMsg("The selected khewat record is under modification.")
         } else {
           setIskhewatUnderProcess(false)
+          setKhewatErrorMsg("")
         }
         const parsedOptions = ownerResult[0].owner_str;
         setOriginalOwnerString(parsedOptions);
@@ -185,6 +189,29 @@ export default function BacklogMutationForm({
           };
         });
         setOwnerOptions(OwnerParsedOptions);
+      }
+
+      isKhewatUnderProcessForMutation(khewatId)
+
+    } catch (error) {
+      console.error("Failed to fetch Tehsil:", error);
+    }
+  };
+
+
+  const isKhewatUnderProcessForMutation = async (khewatId: string) => {
+    try {
+      const param = { khewatId: khewatId };
+      const approvedMutationResponse = await axiosPrivate.post("/api/v1/get-approved-mutation-by-khewat-id", await e(param));
+      if (approvedMutationResponse?.status === 200) {
+        const approvedMutationResult = JSON.parse(await d(approvedMutationResponse.data));
+        if (approvedMutationResult) {
+          setIskhewatUnderProcess(false)
+          setKhewatErrorMsg("")
+        } else {
+          setIskhewatUnderProcess(true)
+          setKhewatErrorMsg("The selected khewat record is under mutation.")
+        }
       }
     } catch (error) {
       console.error("Failed to fetch Tehsil:", error);
@@ -401,7 +428,7 @@ export default function BacklogMutationForm({
 
 
         setSelectedOwners(selOwnerarr);
-        setCalcSoilTypesByOwner(grouped);
+        //  setCalcSoilTypesByOwner(grouped);
         setSoilCalcValuesByOwner(dedSoils);
 
         setNewConsolidateSoilArea(consolidateSoilWise(dedSoils).soilWise);
@@ -454,6 +481,7 @@ export default function BacklogMutationForm({
         setNewKhata(result?.mutData?.newKhataNo)
         setNewKhasra(result?.mutData?.newKhasraNo)
         setEditCultivators(result?.mutCultivators)
+        //console.log("result?.mutData?.status",result?.mutData?.status)
         setMutationStatus(result?.mutData?.status)
 
         const khataId = result.kh_khata_id; // or from props/state
@@ -465,6 +493,7 @@ export default function BacklogMutationForm({
           isEdit: ns.isEdit, // keep the flag
         }));
 
+        // console.log("parsedOptions", parsedOptions)
         // 2️⃣ Set all options
         setCultivatorOptions(parsedOptions || []);
 
@@ -526,55 +555,111 @@ export default function BacklogMutationForm({
   //   return parts.map(parseSingle);
   // };
 
+  // const NameShareParser = (entry: string) => {
+  //   if (!entry) return [];
+
+  //   return entry
+  //     .split(",")
+  //     .map((e) => e.trim())
+  //     .filter(Boolean)
+  //     .map((text) => {
+  //       const original = text;
+
+  //       // ---- SHARE ----
+  //       const shareMatch = text.match(/(\d+\s*\/\s*\d+)/);
+  //       const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
+
+  //       // ---- AREA (inside parentheses) ----
+  //       const areaMatch = text.match(/\(([^)]+)\)/);
+
+  //       let kanal = Number(0);
+  //       let marla = Number(0);
+  //       let sqft = Number(0);
+
+  //       if (areaMatch) {
+  //         const areaText = areaMatch[1];
+
+  //         const k = areaText.match(/(\d+)\s*kanal/i);
+  //         const m = areaText.match(/(\d+)\s*marla/i);
+  //         const s = areaText.match(/(\d+)\s*sqft/i);
+
+  //         kanal = k ? Number(k[1]) : 0;
+  //         marla = m ? Number(m[1]) : 0;
+  //         sqft = s ? Number(s[1]) : 0;
+  //       }
+
+  //       // ---- NAME ----
+  //       let name = text;
+
+  //       if (shareMatch) {
+  //         name = name.substring(0, shareMatch.index).trim();
+  //       }
+
+  //       return {
+  //         name,
+  //         share,
+  //         kanal,
+  //         marla,
+  //         sqft,
+  //       };
+  //     });
+  // };
+
   const NameShareParser = (entry: string) => {
     if (!entry) return [];
 
-    return entry
+    const parts = entry
       .split(",")
-      .map((e) => e.trim())
-      .filter(Boolean)
-      .map((text) => {
-        const original = text;
+      .map((p) => p.trim())
+      .filter(Boolean);
 
-        // ---- SHARE ----
-        const shareMatch = text.match(/(\d+\s*\/\s*\d+)/);
-        const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
+    const parseSingle = (text: string) => {
+      const original = text;
 
-        // ---- AREA (inside parentheses) ----
-        const areaMatch = text.match(/\(([^)]+)\)/);
+      // ---- SHARE ----
+      const shareMatch = text.match(/(\d+\s*\/\s*\d+)/u);
+      const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
 
-        let kanal = Number(0);
-        let marla = Number(0);
-        let sqft = Number(0);
+      // ---- AREA ----
+      let kanal = 0;
+      let marla = 0;
+      let sqft = 0;
 
-        if (areaMatch) {
-          const areaText = areaMatch[1];
+      const areaMatch = text.match(/\(([^)]+)\)/u);
+      if (areaMatch) {
+        const areaText = areaMatch[1];
 
-          const k = areaText.match(/(\d+)\s*kanal/i);
-          const m = areaText.match(/(\d+)\s*marla/i);
-          const s = areaText.match(/(\d+)\s*sqft/i);
+        const k = areaText.match(/(\d+)\s*kanal/i);
+        const m = areaText.match(/(\d+)\s*marla/i);
+        const s = areaText.match(/(\d+)\s*sqft/i);
 
-          kanal = k ? Number(k[1]) : 0;
-          marla = m ? Number(m[1]) : 0;
-          sqft = s ? Number(s[1]) : 0;
-        }
+        kanal = k ? Number(k[1]) : 0;
+        marla = m ? Number(m[1]) : 0;
+        sqft = s ? Number(s[1]) : 0;
+      }
 
-        // ---- NAME ----
-        let name = text;
+      // ---- NAME ----
+      let name = text
+        .replace(/\([^)]*\)/g, " ") // remove area
+        .replace(shareMatch?.[1] ?? "", " ")
+        .replace(/[()\[\]]+/g, " ")
+        .replace(/[-\s]+$/u, "")
+        .trim();
 
-        if (shareMatch) {
-          name = name.substring(0, shareMatch.index).trim();
-        }
+      if (!name) name = original;
 
-        return {
-          name,
-          share,
-          kanal,
-          marla,
-          sqft,
-        };
-      });
+      return {
+        name,
+        share,
+        kanal,
+        marla,
+        sqft,
+      };
+    };
+
+    return parts.map(parseSingle);
   };
+
 
 
   const OwnerShareParser = (entry: string) => {
@@ -1157,8 +1242,14 @@ export default function BacklogMutationForm({
       // areaByOwner
 
 
-      // console.log("consolidatedSoil:", consolidatedSoil.grandTotal);
+      // console.log("soilCalcValuesByOwner:", soilCalcValuesByOwner);
+      // console.log("newSoilAreas:", newSoilAreas);
 
+      // const error = getAreaError(soilCalcValuesByOwner, newSoilAreas);
+      // if (error) {
+      //   toast.error(error);
+      //   return;
+      // }
 
       var kanalGrandTotal = Number(0);
       var marlaGrandTotal = Number(0);
@@ -1174,8 +1265,6 @@ export default function BacklogMutationForm({
 
       data["status"] = action;
 
-      console.log("Submitting Mutation Data:", data);
-
       // console.log("kanalGrandTotal:", kanalGrandTotal);
       // console.log("marlaGrandTotal:", marlaGrandTotal);
       // console.log("marabbaGrandTotal:", marabbaGrandTotal);
@@ -1185,32 +1274,38 @@ export default function BacklogMutationForm({
         return;
       }
 
+      if (selectedCultivators.length === 0 && ['Kast_str', 'Both'].includes(strTypeSelected)) {
+        toast.error("Please select at least one cultivator");
+        return;
+      }
+
+      //console.log("Submitting Mutation Data:", data);
       // console.log("action  ", action)
 
-      // setIsSubmitted(true); // disable form immediately
-      // setIsButtonClicked(true); //disable button 
-      // if (action == "MUTATION_SUBMITTED") {
-      //   const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-      //   if (res?.status === 200) {
-      //     const result = JSON.parse(await d(res.data));
-      //     toast.success(result?.message || "Mutation saved successfully!");
-      //     // optionally call onSuccess
-      //     onSuccess?.();
-      //   }
-      // } else {
+      setIsSubmitted(true); // disable form immediately
+      setIsButtonClicked(true); //disable button 
+      if (action == "MUTATION_SUBMITTED") {
+        const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+        if (res?.status === 200) {
+          const result = JSON.parse(await d(res.data));
+          toast.success(result?.message || "Mutation saved successfully!");
+          // optionally call onSuccess
+          onSuccess?.();
+        }
+      } else {
 
-      //   const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
-      //   if (res?.status === 200) {
-      //     const result = JSON.parse(await d(res.data));
-      //     toast.success(result?.message || "Mutation updated successfully!");
+        const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
+        if (res?.status === 200) {
+          const result = JSON.parse(await d(res.data));
+          toast.success(result?.message || "Mutation updated successfully!");
 
-      //     // Reload after 2 seconds (2000 milliseconds)
-      //     setTimeout(() => {
-      //       window.location.reload();
-      //     }, 1000);
-      //   }
+          // Reload after 2 seconds (2000 milliseconds)
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        }
 
-      // }
+      }
 
 
     } catch (error: any) {
@@ -1223,6 +1318,66 @@ export default function BacklogMutationForm({
       }
     }
   };
+
+
+  const getAreaError = (
+  deductions: {
+    soil_type_id: string;
+    soil_type_name: string;
+    ded_kanal: string;
+    ded_marla: string;
+    ded_foot: string;
+  }[],
+  soils: {
+    soilId: string;
+    soilName: string;
+    kanal: string;
+    marla: string;
+    marabbaFoot: string;
+  }[]
+) => {
+  // ---- aggregate deductions by soil ----
+  const totals: Record<
+    string,
+    { kanal: number; marla: number; foot: number; name: string }
+  > = {};
+
+  for (const d of deductions) {
+    if (!totals[d.soil_type_id]) {
+      totals[d.soil_type_id] = {
+        kanal: 0,
+        marla: 0,
+        foot: 0,
+        name: d.soil_type_name,
+      };
+    }
+
+    totals[d.soil_type_id].kanal += Number(d.ded_kanal);
+    totals[d.soil_type_id].marla += Number(d.ded_marla);
+    totals[d.soil_type_id].foot  += Number(d.ded_foot);
+  }
+
+  // ---- compare with soil master ----
+  for (const soil of soils) {
+    const total = totals[soil.soilId];
+
+    if (!total) {
+      return `Soil missing: ${soil.soilName}`;
+    }
+
+    if (
+      total.kanal !== Number(soil.kanal) ||
+      total.marla !== Number(soil.marla) ||
+      total.foot  !== Number(soil.marabbaFoot)
+    ) {
+      return `Area mismatch for soil: ${soil.soilName}`;
+    }
+  }
+
+  return ""; // ✅ all good
+};
+
+
 
   const cleanCultivatorName = (label: string) => {
     return label
@@ -1261,7 +1416,7 @@ export default function BacklogMutationForm({
       if (response2?.status === 200) {
         const result2 = JSON.parse(await d(response2.data));
         setOriginalKastString(result2[0].kast_str)
-        console.log(result2[0].kast_str)
+        // console.log(result2[0].kast_str)
         const parsedOptions = result2.flatMap((item: any) => {
           const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}
           //  console.log(nameShareArray)
@@ -1436,7 +1591,7 @@ export default function BacklogMutationForm({
     });
 
   const cultivatorSchema = z.object({
-    selectedCultivators: z.array(z.string()).min(1, "Please select at least one cultivator"),
+    // selectedCultivators: z.array(z.string()).min(1, "Please select at least one cultivator"),
     name: z.string().trim().min(1),
     share: z.string()
       .trim()
@@ -1957,7 +2112,7 @@ export default function BacklogMutationForm({
             {iskhewatUnderProcess && (
               <div className="w-full flex justify-center">
                 <Label className="text-red-600 text-sm mt-1">
-                  The selected khewat record is under modification.
+                  {khewatErrorMsg}
                 </Label>
               </div>
             )}
@@ -2193,12 +2348,28 @@ export default function BacklogMutationForm({
                         soil_type_id: sl.soil_id
                       }))}
                       value={soilList}
-                      onChange={(options) =>
+                      onChange={(options) => {
+                        const selected = options ?? [];
+
+                        // extract selected soil ids
+                        const selectedSoilIds = selected.map(o => o.soil_type_id);
+
+                        // 🔑 remove only deselected soil areas
+                        setSoilCalcValuesByOwner(prev =>
+                          prev.filter(
+                            item =>
+                              item.ownerId !== ownerId ||
+                              selectedSoilIds.includes(item.soil_type_id)
+                          )
+                        );
+
+                        // update selected soils
                         setCalcSoilTypesByOwner((prev) => ({
                           ...prev,
                           [ownerId]: [...(options ?? [])],
                         }))
-                      }
+                      }}
+
                       placeholder="Select soil types"
                       className="react-select-container"
                       classNamePrefix="react-select"
@@ -2361,17 +2532,18 @@ export default function BacklogMutationForm({
                         value={cultivator.name}
                         readOnly
                       />
-
-                      <Input
-                        type="text"
-                        className="w-32"
-                        value={cultivator.share}
-                        onChange={(e) =>
-                          handleInputChange(index, "share", e.target.value)
-                        }
-                        onKeyDown={(e) => restrictInputKeys(e, "share")}
-                      />
-
+                      <div className="space-y-1">
+                        <Label>Share</Label>
+                        <Input
+                          type="text"
+                          className="w-32"
+                          value={cultivator.share}
+                          onChange={(e) =>
+                            handleInputChange(index, "share", e.target.value)
+                          }
+                          onKeyDown={(e) => restrictInputKeys(e, "share")}
+                        />
+                      </div>
                       <div className="space-y-1">
                         <Label>Kanal</Label>
                         <Input
@@ -2856,39 +3028,40 @@ export default function BacklogMutationForm({
           </div>
 
           {/* Action Buttons */}
-          {!iskhewatUnderProcess &&
-            <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
-              {isTehsildar && mutationStatus == "MUTATION_VERIFIED" &&
-                <div>
-                  <Button type="submit" variant="outline" name="but_val" value={"MUTATION_APPROVED"}>
-                    Approve
-                  </Button>
-                  <Button type="submit" variant="outline" name="but_val" value={"MUTATION_REJECTED"}>
-                    Reject
-                  </Button>
-                </div>
-              }
-              {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
-                <div>
-                  <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
-                    Verify
-                  </Button>
-                  <Button type="submit" variant="outline" name="but_val" value={"MUTATION_CLARIFICATION_REQUIRED"}>
-                    Seek Clarification
-                  </Button>
-                </div>
-              }
+          {/* {(!iskhewatUnderProcess && isPatwari) && */}
+          <div className="flex gap-2 col-span-2 justify-center mt-4 sticky bottom-0 z-10">
+            {isTehsildar && mutationStatus == "MUTATION_VERIFIED" &&
+              <div>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_APPROVED"}>
+                  Approve
+                </Button>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_REJECTED"}>
+                  Reject
+                </Button>
+              </div>
+            }
+            {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
+              <div>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
+                  Verify
+                </Button>
+                <Button type="submit" variant="outline" name="but_val" value={"MUTATION_CLARIFICATION_REQUIRED"}>
+                  Seek Clarification
+                </Button>
+              </div>
+            }
 
-              {isPatwari && (
+            {(
+              (isPatwari && !iskhewatUnderProcess && mutationStatus === "") ||
+              (isPatwari && mutationStatus === "MUTATION_CLARIFICATION_REQUIRED")
+            ) && (
                 <>
-                  {(mutationStatus === "") && (
-
+                  {mutationStatus === "" && (
                     <div>
-
                       <Button
                         className="mx-2"
                         type="submit"
-                        value={"MUTATION_SUBMITTED"}
+                        value="MUTATION_SUBMITTED"
                         name="but_val"
                       >
                         Submit
@@ -2900,7 +3073,7 @@ export default function BacklogMutationForm({
                     <div>
                       <Button
                         type="submit"
-                        value={"MUTATION_RESUBMITTED"}
+                        value="MUTATION_RESUBMITTED"
                         name="but_val"
                       >
                         Resubmit
@@ -2910,8 +3083,9 @@ export default function BacklogMutationForm({
                 </>
               )}
 
-            </div>
-          }
+
+          </div>
+          {/* } */}
         </fieldset>
       </form>
     </>
