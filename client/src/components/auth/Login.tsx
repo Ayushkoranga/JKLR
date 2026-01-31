@@ -24,6 +24,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Eye, EyeOff } from "lucide-react";
 
 const roleRedirectMap: Record<string, string> = {
   ROLE_MASTER_ADMIN: "/masterAdmin",
@@ -48,6 +49,8 @@ const Login = () => {
 
   const [user, resetUser, userAttributes] = useInput("user", "");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
   const [errorMsg, setErrorMsg] = useState("");
   const [check, toggleCheck] = useToggle("persist", true);
 
@@ -250,18 +253,39 @@ const Login = () => {
                     autoComplete="off"
                     required
                     className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
-                  <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      if (!validatePassword(value)) return;
-                      setPassword(e.target.value)
-                    }
-                    }
-                    required
-                    className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
+                  {/* Password with animated eye */}
+                  <div className="relative mb-3">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Password"
+                      value={password}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (!validatePassword(value)) return;
+                        setPassword(value);
+                      }}
+                      required
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-black dark:text-white pr-10"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="
+          absolute right-3 top-1/2 -translate-y-1/2
+          text-gray-500 hover:text-gray-700
+          transition-transform duration-200
+          active:scale-90
+        "
+                    >
+                      {showPassword ? (
+                        <EyeOff size={20} className="transition-all duration-200" />
+                      ) : (
+                        <Eye size={20} className="transition-all duration-200" />
+                      )}
+                    </button>
+                  </div>
                   <button type="submit" className="w-full py-2 text-white font-bold rounded-md bg-green-600 hover:bg-green-700">Next</button>
                 </form>
               )}
