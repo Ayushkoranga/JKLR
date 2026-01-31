@@ -275,27 +275,32 @@ public class UserService {
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
             boolean isMasterAdmin = false;
+            boolean isSuperAdmin = false;
+            boolean isDistrictAdmin = false;
             Long districtId = null;
-            Long tehsilId = null;
+            // Long tehsilId = null;
 
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             UserDetailsImpl user = (UserDetailsImpl) auth.getPrincipal();
 
             for (GrantedAuthority authority : auth.getAuthorities()) {
-
                 switch (authority.getAuthority()) {
-
                     case "ROLE_MASTER_ADMIN":
                         isMasterAdmin = true;
                         break;
 
+                    case "ROLE_SUPER_ADMIN":
+                        isSuperAdmin = true;
+                        break;
+
                     case "ROLE_DISTRICT_ADMIN":
+                        isDistrictAdmin = true;
                         districtId = userRepository.findById(user.getId()).get().getDistrictId();
                         break;
 
-                    case "ROLE_TEHSILDAR":
-                        tehsilId = userRepository.findById(user.getId()).get().getTehsilId();
-                        break;
+                    // case "ROLE_TEHSILDAR":
+                    // tehsilId = userRepository.findById(user.getId()).get().getTehsilId();
+                    // break;
 
                     default:
                         break;
@@ -306,8 +311,9 @@ public class UserService {
                     search,
                     roles,
                     isMasterAdmin,
+                    isSuperAdmin,
+                    isDistrictAdmin,
                     districtId,
-                    tehsilId,
                     user.getId(),
                     pageable);
 

@@ -30,7 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/password-input";
 import { SelectDropdown } from "@/components/select-dropdown";
-import { userTypes } from "../data/data";
+import { getAssignableRoles, userTypes } from "../data/data";
 import { type User } from "../data/schema";
 import axios, { axiosPrivate } from "@/axios/axios";
 import { useEffect, useState } from "react";
@@ -206,7 +206,12 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
   const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
+
+  const filteredUserTypes = getAssignableRoles(roles);
+
+
   const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
+
 
   const isEdit = !!currentRow;
 
@@ -395,7 +400,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
           return;
         }
         payload.id = currentRow!.id;
-        url = "/api/v1/update-profile1";
+        url = "/api/v1/update-profile";
         console.log('payload', payload)
       } else {
         payload = {
@@ -499,10 +504,13 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
           <DialogTitle>{isEdit ? "Edit User" : "Add New User"}</DialogTitle>
           <DialogDescription>
             {isEdit ? "Update the user here." : "Add new user here."}
+            {isEdit && isDistrictAdmin && (
+              <p className="text-red-500 mt-2">Note: You can only edit the email, mobile number and assign/reassign villages for a user.</p>
+            )}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="h-[26.25rem] w-full overflow-y-auto py-1 pr-4">
+        <div className="w-full overflow-y-auto py-1 pr-4">
           <Form {...form}>
             <form
               id="user-form"
@@ -526,7 +534,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                           }}
                           placeholder="Select a role"
                           className="col-span-4 w-auto"
-                          items={userTypes.map(({ label, value }) => ({ label, value }))}
+                          items={filteredUserTypes.map(({ label, value }) => ({ label, value }))}
                         />
                       </FormControl>
                       <FormMessage className="col-span-4 col-start-3" />
@@ -693,7 +701,13 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                         <FormControl>
                           <Input
                             placeholder={placeholder}
-                            className="col-span-4"
+                            className={`col-span-4 ${isEdit &&
+                              isDistrictAdmin &&
+                              READONLY_FIELDS_FOR_DISTRICT_ADMIN.includes(name as any)
+                              ? "bg-gray-100 cursor-not-allowed"
+                              : ""
+                              }`}
+
                             maxLength={maxLength}
                             autoComplete="off"
                             {...field}
@@ -755,31 +769,36 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
 
 
-              {/* Password Fields */}
-              {[
-                { name: "password", placeholder: "e.g., S3cur3P@ssw0rd" },
-                { name: "confirmpassword", placeholder: "e.g., S3cur3P@ssw0rd", disabled: !isPasswordTouched },
-              ].map(({ name, placeholder, disabled }, idx) => (
-                <FormField
-                  key={idx}
-                  control={form.control}
-                  name={name}
-                  render={({ field }) => (
-                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
-                      <FormLabel className="col-span-2 text-right">{name.charAt(0).toUpperCase() + name.slice(1)}</FormLabel>
-                      <FormControl>
-                        <PasswordInput
-                          placeholder={placeholder}
-                          disabled={disabled}
-                          className="col-span-4"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage className="col-span-4 col-start-3" />
-                    </FormItem>
-                  )}
-                />
-              ))}
+              {!(isEdit && isDistrictAdmin) && (
+                <>
+                  {/* Password Fields */}
+                  {[
+                    { name: "password", placeholder: "e.g., S3cur3P@ssw0rd" },
+                    { name: "confirmpassword", placeholder: "e.g., S3cur3P@ssw0rd", disabled: !isPasswordTouched },
+                  ].map(({ name, placeholder, disabled }, idx) => (
+                    <FormField
+                      key={idx}
+                      control={form.control}
+                      name={name}
+                      render={({ field }) => (
+                        <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
+                          <FormLabel className="col-span-2 text-right">{name.charAt(0).toUpperCase() + name.slice(1)}</FormLabel>
+                          <FormControl>
+                            <PasswordInput
+                              placeholder={placeholder}
+                              disabled={disabled}
+                              className="col-span-4"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage className="col-span-4 col-start-3" />
+                        </FormItem>
+                      )}
+                    />
+                  ))}
+                </>
+              )}
+
 
               <DialogFooter>
                 <Button type="submit" form="user-form" className="w-full sm:w-auto">

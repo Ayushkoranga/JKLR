@@ -4,11 +4,13 @@ import { type Table } from '@tanstack/react-table'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DataTableViewOptions } from '../data-table-view-options'
-import { userTypes } from '../../data/data'
+import { getAssignableRoles, userTypes } from '../../data/data'
 import { DataTableFacetedFilter } from '../data-table-faceted-filter'
 import { useEffect, useState } from 'react'
 import { axiosPrivate } from '@/axios/axios'
 import { d, e } from '@/components/utils/crypto'
+import useAuth from '@/hooks/useAuth'
+import type { AuthType } from '@/context/AuthProvider'
 
 interface DataTableToolbarProps<TData> {
     table: Table<TData>
@@ -133,6 +135,16 @@ export function GenerticDataTableToolbar<TData>({
     //     }
     // }, [tehsilCol?.getFilterValue()]);
 
+    const { auth } = useAuth() as { auth: AuthType };
+    const roles = auth?.roles ?? [];
+
+    const filteredUserTypes = getAssignableRoles(roles);
+
+
+    const roleColumn = table
+        .getAllColumns()
+        .find(c => c.id === 'role');
+
 
 
     return (
@@ -147,12 +159,12 @@ export function GenerticDataTableToolbar<TData>({
                         className="h-8 w-[150px] lg:w-[250px]"
                     />
 
-                    <div className='flex gap-x-2'>
-                        {table.getColumn('role') && (
+                    <div className="flex gap-x-2">
+                        {roleColumn && (
                             <DataTableFacetedFilter
-                                column={table.getColumn('role')}
-                                title='Role'
-                                options={userTypes.map((t) => ({ ...t }))}
+                                column={roleColumn}
+                                title="Role"
+                                options={filteredUserTypes.map((t) => ({ ...t }))}
                             />
                         )}
                     </div>

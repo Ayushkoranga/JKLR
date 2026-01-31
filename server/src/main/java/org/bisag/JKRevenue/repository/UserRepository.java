@@ -60,12 +60,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
                 AND (:roles IS NULL OR ur.role IN (:roles))
                 AND (
                     :isMasterAdmin = TRUE
-                    OR (:districtId IS NOT NULL AND ur.district_id = :districtId)
-                    OR (:tehsilId IS NOT NULL AND ur.tehsil_id = :tehsilId)
-                )
-                AND (
-                    :isMasterAdmin = TRUE
-                    OR ur.role <> 'MASTER ADMIN'
+                    OR (:isSuperAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS'))
+                    OR (:isDistrictAdmin = TRUE AND ur.district_id = :districtId)
                 )
                 AND (id <> :id)
             """, countQuery = """
@@ -81,12 +77,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
                 AND (:roles IS NULL OR ur.role IN (:roles))
                 AND (
                     :isMasterAdmin = TRUE
-                    OR (:districtId IS NOT NULL AND ur.district_id = :districtId)
-                    OR (:tehsilId IS NOT NULL AND ur.tehsil_id = :tehsilId)
-                )
-                AND (
-                    :isMasterAdmin = TRUE
-                    OR ur.role <> 'MASTER ADMIN'
+                    OR (:isSuperAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS'))
+                    OR (:isDistrictAdmin = TRUE AND ur.district_id = :districtId)
                 )
                 AND (id <> :id)
             """, nativeQuery = true)
@@ -94,8 +86,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("searchText") String searchText,
             @Param("roles") List<String> roles,
             @Param("isMasterAdmin") boolean isMasterAdmin,
+            @Param("isSuperAdmin") boolean isSuperAdmin,
+            @Param("isDistrictAdmin") boolean isDistrictAdmin,
             @Param("districtId") Long districtId,
-            @Param("tehsilId") Long tehsilId,
             @Param("id") Long id,
             Pageable pageable);
 

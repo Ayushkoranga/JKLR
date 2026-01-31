@@ -12,6 +12,10 @@ export const callTypes = new Map<UserStatus, string>([
 
 export const userTypes = [
   {
+    label: "Master Admin",
+    value: "MASTER_ADMIN",
+  },
+  {
     label: "Super Admin",
     value: "SUPER_ADMIN",
   },
@@ -35,4 +39,34 @@ export const userTypes = [
     label: "Girdawar",
     value: "GIRDAWAR",
   },
+  {
+    label: "JKRevenue+",
+    value: "JKRP",
+  },
+  {
+    label: "NGDRS",
+    value: "NGDRS",
+  },
 ] as const;
+
+
+export const getAssignableRoles = (authRoles: string[]) => {
+  if (authRoles.includes("ROLE_MASTER_ADMIN")) {
+    return userTypes;
+  }
+
+  if (authRoles.includes("ROLE_SUPER_ADMIN")) {
+    return userTypes.filter(
+      r =>
+        !["MASTER_ADMIN", "JKRP", "NGDRS"].includes(r.value)
+    );
+  }
+
+  if (authRoles.includes("ROLE_DISTRICT_ADMIN")) {
+    return userTypes.filter(r =>
+      ["TEHSILDAR", "NAIB_TEHSILDAR", "PATWARI", "GIRDAWAR"].includes(r.value)
+    );
+  }
+
+  return [];
+};
