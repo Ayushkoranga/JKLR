@@ -288,7 +288,7 @@ export default function BacklogInheritanceMutationForm({
                     toast.error(error?.response.data);
                 } else {
                     toast.error(error, {
-                        description: "Something went wrong.",
+                        description: "Something went wrong."
                     });
                 }
             }
