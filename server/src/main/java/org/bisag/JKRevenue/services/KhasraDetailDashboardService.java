@@ -144,7 +144,7 @@ public class KhasraDetailDashboardService {
         String fromOnDate =  json.get("filters").get("fromOnDate")!=null ? json.get("filters").get("fromOnDate").asText():"";
       String toDate =  json.get("filters").get("toDate")!=null ? json.get("filters").get("toDate").asText():"";
 
-      System.out.println("fromOnDate  "+fromOnDate);
+      // System.out.println("fromOnDate  "+fromOnDate);
     //  Date fromOnDate = null;
        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         sdf.setLenient(false); // strict parsing

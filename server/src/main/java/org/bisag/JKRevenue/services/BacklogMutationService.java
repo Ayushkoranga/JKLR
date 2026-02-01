@@ -83,20 +83,18 @@ public class BacklogMutationService {
     public Map<String, Object> getMutationCount(User user) {
         try {
             Set<Role> roles = user.getRoles();
-            ERole userRole = null;
+            ERole userRole = roles.stream().findFirst().orElse(null).getName();
             List<Long> villages = new ArrayList<>();
 
-            for (Role r : roles) {
-                userRole = r.getName();
-                if (userRole.equals(ERole.ROLE_TEHSILDAR)) {
-                    villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
-                    break;
-                } else if (userRole.equals(ERole.ROLE_NAIB_TEHSILDAR) || userRole.equals(ERole.ROLE_GIRDAWAR)
-                        || userRole.equals(ERole.ROLE_PATWARI)) {
-                    villages = JmKhasraDetailService.getVillageIdsForUser(user, null);
-                    break;
-                }
+            if (userRole.equals(ERole.ROLE_TEHSILDAR)) {
+                villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
+            } else if (userRole.equals(ERole.ROLE_NAIB_TEHSILDAR) || userRole.equals(ERole.ROLE_GIRDAWAR)
+                    || userRole.equals(ERole.ROLE_PATWARI)) {
+                villages = JmKhasraDetailService.getVillageIdsForUser(user, null);
             }
+
+            // System.out.println("villages: " + villages);
+
             Map<String, Object> jamabandiCount = backlogMutationRepository.getMutationCount(villages);
             return jamabandiCount;
         } catch (Exception ex) {
@@ -561,7 +559,7 @@ public class BacklogMutationService {
             }
 
             JsonNode mutCultivatorsObjectsJson = mutationNode.path("cultivators_object");
-            System.out.println("mutCultivatorsObjectsJson " + mutCultivatorsObjectsJson);
+            // System.out.println("mutCultivatorsObjectsJson " + mutCultivatorsObjectsJson);
             // JsonNode mutCultivatorsObjectsList =
             // mapper.readValue(mutCultivatorsObjectsJson, new TypeReference<JsonNode>()
             // {});
@@ -580,7 +578,7 @@ public class BacklogMutationService {
                 culArr.add(muCu);
             }
 
-            System.out.println("culArr " + culArr);
+            // System.out.println("culArr " + culArr);
             mutationSoilDetailRepository.saveAll(newSoilDet);
             deductedSoilAreaRepository.saveAll(dedArea);
             newOwnersRepository.saveAll(newOwnersArray);
@@ -701,7 +699,7 @@ public class BacklogMutationService {
                             ? json.get("selectedData").get("tehsil").asLong()
                             : null;
 
-           // System.out.println("villId "+villId+" district "+district+" tehsil "+tehsil);
+            // System.out.println("villId "+villId+" district "+district+" tehsil "+tehsil);
 
             JsonNode statusNode = json.get("selectedData").get("status");
             List<String> statuses = new ArrayList<>();
@@ -770,7 +768,7 @@ public class BacklogMutationService {
     public boolean getApprovedMutationByKhewatId(String khewatId) {
         try {
 
-           //  System.out.println("khewatId "+khewatId);
+            // System.out.println("khewatId "+khewatId);
             boolean isAllKhasraApproved = backlogMutationRepository.isAllKhasraApprovedInKhewat(khewatId);
 
             return isAllKhasraApproved;

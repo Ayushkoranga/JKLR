@@ -103,7 +103,7 @@ export async function getJamabandiByStatus({
         },
     };
 
-   // console.log(params)
+    // console.log(params)
     const res = await axiosPrivate.post(
         "/api/v1/get-jamabandi-by-status",
         await e(params)
@@ -111,9 +111,9 @@ export async function getJamabandiByStatus({
     const dRes = JSON.parse(await d(res.data));
     // console.log("res",JSON.parse(await d(res.data)))
     const processed = groupByKhasraAndKhata(dRes.data);
-      // console.log("processed", processed.length)
-  //   const parsed = JSON.parse(await d(res.data));
-   //  console.log("processed", parsed)
+    // console.log("processed", processed.length)
+    //   const parsed = JSON.parse(await d(res.data));
+    //  console.log("processed", parsed)
     return {
         data: processed,
         total: dRes.recordsTotal,
@@ -271,60 +271,65 @@ const StatusReport = () => {
     //     fetchUser();
     // }, [roles]);
 
-useEffect(() => {
-    const fetchUser = async () => {
-        try {
-            const res = await axiosPrivate.post("/api/v1/get-loggedin-user");
-            const user = JSON.parse(await d(res.data));
+    useEffect(() => {
+        const fetchUser = async () => {
+            try {
+                const res = await axiosPrivate.post("/api/v1/get-loggedin-user");
+                const user = JSON.parse(await d(res.data));
 
-            fetchDistricts();
+                console.log("user", user);
 
-            if (isPatwari) {
-                const distId = user.districtId?.toString() || "";
-                const tehId = user.tehsilId?.toString() || "";
-                const villId = user.villageId?.toString() || "";
-
-                setSelectedDistrict(distId);
-                setSelectedTehsils(tehId);
-                setSelectedVillages(villId);
-
-                await fetchTehsil(distId);
-                await fetchVillages(tehId);
-                await fetchKhewatByVillage(villId);
-            }
-
-            else if (isTehsildar || isNaibTehsildar) {
-                const distId = user.districtId?.toString() || "";
-                const tehId = user.tehsilId?.toString() || "";
-
-                setSelectedDistrict(distId);
-                setSelectedTehsils(tehId);
-
-                await fetchTehsil(distId);
-                await fetchVillages(tehId);
-            }
-
-            else if (isDistrictAdmin) {
-                const distId = user.districtId?.toString() || "";
-                setSelectedDistrict(distId);
-                await fetchTehsil(distId);
-            }
-
-            else {
                 fetchDistricts();
+
+                if (isPatwari) {
+                    const distId = user.districtId?.toString() || "";
+                    const tehId = user.tehsilId?.toString() || "";
+                    // const villId = user.villageId?.toString() || "";
+
+                    // VillageID from assigned villages table - SKY - 01/02/2026
+                    const assignedVillageIds = user.assignedVillages.map((v: any) => v.villageId?.toString());
+
+                    setSelectedDistrict(distId);
+                    setSelectedTehsils(tehId);
+                    setSelectedVillages(assignedVillageIds[0]);
+
+                    await fetchTehsil(distId);
+                    await fetchVillages(tehId);
+                    await fetchKhewatByVillage(assignedVillageIds[0]);
+                }
+
+                else if (isTehsildar || isNaibTehsildar) {
+                    const distId = user.districtId?.toString() || "";
+                    const tehId = user.tehsilId?.toString() || "";
+
+                    setSelectedDistrict(distId);
+                    setSelectedTehsils(tehId);
+
+                    await fetchTehsil(distId);
+                    await fetchVillages(tehId);
+                }
+
+                else if (isDistrictAdmin) {
+                    const distId = user.districtId?.toString() || "";
+                    setSelectedDistrict(distId);
+                    await fetchTehsil(distId);
+                }
+
+                else {
+                    fetchDistricts();
+                }
+
+                // ✅ THIS IS THE KEY
+                setIsReady(true);
+
+            } catch (err) {
+                console.error(err);
+                setIsReady(true); // prevent deadlock
             }
+        };
 
-            // ✅ THIS IS THE KEY
-            setIsReady(true);
-
-        } catch (err) {
-            console.error(err);
-            setIsReady(true); // prevent deadlock
-        }
-    };
-
-    fetchUser();
-}, [roles]);
+        fetchUser();
+    }, [roles]);
 
 
 
@@ -459,63 +464,63 @@ useEffect(() => {
         return Array.isArray(urlStatus) ? urlStatus : [urlStatus];
     }, [status, urlStatus, pendingOverrideStatus]);
 
-const [isReady, setIsReady] = useState(false);
+    const [isReady, setIsReady] = useState(false);
 
-  useEffect(() => {
-    if (!isReady) return;                 // ⛔ STOP
-    if (!backendStatus?.length) return;   // ⛔ STOP
+    useEffect(() => {
+        if (!isReady) return;                 // ⛔ STOP
+        if (!backendStatus?.length) return;   // ⛔ STOP
 
-    const fetchData = async () => {
-      //  console.count("FETCH JAMABANDI"); // DEBUG
-        setIsLoading(true);
+        const fetchData = async () => {
+            //  console.count("FETCH JAMABANDI"); // DEBUG
+            setIsLoading(true);
 
-        const res = await getJamabandiByStatus({
-            pageIndex,
-            pageSize,
-            status: finalBackendStatus,
-            districtId: selectedDistrict ? Number(selectedDistrict) : 0,
-            tehsilId: selectedTehsils ? Number(selectedTehsils) : 0,
-            villageId: selectedVillage ? Number(selectedVillage) : 0,
-            khewatId: selectedKhewat.id ? String(selectedKhewat.id) : "",
-            khataId: selectedKhata.id ? String(selectedKhata.id) : "",
-            khasraId: selectedKhasra.id ? String(selectedKhasra.id) : "",
-        });
+            const res = await getJamabandiByStatus({
+                pageIndex,
+                pageSize,
+                status: finalBackendStatus,
+                districtId: selectedDistrict ? Number(selectedDistrict) : 0,
+                tehsilId: selectedTehsils ? Number(selectedTehsils) : 0,
+                villageId: selectedVillage ? Number(selectedVillage) : 0,
+                khewatId: selectedKhewat.id ? String(selectedKhewat.id) : "",
+                khataId: selectedKhata.id ? String(selectedKhata.id) : "",
+                khasraId: selectedKhasra.id ? String(selectedKhasra.id) : "",
+            });
 
-        setData(res.data);
-        setTotal(res.total);
-        setIsLoading(false);
-    };
+            setData(res.data);
+            setTotal(res.total);
+            setIsLoading(false);
+        };
 
-    fetchData();
-}, [
-    isReady,              // ✅ critical
-    pageIndex,
-    pageSize,
-    finalBackendStatus,
-    selectedDistrict,
-    selectedTehsils,
-    selectedVillage,
-    selectedKhewat.id,
-    selectedKhata.id,
-    selectedKhasra.id,
-    selectedPendingUnfreezed,
-]);
+        fetchData();
+    }, [
+        isReady,              // ✅ critical
+        pageIndex,
+        pageSize,
+        finalBackendStatus,
+        selectedDistrict,
+        selectedTehsils,
+        selectedVillage,
+        selectedKhewat.id,
+        selectedKhata.id,
+        selectedKhasra.id,
+        selectedPendingUnfreezed,
+    ]);
 
 
-  useEffect(() => {
-    if (!isReady) return;
-    setPageIndex(0);
-}, [
-    isReady,
-    finalBackendStatus,
-    selectedDistrict,
-    selectedTehsils,
-    selectedVillage,
-    selectedKhewat.id,
-    selectedKhata.id,
-    selectedKhasra.id,
-    selectedPendingUnfreezed,
-]);
+    useEffect(() => {
+        if (!isReady) return;
+        setPageIndex(0);
+    }, [
+        isReady,
+        finalBackendStatus,
+        selectedDistrict,
+        selectedTehsils,
+        selectedVillage,
+        selectedKhewat.id,
+        selectedKhata.id,
+        selectedKhasra.id,
+        selectedPendingUnfreezed,
+    ]);
 
 
 

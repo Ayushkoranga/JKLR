@@ -64,7 +64,7 @@ public class AnalyticsController {
 	public ResponseEntity<String> getDistrictLevelCounts() throws Exception {
 		try {
 			Map<String, Object> res = jmKhasraDetailService.getDistrictLevelCounts();
-            System.out.println("District Level Counts: " + res);
+            // System.out.println("District Level Counts: " + res);
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
 			 ex.printStackTrace();
@@ -174,7 +174,7 @@ public class AnalyticsController {
 	public ResponseEntity<String> getErrorReport(@RequestBody(required = false) String d,HttpServletResponse response) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			System.out.println("JSONData: " + jsonData);
+			// System.out.println("JSONData: " + jsonData);
 			Map<String, Object> data = khasraDetailDashboardService.getErrorReport(jsonData,response);
             if (response.isCommitted()) {
                 // Excel already written → DO NOT return JSON

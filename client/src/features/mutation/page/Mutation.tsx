@@ -22,6 +22,7 @@ import ReactSelect from "react-select";
 import BacklogInheritanceMutationForm from "../component/InheritanceMutation";
 import { GreetingWithName } from "@/components/GreetingWithName";
 import { Link } from "react-router-dom";
+import { AppTooltip } from "@/components/AppTooltip";
 
 
 interface ServerData<T> {
@@ -65,7 +66,7 @@ async function getBackLogMutationEntry({
     const parsed = JSON.parse(await d(res.data));
     const groupedData = groupByKhasraWithSoilAndMutation(parsed.data);
 
-   //console.log('DATA: ', groupedData);
+    //console.log('DATA: ', groupedData);
 
     return {
         data: groupedData,
@@ -74,66 +75,66 @@ async function getBackLogMutationEntry({
     };
 }
 
-  function normalizeArea(kanal: number, marla: number) {
+function normalizeArea(kanal: number, marla: number) {
     if (marla >= 20) {
-      kanal = kanal + Math.floor(marla / 20);
-      marla = Math.round((marla % 20) * 1e6) / 1e6;
+        kanal = kanal + Math.floor(marla / 20);
+        marla = Math.round((marla % 20) * 1e6) / 1e6;
     }
     return { kanal, marla };
-  }
+}
 
- function groupByKhasraWithSoilAndMutation(data: any[]) {
+function groupByKhasraWithSoilAndMutation(data: any[]) {
     const khasraRows: any[] = [];
 
     data.forEach((row) => {
-      let kanal = parseFloat(row.areaKanal) || 0;
-      let marla = parseFloat(row.areaMarla) || 0;
-      ({ kanal, marla } = normalizeArea(kanal, marla));
+        let kanal = parseFloat(row.areaKanal) || 0;
+        let marla = parseFloat(row.areaMarla) || 0;
+        ({ kanal, marla } = normalizeArea(kanal, marla));
 
-      const existing = khasraRows.find((r) => r.id === row.id);
+        const existing = khasraRows.find((r) => r.id === row.id);
 
-      // prepare soil item
-      const soilItem =
-        row.qismZameen || row.areaKanal || row.areaMarla
-          ? {
-            qismZameen: row.qismZameen || "-",
-            areaKanal: kanal,
-            areaMarla: marla,
-          }
-          : null;
+        // prepare soil item
+        const soilItem =
+            row.qismZameen || row.areaKanal || row.areaMarla
+                ? {
+                    qismZameen: row.qismZameen || "-",
+                    areaKanal: kanal,
+                    areaMarla: marla,
+                }
+                : null;
 
-      if (existing) {
-        // add soil (avoid duplicates)
-        if (soilItem) {
-          const alreadySoil = existing.soil_details.some(
-            (s: any) =>
-              s.qismZameen === soilItem.qismZameen &&
-              s.areaKanal === soilItem.areaKanal &&
-              s.areaMarla === soilItem.areaMarla
-          );
+        if (existing) {
+            // add soil (avoid duplicates)
+            if (soilItem) {
+                const alreadySoil = existing.soil_details.some(
+                    (s: any) =>
+                        s.qismZameen === soilItem.qismZameen &&
+                        s.areaKanal === soilItem.areaKanal &&
+                        s.areaMarla === soilItem.areaMarla
+                );
 
-          if (!alreadySoil) {
-            existing.soil_details.push(soilItem);
+                if (!alreadySoil) {
+                    existing.soil_details.push(soilItem);
 
-            existing.totalKanal += kanal;
-            existing.totalMarla += marla;
+                    existing.totalKanal += kanal;
+                    existing.totalMarla += marla;
 
-            const normalized = normalizeArea(existing.totalKanal, existing.totalMarla);
-            existing.totalKanal = normalized.kanal;
-            existing.totalMarla = normalized.marla;
-          }
+                    const normalized = normalizeArea(existing.totalKanal, existing.totalMarla);
+                    existing.totalKanal = normalized.kanal;
+                    existing.totalMarla = normalized.marla;
+                }
+            }
+        } else {
+            khasraRows.push({
+                ...row,
+                soil_details: soilItem ? [soilItem] : [],
+                totalKanal: soilItem ? kanal : 0,
+                totalMarla: soilItem ? marla : 0,
+            });
         }
-      } else {
-        khasraRows.push({
-          ...row,
-          soil_details: soilItem ? [soilItem] : [],
-          totalKanal: soilItem ? kanal : 0,
-          totalMarla: soilItem ? marla : 0,
-        });
-      }
     });
     return khasraRows;
-  }
+}
 
 
 const Mutation = () => {
@@ -180,14 +181,6 @@ const Mutation = () => {
     const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
     const isTehsildar = roles.includes("ROLE_TEHSILDAR");
     const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
-
-    const getRoleBase = () => {
-    if (isPatwari) return "patwari";
-    if (isNaibTehsildar) return "naib";
-    if (isTehsildar) return "tehsildar";
-    if (isMasterAdmin) return "masterAdmin";
-    return "superAdmin";
-    };
 
 
     const [counts, setCounts] = useState({
@@ -260,7 +253,12 @@ const Mutation = () => {
 
                 const districtId = result.districtId?.toString() || "";
                 const tehsilId = result.tehsilId?.toString() || "";
-                const villId = result.villageId?.toString() || "";
+                // const villId = result.villageId?.toString() || "";
+
+
+                // VillageID from assigned villages table - SKY - 01/02/2026
+                const assignedVillageIds = result.assignedVillages.map((v: any) => v.villageId?.toString());
+
 
                 jamabandiCount();
                 fetchDistricts();
@@ -283,36 +281,36 @@ const Mutation = () => {
                 //     fetchDistricts();
                 // }
 
-               if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
+                if (["ROLE_TEHSILDAR", "ROLE_NAIB_TEHSILDAR"].some(role =>
                     result.roles[0].name.includes(role))) {
 
-                setSelectedDistrict(districtId);
-                setSelectedTehsils(tehsilId);
+                    setSelectedDistrict(districtId);
+                    setSelectedTehsils(tehsilId);
 
-                setSelectedData(prev => ({
-                    ...prev,
-                    district: districtId,
-                    tehsil: tehsilId,
-                    village: "",
-                }));
+                    setSelectedData(prev => ({
+                        ...prev,
+                        district: districtId,
+                        tehsil: tehsilId,
+                        village: "",
+                    }));
 
-                fetchTehsil(districtId);
-                fetchVillages(tehsilId);
+                    fetchTehsil(districtId);
+                    fetchVillages(tehsilId);
                 }
 
                 else if (["ROLE_DISTRICT_ADMIN"].some(role =>
                     result.roles[0].name.includes(role))) {
 
-                setSelectedDistrict(districtId);
+                    setSelectedDistrict(districtId);
 
-                setSelectedData(prev => ({
-                    ...prev,
-                    district: districtId,
-                    tehsil: "",
-                    village: "",
-                }));
+                    setSelectedData(prev => ({
+                        ...prev,
+                        district: districtId,
+                        tehsil: "",
+                        village: "",
+                    }));
 
-                fetchTehsil(districtId);
+                    fetchTehsil(districtId);
                 }
 
                 else if (result.roles[0].name == "ROLE_PATWARI") {
@@ -320,11 +318,11 @@ const Mutation = () => {
 
                     setSelectedData((prev) => ({
                         ...prev,
-                        village: villId,
+                        village: assignedVillageIds[0],
                     }));
                     setSelectedDistrict(districtId);
                     setSelectedTehsils(tehsilId);
-                    setSelectedVillages(villId);
+                    setSelectedVillages(assignedVillageIds[0]);
 
                     fetchTehsil(districtId);
                     fetchVillages(tehsilId);
@@ -378,10 +376,10 @@ const Mutation = () => {
     // For server-side
     useEffect(() => {
         fetchLoggedInUser();
-        
-            fetchMutationData();
-        
-    }, [pageIndex, pageSize, sorting, filters, globalFilter,selectedDistrict,selectedTehsils,selectedVillage]);
+
+        fetchMutationData();
+
+    }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedDistrict, selectedTehsils, selectedVillage]);
 
     return (
         <section>
@@ -406,148 +404,193 @@ const Mutation = () => {
                         {/* Counts Div */}
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {/* <Link to={`/superAdmin/mutation-status-report?status=${status}`} target="_blank"> */}
-                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                        Total
-                                    </CardTitle>
-                                    <div className="bg-pink-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 p-2 rounded-full">
-                                        <FileText />
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        {counts?.total_count}
-                                    </div>
-                                </CardContent>
-                            </Card>
+                            <AppTooltip content="Total Records" side="bottom" align="center">
+                                <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                        <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                            Total
+                                        </CardTitle>
+                                        <div className="bg-pink-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 p-2 rounded-full">
+                                            <FileText />
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                            {counts?.total_count}
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </AppTooltip>
+
                             {/* </Link> */}
 
-                            <Link to={`/${getRoleBase()}/mutation-status-report?status=approved`} target="_blank">
-                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                        Approved
-                                    </CardTitle>
-                                    <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
-                                        <Check />
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        {counts?.approved_count}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            </Link>
+                            <AppTooltip content="Click to view approved records" side="bottom" align="center">
+                                <Link
+                                    to="mutation-status-report?status=approved"
+                                    target="_blank"
+                                    className="block"
+                                >
+                                    <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                            <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                                Approved
+                                            </CardTitle>
+                                            <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
+                                                <Check />
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                                {counts?.approved_count}
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </Link>
+                            </AppTooltip>
 
-                            <Link to={`/${getRoleBase()}/mutation-status-report?status=rejected`} target="_blank">
-                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                        Rejected
-                                    </CardTitle>
-                                    <div className="bg-red-100 dark:bg-gray-800 text-red-600 dark:text-red-400 p-2 rounded-full">
-                                        <X />
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        {counts?.rejected_count}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            </Link>
+                            <AppTooltip content="Click to view rejected records" side="bottom" align="center">
+                                <Link
+                                    to="mutation-status-report?status=rejected"
+                                    target="_blank"
+                                    className="block"
+                                >
+                                    <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                            <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                                Rejected
+                                            </CardTitle>
+                                            <div className="bg-red-100 dark:bg-gray-800 text-red-600 dark:text-red-400 p-2 rounded-full">
+                                                <X />
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                                {counts?.rejected_count}
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </Link>
+                            </AppTooltip>
 
-                            <Link to={`/${getRoleBase()}/mutation-status-report?status=pending`} target="_blank">
-                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                        Pending
-                                    </CardTitle>
-                                    <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
-                                        <Info />
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        {counts?.submitted_count}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            </Link>
+                            <AppTooltip content="Click to view pending records" side="bottom" align="center">
+                                <Link
+                                    to="mutation-status-report?status=pending"
+                                    target="_blank"
+                                    className="block"
+                                >
+                                    <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                            <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                                Pending
+                                            </CardTitle>
+                                            <div className="bg-yellow-100 dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 p-2 rounded-full">
+                                                <Info />
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                                {counts?.submitted_count}
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </Link>
+                            </AppTooltip>
 
-                            <Link to={`/${getRoleBase()}/mutation-status-report?status=verified`} target="_blank">
-                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                        Verified
-                                    </CardTitle>
-                                    <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
-                                        <User2 />
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        {counts?.verified_count}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            </Link>
+                            <AppTooltip content="Click to view verified records" side="bottom" align="center">
+                                <Link
+                                    to="mutation-status-report?status=verified"
+                                    target="_blank"
+                                    className="block"
+                                >
+                                    <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                            <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                                Verified
+                                            </CardTitle>
+                                            <div className="bg-green-100 dark:bg-gray-800 text-green-600 dark:text-green-400 p-2 rounded-full">
+                                                <User2 />
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                                {counts?.verified_count}
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </Link>
+                            </AppTooltip>
 
-                            <Link to={`/${getRoleBase()}/mutation-status-report?status=edited`} target="_blank">
-                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                        Edited/Submitted
-                                    </CardTitle>
-                                    <div className="bg-blue-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400 p-2 rounded-full">
-                                        <PenBox />
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        {counts?.edited_count}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            </Link>
+                            <AppTooltip content="Click to view edited/submitted records" side="bottom" align="center">
+                                <Link
+                                    to="mutation-status-report?status=edited"
+                                    target="_blank"
+                                    className="block"
+                                >
+                                    <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                            <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                                Edited/Submitted
+                                            </CardTitle>
+                                            <div className="bg-blue-100 dark:bg-gray-800 text-blue-600 dark:text-blue-400 p-2 rounded-full">
+                                                <PenBox />
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                                {counts?.edited_count}
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </Link>
+                            </AppTooltip>
 
-                            <Link to={`/${getRoleBase()}/mutation-status-report?status=resubmitted`} target="_blank">
-                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                        Re-Submitted
-                                    </CardTitle>
-                                    <div className="bg-sky-100 dark:bg-gray-800 text-sky-600 dark:text-sky-400 p-2 rounded-full">
-                                        <Send />
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        {counts?.resubmitted_count}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            </Link>
+                            <AppTooltip content="Click to view re-submitted records" side="bottom" align="center">
+                                <Link
+                                    to="mutation-status-report?status=resubmitted"
+                                    target="_blank"
+                                    className="block"
+                                >
+                                    <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                            <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                                Re-Submitted
+                                            </CardTitle>
+                                            <div className="bg-sky-100 dark:bg-gray-800 text-sky-600 dark:text-sky-400 p-2 rounded-full">
+                                                <Send />
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                                {counts?.resubmitted_count}
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </Link>
+                            </AppTooltip>
 
-                            <Link to={`/${getRoleBase()}/mutation-status-report?status=clarification`} target="_blank">
-                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
-                                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
-                                        Sent For Clarification
-                                    </CardTitle>
-                                    <div className="bg-violet-100 dark:bg-gray-800 text-violet-600 dark:text-violet-400 p-2 rounded-full">
-                                        <BookAlert />
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        {counts?.clarificationrequired_count}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            </Link>
+                            <AppTooltip content="Click to view clarification required records" side="bottom" align="center">
+                                <Link
+                                    to="mutation-status-report?status=clarification"
+                                    target="_blank"
+                                    className="block"
+                                >
+                                    <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm transition-colors duration-300">
+                                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                            <CardTitle className="text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                                                Sent For Clarification
+                                            </CardTitle>
+                                            <div className="bg-violet-100 dark:bg-gray-800 text-violet-600 dark:text-violet-400 p-2 rounded-full">
+                                                <BookAlert />
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-3xl font-bold text-gray-900 dark:text-white">
+                                                {counts?.clarificationrequired_count}
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </Link>
+                            </AppTooltip>
                         </div>
 
 
@@ -587,10 +630,10 @@ const Mutation = () => {
                                                         setSelectedDistrict(option.value.toString());
                                                         // if (isMasterAdmin) { fetchTehsil(option.value.toString()) }
                                                         setSelectedData(prev => ({
-                                                        ...prev,
-                                                        district: option.value.toString(),
-                                                        tehsil: "",
-                                                        village: "",
+                                                            ...prev,
+                                                            district: option.value.toString(),
+                                                            tehsil: "",
+                                                            village: "",
                                                         }));
                                                         fetchTehsil(option.value.toString())
                                                     }}
@@ -620,9 +663,9 @@ const Mutation = () => {
                                                         if (!option) return;
                                                         setSelectedTehsils(option.value.toString());
                                                         setSelectedData(prev => ({
-                                                        ...prev,
-                                                        tehsil: option.value.toString(),
-                                                        village: "",
+                                                            ...prev,
+                                                            tehsil: option.value.toString(),
+                                                            village: "",
                                                         }));
                                                         setSelectedVillages("");
                                                         fetchVillages(option.value.toString());
@@ -726,36 +769,36 @@ const Mutation = () => {
 
                                         <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
 
-                                            
-                                                <DataTable
-                                                    columns={backlogMutationColumns}
-                                                    data={backlogmutation}
-                                                    pageCount={Math.ceil(total / pageSize)}
-                                                    totalRows={total}
-                                                    state={{
-                                                        sorting,
-                                                        columnFilters: filters,
-                                                        globalFilter,
-                                                    }}
-                                                    isPaginated={true}
-                                                    getRowClassName={(row) =>
-                                                        row.areaExceed
-                                                            ? "bg-red-50 text-red-700 hover:bg-red-100 border-l-4 border-red-600"
-                                                            : ""
-                                                    }
-                                                    onSortingChange={setSorting}
-                                                    onColumnFiltersChange={setFilters}
-                                                    onGlobalFilterChange={setGlobalFilter}
-                                                    manualPagination
-                                                    manualSorting
-                                                    manualFiltering
-                                                    pageIndex={pageIndex}
-                                                    pageSize={pageSize}
-                                                    onPaginationChange={({ pageIndex, pageSize }) => {
-                                                        setPageIndex(pageIndex);
-                                                        setPageSize(pageSize);
-                                                    }} isLoading={false} />
-                                            
+
+                                            <DataTable
+                                                columns={backlogMutationColumns}
+                                                data={backlogmutation}
+                                                pageCount={Math.ceil(total / pageSize)}
+                                                totalRows={total}
+                                                state={{
+                                                    sorting,
+                                                    columnFilters: filters,
+                                                    globalFilter,
+                                                }}
+                                                isPaginated={true}
+                                                getRowClassName={(row) =>
+                                                    row.areaExceed
+                                                        ? "bg-red-50 text-red-700 hover:bg-red-100 border-l-4 border-red-600"
+                                                        : ""
+                                                }
+                                                onSortingChange={setSorting}
+                                                onColumnFiltersChange={setFilters}
+                                                onGlobalFilterChange={setGlobalFilter}
+                                                manualPagination
+                                                manualSorting
+                                                manualFiltering
+                                                pageIndex={pageIndex}
+                                                pageSize={pageSize}
+                                                onPaginationChange={({ pageIndex, pageSize }) => {
+                                                    setPageIndex(pageIndex);
+                                                    setPageSize(pageSize);
+                                                }} isLoading={false} />
+
                                         </div>
 
                                     </Main>
@@ -765,7 +808,7 @@ const Mutation = () => {
                     </TabsContent>
                 </Tabs>
             </Main>
-        </section>
+        </section >
     );
 };
 

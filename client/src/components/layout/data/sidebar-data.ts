@@ -182,6 +182,13 @@ export function getSidebarData(): SidebarData {
 
     ...(isDistrictAdmin
       ? [
+        ...(isAllowed ? [
+          {
+            title: 'Mutation',
+            url: urls.mutation,
+            icon: IconDatabasePlus,
+          }
+        ] : []),
         {
           title: 'Manage Users',
           url: urls.users,

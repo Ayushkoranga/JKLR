@@ -445,7 +445,7 @@ public class UserService {
                         .sorted()
                         .toList();
 
-        System.out.println("update profile villageIds :: " + villageIds);
+        // System.out.println("update profile villageIds :: " + villageIds);
 
         // Only update fields that are present (PATCH-style)
         if (dto.getFirstname() != null) {

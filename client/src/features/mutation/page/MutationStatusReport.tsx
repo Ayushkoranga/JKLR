@@ -24,6 +24,7 @@ import {
   backlogMutationColumns,
   type BacklogMutation,
 } from "@/features/jamabandi/columns";
+import type { AuthType } from "@/context/AuthProvider";
 
 const MUTATION_BACKEND_STATUS: Record<string, string[]> = {
   approved: ["MUTATION_APPROVED"],
@@ -69,10 +70,10 @@ function groupByKhasraWithSoilAndMutation(data: any[]) {
     const soilItem =
       row.qismZameen || row.areaKanal || row.areaMarla
         ? {
-            qismZameen: row.qismZameen || "-",
-            areaKanal: kanal,
-            areaMarla: marla,
-          }
+          qismZameen: row.qismZameen || "-",
+          areaKanal: kanal,
+          areaMarla: marla,
+        }
         : null;
 
     if (existing) {
@@ -162,10 +163,11 @@ const MutationStatusReport = () => {
   const backendStatus = MUTATION_BACKEND_STATUS[urlStatus] ?? [];
   const statusLabel = MUTATION_STATUS_LABEL[urlStatus] ?? "Unknown Status";
 
-  const { auth } = useAuth();
+  const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
 
   const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
+  const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
   const isTehsildar = roles.includes("ROLE_TEHSILDAR");
   const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
   const isPatwari = roles.includes("ROLE_PATWARI");
@@ -194,15 +196,29 @@ const MutationStatusReport = () => {
       const res = await axiosPrivate.post("/api/v1/get-loggedin-user");
       const user = JSON.parse(await d(res.data));
 
+      // VillageID from assigned villages table - SKY - 01/02/2026
+      const assignedVillageIds = user.assignedVillages.map((v: any) => v.villageId?.toString());
+
       fetchDistricts();
+
+      // if (isMasterAdmin) {
+      //   fetchDistricts();
+      // }
+
+      if (isDistrictAdmin) {
+        const distId = user.districtId.toString();
+        setSelectedDistrict(distId);
+        fetchTehsils(distId);
+        return;
+      }
 
       if (isPatwari) {
         const distId = user.districtId.toString();
         const tehId = user.tehsilId.toString();
-        const villId = user.villageId.toString();
+        // const villId = user.villageId.toString();
         setSelectedDistrict(distId);
         setSelectedTehsil(tehId);
-        setSelectedVillage(villId);
+        setSelectedVillage(assignedVillageIds[0]);
         fetchTehsils(distId);
         fetchVillages(tehId);
         return;
@@ -218,9 +234,6 @@ const MutationStatusReport = () => {
         return;
       }
 
-      if (isMasterAdmin) {
-        fetchDistricts();
-      }
     };
 
     fetchUser();
@@ -341,7 +354,7 @@ const MutationStatusReport = () => {
                       setSelectedDistrict(v);
                       fetchTehsils(v);
                     }}
-                    disabled={isTehsildar || isNaibTehsildar || isPatwari}
+                    disabled={isTehsildar || isNaibTehsildar || isPatwari || isDistrictAdmin}
                   >
                     <SelectTrigger className="w-full sm:w-48">
                       <SelectValue placeholder="Select District" />
@@ -400,31 +413,31 @@ const MutationStatusReport = () => {
 
                 {/* Table */}
                 <div className="-mx-4 flex-1 overflow-auto px-4 py-1">
-                  
-                    <DataTable
-                      columns={backlogMutationColumns}
-                      data={data}
-                      pageCount={Math.ceil(total / pageSize)}
-                      totalRows={total}
-                      isLoading={isLoading}
-                      isPaginated
-                      manualPagination
-                      manualSorting
-                      manualFiltering
-                      state={{
-                        sorting,
-                        globalFilter,
-                      }}
-                      onSortingChange={setSorting}
-                      onGlobalFilterChange={setGlobalFilter}
-                      pageIndex={pageIndex}
-                      pageSize={pageSize}
-                      onPaginationChange={({ pageIndex, pageSize }) => {
-                        setPageIndex(pageIndex);
-                        setPageSize(pageSize);
-                      }}
-                    />
-                  
+
+                  <DataTable
+                    columns={backlogMutationColumns}
+                    data={data}
+                    pageCount={Math.ceil(total / pageSize)}
+                    totalRows={total}
+                    isLoading={isLoading}
+                    isPaginated
+                    manualPagination
+                    manualSorting
+                    manualFiltering
+                    state={{
+                      sorting,
+                      globalFilter,
+                    }}
+                    onSortingChange={setSorting}
+                    onGlobalFilterChange={setGlobalFilter}
+                    pageIndex={pageIndex}
+                    pageSize={pageSize}
+                    onPaginationChange={({ pageIndex, pageSize }) => {
+                      setPageIndex(pageIndex);
+                      setPageSize(pageSize);
+                    }}
+                  />
+
                 </div>
               </Main>
             </CardContent>

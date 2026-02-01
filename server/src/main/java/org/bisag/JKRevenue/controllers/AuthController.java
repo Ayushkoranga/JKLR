@@ -242,7 +242,7 @@ public class AuthController {
 						.sorted()
 						.toList();
 
-		System.out.println("villageIds: " + villageIds);
+		// System.out.println("villageIds: " + villageIds);
 
 		if (userRepository.existsByUsername(signUpRequest.getUsername())) {
 			return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -900,7 +900,7 @@ public class AuthController {
 		redisService.setValue("otp:" + username, otp, 3, TimeUnit.MINUTES);
 
 		// Simulate email sending
-		System.out.println("[OTP] sent to user: " + otp);
+		// System.out.println("[OTP] sent to user: " + otp);
 
 		try {
 			userService.sendOtp(username, otp);
@@ -931,7 +931,7 @@ public class AuthController {
 				: String.format("%06d", new Random().nextInt(999999));
 
 		redisService.setValue("otp:" + username, otp, 3, TimeUnit.MINUTES);
-		System.out.println("[OTP] resent to user: " + otp);
+		// System.out.println("[OTP] resent to user: " + otp);
 
 		try {
 			userService.sendOtp(username, otp);

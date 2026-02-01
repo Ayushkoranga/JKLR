@@ -267,10 +267,14 @@ const KhewatRectification = () => {
         const result = JSON.parse(await d(response.data));
         const districtId = result.districtId?.toString() || "";
         const tehsilId = result.tehsilId?.toString() || "";
-        const villId = result.villageId?.toString() || "";
+        // const villId = result.villageId?.toString() || "";
+
+        // VillageID from assigned villages table - SKY - 01/02/2026
+        const assignedVillageIds = result.assignedVillages.map((v: any) => v.villageId?.toString());
+
         setSelectedDistrict(districtId);
         setSelectedTehsil(tehsilId);
-        setSelectedVillage(villId);
+        setSelectedVillage(assignedVillageIds[0]);
 
       }
     } catch (error) {
@@ -369,7 +373,7 @@ const KhewatRectification = () => {
         khewatId: selectedKhewatId,
         khataId: khataId,
         pageIndex: 0,
-        pageSize: 100000, 
+        pageSize: 100000,
       };
 
       const response = await axiosPrivate.post(
@@ -1574,7 +1578,7 @@ const KhewatRectification = () => {
               <div className="mt-6 flex justify-end gap-3">
 
                 {/* Map Khewat Button (ONLY for ADD KHATA) */}
-           {/*    {activeTab === "ADD KHATA" && (
+                {/*    {activeTab === "ADD KHATA" && (
                   <Button
                     variant="outline"
                     className="rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98]"

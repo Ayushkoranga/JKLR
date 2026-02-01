@@ -43,7 +43,7 @@ public class FileExplorerController {
         try {
             JsonNode json = Json.deserialize(JsonNode.class, req);
 
-            System.out.println("CBP: " + json);
+            // System.out.println("CBP: " + json);
 
             // Map<String, Object> res = fileExplorerService.getDirectoryContents(json);
             Map<String, Object> res = null;
