@@ -764,46 +764,19 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                                         Area (Marla)
                                                     </label>
-                                                     {/* <Input
-                                                        type="number"
-                                                        min={0}
-                                                        max={19.9999}
-                                                        value={soil?.area_marla ?? ""}
-                                                        onChange={(e) => {
-                                                            const raw = e.target.value;
-
-                                                            setSelectedSoilType((prev: any) => {
-                                                                const updated = prev.length ? [...prev] : [{}];
-
-                                                                updated[index] = {
-                                                                    ...updated[index],
-                                                                    area_marla:
-                                                                        raw === "" ? 0 : Math.min(Number(raw), 19.9999),
-                                                                };
-
-                                                                return updated;
-                                                            });
-                                                        }}
-                                                        disabled={!isEditable}
-                                                        placeholder="Area (Marla)"
-                                                    /> */}
                                                     <Input
                                                         type="text"
                                                         inputMode="decimal"
                                                         value={soil?.area_marla ?? ""}
                                                         onChange={(e) => {
                                                             let raw = e.target.value;
-
-                                                            // allow only digits + one dot
                                                             if (!/^\d*\.?\d*$/.test(raw)) return;
 
-                                                            // allow max 4 digits after decimal
                                                             if (raw.includes(".")) {
                                                             const [, dec] = raw.split(".");
                                                             if (dec.length > 4) return;
                                                             }
 
-                                                            // restrict numeric max (but DO NOT convert yet)
                                                             if (raw !== "" && Number(raw) >= 20) {
                                                             raw = "19.9999";
                                                             }
@@ -813,7 +786,7 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
 
                                                             updated[index] = {
                                                                 ...updated[index],
-                                                                area_marla: raw, // ✅ KEEP AS STRING
+                                                                area_marla: raw,  
                                                             };
 
                                                             return updated;

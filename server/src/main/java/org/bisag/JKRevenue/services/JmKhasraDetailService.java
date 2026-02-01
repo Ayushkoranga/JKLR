@@ -1,27 +1,31 @@
 package org.bisag.JKRevenue.services;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.bisag.JKRevenue.DTO.JamabandiHistoryDto;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.Role;
@@ -36,7 +40,6 @@ import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.models.jamabandi.JmMutationDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
-import org.bisag.JKRevenue.models.mutation.MutationSoilDetail;
 import org.bisag.JKRevenue.reports.ExportColumn;
 import org.bisag.JKRevenue.reports.JamabandiExportSchema;
 import org.bisag.JKRevenue.repository.BacklogMutationRepository;
@@ -60,27 +63,17 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import jakarta.servlet.http.HttpServletResponse;
-import org.apache.poi.ss.formula.functions.T;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Font;
-import org.apache.poi.ss.usermodel.HorizontalAlignment;
-import org.apache.poi.ss.usermodel.VerticalAlignment;
-
 import com.itextpdf.text.Document;
+import com.itextpdf.text.Element;
 import com.itextpdf.text.PageSize;
 import com.itextpdf.text.Paragraph;
 import com.itextpdf.text.Phrase;
-import com.itextpdf.text.pdf.PdfWriter;
-
 import com.itextpdf.text.pdf.BaseFont;
 import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
-import com.itextpdf.text.Element;
-import java.util.function.Function;
+import com.itextpdf.text.pdf.PdfWriter;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 @Service
 public class JmKhasraDetailService {
@@ -159,13 +152,21 @@ public class JmKhasraDetailService {
         List<JamabandiSummaryDto> rawRows = jmKhasraDetailRepository.exportJamabandiByVillage("", villageId, null, null,
                 null);
         List<Map<String, Object>> exportRows = exportService.buildJamabandiExportMaps(rawRows);
-        exportService.export(json, exportRows, response);
+        Map<String, Object> counts = jmKhasraDetailRepository.getVillageKhewatKhataKhasraCount(villageId);
+        List<Map<String,Object>> soilSummary = jmSoilDetailRepository.getSoilSummaryByVillage(villageId);
+        Map<String, Object> exportContext = new HashMap<>();
+        exportContext.put("villageId", villageId);
+        exportContext.put("soilSummary", soilSummary);
+        exportContext.put("totalKhewat", counts.get("total_khewat"));
+        exportContext.put("totalKhata", counts.get("total_khata"));
+        exportContext.put("totalKhasra", counts.get("total_khasra"));
+        exportService.export(json, exportRows, response, exportContext);
     }
 
     private boolean isExportRequest(JsonNode json) {
         return json != null
-                && json.has("reportKey")
-                && !json.get("reportKey").asText().isEmpty();
+            && json.has("reportKey")
+            && !json.get("reportKey").asText().isEmpty();
     }
 
     public Map<String, Object> getJamabandi(JsonNode json, User user, HttpServletResponse httpResponse) {
@@ -931,19 +932,17 @@ public class JmKhasraDetailService {
             Long selectedVillageId = selectedData.path("village").asLong(0);
             Long selectedTehsilId = selectedData.path("tehsil").asLong(0);
             Long selectedDistrictId = selectedData.path("district").asLong(0);
-      
-                if (selectedVillageId > 0) {
-                    villages = Collections.singletonList(selectedVillageId);
-                } else if (selectedTehsilId > 0) {
-                    villages = jkVillageService.getVillageListByTehsil(selectedTehsilId);
-                } else if (selectedDistrictId > 0) {
-                    villages = jkVillageService.getVillageListByDistrict(selectedDistrictId);
-                } else {
-                    villages = List.of();  
-                }
-       
 
-        //    System.out.println("statusList: " + statusList + ", villages: " + villages + ", khewatId: " + khewatId + ", khataId: " + khataId + ", khasraId: " + khasraId);
+            if (selectedVillageId > 0) {
+                villages = Collections.singletonList(selectedVillageId);
+            } else if (selectedTehsilId > 0) {
+                villages = jkVillageService.getVillageListByTehsil(selectedTehsilId);
+            } else if (selectedDistrictId > 0) {
+                villages = jkVillageService.getVillageListByDistrict(selectedDistrictId);
+            } else {
+                villages = List.of();  
+            }
+
             PageRequest pageable = PageRequest.of(page, size);
             Page<JamabandiSummaryDto> pageResult = jmKhasraDetailRepository.findAllJamabandiByStatus(
                     statusList, villages,
