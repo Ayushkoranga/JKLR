@@ -113,7 +113,7 @@ public class JmSoilDetailService {
                         // JsonNode soilNode = json.path("mutation");
                         Long villId = mutation.getVillageId();
 
-                        List<JmSoilDetail> newSoilDet = new ArrayList<>();
+                      //  List<JmSoilDetail> newSoilDet = new ArrayList<>();
                         JmSoilDetail saveSoilDetail = new JmSoilDetail();
 
                        List<MutationSoilDetail> mutSilDet=mutationSoilDetailRepository.findByMutationId(mutation.getId());
@@ -176,7 +176,7 @@ public class JmSoilDetailService {
                         // if (saveSoilDetail.size() > 0) {
                         if (saveSoilDetail != null) {
 
-                                // Recalculate totals
+                                // Recalculate totals for new khasra
                                 List<JmSoilDetail> jmSoDet = jmSoilDetailRepository.findByKhasraId(khasraId);
 
                                 finalKanal = jmSoDet.stream().map(JmSoilDetail::getAreaKanal).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -240,11 +240,10 @@ public class JmSoilDetailService {
                                         String oldKhasraId=mutation.getOldKhasraId();
                                         String first = mutation.getNewKhasraNo().split("/")[0];
                                         String newKhasra = String.valueOf(Integer.parseInt(first) + 1);
-                                        String updatedKhasra = newKhasra.trim() + "/"
-                                                        + mutation.getOldKhasraNo().trim();
+                                        String updatedKhasra = newKhasra.trim() + "/" + mutation.getOldKhasraNo().trim();
 
                                         JmKhasraDetail updateJmKhasra = jmKhasraDetailRepository.findByKhasraId(oldKhasraId);
-                                        // Recalculate totals
+                                        // Recalculate totals for old khasra
                                         List<JmSoilDetail> updateJmSoDet = jmSoilDetailRepository.findByKhasraId(oldKhasraId);
                                         BigDecimal updatFinalKanal = updateJmSoDet.stream()
                                                         .map(JmSoilDetail::getAreaKanal)

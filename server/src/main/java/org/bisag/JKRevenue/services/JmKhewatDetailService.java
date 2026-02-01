@@ -141,10 +141,10 @@ public class JmKhewatDetailService {
         Map<String, String> khKhataMap = new HashMap<>();
 
         try {
-            String convertTo = "ur_in";
-            boolean transrev = true;
-            List<Map<String, Object>> data = new ArrayList<>();
-            Map<String, Object> data2 = new HashMap<>();
+            // String convertTo = "ur_in";
+            // boolean transrev = true;
+            // List<Map<String, Object>> data = new ArrayList<>();
+            // Map<String, Object> data2 = new HashMap<>();
 
             List<String> idList = Arrays.stream(mutation.getOldKhewatId().split(","))
                     .map(String::trim)
@@ -225,24 +225,23 @@ public class JmKhewatDetailService {
 
         try {
 
-            String convertTo = "ur_in";
-            boolean transrev = true;
-            List<Map<String, Object>> data = new ArrayList<>();
-            Map<String, Object> data2 = new HashMap<>();
+            // String convertTo = "ur_in";
+            // boolean transrev = true;
+            // List<Map<String, Object>> data = new ArrayList<>();
+            // Map<String, Object> data2 = new HashMap<>();
 
             if (!mutation.getUpdateString().equals("Kast_str")) {
                 JmKhewatDetail khewatData = findByKhewatId(mutation.getOldKhewatId());
 
-                data2.put("owner_str", khewatData.getOwnerStr());
-                data.add(data2);
+                // data2.put("owner_str", khewatData.getOwnerStr());
+                // data.add(data2);
 
-                List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo,
-                        transrev);
+                // List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo,
+                //         transrev);
 
                 // System.out.println("modified "+modified.get(0).get("owner_str").toString());
                 // System.out.println("updatedOwer "+mutation.getUpdatedOwnerStr());
-                String updatedOwnerStr = updateOwnerDetails(modified.get(0).get("owner_str").toString(),
-                        mutation.getUpdatedOwnerStr());
+                String updatedOwnerStr = updateOwnerDetails(khewatData.getOwnerStr(),mutation.getUpdatedOwnerStr());
              //   System.out.println("updatedOwnerStr " + updatedOwnerStr);
                 khewatData.setOwnerStr(updatedOwnerStr);
                 khewatData.setUpdateDate(LocalDateTime.now());

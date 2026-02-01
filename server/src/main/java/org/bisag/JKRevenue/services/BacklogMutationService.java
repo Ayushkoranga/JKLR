@@ -753,7 +753,7 @@ public class BacklogMutationService {
             BacklogMutation saveMutation = jmMutationBacklogRepository.save(updateMutation);
 
             // System.out.println("origKhasra "+origKhasra);
-            khasraMap.put("message", "Khasra Created Successfully!");
+            khasraMap.put("message", "mutation updated Successfully!");
             khasraMap.put("mutationId", saveMutation.getId().toString());
             khasraMap.put("statusCode", "1");
 

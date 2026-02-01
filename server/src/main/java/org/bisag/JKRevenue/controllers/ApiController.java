@@ -257,7 +257,6 @@ public class ApiController {
 			throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
-			// System.out.println("user "+user.getRoles());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
 			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user, httpResponse);
@@ -627,7 +626,7 @@ public class ApiController {
 
 			}
 		}
-			return ResponseEntity.ok(Json.serialize(null));
+			return ResponseEntity.ok(Json.serialize(mutData));
 		} catch (
 
 		Exception ex) {

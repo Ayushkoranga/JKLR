@@ -382,7 +382,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 (:status IS NULL OR khasra.status IN (:status))
             AND khasra.sft_delete=1
             AND (:villageId IS NULL OR khasra.village_id IN (:villageId))
-            
+
 
             AND ('' = :khewatId OR khasra.khewat_id = :khewatId)
             AND ('' = :khataId OR khasra.kh_khata_id = :khataId)
@@ -393,7 +393,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                 LOWER(CAST(khasra.khasra_id AS TEXT))
                 LIKE LOWER(CONCAT('%', :searchText, '%'))
             )
-
                         AND (
                         :searchText IS NULL OR :searchText = '' OR
                         LOWER(CAST(khasra.khasra_id AS TEXT)) LIKE LOWER(CONCAT('%', :searchText))
@@ -580,7 +579,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
     boolean isAllKhasraApprovedInKhewat(String khewatId);
 
     // Jamabandi Summary Query for export to excel
-    @Query(value = """
+@Query(value = """
                 SELECT * FROM (
                     SELECT
                         khasra.khasra_id as id,
@@ -664,7 +663,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                             WHERE h.khasra_id = khasra.khasra_id
                         )
                     WHERE
-                        khewat.village_id IN (:villageId) AND khasra.sft_delete=1
+                        khewat.village_id = :villId AND khasra.sft_delete=1
                         AND (:khewatId IS NULL OR :khewatId = '' OR khasra.khewat_id = :khewatId)
                         AND (:khataId  IS NULL OR :khataId  = '' OR khasra.kh_khata_id = :khataId)
                         AND (:khasraId IS NULL OR :khasraId = '' OR khasra.khasra_id = :khasraId)
@@ -712,7 +711,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             """, nativeQuery = true)
     List<JamabandiSummaryDto> exportJamabandiByVillage(
             @Param("searchText") String searchText,
-            @Param("villageId") List<Long> villageId,
+            @Param("villId") Long villId,
             @Param("khewatId") String khewatId,
             @Param("khataId") String khataId,
             @Param("khasraId") String khasraId);
@@ -893,23 +892,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                     """, nativeQuery = true)
     String findMaxKhasraId();
 
-    // @Query(value = """
-    // SELECT EXISTS (
-    // SELECT 1
-    // FROM jm_khasra_detail
-    // WHERE village_id = :villageId
-    // AND khewat_id = :khewatId
-    // AND kh_khata_id = :khataId
-    // AND trim(khasra_no) = trim(:khasraNo)
-    // )
-    // """, nativeQuery = true)
-    // boolean checkKhasraInKhata(
-    // @Param("villageId") BigDecimal villageId,
-    // @Param("khewatId") String khewatId,
-    // @Param("khataId") String khataId,
-    // @Param("khasraNo") String khasraNo
-    // );
-
     @Query(value = """
             SELECT EXISTS (
                 SELECT 1
@@ -950,23 +932,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             @Param("villageId") BigDecimal villageId,
             @Param("khewatId") String khewatId,
             @Param("khataId") String khataId);
-
-    // @Query(value = """
-    // SELECT EXISTS(
-    // SELECT 1
-    // FROM jm_khasra_detail
-    // WHERE village_id = :villageId
-    // AND khewat_id = :khewatId
-    // AND kh_khata_id = :khataId
-    // AND khasra_id = :khasraId
-    // )
-    // """, nativeQuery = true)
-    // boolean existsKhasraForDelete(
-    // @Param("villageId") BigDecimal villageId,
-    // @Param("khewatId") String khewatId,
-    // @Param("khataId") String khataId,
-    // @Param("khasraId") String khasraId
-    // );
 
     @Query(value = """
             SELECT EXISTS(
@@ -1072,6 +1037,18 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             @Param("updateBy") String updateBy);
 
     @Query(value = """
+                SELECT
+                    COUNT(DISTINCT kd.khewat_id)   AS total_khewat,
+                    COUNT(DISTINCT kd.kh_khata_id) AS total_khata,
+                    COUNT(DISTINCT kd.khasra_id)   AS total_khasra
+                FROM jm_khasra_detail kd
+                WHERE kd.village_id = :villageId
+                AND COALESCE(kd.sft_delete, 1) = 1
+            """, nativeQuery = true)
+    Map<String, Object> getVillageKhewatKhataKhasraCount(
+            @Param("villageId") Long villageId);
+
+    @Query(value = """
                      SELECT * FROM (
                      SELECT
                      khasra.khasra_id as id,
@@ -1095,8 +1072,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                      COALESCE(string_agg(DISTINCT irrig.irr_typ_id::text, ', '), '') AS irr_typ_id_list,
                      COALESCE(string_agg(DISTINCT mutdtl.mut_no::text, ', '), '') AS mutation_no_list,
                      COALESCE(string_agg(DISTINCT muttype.mut_type_e, ', '), '') AS mutation_type_list,
-
-
                      COALESCE(khata.laggan_mall, 0) AS laggan_mall,
                      COALESCE(khata.laggan_siva, 0) AS laggan_siva
                      FROM jm_khasra_detail khasra

@@ -357,7 +357,6 @@ const StatusReport = () => {
             );
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
-                //   console.log(result)
                 setTehsils(result); // assuming response.data is an array
             }
         } catch (error) {
@@ -396,11 +395,9 @@ const StatusReport = () => {
                 await e(param)
             );
 
-            // console.log(" dsfdfdsdfdsfsdf  ",response?.status)
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
-                // console.log(result);
-                setKhewat(result); // assuming response.data is an array
+                setKhewat(result);
             }
         } catch (error) {
             console.error("Failed to fetch Tehsil:", error);
