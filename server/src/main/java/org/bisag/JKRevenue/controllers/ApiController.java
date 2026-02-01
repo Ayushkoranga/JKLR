@@ -586,7 +586,7 @@ public class ApiController {
 
 			}
 		}
-			return ResponseEntity.ok(Json.serialize(null));
+			return ResponseEntity.ok(Json.serialize(mutData));
 		} catch (
 
 		Exception ex) {

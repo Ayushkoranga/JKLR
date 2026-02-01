@@ -186,10 +186,10 @@ public class JmKhewatKhataService {
             //                     0L, "", "", ""));
             // }
 
-             String convertTo = "ur_in";
-           boolean transrev = true;
-           List<Map<String, Object>> data = new ArrayList<>();
-           Map<String, Object> data2 = new HashMap<>();
+        //     String convertTo = "ur_in";
+        //    boolean transrev = true;
+        //    List<Map<String, Object>> data = new ArrayList<>();
+        //    Map<String, Object> data2 = new HashMap<>();
 
           
             String OldKhewatId=mutation.getOldKhewatId();
@@ -219,12 +219,12 @@ public class JmKhewatKhataService {
 
             JmKhewatKhata origKhata = jmKhewatKhataRepository.findById(oldKhataId).get();
 
-            data2.put("kast_str", origKhata.getKastStr());
-            data.add(data2);
+            // data2.put("kast_str", origKhata.getKastStr());
+            // data.add(data2);
 
-            List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo, transrev);
+           // List<Map<String, Object>> modified = transliterationUtil.processTransliteration(data, convertTo, transrev);
 
-            String updatedKastStr= updateShares(modified.get(0).get("kast_str").toString(),mutation.getUpdatedKastStr());
+            String updatedKastStr= updateShares(origKhata.getKastStr(),mutation.getUpdatedKastStr());
            // System.out.println("updatedKastStr "+updatedKastStr);
 
             origKhata.setKastStr(updatedKastStr);
