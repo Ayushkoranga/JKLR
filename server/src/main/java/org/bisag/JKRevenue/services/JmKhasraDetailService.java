@@ -153,8 +153,10 @@ public class JmKhasraDetailService {
                 null);
         List<Map<String, Object>> exportRows = exportService.buildJamabandiExportMaps(rawRows);
         Map<String, Object> counts = jmKhasraDetailRepository.getVillageKhewatKhataKhasraCount(villageId);
+        List<Map<String,Object>> soilSummary = jmSoilDetailRepository.getSoilSummaryByVillage(villageId);
         Map<String, Object> exportContext = new HashMap<>();
         exportContext.put("villageId", villageId);
+        exportContext.put("soilSummary", soilSummary);
         exportContext.put("totalKhewat", counts.get("total_khewat"));
         exportContext.put("totalKhata", counts.get("total_khata"));
         exportContext.put("totalKhasra", counts.get("total_khasra"));

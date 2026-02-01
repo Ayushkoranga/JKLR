@@ -27,10 +27,12 @@ import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
 import com.itextpdf.layout.borders.SolidBorder;
+import com.itextpdf.layout.element.AreaBreak;
 import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.element.Text;
+import com.itextpdf.layout.properties.AreaBreakType;
 import com.itextpdf.layout.properties.BaseDirection;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
@@ -75,7 +77,6 @@ public class ExportPdfService {
             Object result = jkVillageRepository.getVillageSummary(villageId);
 
             Object[] row = null;
-
             if (result instanceof Object[]) {
                 Object[] temp = (Object[]) result;
 
@@ -102,16 +103,23 @@ public class ExportPdfService {
         PdfFont regularFont = PdfFontFactory.createFont(StandardFonts.HELVETICA);
         PdfFont boldFont = PdfFontFactory.createFont(StandardFonts.HELVETICA_BOLD);
 
-        // ✅ Arabic-supporting font
+        // Arabic-supporting font
         PdfFont arabicFont = PdfFontFactory.createFont(
                 "fonts/NotoNaskhArabic-Regular.ttf",
                 PdfEncodings.IDENTITY_H
         );
 
-        // Header + Footer
+      // Header + Footer
+        String locationLine =
+        districtName + "  •  " + tehsilName + "  •  " + villageName;
+
         pdf.addEventHandler(
-                PdfDocumentEvent.END_PAGE,
-                new PdfHeaderFooterEventHandler(boldFont, regularFont)
+            PdfDocumentEvent.END_PAGE,
+            new PdfHeaderFooterEventHandler(
+                boldFont,
+                regularFont,
+                locationLine
+            )
         );
 
         Color headerDark = new DeviceRgb(200, 200, 200);
@@ -139,136 +147,10 @@ public class ExportPdfService {
         Color labelGrey   = new DeviceRgb(120, 120, 120);
         Color valueBlack  = new DeviceRgb(30, 30, 30);
         Color areaGreen   = new DeviceRgb(220, 240, 225);
-        //Color locationLight = new DeviceRgb(230, 238, 248); 
-        Color locationHeaderBg = new DeviceRgb(225, 235, 245);
+        Color cultivableBg   = new DeviceRgb(220, 245, 220);  
+        Color nonCultBg      = new DeviceRgb(245, 230, 230);  
 
- 
-
-        // ================= FIRST PAGE SUMMARY =================
-        Long totalKhewat = context.get("totalKhewat") != null
-                ? ((Number) context.get("totalKhewat")).longValue()
-                : 0L;
-
-        Long totalKhata = context.get("totalKhata") != null
-                ? ((Number) context.get("totalKhata")).longValue()
-                : 0L;
-
-        Long totalKhasra = context.get("totalKhasra") != null
-                ? ((Number) context.get("totalKhasra")).longValue()
-                : 0L;
-
-        // ---------- HEADER BAND ----------
-        Table headerSummary = new Table(1);
-        headerSummary.setWidth(UnitValue.createPercentValue(100));
-
-        Cell headerCell = new Cell()
-            .add(new Paragraph("JAMABANDI SUMMARY")
-                .setFont(boldFont)
-                .setFontSize(18)
-                .setFontColor(new DeviceRgb(255, 255, 255))
-                .setTextAlignment(TextAlignment.LEFT))
-            .add(new Paragraph(
-                districtName + "  •  " + tehsilName + "  •  " + villageName)
-                .setFont(regularFont)
-                .setFontSize(10)
-                .setFontColor(new DeviceRgb(230, 230, 230)))
-            .setBackgroundColor(headerBlue)
-            .setPadding(15)
-            .setBorder(Border.NO_BORDER);
-
-        headerSummary.addCell(headerCell);
-        document.add(headerSummary);
-        document.add(new Paragraph("\n"));
-
-
-        // ---------- MAIN CONTENT (2 COLUMNS) ----------
-        Table mainLayout = new Table(new float[]{1, 1});
-        mainLayout.setWidth(UnitValue.createPercentValue(100));
-
-
-        // ===== LEFT CARD : LOCATION INFO =====
-        Table locationCard = new Table(new float[]{3, 7});
-        locationCard.setWidth(UnitValue.createPercentValue(100));
-
-        Cell locTitle = new Cell(1, 2)
-            .add(new Paragraph("LOCATION DETAILS")
-                .setFont(boldFont)
-                .setFontSize(12))
-            .setBackgroundColor(locationHeaderBg)
-            .setPadding(8)
-            .setBorder(Border.NO_BORDER);
-
-        locationCard.addCell(locTitle);
-
-        locationCard.addCell(labelCell("District", boldFont, labelGrey));
-        locationCard.addCell(valueCell(districtName, valueBlack));
-
-        locationCard.addCell(labelCell("Tehsil", boldFont, labelGrey));
-        locationCard.addCell(valueCell(tehsilName, valueBlack));
-
-        locationCard.addCell(labelCell("Village", boldFont, labelGrey));
-        locationCard.addCell(valueCell(villageName, valueBlack));
-
-        Cell locationWrapper = new Cell()
-            .add(locationCard)
-            .setPadding(10)
-            .setBorder(Border.NO_BORDER)
-            .setBackgroundColor(cardBg);
-
-
-        // ===== RIGHT CARD : AREA INFO =====
-        Table areaCard = new Table(new float[]{5, 5});
-        areaCard.setWidth(UnitValue.createPercentValue(100));
-
-        Cell areaTitle = new Cell(1, 2)
-            .add(new Paragraph("AREA SUMMARY")
-                .setFont(boldFont)
-                .setFontSize(12))
-            .setBackgroundColor(areaGreen)
-            .setPadding(8)
-            .setBorder(Border.NO_BORDER);
-
-        areaCard.addCell(areaTitle);
-
-        areaCard.addCell(labelCell("Total Area (Kanal)", boldFont, labelGrey));
-        areaCard.addCell(valueCell(villageTotal[0].toPlainString(), valueBlack));
-
-        areaCard.addCell(labelCell("Total Area (Marla)", boldFont, labelGrey));
-        areaCard.addCell(valueCell(villageTotal[1].toPlainString(), valueBlack));
-
-        areaCard.addCell(labelCell("Total Khewat", boldFont, labelGrey));
-        areaCard.addCell(valueCell(String.valueOf(totalKhewat), valueBlack));
-
-        areaCard.addCell(labelCell("Total Khata", boldFont, labelGrey));
-        areaCard.addCell(valueCell(String.valueOf(totalKhata), valueBlack));
-
-        areaCard.addCell(labelCell("Total Khasra", boldFont, labelGrey));
-        areaCard.addCell(valueCell(String.valueOf(totalKhasra), valueBlack));
-
-        Cell areaWrapper = new Cell()
-            .add(areaCard)
-            .setPadding(10)
-            .setBorder(Border.NO_BORDER)
-            .setBackgroundColor(cardBg);
-
-
-        // ADD BOTH CARDS
-        mainLayout.addCell(locationWrapper);
-        mainLayout.addCell(areaWrapper);
-
-        document.add(mainLayout);
-
-
-        // ---------- PAGE BREAK ----------
-        document.add(new com.itextpdf.layout.element.AreaBreak(
-            com.itextpdf.layout.properties.AreaBreakType.NEXT_PAGE
-        ));
-
-        // ================= END SUMMARY =================
-
-
-
-
+        
         float[] columnWidths = {
                 4, 10, 6, 6, 6, 5, 6, 4, 4,
                 5, 5, 6, 8, 9, 8, 4, 4, 5
@@ -357,15 +239,11 @@ public class ExportPdfService {
             }
 
             for (ExportColumn col : flatColumns) {
-
                 Object rawVal = row.get(col.getAccessorKey());
                 String value = rawVal == null ? "" : rawVal.toString();
-
                 Paragraph p = new Paragraph()
                         .setTextAlignment(TextAlignment.CENTER)
                         .setFontSize(8.5f);
-
-                // ONLY for khewat_no & khata_no
                 if (
                     ("khewat_no".equals(col.getAccessorKey()) ||
                     "khata_no".equals(col.getAccessorKey()))
@@ -375,16 +253,6 @@ public class ExportPdfService {
 
                     // NEW value (normal)
                     p.add(new Text(parts[0]).setFont(font));
-
-                    // separator
-                    // p.add(new Text("\n-\n").setFont(font));
-
-                    // // OLD value (RED)
-                    // p.add(
-                    //     new Text(parts[1])
-                    //         .setFont(font)
-                    //         .setFontColor(new DeviceRgb(200, 0, 0))
-                    // );
                     if (parts.length > 1) {
                         p.add(new Text("\n-\n").setFont(font));
                         p.add(
@@ -411,20 +279,248 @@ public class ExportPdfService {
                     cell.setBorderTop(Border.NO_BORDER);
                     cell.setBorderBottom(Border.NO_BORDER);
                 }
-
                 cell.setBorderLeft(new SolidBorder(0.5f));
                 cell.setBorderRight(new SolidBorder(0.5f));
-
                 table.addCell(cell);
             }
 
         }
 
         document.add(table);
+        document.add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+
+
+         // ================= LAST PAGE SUMMARY =================
+        Long totalKhewat = context.get("totalKhewat") != null
+                ? ((Number) context.get("totalKhewat")).longValue()
+                : 0L;
+
+        Long totalKhata = context.get("totalKhata") != null
+                ? ((Number) context.get("totalKhata")).longValue()
+                : 0L;
+
+        Long totalKhasra = context.get("totalKhasra") != null
+                ? ((Number) context.get("totalKhasra")).longValue()
+                : 0L;
+
+        List<Map<String, Object>> soilSummary = (List<Map<String, Object>>) context.get("soilSummary");
+
+        // ---------- HEADER BAND ----------
+        Table headerSummary = new Table(1);
+        headerSummary.setWidth(UnitValue.createPercentValue(100));
+
+        Cell headerCell = new Cell()
+            .add(new Paragraph("JAMABANDI SUMMARY")
+                .setFont(boldFont)
+                .setFontSize(18)
+                .setFontColor(new DeviceRgb(255, 255, 255))
+                .setTextAlignment(TextAlignment.LEFT))
+            .add(new Paragraph(
+                districtName + "  •  " + tehsilName + "  •  " + villageName)
+                .setFont(regularFont)
+                .setFontSize(10)
+                .setFontColor(new DeviceRgb(230, 230, 230)))
+            .setBackgroundColor(headerBlue)
+            .setPadding(15)
+            .setBorder(Border.NO_BORDER);
+
+        headerSummary.addCell(headerCell);
+        document.add(headerSummary);
+        document.add(new Paragraph("\n"));
+
+        Table mainLayout = new Table(new float[]{1, 1});
+        mainLayout.setWidth(UnitValue.createPercentValue(100));
+
+        Table areaCard = new Table(new float[]{5, 5});
+        areaCard.setWidth(UnitValue.createPercentValue(100));
+
+        Cell areaTitle = new Cell(1, 2)
+            .add(new Paragraph("AREA SUMMARY")
+                .setFont(boldFont)
+                .setFontSize(12))
+            .setBackgroundColor(areaGreen)
+            .setPadding(8)
+            .setBorder(Border.NO_BORDER);
+
+        areaCard.addCell(areaTitle);
+
+        areaCard.addCell(labelCell("Total Area (Kanal)", boldFont, labelGrey));
+        areaCard.addCell(valueCell(villageTotal[0].toPlainString(), valueBlack));
+
+        areaCard.addCell(labelCell("Total Area (Marla)", boldFont, labelGrey));
+        areaCard.addCell(valueCell(villageTotal[1].toPlainString(), valueBlack));
+
+        areaCard.addCell(labelCell("Total Khewat", boldFont, labelGrey));
+        areaCard.addCell(valueCell(String.valueOf(totalKhewat), valueBlack));
+
+        areaCard.addCell(labelCell("Total Khata", boldFont, labelGrey));
+        areaCard.addCell(valueCell(String.valueOf(totalKhata), valueBlack));
+
+        areaCard.addCell(labelCell("Total Khasra", boldFont, labelGrey));
+        areaCard.addCell(valueCell(String.valueOf(totalKhasra), valueBlack));
+
+        Cell areaWrapper = new Cell()
+            .add(areaCard)
+            .setPadding(10)
+            .setBorder(Border.NO_BORDER)
+            .setBackgroundColor(cardBg);
+
+
+        // ADD BOTH CARDS
+        mainLayout.addCell(areaWrapper);
+        document.add(mainLayout);
+
+        // ================= SOIL SUMMARY =================
+
+        if (soilSummary != null && !soilSummary.isEmpty()) {
+
+            document.add(new Paragraph("\n"));
+
+            // Section title
+            document.add(
+                new Paragraph("SOIL AREA SUMMARY")
+                    .setFont(boldFont)
+                    .setFontSize(14)
+                    .setFontColor(headerBlue)
+            );
+
+            // -------- CULTIVABLE SOIL --------
+            addSoilSection(
+                document,
+                soilSummary,
+                "Cultivable",
+                "Cultivable Soil",
+                cultivableBg,
+                boldFont,
+                regularFont
+            );
+
+            addSoilSection(
+                document,
+                soilSummary,
+                "Non-Cultivable",
+                "Non-Cultivable Soil",
+                nonCultBg,
+                boldFont,
+                regularFont
+            );
+        }
+
+        // ================= END SOIL SUMMARY =================
         document.close();
     }
 
     /* ================= HELPERS ================= */
+
+    private void addSoilSection(
+        Document document,
+        List<Map<String, Object>> soilSummary,
+        String cultivableValue,
+        String sectionTitle,
+        Color rowBg,
+        PdfFont boldFont,
+        PdfFont regularFont
+    ) {
+
+        document.add(
+            new Paragraph(sectionTitle)
+                .setFont(boldFont)
+                .setFontSize(12)
+                .setMarginTop(14)
+        );
+
+        Table table = new Table(new float[]{6, 2, 2});
+        table.setWidth(UnitValue.createPercentValue(65));
+
+        // ===== HEADER =====
+        table.addHeaderCell(
+            new Cell().add(new Paragraph("Soil Type").setFont(boldFont))
+                .setBackgroundColor(new DeviceRgb(235, 242, 250))
+        );
+        table.addHeaderCell(
+            new Cell().add(new Paragraph("Kanal").setFont(boldFont))
+                .setBackgroundColor(new DeviceRgb(235, 242, 250))
+                .setTextAlignment(TextAlignment.CENTER)
+        );
+        table.addHeaderCell(
+            new Cell().add(new Paragraph("Marla").setFont(boldFont))
+                .setBackgroundColor(new DeviceRgb(235, 242, 250))
+                .setTextAlignment(TextAlignment.CENTER)
+        );
+
+        boolean hasData = false;
+
+        BigDecimal totalKanal = BigDecimal.ZERO;
+        BigDecimal totalMarla = BigDecimal.ZERO;
+
+        for (Map<String, Object> row : soilSummary) {
+
+            String type = String.valueOf(row.get("cultivableType"));
+            if (!cultivableValue.equalsIgnoreCase(type)) {
+                continue;
+            }
+
+            hasData = true;
+
+            BigDecimal kanal = new BigDecimal(String.valueOf(row.get("totalKanal")));
+            BigDecimal marla = new BigDecimal(String.valueOf(row.get("totalMarla")));
+
+            totalKanal = totalKanal.add(kanal);
+            totalMarla = totalMarla.add(marla);
+
+            table.addCell(
+                new Cell()
+                    .add(new Paragraph(String.valueOf(row.get("soilName")))
+                    .setFont(regularFont))
+                    .setBackgroundColor(rowBg)
+            );
+            table.addCell(
+                new Cell()
+                    .add(new Paragraph(kanal.toPlainString()))
+                    .setBackgroundColor(rowBg)
+                    .setTextAlignment(TextAlignment.CENTER)
+            );
+            table.addCell(
+                new Cell()
+                    .add(new Paragraph(marla.toPlainString()))
+                    .setBackgroundColor(rowBg)
+                    .setTextAlignment(TextAlignment.CENTER)
+            );
+        }
+
+        // ===== NORMALIZE TOTAL =====
+        if (totalMarla.compareTo(new BigDecimal("20")) >= 0) {
+            BigDecimal extraKanal = totalMarla.divideToIntegralValue(new BigDecimal("20"));
+            totalMarla = totalMarla.remainder(new BigDecimal("20"));
+            totalKanal = totalKanal.add(extraKanal);
+        }
+
+        // ===== TOTAL ROW =====
+        if (hasData) {
+
+            table.addCell(
+                new Cell()
+                    .add(new Paragraph("TOTAL").setFont(boldFont))
+                    .setBackgroundColor(rowBg)
+            );
+            table.addCell(
+                new Cell()
+                    .add(new Paragraph(totalKanal.toPlainString()).setFont(boldFont))
+                    .setBackgroundColor(rowBg)
+                    .setTextAlignment(TextAlignment.CENTER)
+            );
+            table.addCell(
+                new Cell()
+                    .add(new Paragraph(totalMarla.toPlainString()).setFont(boldFont))
+                    .setBackgroundColor(rowBg)
+                    .setTextAlignment(TextAlignment.CENTER)
+            );
+
+            document.add(table);
+        }
+    }
+
+
 
     public static List<ExportColumn> flattenColumnsSafe(List<ExportColumn> columns) {
         List<ExportColumn> flat = new ArrayList<>();
