@@ -59,7 +59,7 @@ public class User {
 	private String name;
 
 	@Column(nullable = false)
-	private Boolean isactive = false;
+	private Boolean isactive = true;
 
 	@NotBlank(message = "Mobile number cannot be blank")
 	@Pattern(regexp = "^[6-9][0-9]{9}$", message = "Mobile number must be exactly 10 digits and start with 6, 7, 8, or 9")

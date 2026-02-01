@@ -850,6 +850,8 @@ public class AuthController {
 							loginRequest.getUsername(),
 							loginRequest.getPassword()));
 
+			UserDetailsImpl user = (UserDetailsImpl) authentication.getPrincipal();
+
 			// Block JKRP & NGDRS roles
 			boolean isBlockedRole = authentication.getAuthorities().stream()
 					.map(a -> a.getAuthority())
@@ -859,7 +861,13 @@ public class AuthController {
 			if (isBlockedRole) {
 				return ResponseEntity
 						.status(HttpStatus.FORBIDDEN)
-						.body("Access denied for this role");
+						.body("Your role is not permitted to login here.");
+			}
+
+			if (!user.isActive()) {
+				return ResponseEntity
+						.status(HttpStatus.FORBIDDEN)
+						.body("Your account is disabled. Please contact the administrator.");
 			}
 
 			return ResponseEntity.ok("Valid");

@@ -75,10 +75,10 @@ const Login = () => {
 
       fetchCaptcha();
 
-    } catch ({ response }) {
+    } catch ({ response }: any) {
       const messageMap = {
         401: "Invalid username or password.",
-        403: "Your role is not permitted to login here.",
+        403: response?.data || "Access denied for this role",
         404: "User not found.",
         500: "Internal server error."
       };
