@@ -283,12 +283,10 @@ public class ExportPdfService {
                 cell.setBorderRight(new SolidBorder(0.5f));
                 table.addCell(cell);
             }
-
         }
 
         document.add(table);
         document.add(new AreaBreak(AreaBreakType.NEXT_PAGE));
-
 
          // ================= LAST PAGE SUMMARY =================
         Long totalKhewat = context.get("totalKhewat") != null
@@ -365,15 +363,12 @@ public class ExportPdfService {
             .setBorder(Border.NO_BORDER)
             .setBackgroundColor(cardBg);
 
-
-        // ADD BOTH CARDS
         mainLayout.addCell(areaWrapper);
         document.add(mainLayout);
 
         // ================= SOIL SUMMARY =================
 
         if (soilSummary != null && !soilSummary.isEmpty()) {
-
             document.add(new Paragraph("\n"));
 
             // Section title
@@ -405,13 +400,11 @@ public class ExportPdfService {
                 regularFont
             );
         }
-
         // ================= END SOIL SUMMARY =================
         document.close();
     }
 
-    /* ================= HELPERS ================= */
-
+ 
     private void addSoilSection(
         Document document,
         List<Map<String, Object>> soilSummary,
@@ -429,7 +422,8 @@ public class ExportPdfService {
                 .setMarginTop(14)
         );
 
-        Table table = new Table(new float[]{6, 2, 2});
+        //Table table = new Table(new float[]{6, 2, 2});
+        Table table = new Table(new float[]{5, 3, 2, 2});
         table.setWidth(UnitValue.createPercentValue(65));
 
         // ===== HEADER =====
@@ -437,6 +431,13 @@ public class ExportPdfService {
             new Cell().add(new Paragraph("Soil Type").setFont(boldFont))
                 .setBackgroundColor(new DeviceRgb(235, 242, 250))
         );
+
+        table.addHeaderCell(
+            new Cell().add(new Paragraph("Irrigable").setFont(boldFont))
+                .setBackgroundColor(new DeviceRgb(235, 242, 250))
+                .setTextAlignment(TextAlignment.CENTER)
+        );
+
         table.addHeaderCell(
             new Cell().add(new Paragraph("Kanal").setFont(boldFont))
                 .setBackgroundColor(new DeviceRgb(235, 242, 250))
@@ -454,7 +455,6 @@ public class ExportPdfService {
         BigDecimal totalMarla = BigDecimal.ZERO;
 
         for (Map<String, Object> row : soilSummary) {
-
             String type = String.valueOf(row.get("cultivableType"));
             if (!cultivableValue.equalsIgnoreCase(type)) {
                 continue;
@@ -464,6 +464,7 @@ public class ExportPdfService {
 
             BigDecimal kanal = new BigDecimal(String.valueOf(row.get("totalKanal")));
             BigDecimal marla = new BigDecimal(String.valueOf(row.get("totalMarla")));
+            String irrigableType = String.valueOf(row.get("irrigableType"));
 
             totalKanal = totalKanal.add(kanal);
             totalMarla = totalMarla.add(marla);
@@ -474,12 +475,21 @@ public class ExportPdfService {
                     .setFont(regularFont))
                     .setBackgroundColor(rowBg)
             );
+
+            table.addCell(
+                new Cell()
+                    .add(new Paragraph(irrigableType))
+                    .setBackgroundColor(rowBg)
+                    .setTextAlignment(TextAlignment.CENTER)
+            );
+
             table.addCell(
                 new Cell()
                     .add(new Paragraph(kanal.toPlainString()))
                     .setBackgroundColor(rowBg)
                     .setTextAlignment(TextAlignment.CENTER)
             );
+
             table.addCell(
                 new Cell()
                     .add(new Paragraph(marla.toPlainString()))
@@ -505,6 +515,12 @@ public class ExportPdfService {
             );
             table.addCell(
                 new Cell()
+                    .add(new Paragraph("-"))
+                    .setBackgroundColor(rowBg)
+                    .setTextAlignment(TextAlignment.CENTER)
+            );
+            table.addCell(
+                new Cell()
                     .add(new Paragraph(totalKanal.toPlainString()).setFont(boldFont))
                     .setBackgroundColor(rowBg)
                     .setTextAlignment(TextAlignment.CENTER)
@@ -515,12 +531,9 @@ public class ExportPdfService {
                     .setBackgroundColor(rowBg)
                     .setTextAlignment(TextAlignment.CENTER)
             );
-
             document.add(table);
         }
     }
-
-
 
     public static List<ExportColumn> flattenColumnsSafe(List<ExportColumn> columns) {
         List<ExportColumn> flat = new ArrayList<>();

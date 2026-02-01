@@ -17,15 +17,19 @@ public interface JmSoilDetailRepository extends JpaRepository<JmSoilDetail,Strin
 
     @Transactional
     void deleteByKhasraId(String khasraId);
-
-     @Query(value = """
+    
+    @Query(value = """
         SELECT
-            sd.soil_typ_id        AS "soilTypeId",
-            st.soil_name_e        AS "soilName",
+            sd.soil_typ_id AS "soilTypeId",
+            st.soil_name_e AS "soilName",
             CASE
                 WHEN st.is_cultivable = 'T' THEN 'Cultivable'
                 ELSE 'Non-Cultivable'
             END AS "cultivableType",
+            CASE
+                WHEN st.irrigable = 1 THEN 'Irrigable'
+                ELSE 'Non-Irrigable'
+            END AS "irrigableType",
             (
                 SUM(COALESCE(sd.area_kanal,0))
                 + FLOOR(SUM(COALESCE(sd.area_marla,0)) / 20)
@@ -38,12 +42,14 @@ public interface JmSoilDetailRepository extends JpaRepository<JmSoilDetail,Strin
         GROUP BY
             sd.soil_typ_id,
             st.soil_name_e,
-            st.is_cultivable
+            st.is_cultivable,
+            st.irrigable
         ORDER BY "cultivableType" DESC, st.soil_name_e
     """, nativeQuery = true)
     List<Map<String, Object>> getSoilSummaryByVillage(
-            @Param("villageId") Long villageId
+        @Param("villageId") Long villageId
     );
+
 
 
 }
