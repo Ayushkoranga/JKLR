@@ -31,6 +31,7 @@ import org.bisag.JKRevenue.DTO.LineChartPoint;
 import org.bisag.JKRevenue.audit.AuditEvent;
 import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.crypto.Crypto;
+import org.bisag.JKRevenue.models.AdministratorDetails;
 import org.bisag.JKRevenue.models.AssignedVillage;
 import org.bisag.JKRevenue.models.RefreshToken;
 import org.bisag.JKRevenue.models.Role;
@@ -44,6 +45,7 @@ import org.bisag.JKRevenue.payload.request.SignupRequest;
 import org.bisag.JKRevenue.payload.response.LoginResponse;
 import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.payload.response.UserInfoResponse;
+import org.bisag.JKRevenue.repository.AdministratorDetailsRepository;
 import org.bisag.JKRevenue.repository.AssignedVillageRepository;
 import org.bisag.JKRevenue.repository.RoleRepository;
 import org.bisag.JKRevenue.repository.TokenBlacklistRepository;
@@ -162,6 +164,9 @@ public class AuthController {
 
 	@Autowired
 	private ElasticService elasticService;
+
+	@Autowired
+	private AdministratorDetailsRepository administratorDetailsRepository;
 
 	@PostMapping("/signin")
 	// @RateLimited(key = "auth", perUser = false, perIp = true)
@@ -865,9 +870,15 @@ public class AuthController {
 			}
 
 			if (!user.isActive()) {
+				AdministratorDetails admin = administratorDetailsRepository.findByIsActiveTrue()
+						.orElseThrow(() -> new Exception("No active administrator found"));
+
+				String adminDetails = String.format("Contact No: %s", admin.getContact());
+
 				return ResponseEntity
 						.status(HttpStatus.FORBIDDEN)
-						.body("Your account is disabled. Please contact the administrator.");
+						.body(String.format("Your account is disabled. Please contact the administrator. %s",
+								adminDetails));
 			}
 
 			return ResponseEntity.ok("Valid");
