@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 
-import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
+import { isSubRowSelected, type ColumnFiltersState, type SortingState } from "@tanstack/react-table";
 import { backlogMutationColumns, type BacklogMutation } from "@/features/jamabandi/columns";
 import { DataTable } from "@/features/jamabandi/data-table";
 import { InnerHeader } from "@/components/layout/structure/InnerHeader";
@@ -179,8 +179,10 @@ const Mutation = () => {
     const roles = auth?.roles ?? [];
     const isPatwari = roles.includes("ROLE_PATWARI");
     const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
+    const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
     const isTehsildar = roles.includes("ROLE_TEHSILDAR");
     const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
+    const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
 
 
     const [counts, setCounts] = useState({
@@ -251,8 +253,8 @@ const Mutation = () => {
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
 
-                const districtId = result.districtId?.toString() || "";
-                const tehsilId = result.tehsilId?.toString() || "";
+                const districtId = result.districtId?.toString() || 0;
+                const tehsilId = result.tehsilId?.toString() || 0;
                 // const villId = result.villageId?.toString() || "";
 
 
@@ -329,6 +331,7 @@ const Mutation = () => {
                     // fetchKhewatByVillage(villId)
 
                 }
+            
             }
         } catch (error) {
             console.error("Failed to fetch User:", error);
@@ -337,7 +340,15 @@ const Mutation = () => {
 
     const jamabandiCount = async () => {
         try {
-            const response = await axiosPrivate.post("/api/v1/get-mutation-count");
+
+            const param = {
+                districtId: selectedDistrict,
+                tehsilId: selectedTehsils,
+                villageId: selectedVillage,
+            };
+
+            console.log(param)
+            const response = await axiosPrivate.post("/api/v1/get-mutation-count", await e(param));
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
                 // console.log(result)
@@ -377,9 +388,16 @@ const Mutation = () => {
     useEffect(() => {
         fetchLoggedInUser();
 
+         if ((!selectedDistrict && !selectedVillage)) return;
         fetchMutationData();
+      //  fetchMutationData();
 
     }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedDistrict, selectedTehsils, selectedVillage]);
+
+useEffect(() => {
+    if (isMasterAdmin || isSuperAdmin)
+    fetchMutationData();
+}, [pageIndex, pageSize, sorting, filters, globalFilter,selectedDistrict, selectedTehsils, selectedVillage]);
 
     return (
         <section>
@@ -637,7 +655,7 @@ const Mutation = () => {
                                                         }));
                                                         fetchTehsil(option.value.toString())
                                                     }}
-                                                    isDisabled={isPatwari || isNaibTehsildar || isTehsildar}
+                                                    isDisabled={isPatwari || isNaibTehsildar || isTehsildar || isDistrictAdmin}
                                                     placeholder="Select District"
                                                     className="w-full sm:w-48 text-sm"
                                                     classNamePrefix="react-select"
