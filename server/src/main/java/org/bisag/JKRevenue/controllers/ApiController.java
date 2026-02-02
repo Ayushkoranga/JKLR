@@ -576,12 +576,17 @@ public class ApiController {
 				}
 				// String mutDtlId = mutationDtlRes.get("mutDtlId");
 				// Step 5: update owner_str
+
+				if(!mutData.getUpdateString().equals("Kast_str")){
+				//System.out.println("khewat "+mutData.getId()+" khKhataId "+khKhataId+" khasraId "+khasraId);
 				var khewatRes = jmKhewatDetailService.updateOwnerInKhewat(mutData, user);
+			//	System.out.println("khewatRes "+khewatRes);
 				if (!"1".equals(khewatRes.get("statusCode"))) {
 					return ResponseEntity.badRequest()
 							.body(Json.serialize("Something went wrong while creating new mutation detail!"));
 				}
-
+			    }
+             //  System.out.println("mutation "+mutData.getId()+" khKhataId "+khKhataId+" khasraId "+khasraId);
 				// Step 6: update khasra and khata id in backlog mutation
 				var backlogMutationRes = backlogMutationService.updateBacklogMutation(mutData,khKhataId,khasraId);
 				if (!"1".equals(backlogMutationRes.get("statusCode"))) {

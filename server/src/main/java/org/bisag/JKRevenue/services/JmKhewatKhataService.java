@@ -207,6 +207,7 @@ public class JmKhewatKhataService {
                     .createDate(Timestamp.from(Instant.now()))
                     .updateBy(user.getId().toString())
                     .khewatPeriod(khewatPeriod)
+                    .sftDelete((short)1)
                     .villageId(new BigDecimal(mutation.getVillageId()))
                     .build();
 

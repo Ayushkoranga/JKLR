@@ -308,7 +308,7 @@ public class JmKhasraDetailService {
 
             // System.out.println("roles " +
             // roles.stream().map(Role::getName).collect(Collectors.toList()));
-             System.out.println("villages " + villages);
+            // System.out.println("villages " + villages);
 
             Map<String, Object> jamabandiCount = jmKhasraDetailRepository.findJamabandiCount(villages);
             return jamabandiCount;
@@ -883,7 +883,7 @@ public class JmKhasraDetailService {
                     .khasraRemark(remark)
                     .villageId(new BigDecimal(villId))
                     .status("JAMABANDI_SUBMITTED")
-                    .sftDelete((short) 1)
+                    .sftDelete((short)1)
                     .build();
 
             JmKhasraDetail saveKhasra = jmKhasraDetailRepository.save(jmKhasraDetail);

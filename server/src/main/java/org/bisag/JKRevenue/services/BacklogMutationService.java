@@ -103,14 +103,6 @@ public class BacklogMutationService {
                 requestedTehsilId=0L;
                 }
 
-              
-
-             // System.out.println("villages: " + villages);
-             // System.out.println("userRole: " + userRole);
-            //   System.out.println("requestedVillageId: " + requestedVillageId);
-            //  System.out.println("requestedTehsilId: " + requestedTehsilId);
-              //System.out.println("requestedDistrictId: " + requestedDistrictId);
-
             Map<String, Object> jamabandiCount = backlogMutationRepository.getMutationCount(requestedDistrictId,requestedTehsilId,villages);
             return jamabandiCount;
         } catch (Exception ex) {
@@ -703,7 +695,7 @@ public class BacklogMutationService {
                         ERole userRole = roles.stream().findFirst().orElse(null).getName();
 
              List<Long> villages = new ArrayList<>();
-             System.out.println("json "+json);
+           //  System.out.println("json "+json);
              Long requestedDistrictId = json.get("selectedData").has("district") ? json.path("selectedData").path("district").asLong() : 0;
              Long requestedTehsilId = json.get("selectedData").has("tehsil") ? json.path("selectedData").path("tehsil").asLong() : 0;
             //  Long requestedVillageId = json.get("selectedData").has("village") ? json.path("selectedData").path("village").asLong() : 0;
@@ -747,7 +739,7 @@ public class BacklogMutationService {
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
-            System.out.println("requestedDistrictId "+requestedDistrictId+" requestedTehsilId "+requestedTehsilId+" villages "+villages+"statusesSize "+statusesSize);
+          // System.out.println("requestedDistrictId "+requestedDistrictId+" requestedTehsilId "+requestedTehsilId+" villages "+villages+"statusesSize "+statusesSize);
 
             // Page<BacklogMutationDto> result =
             // jmMutationBacklogRepository.findAllBacklogMutation(search, villId,pageable);
@@ -780,6 +772,7 @@ public class BacklogMutationService {
         Map<String, Object> khasraMap = new HashMap<>();
         try {
 
+           // System.out.println("mutation "+mutation+" khKhataId "+khKhataId+" khasraId "+khasraId);
             var mutId = mutation.getId();
 
             BacklogMutation updateMutation = jmMutationBacklogRepository.findById(mutId).get();
@@ -787,7 +780,7 @@ public class BacklogMutationService {
             updateMutation.setNewKhasraId(khasraId);
             BacklogMutation saveMutation = jmMutationBacklogRepository.save(updateMutation);
 
-            // System.out.println("origKhasra "+origKhasra);
+        //    System.out.println("saveMutation "+saveMutation);
             khasraMap.put("message", "mutation updated Successfully!");
             khasraMap.put("mutationId", saveMutation.getId().toString());
             khasraMap.put("statusCode", "1");

@@ -77,7 +77,7 @@ export default function InsertJamabandi({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={handleAction}>
-                Mutation
+               Edit Mutation
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

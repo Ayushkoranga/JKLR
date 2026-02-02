@@ -171,6 +171,7 @@ const MutationStatusReport = () => {
   const isTehsildar = roles.includes("ROLE_TEHSILDAR");
   const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
   const isPatwari = roles.includes("ROLE_PATWARI");
+  const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
 
   /* table state */
   const [data, setData] = useState<BacklogMutation[]>([]);
@@ -297,6 +298,7 @@ const MutationStatusReport = () => {
 
   /* fetch trigger */
   useEffect(() => {
+   if ((!selectedDistrict && !selectedVillage)) return;
     fetchData();
   }, [
     pageIndex,
@@ -309,6 +311,10 @@ const MutationStatusReport = () => {
     finalStatus,
   ]);
 
+useEffect(() => {
+    if (isMasterAdmin || isSuperAdmin)
+   fetchData();
+}, [pageIndex, pageSize, sorting, globalFilter,selectedDistrict, selectedTehsil, selectedVillage]);
 
   /* reset pagination when filters change */
   useEffect(() => {

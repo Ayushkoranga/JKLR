@@ -76,7 +76,7 @@ public class JmKhewatDetailService {
                     khewatIds.add(node.asText());
                 }
             }
-            // System.out.println("khewatIds: " + khewatIds);
+           //  System.out.println("khewatIds: " + khewatIds);
             List<Map<String, Object>> khataDtls = jmKhewatDetailRepository.getKhewatDataByKhewatId(villageId,khewatIds);
             
 
@@ -230,7 +230,7 @@ public class JmKhewatDetailService {
             // List<Map<String, Object>> data = new ArrayList<>();
             // Map<String, Object> data2 = new HashMap<>();
 
-            if (!mutation.getUpdateString().equals("Kast_str")) {
+           // if (!mutation.getUpdateString().equals("Kast_str")) {
                 JmKhewatDetail khewatData = findByKhewatId(mutation.getOldKhewatId());
 
                 // data2.put("owner_str", khewatData.getOwnerStr());
@@ -251,7 +251,7 @@ public class JmKhewatDetailService {
                 khKhataMap.put("statusCode", "1");
                 khKhataMap.put("khewat_no", khewatData.getKhewatNo());
                 khKhataMap.put("message", "Khata Created Successfully!");
-            }
+           // }
 
         } catch (Exception ex) {
             ex.printStackTrace();

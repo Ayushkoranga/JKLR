@@ -1808,6 +1808,13 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
         },
     //   ],
     // },
+
+     {
+    accessorKey: "remarks",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Remarks" />
+    ),
+  },
  
     {
     accessorKey: "status",

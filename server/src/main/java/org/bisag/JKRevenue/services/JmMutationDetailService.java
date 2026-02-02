@@ -134,7 +134,7 @@ public class JmMutationDetailService {
         try {
 
             List<JmMutationDetail> jmMutData = jmMutationDetailRepository.findByKhasraId(khasraId);
-            // System.out.println("jmKhata "+jmKhata.getKastStr());
+           //  System.out.println("jmMutData "+jmMutData);
 
             if (jmMutData.size() > 0) {
                 List<JmMutationDetail> newMut = new ArrayList<>();
@@ -146,7 +146,7 @@ public class JmMutationDetailService {
                 jmMutationDetailRepository.saveAll(newMut);
             } else {
                 // insertMutationDtlRecord(mutation, user, khasraId);
-                insertMutationDtlRecord(mutation.getMutationNature(), mutation.getMutationTypeId(), khasraId);
+                insertMutationDtlRecord(mutation.getMutationNumber(), mutation.getMutationTypeId(), khasraId);
 
             }
 
