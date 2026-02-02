@@ -499,29 +499,6 @@ const KhewatRectification = () => {
     });
   };
 
-  // const updateSoilArea = (
-  //   soilId: string,
-  //   field: "area_kanal" | "area_marla" | "marabbaFoot",
-  //   value: string
-  // ) => {
-  //   if (field === "area_marla") {
-  //     const n = Number(value);
-  //     //if (n > 19) value = "19";
-  //     if (n >= 20) value = "19.9999";
-  //   }
-
-  //   if (field === "marabbaFoot") {
-  //     const n = Number(value);
-  //     if (n >= 272) value = "271";
-  //   }
-
-  //   setKhasraSoilAreas((prev) =>
-  //     prev.map((row) =>
-  //       row.soil_id === soilId ? { ...row, [field]: value } : row
-  //     )
-  //   );
-  // };
-
   const updateSoilArea = (
     soilId: string,
     field: "area_kanal" | "area_marla" | "marabbaFoot",
@@ -1331,6 +1308,27 @@ const KhewatRectification = () => {
     }
   };
 
+  const allowOnlyDigits = (value: string): string => {
+    return value.replace(/[^0-9]/g, "");
+  };
+
+  const allowAlphaNumericOnly = (value: string): string => {
+    return value.replace(/[^a-zA-Z0-9]/g, "");
+  };
+
+  // const allowOnlyAlphabets = (value: string): string => {
+  //   return value.replace(/[^a-zA-Z\s]/g, "");
+  // };
+
+  const allowAlphaNumericSlashComma = (value: string): string => {
+    return value.replace(/[^a-zA-Z0-9\s/,]/g, "");
+  };
+
+  const allowAlphaNumericSlash = (value: string): string => {
+    return value.replace(/[^a-zA-Z0-9/]/g, "");
+  };
+
+
 
 
   // ------------------ UI ------------------
@@ -1635,13 +1633,13 @@ const KhewatRectification = () => {
                         <input
                           type="text"
                           value={khewatNo}
-                          onChange={(e) => setKhewatNo(e.target.value)}
+                          onChange={(e) => setKhewatNo(allowOnlyDigits(e.target.value))}
                           placeholder="Enter Khewat Number"
                           className="
-                                w-full rounded-md border border-gray-300
-                                px-3 py-2 text-sm
-                                focus:outline-none focus:ring-2 focus:ring-primary
-                                "
+                            w-full rounded-md border border-gray-300
+                            px-3 py-2 text-sm
+                            focus:outline-none focus:ring-2 focus:ring-primary
+                            "
                         />
                       </div>
 
@@ -1650,7 +1648,7 @@ const KhewatRectification = () => {
                         <input
                           type="text"
                           value={oldKhewatNo}
-                          onChange={(e) => setOldKhewatNo(e.target.value)}
+                          onChange={(e) => setOldKhewatNo(allowOnlyDigits(e.target.value))}
                           placeholder="Enter Old Khewat Number"
                           className="
                                 w-full rounded-md border border-gray-300
@@ -1666,7 +1664,7 @@ const KhewatRectification = () => {
                         <input
                           type="text"
                           value={ownerName}
-                          onChange={(e) => setOwnerName(e.target.value)}
+                          onChange={(e) => setOwnerName(allowAlphaNumericSlashComma(e.target.value))}
                           placeholder="Enter Owner Name"
                           className="
                                 w-full rounded-md border border-gray-300
@@ -1681,7 +1679,7 @@ const KhewatRectification = () => {
                         <input
                           type="text"
                           value={tarafPattiNm}
-                          onChange={(e) => setTarafPattiNm(e.target.value)}
+                          onChange={(e) => setTarafPattiNm(allowAlphaNumericSlashComma(e.target.value))}
                           placeholder="Enter Taraf Patti Name"
                           className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
                         />
@@ -1788,7 +1786,7 @@ const KhewatRectification = () => {
                         <input
                           type="text"
                           value={khataNo}
-                          onChange={(e) => setKhataNo(e.target.value)}
+                          onChange={(e) => setKhataNo(allowAlphaNumericSlash(e.target.value))}
                           placeholder="e.g., 12345 or 45/2"
                           required
                           className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
@@ -1801,7 +1799,7 @@ const KhewatRectification = () => {
                         <input
                           type="text"
                           value={oldKhataNo}
-                          onChange={(e) => setOldKhataNo(e.target.value)}
+                          onChange={(e) => setOldKhataNo(allowAlphaNumericSlash(e.target.value))}
                           placeholder="e.g., 12345 or 45/2"
                           className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                         />
@@ -1842,7 +1840,7 @@ const KhewatRectification = () => {
                         </label>
                         <textarea
                           value={kastStr}
-                          onChange={(e) => setKastStr(e.target.value)}
+                          onChange={(e) => setKastStr(allowAlphaNumericSlashComma(e.target.value))}
                           placeholder="e.g., Ram Prasad s/o Shyam Lal, age 45"
                           rows={3}
                           required
@@ -2003,7 +2001,7 @@ const KhewatRectification = () => {
                         <input
                           type="text"
                           value={khasraNo}
-                          onChange={(e) => setKhasraNo(e.target.value)}
+                          onChange={(e) => setKhasraNo(allowAlphaNumericSlash(e.target.value))}
                           placeholder="e.g., 123/45"
                           required
                           className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
@@ -2202,7 +2200,7 @@ const KhewatRectification = () => {
                                     </Label>
                                     <Input
                                       value={mut.mut_no}
-                                      onChange={(e) => updateMutationNo(mut.mut_type, e.target.value)}
+                                      onChange={(e) => updateMutationNo(mut.mut_type, allowAlphaNumericOnly(e.target.value))}
                                       className="h-10"
                                       placeholder="Enter mutation number"
                                     />
