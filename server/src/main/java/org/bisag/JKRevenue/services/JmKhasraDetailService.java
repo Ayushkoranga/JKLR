@@ -308,7 +308,7 @@ public class JmKhasraDetailService {
 
             // System.out.println("roles " +
             // roles.stream().map(Role::getName).collect(Collectors.toList()));
-             System.out.println("villages " + villages);
+            //  System.out.println("villages " + villages);
 
             Map<String, Object> jamabandiCount = jmKhasraDetailRepository.findJamabandiCount(villages);
             return jamabandiCount;
