@@ -56,15 +56,13 @@ public class KhewatAmendmentService {
             throw new RuntimeException("Khewat No " + request.getKhewatNo() + " already exists in this village.");
         }
         String maxKhewatId = jmKhewatDetailRepository.findMaxKhewatId();
-        System.out.println("maxKhewatId: " + maxKhewatId);
-        if (maxKhewatId == null || maxKhewatId.isBlank()) {
+         if (maxKhewatId == null || maxKhewatId.isBlank()) {
             maxKhewatId = "DI0000000000000";
         }
         String numericPart = maxKhewatId.substring(2); 
         long nextNumber = Long.parseLong(numericPart) + 1;
         String nextKhewatId = "DI" + String.format("%013d", nextNumber);
-        System.out.println("nextKhewatId: " + nextKhewatId);
-
+ 
         String createdByUserId=user.getId().toString();
         
         JmKhewatDetail entity = new JmKhewatDetail();
