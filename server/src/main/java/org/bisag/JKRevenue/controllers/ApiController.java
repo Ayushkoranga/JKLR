@@ -296,12 +296,13 @@ public class ApiController {
 	}
 
 	@PostMapping("/get-mutation-count")
-	public ResponseEntity<String> getMutationCount(Principal p) throws Exception {
+	public ResponseEntity<String> getMutationCount(@RequestBody String d, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
-			// System.out.println("user "+user.getRoles());
+			JsonNode json = Json.deserialize(JsonNode.class, d);
+			// System.out.println("user "+json);
 
-			Map<String, Object> res = backlogMutationService.getMutationCount(user);
+			Map<String, Object> res = backlogMutationService.getMutationCount(user, json);
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
 			// ex.printStackTrace();
@@ -693,11 +694,11 @@ public class ApiController {
 	@PostMapping("/get-backlog-mutation")
 	public ResponseEntity<String> getBacklogMutation(@RequestBody String req, Principal p) throws Exception {
 		try {
-			// User user = userService.getCurrentUser(p.getName());
+			 User user = userService.getCurrentUser(p.getName());
 			// System.out.println("user "+user.getRoles());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			Map<String, Object> res = backlogMutationService.getBacklogMutation(json);
+			Map<String, Object> res = backlogMutationService.getBacklogMutation(json,user);
 			// System.out.println("dsfddfdfd " +
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));

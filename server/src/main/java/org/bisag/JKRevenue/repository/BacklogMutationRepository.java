@@ -20,9 +20,9 @@ public interface BacklogMutationRepository extends JpaRepository<BacklogMutation
                             COUNT(CASE WHEN status = 'MUTATION_RESUBMITTED' THEN 1 END) AS Resubmitted_count,
                             COUNT(CASE WHEN status = 'MUTATION_CLARIFICATION_REQUIRED' THEN 1 END) AS Clarificationrequired_count
 
-                            FROM jm_backlog_mutation where (:villages is null or village_id in (:villages))
+                            FROM jm_backlog_mutation where (0=:districtId or district_id in (:districtId)) AND (0=:tehsilId or tehsil_id in (:tehsilId)) AND (:villages is null or village_id in (:villages))
                         """, nativeQuery = true)
-        Map<String, Object> getMutationCount(List<Long> villages);
+        Map<String, Object> getMutationCount(Long districtId, Long tehsilId, List<Long> villages);
 
         @Query(value = """
                                             SELECT MAX( NULLIF(

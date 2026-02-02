@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.DTO.BacklogMutationDto;
+import org.bisag.JKRevenue.models.AssignedVillage;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
@@ -80,22 +81,37 @@ public class BacklogMutationService {
     @Autowired
     JamabandiHistoryRepository jamabandiHistoryRepository;
 
-    public Map<String, Object> getMutationCount(User user) {
+    public Map<String, Object> getMutationCount(User user, JsonNode json) {
         try {
-            Set<Role> roles = user.getRoles();
+           Set<Role> roles = user.getRoles();
             ERole userRole = roles.stream().findFirst().orElse(null).getName();
             List<Long> villages = new ArrayList<>();
 
-            if (userRole.equals(ERole.ROLE_TEHSILDAR)) {
-                villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
-            } else if (userRole.equals(ERole.ROLE_NAIB_TEHSILDAR) || userRole.equals(ERole.ROLE_GIRDAWAR)
-                    || userRole.equals(ERole.ROLE_PATWARI)) {
+            Long requestedDistrictId = json.path("districtId").asLong(0);
+            Long requestedTehsilId = json.path("tehsilId").asLong(0);
+            villages.add(json.path("villageId").asLong(0));
+            // if (userRole.equals(ERole.ROLE_TEHSILDAR)) {
+            //     villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
+            // } else 
+                  if(json.path("villageId").asLong(0)==0){
+                    villages=List.of();
+                }
+                
+                if ((userRole.equals(ERole.ROLE_NAIB_TEHSILDAR) || userRole.equals(ERole.ROLE_GIRDAWAR)) &&  json.path("villageId").asLong(0) == 0) {
                 villages = JmKhasraDetailService.getVillageIdsForUser(user, null);
-            }
+                requestedDistrictId=0L;
+                requestedTehsilId=0L;
+                }
 
-            // System.out.println("villages: " + villages);
+              
 
-            Map<String, Object> jamabandiCount = backlogMutationRepository.getMutationCount(villages);
+             // System.out.println("villages: " + villages);
+             // System.out.println("userRole: " + userRole);
+            //   System.out.println("requestedVillageId: " + requestedVillageId);
+            //  System.out.println("requestedTehsilId: " + requestedTehsilId);
+              //System.out.println("requestedDistrictId: " + requestedDistrictId);
+
+            Map<String, Object> jamabandiCount = backlogMutationRepository.getMutationCount(requestedDistrictId,requestedTehsilId,villages);
             return jamabandiCount;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting data");
@@ -674,32 +690,49 @@ public class BacklogMutationService {
         return mutationMap;
     }
 
-    public Map<String, Object> getBacklogMutation(JsonNode json) {
+    public Map<String, Object> getBacklogMutation(JsonNode json, User user) {
         Map<String, Object> response = new HashMap<>();
         try {
             int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
-            Long villId = (json.get("selectedData").has("village")
-                    && !json.get("selectedData").get("village").isNull()
-                    && json.get("selectedData").get("village").asLong() != 0)
-                            ? json.get("selectedData").get("village").asLong()
-                            : null;
+          
+                       Set<Role> roles = user.getRoles();
 
-            Long district = (json.get("selectedData").has("district")
-                    && !json.get("selectedData").get("district").isNull()
-                    && json.get("selectedData").get("district").asLong() != 0)
-                            ? json.get("selectedData").get("district").asLong()
-                            : null;
+                        ERole userRole = roles.stream().findFirst().orElse(null).getName();
 
-            Long tehsil = (json.get("selectedData").has("tehsil")
-                    && !json.get("selectedData").get("tehsil").isNull()
-                    && json.get("selectedData").get("tehsil").asLong() != 0)
-                            ? json.get("selectedData").get("tehsil").asLong()
-                            : null;
+             List<Long> villages = new ArrayList<>();
+             System.out.println("json "+json);
+             Long requestedDistrictId = json.get("selectedData").has("district") ? json.path("selectedData").path("district").asLong() : 0;
+             Long requestedTehsilId = json.get("selectedData").has("tehsil") ? json.path("selectedData").path("tehsil").asLong() : 0;
+            //  Long requestedVillageId = json.get("selectedData").has("village") ? json.path("selectedData").path("village").asLong() : 0;
 
-            // System.out.println("villId "+villId+" district "+district+" tehsil "+tehsil);
+        //    Long requestedDistrictId = json.path("districtId").asLong(0);
+        //     Long requestedTehsilId = json.path("tehsilId").asLong(0);
+            villages.add(json.path("selectedData").path("village").asLong(0));
+            // if (userRole.equals(ERole.ROLE_TEHSILDAR)) {
+            //     villages = jkVillageService.getVillageListByTehsil(user.getTehsilId());
+            // } else 
+                  if(json.path("selectedData").path("village").asLong(0)==0){
+                    villages=List.of();
+                }
+                
+                if ((userRole.equals(ERole.ROLE_NAIB_TEHSILDAR) || userRole.equals(ERole.ROLE_GIRDAWAR)) &&  json.path("selectedData").path("village").asLong(0) == 0) {
+                villages = JmKhasraDetailService.getVillageIdsForUser(user, null);
+                requestedDistrictId=0L;
+                requestedTehsilId=0L;
+                }
+
+              
+
+            //   System.out.println("villages: " + villages);
+            //   System.out.println("userRole: " + userRole);
+            // //   System.out.println("requestedVillageId: " + requestedVillageId);
+            //   System.out.println("requestedTehsilId: " + requestedTehsilId);
+            //   System.out.println("requestedDistrictId:"+requestedDistrictId);
+
+            // System.out.println("villId "+villId+" requestedDistrictId "+requestedDistrictId+" tehsil "+tehsil);
 
             JsonNode statusNode = json.get("selectedData").get("status");
             List<String> statuses = new ArrayList<>();
@@ -714,13 +747,15 @@ public class BacklogMutationService {
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
+            System.out.println("requestedDistrictId "+requestedDistrictId+" requestedTehsilId "+requestedTehsilId+" villages "+villages+"statusesSize "+statusesSize);
+
             // Page<BacklogMutationDto> result =
             // jmMutationBacklogRepository.findAllBacklogMutation(search, villId,pageable);
             Page<BacklogMutationDto> result = jmMutationBacklogRepository.findAllBacklogMutation(
                     search,
-                    district,
-                    tehsil,
-                    villId,
+                    requestedDistrictId,
+                    requestedTehsilId,
+                    villages,
                     statuses,
                     statusesSize,
                     pageable);
