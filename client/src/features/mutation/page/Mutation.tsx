@@ -347,7 +347,7 @@ const Mutation = () => {
                 villageId: selectedVillage,
             };
 
-            console.log(param)
+           // console.log(param)
             const response = await axiosPrivate.post("/api/v1/get-mutation-count", await e(param));
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
