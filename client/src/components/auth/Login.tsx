@@ -154,7 +154,13 @@ const Login = () => {
         withCredentials: true,
       });
       const response = JSON.parse(await d(res.data));
-      setAuth({ user: response.username, accessToken: response.accessToken, roles: response.roles, email: response.email, maskedEmail: response.maskedEmail, name: response.name, mobile: response.mobile });
+      console.log("Login Response", response);
+      setAuth({
+        user: response.username, accessToken: response.accessToken,
+        roles: response.roles, email: response.email, maskedEmail: response.maskedEmail,
+        name: response.name, mobile: response.mobile,
+        isDashboardVisible: response.dashboardVisible
+      });
       // setAuth({ user: response.username, accessToken: response.accessToken, roles: response.roles, email: response.email, name: response.name, mobile: response.mobile, profileImage: response.profileImage });
       resetUser("");
       setPassword("");
