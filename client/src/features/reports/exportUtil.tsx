@@ -44,12 +44,13 @@ import { e } from "@/components/utils/crypto";
         params.columns = columns;
       }
 
+      alert(JSON.stringify(params));
+
       const res = await axiosPrivate.post(
         apiEndPoint,
         await e(params),
         { responseType: "blob" }
-        
-    );
+      );
   
       const mime =
         format === "EXCEL"
@@ -69,11 +70,11 @@ import { e } from "@/components/utils/crypto";
   
     return (
       <Button
-      variant="outline"
-      size="sm"
-      onClick={handleExport}
-      className="flex items-center gap-2"
-    >        Export {format}
+        variant="outline"
+        size="sm"
+        onClick={handleExport}
+        className="flex items-center gap-2"
+      >        Export {format}
       </Button>
     );
   };
