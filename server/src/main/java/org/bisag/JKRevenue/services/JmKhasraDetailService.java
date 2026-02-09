@@ -159,6 +159,7 @@ public class JmKhasraDetailService {
         if (!json.has("filters") || !json.get("filters").has("village")) {
             throw new IllegalArgumentException("Village is required for Jamabandi export");
         }
+        System.out.println("Handling Jamabandi export...");
         Long villageId = json.get("filters").get("village").asLong();
         for (Role r : user.getRoles()) {
             if (r.getName().equals(ERole.ROLE_PATWARI)) {
@@ -193,6 +194,7 @@ public class JmKhasraDetailService {
         Map<String, Object> response = new HashMap<>();
         try {
             if (isExportRequest(json)) {
+                System.out.println("Export request detected(inside jmKhasraDetailService)...");
                 handleJamabandiExport(json, user, httpResponse);
                 return null;
             }

@@ -91,6 +91,7 @@ export function getSidebarData(): SidebarData {
     reports: `${dashboardUrl}/reports`,
     qaom: `${dashboardUrl}/qaom`,
     jamabandiRectification: `${dashboardUrl}/jamabandiRectification`,
+    mutationReports: `${dashboardUrl}/mutation-reports`,
   }
 
 
@@ -144,6 +145,12 @@ export function getSidebarData(): SidebarData {
         icon: IconFileAnalytics,
       },
 
+       {
+          title: 'Mutation Reports',
+          url: urls.mutationReports,
+          icon: IconFileAnalytics,
+        },
+
     ] : []),
 
     ...(isSuperAdmin
@@ -158,6 +165,7 @@ export function getSidebarData(): SidebarData {
           url: urls.reports,
           icon: IconFileAnalytics,
         },
+       
         //   {
         //   title: 'Qaom',
         //   url: urls.qaom,

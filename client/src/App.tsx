@@ -19,12 +19,14 @@ import Mutation from "@/features/mutation/page/Mutation";
 import FileManager from "./components/FileManager/FileManager";
 import Analytics from "./components/Analytics/Analytics";
 import StatusReport from "./features/reports/StatusReport";
+
 import ReportMIS from "./features/reports/reportMIS";
 import { RoleRedirectGuard } from "./RoleRedirectGuard";
 import PageMeta from "./components/PageMeta";
 import KhewatRectification from "./features/khewatAmendment/khewatRectfication";
 import { QaomAddPage } from "./components/qaom/QaomAddPage";
 import MutationStatusReport from "./features/mutation/page/MutationStatusReport";
+import MutationReport from "./features/reports/mutationReport";
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -51,6 +53,7 @@ const roleRoutes = [
       { path: "status-report", element: <StatusReport /> },
       { path: "reports", element: <ReportMIS /> },
       { path: "qaom", element: <QaomAddPage /> },
+       { path: "mutation-reports", element: <MutationReport /> },
     ],
   },
   {
@@ -63,9 +66,10 @@ const roleRoutes = [
       { path: "mutation/mutation-status-report", element: <MutationStatusReport /> },
       { path: "reports", element: <ReportMIS /> },
       { path: "status-report", element: <StatusReport /> },
+      // { path: "mutation-reports", element: <MutationReport /> },
       // { path: "qaom", element: <QaomAddPage /> },
       // { path: "khewat", element: <KhewatRectification /> },
-    ],
+    ]
   },
   {
     role: ROLES.DISTRICT_ADMIN,

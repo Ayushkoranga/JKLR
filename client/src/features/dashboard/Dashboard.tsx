@@ -609,7 +609,7 @@ const Dashboard = () => {
     } catch (error: any) {
       console.error("Error downloading logs:", error);
       if (error.response) console.error("Server response:", error.response);
-      alert("Failed to download logs. Please check the console for details.");
+      toast.error("Failed to download logs. Please check the console for details.");
     }
   };
 
