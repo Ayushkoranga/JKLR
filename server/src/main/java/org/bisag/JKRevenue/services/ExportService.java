@@ -534,12 +534,10 @@ public class ExportService {
                     BigDecimal khasraKanalBD = BigDecimal.ZERO;
                     BigDecimal khasraMarlaBD = BigDecimal.ZERO;
                     JamabandiSummaryDto base = khasra.get(0);
-                    String khasraKey = base.getKhasra_no();
+                    String khasraKey = base.getKhewat_no() + "_" + base.getKhata_no() + "_" + base.getKhasra_no();
                     String khewatKey = base.getKhewat_no();
                     String khataKey  = base.getKhewat_no() + "_" + base.getKhata_no();
-
                     for (JamabandiSummaryDto s : khasra) {
-                        
                         BigDecimal kanal = decimalSafe(s.getArea_kanal());
                         BigDecimal marla = decimalSafe(s.getArea_marla());
                         BigDecimal[] norm = normalizeArea(kanal, marla);
