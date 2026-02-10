@@ -35,20 +35,49 @@ export default defineConfig(({ mode, command }) => {
     });
   }
 
+  // return {
+  //   base,
+  //   plugins,
+  //   resolve: {
+  //     alias: {
+  //       "@": path.resolve(__dirname, "./src"), // <-- Add this line
+  //     },
+  //   },
+  //   build: {
+  //     outDir,
+  //     sourcemap: false,
+  //   },
+  //   esbuild: {
+  //     sourcemap: false, // prevent esbuild map generation
+  //   },
+  //   define: {
+  //     __DEV__: command === 'serve',
+  //   },
+  // };
   return {
     base,
     plugins,
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"), // <-- Add this line
+        "@": path.resolve(__dirname, "./src"),
       },
     },
+
+    server: {
+      host: true,
+      port: 5173,
+      headers: {
+        'X-Frame-Options': 'DENY',
+        'Content-Security-Policy': "frame-ancestors 'self'"
+      }
+    },
+
     build: {
       outDir,
       sourcemap: false,
     },
     esbuild: {
-      sourcemap: false, // prevent esbuild map generation
+      sourcemap: false,
     },
     define: {
       __DEV__: command === 'serve',

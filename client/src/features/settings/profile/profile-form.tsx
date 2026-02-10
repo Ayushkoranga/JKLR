@@ -72,9 +72,19 @@ export default function ProfileForm() {
     control: form.control,
   });
 
-  const validateText = (value: string) => {
-    return /^[a-zA-Z0-9\s.,،!?()'":\-\/]*$/.test(value);
-};
+//   const validateText = (value: string) => {
+//     return /^[a-zA-Z0-9\s.,،!?()'":\-\/]*$/.test(value);
+// };
+   
+
+  const validateUsername = (value: string) =>
+    /^[a-zA-Z0-9._]*$/.test(value);  
+
+  const validateBio = (value: string) =>
+    /^[a-zA-Z0-9\s.,!?()'":\-@#\/]*$/.test(value); // normal text
+
+  const validateUrl = (value: string) =>
+    /^[a-zA-Z0-9:/._\-?=&%]*$/.test(value); // allow url typing
 
   return (
     <Form {...form}>
@@ -88,7 +98,7 @@ export default function ProfileForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Username</FormLabel>
-              <FormControl>
+              {/* <FormControl>
                 <Input placeholder="shadcn" 
                 {...field}
                 onChange={(e) => {
@@ -96,6 +106,20 @@ export default function ProfileForm() {
                   if (!validateText(value)) return;
                   field.onChange(e);
                 }}
+                />
+              </FormControl> */}
+              <FormControl>
+                <Input
+                  placeholder="shadcn"
+                  value={field.value ?? ""}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (!validateUsername(value)) return;
+                    field.onChange(value);
+                  }}
+                  onBlur={field.onBlur}
+                  name={field.name}
+                  ref={field.ref}
                 />
               </FormControl>
               <FormDescription>
@@ -142,12 +166,15 @@ export default function ProfileForm() {
                 <Textarea
                   placeholder="Tell us a little bit about yourself"
                   className="resize-none"
-                  {...field}
+                  value={field.value ?? ""}
                   onChange={(e) => {
                     const value = e.target.value;
-                    if (!validateText(value)) return;
-                    field.onChange(e);
+                    if (!validateBio(value)) return;
+                    field.onChange(value);
                   }}
+                  onBlur={field.onBlur}
+                  name={field.name}
+                  ref={field.ref}
                 />
               </FormControl>
               <FormDescription>
@@ -173,12 +200,16 @@ export default function ProfileForm() {
                     Add links to your website, blog, or social media profiles.
                   </FormDescription>
                   <FormControl>
-                    <Input {...field}
+                    <Input
+                      value={field.value ?? ""}
                       onChange={(e) => {
                         const value = e.target.value;
-                        if (!validateText(value)) return;
-                        field.onChange(e);
+                        if (!validateUrl(value)) return;
+                        field.onChange(value);
                       }}
+                      onBlur={field.onBlur}
+                      name={field.name}
+                      ref={field.ref}
                     />
                   </FormControl>
                   <FormMessage />

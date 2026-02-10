@@ -145,6 +145,8 @@ export function GenerticDataTableToolbar<TData>({
         .getAllColumns()
         .find(c => c.id === 'role');
 
+    const sanitizeSearch = (value: string) => value.replace(/[^a-zA-Z0-9\s]/g, "");
+
 
 
     return (
@@ -155,7 +157,10 @@ export function GenerticDataTableToolbar<TData>({
                     <Input
                         placeholder="Search..."
                         value={(table.getState().globalFilter as string) ?? ''}
-                        onChange={(e) => table.setGlobalFilter(e.target.value)}
+                        onChange={(e) => {
+                            const cleaned = sanitizeSearch(e.target.value);
+                            table.setGlobalFilter(cleaned);
+                        }}
                         className="h-8 w-[150px] lg:w-[250px]"
                     />
 

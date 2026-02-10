@@ -86,7 +86,7 @@ public class WebSecurityConfig {
 
     // corsConfig.setAllowedHeaders(Arrays.asList("*"));
     corsConfig.setAllowedHeaders(
-        Arrays.asList("Authorization", "Content-Type", "X-Client-Type", "X-Forwarded-For", "X-Client-Key"));
+        Arrays.asList("Authorization", "Content-Type", "X-Client-Type", "X-Client-Key"));
     corsConfig.setAllowCredentials(true);
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

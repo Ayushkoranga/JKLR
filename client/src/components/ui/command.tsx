@@ -58,10 +58,66 @@ function CommandDialog({
   )
 }
 
+// function CommandInput({
+//   className,
+//   ...props
+// }: React.ComponentProps<typeof CommandPrimitive.Input>) {
+//   return (
+//     <div
+//       data-slot="command-input-wrapper"
+//       className="flex h-9 items-center gap-2 border-b px-3"
+//     >
+//       <SearchIcon className="size-4 shrink-0 opacity-50" />
+//       <CommandPrimitive.Input
+//         data-slot="command-input"
+//         className={cn(
+//           "placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+//           className
+//         )}
+//         {...props}
+//       />
+//     </div>
+//   )
+// }
+
 function CommandInput({
   className,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
+
+  const allowed = /^[a-zA-Z0-9\s]$/;
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const text = e.clipboardData.getData("text");
+    const cleaned = text.replace(/[^a-zA-Z0-9\s]/g, "");
+
+    if (text !== cleaned) {
+      e.preventDefault();
+      document.execCommand("insertText", false, cleaned);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // allow control keys
+    if (
+      e.ctrlKey ||
+      e.metaKey ||
+      e.key === "Backspace" ||
+      e.key === "Delete" ||
+      e.key === "ArrowLeft" ||
+      e.key === "ArrowRight" ||
+      e.key === "Tab" ||
+      e.key === "Enter"
+    ) {
+      return;
+    }
+
+    // block special characters
+    if (!allowed.test(e.key)) {
+      e.preventDefault();
+    }
+  };
+
   return (
     <div
       data-slot="command-input-wrapper"
@@ -74,11 +130,14 @@ function CommandInput({
           "placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
+        onKeyDown={handleKeyDown}
+        onPaste={handlePaste}
         {...props}
       />
     </div>
-  )
+  );
 }
+
 
 function CommandList({
   className,
