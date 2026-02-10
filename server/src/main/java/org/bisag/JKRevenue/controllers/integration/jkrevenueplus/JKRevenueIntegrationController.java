@@ -1,5 +1,6 @@
 package org.bisag.JKRevenue.controllers.integration.jkrevenueplus;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.bisag.JKRevenue.models.DistrictMasters;
@@ -53,29 +54,52 @@ public class JKRevenueIntegrationController {
 
         // ---------------- DISTRICTS ----------------
         @PostMapping("/outbound/districts")
-        public ResponseEntity<ApiResponse<List<DistrictMasters>>> getDistricts() {
+        public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getDistricts() {
+                List<Map<String, Object>> response = districtMasterService.getDsirticts()
+                                .stream()
+                                .map(d -> {
+                                        Map<String, Object> map = new LinkedHashMap<>();
+                                        map.put("districtId", d.getDistId());
+                                        map.put("districtName", d.getDistNameE());
+                                        return map;
+                                })
+                                .toList();
                 return ResponseEntity.ok(
-                                ApiResponse.success(districtMasterService.getDsirticts()));
+                                ApiResponse.success(response));
         }
 
         // ---------------- TEHSIL ----------------
         @PostMapping("/outbound/tehsil/by-district")
-        public ResponseEntity<ApiResponse<List<TehsilMaster>>> getTehsil(
+        public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getTehsil(
                         @RequestBody DistrictIdRequest request) {
-
+                List<Map<String, Object>> response = tehsilMasterService.getTehsilByDistrict(request.getDistrict())
+                                .stream()
+                                .map(t -> {
+                                        Map<String, Object> map = new LinkedHashMap<>();
+                                        map.put("tehsilId", t.getTehId());
+                                        map.put("tehsilName", t.getTehNameE());
+                                        return map;
+                                })
+                                .toList();
                 return ResponseEntity.ok(
-                                ApiResponse.success(
-                                                tehsilMasterService.getTehsilByDistrict(request.getDistrict())));
+                                ApiResponse.success(response));
         }
 
         // ---------------- VILLAGE ----------------
         @PostMapping("/outbound/village/by-tehsil")
-        public ResponseEntity<ApiResponse<List<VillageMaster>>> getVillage(
+        public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getVillage(
                         @RequestBody TehsilIdRequest request) {
-
+                List<Map<String, Object>> response = villageMasterService.getVillageBytehsil(request.getTehsil())
+                                .stream()
+                                .map(v -> {
+                                        Map<String, Object> map = new LinkedHashMap<>();
+                                        map.put("villageId", v.getVillId());
+                                        map.put("villageName", v.getVillNameE());
+                                        return map;
+                                })
+                                .toList();
                 return ResponseEntity.ok(
-                                ApiResponse.success(
-                                                villageMasterService.getVillageBytehsil(request.getTehsil())));
+                                ApiResponse.success(response));
         }
 
         // ---------------- KHEWAT ----------------
