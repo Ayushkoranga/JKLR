@@ -609,7 +609,7 @@ const Dashboard = () => {
     } catch (error: any) {
       console.error("Error downloading logs:", error);
       if (error.response) console.error("Server response:", error.response);
-      alert("Failed to download logs. Please check the console for details.");
+      toast.error("Failed to download logs. Please check the console for details.");
     }
   };
 
@@ -1317,7 +1317,7 @@ const Dashboard = () => {
                               Approve
                             </Button>
                           )}
-                          {isTehsildar && (
+                          {isDistrictAdmin && (
                             <Button
                               className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
                               onClick={handleEnableEditing}

@@ -97,7 +97,7 @@ function formatDateTime(value?: string) {
 }
 
   export const jamabandiColumnsWithSelect = (role?: string, selectedJamabandiIds: string[] = []): ColumnDef<Jamabandi>[] => {
-    if (role !== "ROLE_TEHSILDAR" && role !== "ROLE_NAIB_TEHSILDAR") {
+    if (role !== "ROLE_TEHSILDAR" && role !== "ROLE_NAIB_TEHSILDAR" && role !== "ROLE_DISTRICT_ADMIN") {
       return jamabandiColumns; 
     }
 
@@ -119,14 +119,18 @@ function formatDateTime(value?: string) {
 
                   let canSelect = false;
                   if (role === "ROLE_TEHSILDAR") {
-                    const isApproved = original.status === "JAMABANDI_APPROVED";
+                    // const isApproved = original.status === "JAMABANDI_APPROVED";
                     const isVerified = original.status === "JAMABANDI_VERIFIED";
-                    canSelect = isApproved || isVerified;
+                    canSelect = isVerified;
                   } else if (role === "ROLE_NAIB_TEHSILDAR") {
                     const isResubmitted = original.status === "JAMABANDI_RESUBMITTED";
                     const isEdited = original.status === "JAMABANDI_EDITED";
                     const isUnderVerification = original.status === "JAMABANDI_UNDER_VERIFICATION";
                     canSelect = isResubmitted || isEdited || isUnderVerification;
+                  }else if(role === "ROLE_DISTRICT_ADMIN") {
+                    const isApproved = original.status === "JAMABANDI_APPROVED";
+                    // const isVerified = original.status === "JAMABANDI_VERIFIED";
+                    canSelect = isApproved;
                   }
                   return (
                     <input

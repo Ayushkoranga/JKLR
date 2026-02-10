@@ -885,7 +885,7 @@ public class JmKhasraDetailService {
                     .khasraRemark(remark)
                     .villageId(new BigDecimal(villId))
                     .status("JAMABANDI_SUBMITTED")
-                    .sftDelete((short)1)
+                    .sftDelete((short) 1)
                     .build();
 
             JmKhasraDetail saveKhasra = jmKhasraDetailRepository.save(jmKhasraDetail);
@@ -1411,9 +1411,11 @@ public class JmKhasraDetailService {
         // Define allowed statuses per role
         Set<String> allowedStatuses;
         if ("ROLE_TEHSILDAR".equals(role)) {
-            allowedStatuses = Set.of("JAMABANDI_APPROVED", "JAMABANDI_VERIFIED");
+            allowedStatuses = Set.of("JAMABANDI_VERIFIED");
         } else if ("ROLE_NAIB_TEHSILDAR".equals(role)) {
             allowedStatuses = Set.of("JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION");
+        } else if ("ROLE_DISTRICT_ADMIN".equals(role)) {
+            allowedStatuses = Set.of("JAMABANDI_APPROVED");
         } else {
             throw new IllegalArgumentException("Unauthorized role: " + role);
         }
@@ -1434,19 +1436,22 @@ public class JmKhasraDetailService {
             String remark;
 
             if ("ROLE_TEHSILDAR".equals(role)) {
-                if ("JAMABANDI_VERIFIED".equals(currentStatus)) {
+                // if ("JAMABANDI_VERIFIED".equals(currentStatus)) {
                     newStatus = "JAMABANDI_APPROVED";
                     remark = "Jamabandi approved by Tehsildar";
-                } else if ("JAMABANDI_APPROVED".equals(currentStatus)) {
-                    newStatus = "JAMABANDI_REOPENED";
-                    remark = "Jamabandi re-opened at Patwari by Tehsildar";
-                } else {
-                    continue;
-                }
+                // } else if ("JAMABANDI_APPROVED".equals(currentStatus)) {
+                //     newStatus = "JAMABANDI_REOPENED";
+                //     remark = "Jamabandi re-opened at Patwari by Tehsildar";
+                // } else {
+                //     continue;
+                // }
             } else if ("ROLE_NAIB_TEHSILDAR".equals(role)) {
                 newStatus = "JAMABANDI_VERIFIED";
                 remark = "Jamabandi verified by Naib Tehsildar";
-            } else {
+            }else if("ROLE_DISTRICT_ADMIN".equals(role)){
+                newStatus = "JAMABANDI_REOPENED";
+                remark = "Jamabandi re-opened at Patwari by District Admin";
+            } else { 
                 continue;
             }
 

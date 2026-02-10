@@ -44,7 +44,7 @@ import { e } from "@/components/utils/crypto";
         params.columns = columns;
       }
 
-      alert(JSON.stringify(params));
+     // alert(JSON.stringify(params));
 
       const res = await axiosPrivate.post(
         apiEndPoint,

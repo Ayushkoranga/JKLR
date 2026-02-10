@@ -145,6 +145,12 @@ export function getSidebarData(): SidebarData {
         icon: IconFileAnalytics,
       },
 
+       {
+          title: 'Mutation Reports',
+          url: urls.mutationReports,
+          icon: IconFileAnalytics,
+        },
+
     ] : []),
 
     ...(isSuperAdmin
@@ -159,11 +165,7 @@ export function getSidebarData(): SidebarData {
           url: urls.reports,
           icon: IconFileAnalytics,
         },
-        {
-          title: 'Mutation Reports',
-          url: urls.mutationReports,
-          icon: IconFileAnalytics,
-        },
+       
         //   {
         //   title: 'Qaom',
         //   url: urls.qaom,
