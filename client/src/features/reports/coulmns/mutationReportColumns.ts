@@ -1,0 +1,52 @@
+import type { ColumnDef } from "@tanstack/react-table";
+
+
+export const getMutationColumns = (reportType: string): ColumnDef<any>[] => {
+
+  const locationColumns: ColumnDef<any>[] =
+    // reportType === "DISTRICT"
+    //   ? [
+    //       {   accessorKey: "district_name", header: "District Name" },
+    //     ]
+    //   : reportType === "TEHSIL"
+    //   ? [
+    //       //{ id: "district", accessorKey: "district_name", header: "District Name" },
+    //       {  accessorKey: "tehsil_name", header: "Tehsil Name" },
+    //     ]
+    //   : [
+    //     //   { id: "district", accessorKey: "district_name", header: "District Name" },
+    //     //   { id: "tehsil", accessorKey: "tehsil_name", header: "Tehsil Name" },
+    //       {   accessorKey: "village_name", header: "Village Name" },
+    //     ];
+      reportType === "DISTRICT"
+          ? [
+              { accessorKey: "district_name", header: "District Name" },
+            ]
+          : reportType === "TEHSIL"
+          ? [
+              { accessorKey: "district_name", header: "District Name" },
+              { accessorKey: "tehsil_name", header: "Tehsil Name" },
+            ]
+          : reportType === "VILLAGE"
+          ? [
+              { accessorKey: "district_name", header: "District Name" },
+              { accessorKey: "tehsil_name", header: "Tehsil Name" },
+              { accessorKey: "village_name", header: "Village Name" },
+            ]
+          : [];
+
+  return [
+    ...locationColumns,
+
+    {   accessorKey: "total_mutation", header: "Total Mutation" },
+    {   accessorKey: "pending_at_maker", header: "Pending At Maker" },
+    {  accessorKey: "checked_by_checker", header: "Checked By Checker" },
+    {   accessorKey: "pending_at_checker", header: "Pending At Checker" },
+    {   accessorKey: "approved_by_approver", header: "Approved By Approver" },
+    {   accessorKey: "pending_at_approver", header: "Pending At Approver" },
+    {   accessorKey: "sought_clarification", header: "Sought Clarification" },
+    {   accessorKey: "resubmitted_by_maker", header: "Resubmitted By Maker" },
+    {   accessorKey: "total_pending", header: "Total Pending" },
+    {   accessorKey: "total_rejected", header: "Total Rejected" },
+  ];
+};
