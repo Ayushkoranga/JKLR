@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Main } from "@/components/layout/main";
+import { InnerHeader } from "@/components/layout/structure/InnerHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import ReactSelect from "react-select";
 import { axiosPrivate } from "@/axios/axios";
@@ -135,6 +136,7 @@ const MutationReport = () => {
 
   return (
     <section>
+      <InnerHeader/>
       <Main>
 
         <div className="mb-6">
