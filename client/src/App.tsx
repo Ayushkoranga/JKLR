@@ -26,7 +26,7 @@ import PageMeta from "./components/PageMeta";
 import KhewatRectification from "./features/khewatAmendment/khewatRectfication";
 import { QaomAddPage } from "./components/qaom/QaomAddPage";
 import MutationStatusReport from "./features/mutation/page/MutationStatusReport";
-import MutationReport from "./features/reports/mutationReport";
+import MutationReport from "./features/reports/MutationReport";
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -66,7 +66,7 @@ const roleRoutes = [
       { path: "mutation/mutation-status-report", element: <MutationStatusReport /> },
       { path: "reports", element: <ReportMIS /> },
       { path: "status-report", element: <StatusReport /> },
-      // { path: "mutation-reports", element: <MutationReport /> },
+      { path: "mutation-reports", element: <MutationReport /> },
       // { path: "qaom", element: <QaomAddPage /> },
       // { path: "khewat", element: <KhewatRectification /> },
     ]

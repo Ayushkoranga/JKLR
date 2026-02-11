@@ -180,7 +180,7 @@ public class AnalyticsController {
             HttpServletResponse response) throws Exception {
         try {
             JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-            System.out.println("Received request for Mutation Analytics Report with data: " + jsonData);
+          //  System.out.println("Received request for Mutation Analytics Report with data: " + jsonData);
             Map<String, Object> data = jkMutationService.getMutationAnalyticsReport(jsonData, response);
             if (response.isCommitted()) {
                 return null; // for excel later
