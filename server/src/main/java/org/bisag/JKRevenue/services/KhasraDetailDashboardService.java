@@ -204,4 +204,16 @@ public class KhasraDetailDashboardService {
     }
   }
 
+
+
+  public List<Map<String, Object>> getAllFirRecords() {
+    try {
+
+      List<Map<String, Object>> data = khasraDetailDashboardRepository.getFirList();
+      return data;
+    } catch (Exception e) {
+      throw new RuntimeException("Error getting data");
+    }
+  }
+
 }
