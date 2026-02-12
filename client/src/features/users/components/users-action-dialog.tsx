@@ -331,6 +331,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
   };
 
   const fetchVillage = async (tehsilId: string) => {
+    const selectedRole = isEdit ? currentRow?.role : form.getValues("role");
     const getDistrictId = () =>
       isEdit ? currentRow?.districtid : form.getValues("district");
     const userId = isEdit ? currentRow?.id : null;
@@ -344,7 +345,8 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       }
 
       // console.log('param', param)
-      const response = await axiosPrivate.post("/api/v1/get-village-by-tehsil-multi", await e(param));
+      let apiURL = selectedRole === "PATWARI" ? "/api/v1/get-village-by-tehsil" : "/api/v1/get-village-by-tehsil-multi";
+      const response = await axiosPrivate.post(apiURL, await e(param));
       if (response?.status === 200) {
 
         const result = JSON.parse(await d(response.data))
