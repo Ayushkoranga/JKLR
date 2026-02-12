@@ -44,10 +44,8 @@ export const fetchUsersFromServer = async ({
 
         // ✅ forward ALL filters (including role)
         filter: {
-            district: filters.district,
-            tehsil: filters.tehsil,
-            village: filters.village,
             role: filters.role.map(r => r.replace(/_/g, " ")),  // ✅ THIS WAS MISSING
+            isactive: filters.isactive.map(r => r.toUpperCase() === "TRUE")
         },
 
         draw: 1,

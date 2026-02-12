@@ -39,11 +39,13 @@ import { toast } from "sonner";
 import MultiSelect from "@/components/ui/MultiSelect";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
+import { Switch } from "@/components/ui/switch";
 
 
 
 const formSchema = z
   .object({
+    isactive: z.boolean(),
     district: z.string(),
     tehsil: z.string(),
     village: z.union([
@@ -215,7 +217,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
   const isEdit = !!currentRow;
 
-  const EDITABLE_FIELDS = isDistrictAdmin ? ["email", "mobile"] : ["firstname", "middlename", "lastname", "email", "mobile", "password", "confirmpassword"] as const;
+  const EDITABLE_FIELDS = isDistrictAdmin ? ["email", "mobile", "isactive"] : ["firstname", "middlename", "lastname", "email", "mobile", "password", "confirmpassword", "isactive"] as const;
 
   const READONLY_FIELDS_FOR_DISTRICT_ADMIN = [
     "username",
@@ -276,6 +278,19 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
         isEdit,
       },
   });
+
+  useEffect(() => {
+    if (isEdit && currentRow) {
+      form.reset({
+        ...currentRow,
+        password: "",
+        confirmpassword: "",
+        isactive: currentRow.isactive ?? true,
+        isEdit,
+      });
+    }
+  }, [isEdit, currentRow, form]);
+
 
   // const onSubmit = (values: UserForm) => {
   //   form.reset();
@@ -357,6 +372,8 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       console.error("Failed to fetch Village:", error);
     }
   };
+
+  // console.log('currentRow', currentRow)
 
   const saveUser = async (data: UserForm) => {
     try {
@@ -507,7 +524,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
           <DialogDescription>
             {isEdit ? "Update the user here." : "Add new user here."}
             {isEdit && isDistrictAdmin && (
-              <p className="text-red-500 mt-2">Note: You can only edit the email, mobile number and assign/reassign villages for a user.</p>
+              <p className="text-red-500 mt-2">Note: You can only edit the status, email, mobile number and assign/reassign villages for a user.</p>
             )}
           </DialogDescription>
         </DialogHeader>
@@ -760,6 +777,35 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                             onChange={field.onChange}
                             placeholder="Select villages"
                           />
+                        </div>
+                      </FormControl>
+
+                      <FormMessage className="col-span-4 col-start-3" />
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              {/* User Active / Inactive Toggle */}
+              {isEdit && (
+                <FormField
+                  control={form.control}
+                  name="isactive"
+                  render={({ field }) => (
+                    <FormItem className="grid grid-cols-6 items-center gap-x-4 gap-y-2 sm:gap-y-4">
+                      <FormLabel className="col-span-2 text-right">
+                        Status
+                      </FormLabel>
+
+                      <FormControl>
+                        <div className="col-span-4 flex items-center gap-3">
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                          <span className="text-sm font-medium">
+                            {field.value ? "Active" : "Inactive"}
+                          </span>
                         </div>
                       </FormControl>
 

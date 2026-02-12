@@ -50,10 +50,8 @@ interface ServerData {
 }
 
 export type Filter = {
-  district: string
-  tehsil: string
-  village: string
   role: string[]
+  isactive: boolean[]
 }
 
 interface DataTableProps {
@@ -64,14 +62,12 @@ interface DataTableProps {
     filters: Filter
     globalFilter: string
   }) => Promise<ServerData>
-  testFilter: Filter
 }
 
 /* ---------------- COMPONENT ---------------- */
 
 export function ServerSideDataTable({
   fetchData,
-  testFilter,
 }: DataTableProps) {
   const { setOpen, setCurrentRow } = useGenericDialog<DataRow>()
 
@@ -86,6 +82,7 @@ export function ServerSideDataTable({
       districtid: false,
       tehsilid: false,
       villageid: false,
+      isactive: false
     })
 
   const [columnFilters, setColumnFilters] =
@@ -114,13 +111,21 @@ export function ServerSideDataTable({
       (f) => f.id === "role"
     )?.value as string[] | undefined
 
+    // console.log('roleFilter', roleFilter)
+
+    const isActiveFilter = columnFilters.find(
+      (f) => f.id === "isactive"
+    )?.value as boolean[] | undefined
+
+    // console.log('isActiveFilter', isActiveFilter)
+
     fetchData({
       pageIndex,
       pageSize,
       sorting,
       filters: {
-        ...testFilter,
         role: roleFilter ?? [],
+        isactive: isActiveFilter ?? [],
       },
       globalFilter: debouncedGlobalFilter,
     }).then((res) => {
@@ -236,7 +241,6 @@ export function ServerSideDataTable({
     pageSize,
     sorting,
     columnFilters,
-    testFilter,
     debouncedGlobalFilter,
     fetchData,
     setCurrentRow,
@@ -289,8 +293,11 @@ export function ServerSideDataTable({
             pageIndex: 0,
             pageSize: total,
             sorting,
-            filters: testFilter,
             globalFilter,
+            filters: {
+              role: [],
+              isactive: []
+            }
           })
           exportToExcel(res.data, "users.xlsx")
         }}
@@ -299,8 +306,11 @@ export function ServerSideDataTable({
             pageIndex: 0,
             pageSize: total,
             sorting,
-            filters: testFilter,
             globalFilter,
+            filters: {
+              role: [],
+              isactive: []
+            }
           })
           exportToPDF(res.columns, res.data, "users.pdf")
         }}

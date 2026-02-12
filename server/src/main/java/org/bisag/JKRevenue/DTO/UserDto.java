@@ -29,10 +29,11 @@ public class UserDto {
     private String tehsil;
     private Long tehsilid;
     private String village;
-    private Long villageid;
+    private String villageid;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
     private Date createdon;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
     private Date updatedon;
+    private boolean isactive;
 
 }
