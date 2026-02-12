@@ -67,7 +67,7 @@ const roleRoutes = [
       { path: "mutation/mutation-status-report", element: <MutationStatusReport /> },
       { path: "reports", element: <ReportMIS /> },
       { path: "status-report", element: <StatusReport /> },
-      // { path: "mutation-reports", element: <MutationReport /> },
+      { path: "mutation-reports", element: <MutationReport /> },
       // { path: "qaom", element: <QaomAddPage /> },
       // { path: "khewat", element: <KhewatRectification /> },
     ]

@@ -26,35 +26,20 @@ public interface JkMutationRepository extends JpaRepository <JkMutation,String>{
             nativeQuery = true)
     List<Map<String, Object>> getAllMutations();
 
-
-      /* =========================================================
-       DISTRICT LEVEL
-       ========================================================= */
-
     @Query(value = """
         SELECT
             v.dist_name_e AS district_name,
 
             COUNT(*) AS total_mutation,
-
-            COUNT(CASE WHEN m.status IN ('MUTATION_SUBMITTED') THEN 1 END) AS pending_at_maker,
-
-            COUNT(CASE WHEN m.status IN ('MUTATION_VERIFIED','MUTATION_APPROVED') THEN 1 END) AS checked_by_checker,
-
-            COUNT(CASE WHEN m.status IN ('MUTATION_RESUBMITTED') THEN 1 END) AS pending_at_checker,
-
+            COUNT(CASE WHEN m.status IN ('MUTATION_REJECTED','MUTATION_CLARIFICATION_REQUIRED') THEN 1 END) AS pending_at_maker,
+            COUNT(CASE WHEN m.status IN ('MUTATION_VERIFIED','MUTATION_APPROVED','MUTATION_REJECTED') THEN 1 END) AS checked_by_checker,
+            COUNT(CASE WHEN m.status IN ('MUTATION_SUBMITTED','MUTATION_RESUBMITTED') THEN 1 END) AS pending_at_checker,
             COUNT(CASE WHEN m.status = 'MUTATION_APPROVED' THEN 1 END) AS approved_by_approver,
-
             COUNT(CASE WHEN m.status = 'MUTATION_VERIFIED' THEN 1 END) AS pending_at_approver,
-
             COUNT(CASE WHEN m.status = 'MUTATION_CLARIFICATION_REQUIRED' THEN 1 END) AS sought_clarification,
-
             COUNT(CASE WHEN m.status = 'MUTATION_RESUBMITTED' THEN 1 END) AS resubmitted_by_maker,
-
             COUNT(CASE WHEN m.status <> 'MUTATION_APPROVED' THEN 1 END) AS total_pending,
-
             COUNT(CASE WHEN m.status = 'MUTATION_REJECTED' THEN 1 END) AS total_rejected
-
         FROM jm_backlog_mutation m
         LEFT JOIN vw_jk_district_tehsil_village v ON v.vill_id = m.village_id
 
@@ -77,21 +62,14 @@ public interface JkMutationRepository extends JpaRepository <JkMutation,String>{
             PageRequest pageable
     );
 
-
-    /* =========================================================
-       TEHSIL LEVEL
-       ========================================================= */
-
     @Query(value = """
         SELECT
             v.dist_name_e AS district_name,
             v.teh_name_e AS tehsil_name,
-
-            COUNT(*) AS total_mutation,
-
-            COUNT(CASE WHEN m.status IN ('MUTATION_SUBMITTED') THEN 1 END) AS pending_at_maker,
-            COUNT(CASE WHEN m.status IN ('MUTATION_VERIFIED','MUTATION_APPROVED') THEN 1 END) AS checked_by_checker,
-            COUNT(CASE WHEN m.status IN ('MUTATION_RESUBMITTED') THEN 1 END) AS pending_at_checker,
+             COUNT(*) AS total_mutation,
+            COUNT(CASE WHEN m.status IN ('MUTATION_REJECTED','MUTATION_CLARIFICATION_REQUIRED') THEN 1 END) AS pending_at_maker,
+            COUNT(CASE WHEN m.status IN ('MUTATION_VERIFIED','MUTATION_APPROVED','MUTATION_REJECTED') THEN 1 END) AS checked_by_checker,
+            COUNT(CASE WHEN m.status IN ('MUTATION_SUBMITTED','MUTATION_RESUBMITTED') THEN 1 END) AS pending_at_checker,
             COUNT(CASE WHEN m.status = 'MUTATION_APPROVED' THEN 1 END) AS approved_by_approver,
             COUNT(CASE WHEN m.status = 'MUTATION_VERIFIED' THEN 1 END) AS pending_at_approver,
             COUNT(CASE WHEN m.status = 'MUTATION_CLARIFICATION_REQUIRED' THEN 1 END) AS sought_clarification,
@@ -124,11 +102,6 @@ public interface JkMutationRepository extends JpaRepository <JkMutation,String>{
             PageRequest pageable
     );
 
-
-    /* =========================================================
-       VILLAGE LEVEL
-       ========================================================= */
-
     @Query(value = """
         SELECT
             v.dist_name_e AS district_name,
@@ -136,17 +109,15 @@ public interface JkMutationRepository extends JpaRepository <JkMutation,String>{
             v.vill_name_e AS village_name,
 
             COUNT(*) AS total_mutation,
-
-            COUNT(CASE WHEN m.status IN ('MUTATION_SUBMITTED') THEN 1 END) AS pending_at_maker,
-            COUNT(CASE WHEN m.status IN ('MUTATION_VERIFIED','MUTATION_APPROVED') THEN 1 END) AS checked_by_checker,
-            COUNT(CASE WHEN m.status IN ('MUTATION_RESUBMITTED') THEN 1 END) AS pending_at_checker,
+            COUNT(CASE WHEN m.status IN ('MUTATION_REJECTED','MUTATION_CLARIFICATION_REQUIRED') THEN 1 END) AS pending_at_maker,
+            COUNT(CASE WHEN m.status IN ('MUTATION_VERIFIED','MUTATION_APPROVED','MUTATION_REJECTED') THEN 1 END) AS checked_by_checker,
+            COUNT(CASE WHEN m.status IN ('MUTATION_SUBMITTED','MUTATION_RESUBMITTED') THEN 1 END) AS pending_at_checker,
             COUNT(CASE WHEN m.status = 'MUTATION_APPROVED' THEN 1 END) AS approved_by_approver,
             COUNT(CASE WHEN m.status = 'MUTATION_VERIFIED' THEN 1 END) AS pending_at_approver,
             COUNT(CASE WHEN m.status = 'MUTATION_CLARIFICATION_REQUIRED' THEN 1 END) AS sought_clarification,
             COUNT(CASE WHEN m.status = 'MUTATION_RESUBMITTED' THEN 1 END) AS resubmitted_by_maker,
             COUNT(CASE WHEN m.status <> 'MUTATION_APPROVED' THEN 1 END) AS total_pending,
             COUNT(CASE WHEN m.status = 'MUTATION_REJECTED' THEN 1 END) AS total_rejected
-
         FROM jm_backlog_mutation m
         LEFT JOIN vw_jk_district_tehsil_village v ON v.vill_id = m.village_id
 

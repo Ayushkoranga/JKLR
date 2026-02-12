@@ -192,6 +192,12 @@ export function getSidebarData(): SidebarData {
           }
         ] : []),
 
+         {
+          title: 'Mutation Reports',
+          url: urls.mutationReports,
+          icon: IconFileAnalytics,
+        },
+
       ]
       : []),
 
