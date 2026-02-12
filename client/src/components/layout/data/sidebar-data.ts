@@ -1,7 +1,9 @@
 import {
+  IconClipboardList,
   IconDatabasePlus,
   IconEyePlus,
   IconFileDiff,
+  IconHistory,
   IconLayoutDashboard,
   IconMessage,
   IconNotification,
@@ -92,6 +94,7 @@ export function getSidebarData(): SidebarData {
     qaom: `${dashboardUrl}/qaom`,
     jamabandiRectification: `${dashboardUrl}/jamabandiRectification`,
     mutationReports: `${dashboardUrl}/mutation-reports`,
+    auditLogs: `${dashboardUrl}/audit-logs`,
   }
 
 
@@ -144,12 +147,16 @@ export function getSidebarData(): SidebarData {
         url: urls.qaom,
         icon: IconFileAnalytics,
       },
-
-       {
-          title: 'Mutation Reports',
-          url: urls.mutationReports,
-          icon: IconFileAnalytics,
-        },
+      {
+        title: 'Mutation Reports',
+        url: urls.mutationReports,
+        icon: IconFileAnalytics,
+      },
+      {
+        title: 'Audit Logs',
+        url: urls.auditLogs,
+        icon: IconClipboardList,
+      },
 
     ] : []),
 

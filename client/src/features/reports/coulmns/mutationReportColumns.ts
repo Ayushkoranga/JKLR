@@ -2,7 +2,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 
 
 export const getMutationColumns = (reportType: string): ColumnDef<any>[] => {
-
+ 
   const locationColumns: ColumnDef<any>[] =
     // reportType === "DISTRICT"
     //   ? [
@@ -49,4 +49,16 @@ export const getMutationColumns = (reportType: string): ColumnDef<any>[] => {
     {   accessorKey: "total_pending", header: "Total Pending" },
     {   accessorKey: "total_rejected", header: "Total Rejected" },
   ];
+
 };
+ 
+
+export const auditColumns: ColumnDef<any>[] = [
+  { accessorKey: "action", header: "Action" },
+  { accessorKey: "remarks", header: "Remarks" },
+  { accessorKey: "khewat_no", header: "Khewat No" },
+  { accessorKey: "khata_no", header: "Khata No" },
+  { accessorKey: "khasra_no", header: "Khasra No" },
+  { accessorKey: "cultivator_name", header: "Cultivator Name" },
+  { accessorKey: "owner_name", header: "Owner Name" },
+];

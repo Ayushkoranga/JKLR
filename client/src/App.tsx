@@ -22,11 +22,11 @@ import StatusReport from "./features/reports/StatusReport";
 
 import ReportMIS from "./features/reports/reportMIS";
 import { RoleRedirectGuard } from "./RoleRedirectGuard";
-import PageMeta from "./components/PageMeta";
 import KhewatRectification from "./features/khewatAmendment/khewatRectfication";
 import { QaomAddPage } from "./components/qaom/QaomAddPage";
 import MutationStatusReport from "./features/mutation/page/MutationStatusReport";
-import MutationReport from "./features/reports/mutationReport";
+import MutationReport from "./features/reports/MutationReport";
+import AuditLogs from "./features/jamabandi/AuditLogs";
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -53,7 +53,8 @@ const roleRoutes = [
       { path: "status-report", element: <StatusReport /> },
       { path: "reports", element: <ReportMIS /> },
       { path: "qaom", element: <QaomAddPage /> },
-       { path: "mutation-reports", element: <MutationReport /> },
+      { path: "mutation-reports", element: <MutationReport /> },
+      { path: "audit-logs", element: <AuditLogs /> },
     ],
   },
   {
