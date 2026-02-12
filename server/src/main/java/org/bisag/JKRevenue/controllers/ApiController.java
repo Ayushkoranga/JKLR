@@ -482,7 +482,7 @@ public class ApiController {
 	// }
 
 	@PostMapping("/backlog-mutation-entry")
-	@RateLimited(key = "forms", perUser = true, perIp = true)
+	@RateLimited(key = "mutationForm", perUser = true, perIp = true)
 	public ResponseEntity<String> backlogMutationEntry(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());

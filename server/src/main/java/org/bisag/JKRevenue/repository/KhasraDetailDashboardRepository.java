@@ -501,4 +501,9 @@ WHERE k.dist_id IS NOT NULL and (0=:distId or k.dist_id=:distId) and (0=:tehId o
         nativeQuery = true)
     Map<String, Object> getProgressOverViewReport(Long distId, Long tehId, Long villId);
 
+    @Query(value="""
+            select * from fir_records where is_english=0 order by id
+            """,
+        nativeQuery = true)
+    List<Map<String,Object>> getFirList();
 }

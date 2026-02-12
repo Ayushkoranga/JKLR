@@ -14,6 +14,7 @@ import org.bisag.JKRevenue.DTO.MapKhasraToKhataRequest;
 import org.bisag.JKRevenue.DTO.MapKhataToKhewatRequest;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.payload.request.DeleteKhasraRequest;
+import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.KhasraDetailDashboardService;
 import org.bisag.JKRevenue.services.KhewatAmendmentService;
@@ -44,6 +45,9 @@ public class AnalyticsController {
 
     @Autowired
 	KhasraDetailDashboardService khasraDetailDashboardService;
+
+    @Autowired
+    JkMutationService jkMutationService;
 
     public AnalyticsController(UserService userService, JmKhasraDetailService jmKhasraDetailService) {
         this.userService = userService;
@@ -170,6 +174,25 @@ public class AnalyticsController {
 		}
 	}
 
+    @PostMapping("/get-mutation-analytics-report")
+    public ResponseEntity<String> getMutationAnalyticsReport(
+            @RequestBody(required = false) String d,
+            HttpServletResponse response) throws Exception {
+        try {
+            JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+          //  System.out.println("Received request for Mutation Analytics Report with data: " + jsonData);
+            Map<String, Object> data = jkMutationService.getMutationAnalyticsReport(jsonData, response);
+            if (response.isCommitted()) {
+                return null; // for excel later
+            }
+            return ResponseEntity.ok(Json.serialize(data));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+        }
+    }
+
+
     @PostMapping("/get-error-report")
 	public ResponseEntity<String> getErrorReport(@RequestBody(required = false) String d,HttpServletResponse response) throws Exception {
 		try {
@@ -270,18 +293,6 @@ public class AnalyticsController {
             return ResponseEntity.badRequest().body(Json.serialize(res));
         }
     }
-
-
-
-    // @PostMapping("/create-khata")
-    // public ResponseEntity<?> createKhata(@RequestBody String request, Principal principal) throws Exception {
-    //     CreateKhataRequest req = Json.deserialize(CreateKhataRequest.class, request);
-    //     System.out.println("CreateKhataRequest: " + req);
-    //     User user = userService.getCurrentUser(principal.getName());
-    //     System.out.println("Logged in user: " + user);
-    //     khewatAmendmentService.createKhata(req, user);
-    //     return ResponseEntity.ok(new MessageResponse("New Khata created successfully!"));
-    // }
 
     @PostMapping("/create-khata")
     public ResponseEntity<String> createKhata(@RequestBody String request, Principal principal) throws Exception {

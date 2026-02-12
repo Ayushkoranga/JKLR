@@ -68,7 +68,7 @@ public class ExportService {
 
             if ("JAMABANDI".equals(exportRequest.getReportKey())) {
                 exportExcelJamabandi(exportRequest, data, response.getOutputStream());
-            } else {
+            }   else {
                 exportExcel(exportRequest, data, response.getOutputStream());
             }
         } else {
@@ -77,11 +77,6 @@ public class ExportService {
                 "Content-Disposition",
                 "attachment; filename=" + exportRequest.getReportKey() + ".pdf"
             );
-            // if ("JAMABANDI".equals(exportRequest.getReportKey())) {
-            //     exportPdfService.exportPdfWithGroupedHeaders(exportRequest, data, response.getOutputStream());
-            // } else {
-            //     exportPdf(exportRequest, data, response.getOutputStream());
-            // }
             exportPdf(exportRequest, data, response.getOutputStream());
         }
     }
@@ -124,7 +119,7 @@ public class ExportService {
 
         List<ExportColumn> columns;
         if ("JAMABANDI".equals(req.getReportKey())) {
-            columns = JamabandiDashboardSchema.columns(); // backend schema
+            columns = JamabandiDashboardSchema.columns(); 
         } else {
             columns = req.getColumns();
         }
@@ -181,11 +176,10 @@ public class ExportService {
         wb.close();
     }
 
-    public void exportPdf(ExportRequest req,
-            List<Map<String, Object>> data,
-            OutputStream os) throws Exception {
+    public void exportPdf(ExportRequest req, List<Map<String, Object>> data, OutputStream os) throws Exception {
 
         List<ExportColumn> columns = req.getColumns();
+         
         List<ExportColumn> flatColumns = flattenColumns(columns);
 
         Document doc = new Document(PageSize.A4.rotate());

@@ -20,6 +20,7 @@ import type { AuthType } from "@/context/AuthProvider";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns"
+import { InnerHeader } from "@/components/layout/structure/InnerHeader";
 
 const ReportMIS = () => {
 
@@ -459,6 +460,7 @@ const ReportMIS = () => {
 
   return (
     <section>
+      <InnerHeader/>
       <Main>
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight">
