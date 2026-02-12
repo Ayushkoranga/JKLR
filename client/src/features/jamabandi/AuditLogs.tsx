@@ -1,15 +1,22 @@
-// AuditLogs.tsx
 import { useEffect, useState } from "react";
 import { Main } from "@/components/layout/main";
 import { InnerHeader } from "@/components/layout/structure/InnerHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import ReactSelect from "react-select";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 import { DataTable } from "@/features/jamabandi/data-table";
-import type { SortingState, ColumnFiltersState } from "@tanstack/react-table";
-import { auditColumns } from "../reports/coulmns/mutationReportColumns";
+import type { SortingState, ColumnFiltersState, ColumnDef } from "@tanstack/react-table";
+import { getAuditColumns } from "../reports/coulmns/mutationReportColumns";
+import type { Jamabandi } from "@/features/jamabandi/columns";
+import JamabandiHistory from "./jamabandi-history";
 
 interface ServerData<T> {
   data: T[];
@@ -81,6 +88,9 @@ export default function AuditLogs() {
   const [globalFilter, setGlobalFilter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  // Dialog state - changed to store khasraId instead of full record
+  const [historyId, setHistoryId] = useState<string | null>(null);
+
   const selectedData = {
     district: selectedDistrict,
     tehsil: selectedTehsil,
@@ -90,7 +100,31 @@ export default function AuditLogs() {
     khasra: selectedKhasra?.value?.toString() || "",
   };
 
-  // ===== FETCH DATA WHEN FILTER CHANGES =====
+  const handleViewClick = (record: any) => {
+    setHistoryId(record.id);
+  };
+
+  // History table columns
+  const auditLogHistoryColumns: ColumnDef<Jamabandi>[] = [
+    { accessorKey: "sno", header: "S.No.", cell: ({ row, table }) => row.index + 1 + table.getState().pagination.pageIndex * table.getState().pagination.pageSize },
+    { accessorKey: "id", header: "ID" },
+    { accessorKey: "mutation_type_list", header: "Mutation Type" },
+    { accessorKey: "mutation_no_list", header: "Mutation Number" },
+    { accessorKey: "qism_zameen", header: "Qism Zameen" },
+    { accessorKey: "area_marla", header: "Area(Marla)" },
+    { accessorKey: "area_kanal", header: "Area(Kanal)" },
+    { accessorKey: "khasra_no", header: "Khasra No" },
+    { accessorKey: "kast_str", header: "Cultivator" },
+    { accessorKey: "owner_str", header: "Owner" },
+    { accessorKey: "patti", header: "Patti Name" },
+    { accessorKey: "khata_no", header: "Khata No." },
+    { accessorKey: "khewat_no", header: "Khewat No." },
+    { accessorKey: "name", header: "Updated By" },
+    { accessorKey: "updatedDate", header: "Updated On" },
+    { accessorKey: "remark", header: "Remark" },
+    { accessorKey: "status", header: "Status" },
+  ];
+
   useEffect(() => {
     if (!selectedKhewat) return; 
 
@@ -103,7 +137,6 @@ export default function AuditLogs() {
       .finally(() => setIsLoading(false));
   }, [pageIndex, pageSize, sorting, globalFilter, selectedDistrict, selectedTehsil, selectedVillage, selectedKhewat, selectedKhata, selectedKhasra]);
 
-  // ===== BASIC MASTER DATA =====
   const fetchDistricts = async () => {
     const res = await axiosPrivate.post("/api/v1/get-districts");
     setDistricts(JSON.parse(await d(res.data)));
@@ -168,11 +201,11 @@ export default function AuditLogs() {
           </CardContent>
         </Card>
 
-        <Card>
+        {/* <Card>
           <CardContent className="p-2">
-            {selectedKhewat.id && (
+            {selectedKhewat && (
                 <DataTable
-                columns={auditColumns}
+                columns={getAuditColumns(handleViewClick)}
                 data={data}
                 pageCount={Math.ceil(total / pageSize)}
                 totalRows={total}
@@ -191,7 +224,68 @@ export default function AuditLogs() {
                 />
             )}
           </CardContent>
+        </Card> */}
+        <Card>
+          <CardContent className="p-2">
+            {selectedKhewat ? (
+              <DataTable
+                columns={getAuditColumns(handleViewClick)}
+                data={data}
+                pageCount={Math.ceil(total / pageSize)}
+                totalRows={total}
+                isPaginated={false}
+                isLoading={isLoading}
+                state={{ sorting, columnFilters, globalFilter }}
+                manualPagination
+                manualSorting
+                manualFiltering
+                pageIndex={pageIndex}
+                pageSize={pageSize}
+                onPaginationChange={({ pageIndex, pageSize }) => { setPageIndex(pageIndex); setPageSize(pageSize); }}
+                onSortingChange={setSorting}
+                onColumnFiltersChange={setColumnFilters}
+                onGlobalFilterChange={setGlobalFilter}
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <svg 
+                  className="w-16 h-16 text-muted-foreground/40 mb-4" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth={1.5} 
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" 
+                  />
+                </svg>
+                <h3 className="text-lg font-medium text-muted-foreground mb-1">
+                  No Khewat Selected
+                </h3>
+                <p className="text-sm text-muted-foreground/70 max-w-md">
+                  Please select District, Tehsil, Village, and Khewat from the filters above to view audit logs
+                </p>
+              </div>
+            )}
+          </CardContent>
         </Card>
+
+        {/* History Dialog */}
+        <Dialog open={!!historyId} onOpenChange={() => setHistoryId(null)}>
+          <DialogContent className="sm:max-w-[90vw] max-h-[90vh] flex flex-col">
+            <DialogHeader>
+              <DialogTitle>Log History</DialogTitle>
+            </DialogHeader>
+            {historyId && (
+              <JamabandiHistory 
+                khasraId={historyId.toUpperCase()} 
+                jamabandiColumns={auditLogHistoryColumns} 
+              />
+            )}
+          </DialogContent>
+        </Dialog>
       </Main>
     </section>
   );

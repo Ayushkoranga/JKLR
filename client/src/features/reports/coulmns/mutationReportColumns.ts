@@ -1,23 +1,9 @@
 import type { ColumnDef } from "@tanstack/react-table";
-
+import { createElement } from "react";
+import { AuditActions } from "@/features/jamabandi/AuditActions";
 
 export const getMutationColumns = (reportType: string): ColumnDef<any>[] => {
- 
   const locationColumns: ColumnDef<any>[] =
-    // reportType === "DISTRICT"
-    //   ? [
-    //       {   accessorKey: "district_name", header: "District Name" },
-    //     ]
-    //   : reportType === "TEHSIL"
-    //   ? [
-    //       //{ id: "district", accessorKey: "district_name", header: "District Name" },
-    //       {  accessorKey: "tehsil_name", header: "Tehsil Name" },
-    //     ]
-    //   : [
-    //     //   { id: "district", accessorKey: "district_name", header: "District Name" },
-    //     //   { id: "tehsil", accessorKey: "tehsil_name", header: "Tehsil Name" },
-    //       {   accessorKey: "village_name", header: "Village Name" },
-    //     ];
       reportType === "DISTRICT"
           ? [
               { accessorKey: "district_name", header: "District Name" },
@@ -37,24 +23,28 @@ export const getMutationColumns = (reportType: string): ColumnDef<any>[] => {
 
   return [
     ...locationColumns,
-
-    {   accessorKey: "total_mutation", header: "Total Mutation" },
-    {   accessorKey: "pending_at_maker", header: "Pending At Maker" },
-    {  accessorKey: "checked_by_checker", header: "Checked By Checker" },
-    {   accessorKey: "pending_at_checker", header: "Pending At Checker" },
-    {   accessorKey: "approved_by_approver", header: "Approved By Approver" },
-    {   accessorKey: "pending_at_approver", header: "Pending At Approver" },
-    {   accessorKey: "sought_clarification", header: "Sought Clarification" },
-    {   accessorKey: "resubmitted_by_maker", header: "Resubmitted By Maker" },
-    {   accessorKey: "total_pending", header: "Total Pending" },
-    {   accessorKey: "total_rejected", header: "Total Rejected" },
+    { accessorKey: "total_mutation", header: "Total Mutation" },
+    { accessorKey: "pending_at_maker", header: "Pending At Maker" },
+    { accessorKey: "checked_by_checker", header: "Checked By Checker" },
+    { accessorKey: "pending_at_checker", header: "Pending At Checker" },
+    { accessorKey: "approved_by_approver", header: "Approved By Approver" },
+    { accessorKey: "pending_at_approver", header: "Pending At Approver" },
+    { accessorKey: "sought_clarification", header: "Sought Clarification" },
+    { accessorKey: "resubmitted_by_maker", header: "Resubmitted By Maker" },
+    { accessorKey: "total_pending", header: "Total Pending" },
+    { accessorKey: "total_rejected", header: "Total Rejected" },
   ];
-
 };
- 
 
-export const auditColumns: ColumnDef<any>[] = [
-  { accessorKey: "action", header: "Action" },
+export const getAuditColumns = (onViewClick: (record: any) => void): ColumnDef<any>[] => [
+  {
+    accessorKey: "actions",
+    header: "Action",
+    cell: (info) => {
+      const record = info.row.original;
+      return createElement(AuditActions, { record, onViewClick });
+    },
+  },
   { accessorKey: "remarks", header: "Remarks" },
   { accessorKey: "khewat_no", header: "Khewat No" },
   { accessorKey: "khata_no", header: "Khata No" },
@@ -62,3 +52,13 @@ export const auditColumns: ColumnDef<any>[] = [
   { accessorKey: "cultivator_name", header: "Cultivator Name" },
   { accessorKey: "owner_name", header: "Owner Name" },
 ];
+
+// export const auditColumns: ColumnDef<any>[] = [
+//   { accessorKey: "action", header: "Action" },
+//   { accessorKey: "remarks", header: "Remarks" },
+//   { accessorKey: "khewat_no", header: "Khewat No" },
+//   { accessorKey: "khata_no", header: "Khata No" },
+//   { accessorKey: "khasra_no", header: "Khasra No" },
+//   { accessorKey: "cultivator_name", header: "Cultivator Name" },
+//   { accessorKey: "owner_name", header: "Owner Name" },
+// ];

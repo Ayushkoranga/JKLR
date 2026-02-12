@@ -690,11 +690,22 @@ public class JmKhasraDetailService {
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
-            Page<JamabandiHistoryDto> result = jamabandiHistoryRepository.findHistoryByKhasraId(search, khasraId,
-                    pageable);
+
+            String lang="en_in";
+            String convertTo = "ur_in";
+            boolean transrev = "en_in".equals(lang);
+
+            Page<JamabandiHistoryDto> result = jamabandiHistoryRepository.findHistoryByKhasraId(search, khasraId, pageable);
+
+            List<Map<String, Object>> map = objectMapper.convertValue(
+                    result.getContent(),
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
+            List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
             response.put("draw", draw);
-            response.put("data", result.getContent());
+            response.put("data", modified);
+            //response.put("data", result.getContent());
             response.put("recordsTotal", result.getTotalElements());
             response.put("recordsFiltered", result.getTotalElements());
             response.put("statusCode", "1");
@@ -1470,5 +1481,56 @@ public class JmKhasraDetailService {
                     "Failed to fetch Jamabandi data for khasraId = " + khasraId, ex);
         }
     }
+
+
+    public Map<String, Object> getAuditLogs(JsonNode json, User user) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+
+            JsonNode selectedData = json.path("selectedData");
+
+            String khewatId = selectedData.path("khewat").asText(null);
+            String khataId  = selectedData.path("khata").asText(null);
+            String khasraId = selectedData.path("khasra").asText(null);
+
+            if(khewatId == null || khewatId.isEmpty()){
+                response.put("statusCode","0");
+                response.put("message","Khewat required");
+                return response;
+            }
+            JsonNode langNode = selectedData.path("lang");
+
+            String lang = (langNode == null || langNode.isMissingNode() || langNode.asText().isEmpty())
+                    ? "en_in"
+                    : langNode.asText();
+
+            String convertTo = "ur_in";
+            boolean transrev = "en_in".equals(lang);
+
+
+            List<Map<String,Object>> result = jmKhasraDetailRepository.getAuditLogs(khewatId, khataId, khasraId);
+            List<Map<String, Object>> map = objectMapper.convertValue(
+                    result,
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
+
+            List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
+
+            response.put("data", modified);
+            response.put("statusCode","1");
+
+        } catch(Exception e){
+            e.printStackTrace();
+            response.put("statusCode","0");
+            response.put("message","Error fetching audit logs");
+        }
+
+        return response;
+    }
+
+
+
 
 }

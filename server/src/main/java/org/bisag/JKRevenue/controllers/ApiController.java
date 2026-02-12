@@ -269,6 +269,18 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/get-audit-logs")
+	public ResponseEntity<String> getAuditLogs(@RequestBody String req, Principal p) throws Exception {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			Map<String, Object> res = jmKhasraDetailService.getAuditLogs(json, user);
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting audit logs"));
+		}
+	}
+
 	// @PostMapping("/get-jklr-transliteration")
 	// public JSONArray transliteration(@RequestBody Map<String, Object> req) {
 
