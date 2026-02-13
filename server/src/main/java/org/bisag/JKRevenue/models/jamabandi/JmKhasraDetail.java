@@ -90,5 +90,6 @@ public class JmKhasraDetail {
     @Column(name = "sft_delete")
     private Short sftDelete = 1;
 
-    
+    @Column(name = "farm_id", length = 14)
+    private String farmId;
 }

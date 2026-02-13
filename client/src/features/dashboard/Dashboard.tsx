@@ -1371,10 +1371,10 @@ const Dashboard = () => {
                           whileHover={{ scale: 1.08 }}
                           whileTap={{ scale: 0.95 }}
                           className="fixed bottom-6 right-6
-               backdrop-blur-md bg-gradient-to-r from-indigo-500/90 to-blue-500/90
-               text-white px-6 py-4 rounded-2xl shadow-xl z-50
-               flex flex-col sm:flex-row items-center gap-2 sm:gap-3
-               cursor-move select-none border border-white/20"
+                            backdrop-blur-md bg-gradient-to-r from-indigo-500/90 to-blue-500/90
+                            text-white px-6 py-4 rounded-2xl shadow-xl z-50
+                            flex flex-col sm:flex-row items-center gap-2 sm:gap-3
+                            cursor-move select-none border border-white/20"
                           style={{
                             boxShadow: "0 8px 20px rgba(59, 130, 246, 0.4)",
                           }}

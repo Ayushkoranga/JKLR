@@ -63,7 +63,6 @@ public class JkMutationService {
                 ? json.get("filters").get("reportType").asText()
                 : "";
 
-            System.out.println("Report Type: " + reportType + ", DistId: " + distId + ", TehId: " + tehId + ", VillId: " + villId);
 
             if (!reportKey.isEmpty()) {
                 List<Map<String, Object>> exportData;

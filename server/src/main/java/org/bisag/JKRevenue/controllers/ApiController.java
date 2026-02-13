@@ -270,6 +270,25 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/get-audit-logs")
+	public ResponseEntity<String> getAuditLogs(@RequestBody String req, Principal p,
+			HttpServletResponse response) throws Exception {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			Map<String, Object> res = jmKhasraDetailService.getAuditLogs(json, user, response);
+			
+			if (response.isCommitted()) {
+				return null;
+			}
+			
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting change logs"));
+		}
+}
+
 	// @PostMapping("/get-jklr-transliteration")
 	// public JSONArray transliteration(@RequestBody Map<String, Object> req) {
 
@@ -351,19 +370,30 @@ public class ApiController {
 		}
 	}
 
-	@PostMapping("/get-history-by-khasra")
-	public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req) throws Exception {
-		try {
+	// @PostMapping("/get-history-by-khasra")
+	// public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req) throws Exception {
+	// 	try {
+	// 		JsonNode json = Json.deserialize(JsonNode.class, req);
+	// 		Map<String, Object> res = jmKhasraDetailService.getHistoryByKhasra(json);
+	// 		return ResponseEntity.ok(Json.serialize(res));
+	// 	} catch (Exception ex) {
+			
+	// 		return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+	// 	}
+	// }
 
+	@PostMapping("/get-history-by-khasra")
+	public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req, HttpServletResponse response) throws Exception {
+		try {
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			// System.out.println("filtersrd "+json);
-			Map<String, Object> res = jmKhasraDetailService.getHistoryByKhasra(json);
-			// System.out.println("filtersrd "+res.get("recordsTotal"));
+			Map<String, Object> res = jmKhasraDetailService.getHistoryByKhasra(json, response);
+			if (response.isCommitted()) {
+				return null;
+			}
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			// ex.printStackTrace();
-			// System.out.println(ex);
-			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting history"));
 		}
 	}
 

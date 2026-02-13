@@ -1170,7 +1170,40 @@ const jamabandiHistoryColumns: ColumnDef<Jamabandi>[] = [
     { accessorKey: "name", header: "Updated By" },
     { accessorKey: "updatedDate", header: "Updated On" },
     { accessorKey: "remark", header: "Remark" },
-    { accessorKey: "status", header: "Status" },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => {
+        const status = row.original.status;
+        if (!status) return "";
+        const rowStatus = status.toUpperCase();
+        switch (rowStatus) {
+          case "JAMABANDI_APPROVED":
+            return "Freezed";
+          case "JAMABANDI_REOPENED":
+            return "Unfreezed";
+          case "JAMABANDI_EDITED":
+            return "Edited";
+          case "JAMABANDI_SUBMITTED":
+            return "Pending";
+          case "JAMABANDI_VERIFIED":
+            return "Verified";
+          case "JAMABANDI_RESUBMITTED":
+            return "Re-submitted";
+          case "JAMABANDI_REJECTED":
+            return "Rejected";
+          case "JAMABANDI_CLARIFICATION_REQUIRED":
+            return "Sent For Clarification";
+          case "JAMABANDI_UNDER_VERIFICATION":
+            return "Verification Pending";
+          case "MUTATION_SUBMITTED":
+            return "Mutated";
+          default:
+            return "";
+        }
+      }
+    }
+    //{ accessorKey: "status", header: "Status" },
 ];
 
 export default JamabandiActions;
