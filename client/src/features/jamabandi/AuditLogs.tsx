@@ -17,6 +17,8 @@ import type { SortingState, ColumnFiltersState, ColumnDef } from "@tanstack/reac
 import { getAuditColumns } from "../reports/coulmns/mutationReportColumns";
 import type { Jamabandi } from "@/features/jamabandi/columns";
 import JamabandiHistory from "./jamabandi-history";
+import HighlightedWords from "./hightlited-word";
+
 
 interface ServerData<T> {
   data: T[];
@@ -106,7 +108,11 @@ export default function AuditLogs() {
 
   // History table columns
   const auditLogHistoryColumns: ColumnDef<Jamabandi>[] = [
-    { accessorKey: "sno", header: "S.No.", cell: ({ row, table }) => row.index + 1 + table.getState().pagination.pageIndex * table.getState().pagination.pageSize },
+    { 
+      accessorKey: "sno", 
+      header: "S.No.", 
+      cell: ({ row, table }) => row.index + 1 + table.getState().pagination.pageIndex * table.getState().pagination.pageSize 
+    },
     { accessorKey: "id", header: "ID" },
     { accessorKey: "mutation_type_list", header: "Mutation Type" },
     { accessorKey: "mutation_no_list", header: "Mutation Number" },
@@ -114,16 +120,120 @@ export default function AuditLogs() {
     { accessorKey: "area_marla", header: "Area(Marla)" },
     { accessorKey: "area_kanal", header: "Area(Kanal)" },
     { accessorKey: "khasra_no", header: "Khasra No" },
-    { accessorKey: "kast_str", header: "Cultivator" },
-    { accessorKey: "owner_str", header: "Owner" },
+    
+    // Cultivator with highlighting
+    {
+      accessorKey: "kast_str",
+      header: "Cultivator",
+      cell: ({ row, table }) => {
+        const allRows = table.getRowModel().rows;
+        const currentIndex = row.index;
+        const currentValue = row.original.kast_str || "";
+        const status = row.original.status || "";
+        
+        // Compare with PREVIOUS row (index - 1)
+        // First record (index 0) is legacy, so no highlighting
+        const oldValue = currentIndex > 0 
+          ? allRows[currentIndex - 1].original.kast_str || ""
+          : "";
+
+        const highlightJsonObject = [{
+          oldValue: oldValue,
+          currentValue: currentValue,
+          status: status,
+          khasraID: row.original.id
+        }];
+
+        return (
+          <div className="px-2 py-1 whitespace-pre-wrap" dir="ltr">
+            {oldValue ? (
+              <HighlightedWords jsonObj={highlightJsonObject} />
+            ) : (
+              <span>{currentValue}</span>
+            )}
+          </div>
+        );
+      }
+    },
+    
+    // Owner with highlighting
+    {
+      accessorKey: "owner_str",
+      header: "Owner",
+      cell: ({ row, table }) => {
+        const allRows = table.getRowModel().rows;
+        const currentIndex = row.index;
+        const currentValue = row.original.owner_str || "";
+        const status = row.original.status || "";
+        
+        // Compare with PREVIOUS row (index - 1)
+        // First record (index 0) is legacy, so no highlighting
+        const oldValue = currentIndex > 0 
+          ? allRows[currentIndex - 1].original.owner_str || ""
+          : "";
+
+        const highlightJsonObject = [{
+          oldValue: oldValue,
+          currentValue: currentValue,
+          status: status,
+          khasraID: row.original.id
+        }];
+
+        return (
+          <div className="px-2 py-1 whitespace-pre-wrap" dir="ltr">
+            {oldValue ? (
+              <HighlightedWords jsonObj={highlightJsonObject} />
+            ) : (
+              <span>{currentValue}</span>
+            )}
+          </div>
+        );
+      }
+    },
+    
     { accessorKey: "patti", header: "Patti Name" },
     { accessorKey: "khata_no", header: "Khata No." },
     { accessorKey: "khewat_no", header: "Khewat No." },
     { accessorKey: "name", header: "Updated By" },
     { accessorKey: "updatedDate", header: "Updated On" },
     { accessorKey: "remark", header: "Remark" },
-    { accessorKey: "status", header: "Status" },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => {
+        const status = row.original.status;
+        if (!status) return "";
+        const rowStatus = status.toUpperCase();
+        switch (rowStatus) {
+          case "JAMABANDI_APPROVED":
+            return "Freezed";
+          case "JAMABANDI_REOPENED":
+            return "Unfreezed";
+          case "JAMABANDI_EDITED":
+            return "Edited";
+          case "JAMABANDI_SUBMITTED":
+            return "Pending";
+          case "JAMABANDI_VERIFIED":
+            return "Verified";
+          case "JAMABANDI_RESUBMITTED":
+            return "Re-submitted";
+          case "JAMABANDI_REJECTED":
+            return "Rejected";
+          case "JAMABANDI_CLARIFICATION_REQUIRED":
+            return "Sent For Clarification";
+          case "JAMABANDI_UNDER_VERIFICATION":
+            return "Verification Pending";
+          case "MUTATION_SUBMITTED":
+            return "Mutated";
+          default:
+            return "";
+        }
+      }
+    }
   ];
+
+
+   
 
   useEffect(() => {
     if (!selectedKhewat) return; 
