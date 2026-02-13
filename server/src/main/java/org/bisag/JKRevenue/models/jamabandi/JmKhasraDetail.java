@@ -89,4 +89,6 @@ public class JmKhasraDetail {
 
     @Column(name = "sft_delete")
     private Short sftDelete = 1;
+
+    
 }

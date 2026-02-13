@@ -79,6 +79,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         'JAMABANDI_APPROVED',
                         'JAMABANDI_UNDER_VERIFICATION'
                     )
+                    AND h.submission_type='JAMABANDI'
                 ),
                 '[]'::json
             ) AS action_list,
