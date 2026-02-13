@@ -196,6 +196,13 @@ public class AuditService {
             beforeState.put("villages", beforeVillages);
             afterState.put("villages", afterVillages);
         }
+
+        // isActive
+        if (before.getIsactive() != null && !before.getIsactive().equals(after.getIsactive())) {
+            beforeState.put("isActive", before.getIsactive());
+            afterState.put("isActive", after.getIsactive());
+        }
+
         afterState.put("identifier", "AFTER");
 
         // Create an array-like structure with two elements: beforeState and afterState

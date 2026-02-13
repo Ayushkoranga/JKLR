@@ -23,4 +23,5 @@ public class UpdateProfileRequest {
     private String mobile;
     private String password;
     private String confirmpassword;
+    private Boolean isactive;
 }

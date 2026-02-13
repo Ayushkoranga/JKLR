@@ -256,7 +256,7 @@ public class ApiController {
 	public ResponseEntity<String> getJamabandi(@RequestBody String req, Principal p, HttpServletResponse httpResponse)
 			throws Exception {
 		try {
-			System.out.println("Request for Jamabandi: " + req);
+			// System.out.println("Request for Jamabandi: " + req);
 			User user = userService.getCurrentUser(p.getName());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);

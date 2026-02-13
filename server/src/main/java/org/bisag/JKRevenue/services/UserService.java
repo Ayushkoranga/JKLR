@@ -269,6 +269,13 @@ public class UserService {
                     ? Collections.emptyList()
                     : filter.getRole();
 
+            // isActive Filter
+            List<Boolean> isActive = (filter == null || filter.getIsactive() == null)
+                    ? Collections.emptyList()
+                    : filter.getIsactive();
+
+                    System.out.println();
+
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
             PageRequest pageable = PageRequest.of(page, size,
@@ -310,6 +317,7 @@ public class UserService {
             Page<UserDto> result = userRepository.findAllUsers(
                     search,
                     roles,
+                    isActive,
                     isMasterAdmin,
                     isSuperAdmin,
                     isDistrictAdmin,
@@ -437,14 +445,6 @@ public class UserService {
         User beforeUser = new User();
         User afterUser = new User();
 
-        // Create Village Id array
-        List<Long> villageIds = dto.getVillage() == null
-                ? Collections.emptyList()
-                : dto.getVillage().stream()
-                        .distinct()
-                        .sorted()
-                        .toList();
-
         // System.out.println("update profile villageIds :: " + villageIds);
 
         // Only update fields that are present (PATCH-style)
@@ -484,13 +484,29 @@ public class UserService {
             afterUser.setPassword("PASSWORD_CHANGED");
         }
 
-        String beforeVillages = assignedVillageRepository.findAllByUserId(user.getId()).stream()
-                .map(av -> av.getVillageId().toString())
-                .sorted()
-                .collect(Collectors.joining(","));
+        String beforeVillages = null;
+        String afterVillages = null;
         if (isNT && dto.getVillage() != null && !dto.getVillage().isEmpty()) {
+
+            // Create Village Id array
+            List<Long> villageIds = dto.getVillage() == null
+                    ? Collections.emptyList()
+                    : dto.getVillage().stream()
+                            .distinct()
+                            .sorted()
+                            .toList();
+
+            // Get before villages
+            beforeVillages = assignedVillageRepository.findAllByUserId(user.getId()).stream()
+                    .map(av -> av.getVillageId().toString())
+                    .sorted()
+                    .collect(Collectors.joining(","));
+
+            // Delete old villages
             assignedVillageRepository.deleteByUserId(user.getId());
-            Set<AssignedVillage> assignedVillages = dto.getVillage().stream()
+
+            // Create new villages
+            Set<AssignedVillage> assignedVillages = villageIds.stream()
                     .map(villageId -> {
                         AssignedVillage av = new AssignedVillage();
                         av.setUserId(user.getId());
@@ -499,11 +515,20 @@ public class UserService {
                     })
                     .collect(Collectors.toSet());
             assignedVillageRepository.saveAll(assignedVillages);
+
+            // Get after villages
+            afterVillages = villageIds.stream()
+                    .map(String::valueOf)
+                    .sorted()
+                    .collect(Collectors.joining(","));
         }
-        String afterVillages = villageIds.stream()
-                .map(String::valueOf)
-                .sorted()
-                .collect(Collectors.joining(","));
+
+        // isActive
+        if (dto.getIsactive() != null) {
+            beforeUser.setIsactive(user.getIsactive());
+            user.setIsactive(dto.getIsactive());
+            afterUser.setIsactive(dto.getIsactive());
+        }
 
         user.setUpdaterId(optionalUser.get().getId());
 

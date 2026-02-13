@@ -10,6 +10,17 @@ export const callTypes = new Map<UserStatus, string>([
   ],
 ]);
 
+export const userStatus = [
+  {
+    label: "Active",
+    value: "TRUE",
+  },
+  {
+    label: "Inactive",
+    value: "FALSE",
+  }
+];
+
 export const userTypes = [
   {
     label: "Master Admin",
