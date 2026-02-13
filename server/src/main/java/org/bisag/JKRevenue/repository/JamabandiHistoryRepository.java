@@ -45,26 +45,27 @@ public interface JamabandiHistoryRepository extends JpaRepository<JamabandiHisto
     List<JamabandiHistory> findFirstEntryByKhasrId(String khasraId);
 
    @Query(value = """
-                        select jh.khasra_id as khasraId,
-                        jh.khewat_no as khewat_no,
-                        jh.owner_str as owner_str,
-                        jh.taraf_patti_nm as patti,
-                        jh.khata_no as khata_no,
-                        jh.kast_str as kast_str,
-                        jh.khasra_no as khasra_no,
-                        jh.area_kanal as area_kanal,
-                        jh.area_marla as area_marla,
-                        jh.qism_zameen as qism_zameen,
-                        jh.mutation_no_list as mutation_no_list,
-                        jh.mutation_type_list as mutation_type_list,
-                        jh.status as status,
-                        jh.updated_date as updatedDate,
-                        jh.remark as remark,
-                        COALESCE(jh.updated_by_name,'') as name
-                        from jamabandi_history jh
-                        left join users u on u.id=jh.updated_by
-                        where khasra_id=:khasraId
-                                                                           """, nativeQuery = true)
+                    select jh.khasra_id as khasraId,
+                    jh.khewat_no as khewat_no,
+                    jh.owner_str as owner_str,
+                    jh.taraf_patti_nm as patti,
+                    jh.khata_no as khata_no,
+                    jh.kast_str as kast_str,
+                    jh.khasra_no as khasra_no,
+                    jh.area_kanal as area_kanal,
+                    jh.area_marla as area_marla,
+                    jh.qism_zameen as qism_zameen,
+                    jh.mutation_no_list as mutation_no_list,
+                    jh.mutation_type_list as mutation_type_list,
+                    jh.status as status,
+                    jh.updated_date as updatedDate,
+                    jh.remark as remark,
+                    COALESCE(jh.updated_by_name,'') as name
+                    from jamabandi_history jh
+                    left join users u on u.id=jh.updated_by
+                    where khasra_id=:khasraId
+                    ORDER BY jh.updated_date ASC
+                """, nativeQuery = true)
         Page<JamabandiHistoryDto> findHistoryByKhasraId(String search, String khasraId, PageRequest pageable);
 
 }

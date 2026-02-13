@@ -18,6 +18,7 @@ import { getAuditColumns } from "../reports/coulmns/mutationReportColumns";
 import type { Jamabandi } from "@/features/jamabandi/columns";
 import JamabandiHistory from "./jamabandi-history";
 import HighlightedWords from "./hightlited-word";
+import { ExportButton } from "../reports/exportUtil";
 
 
 interface ServerData<T> {
@@ -37,6 +38,7 @@ async function getAuditLogs({
   pageSize: number;
   sorting: SortingState;
   globalFilter: string;
+  
   selectedData: {
     district: string;
     tehsil: string;
@@ -104,6 +106,15 @@ export default function AuditLogs() {
 
   const handleViewClick = (record: any) => {
     setHistoryId(record.id);
+  };
+
+  // remove action from columns and pass handleViewClick to getAuditColumns for export buttons
+  const getExportColumns = () => {
+    const allColumns = getAuditColumns(handleViewClick);
+    return allColumns.filter(col => { 
+      const hasActionInAccessor = 'accessorKey' in col && col.accessorKey === 'actions';
+      return !hasActionInAccessor;
+    });
   };
 
   // History table columns
@@ -310,32 +321,96 @@ export default function AuditLogs() {
             <ReactSelect options={khasras.map((k:any)=>({value:k.khasraid,label:k.khasrano}))} value={selectedKhasra} onChange={(opt:any)=>setSelectedKhasra(opt||null)} placeholder="Khasra" className="w-52" />
           </CardContent>
         </Card>
-
-        {/* <Card>
+        <Card>
           <CardContent className="p-2">
-            {selectedKhewat && (
+            {selectedKhewat ? (
+              <>
+                {/* Export Buttons */}
+                <div className="flex justify-end mb-3 px-4 gap-2">
+                  <ExportButton
+                    reportKey="AUDIT_LOG"
+                    format="EXCEL"
+                    columns={getExportColumns()}  
+                    filters={{
+                      selectedData: {
+                        district: selectedDistrict,
+                        tehsil: selectedTehsil,
+                        village: selectedVillage,
+                        khewat: selectedKhewat?.value?.toString() || "",
+                        khata: selectedKhata?.value?.toString() || "",
+                        khasra: selectedKhasra?.value?.toString() || "",
+                      }
+                    }}
+                    apiEndPoint="/api/v1/get-audit-logs"
+                  />
+
+                  <ExportButton
+                    reportKey="AUDIT_LOG"
+                    format="PDF"
+                    columns={getExportColumns()}  
+                    filters={{
+                      selectedData: {
+                        district: selectedDistrict,
+                        tehsil: selectedTehsil,
+                        village: selectedVillage,
+                        khewat: selectedKhewat?.value?.toString() || "",
+                        khata: selectedKhata?.value?.toString() || "",
+                        khasra: selectedKhasra?.value?.toString() || "",
+                      }
+                    }}
+                    apiEndPoint="/api/v1/get-audit-logs"
+                  />
+                </div>
+
+                {/* DataTable */}
                 <DataTable
-                columns={getAuditColumns(handleViewClick)}
-                data={data}
-                pageCount={Math.ceil(total / pageSize)}
-                totalRows={total}
-                isPaginated={false}
-                isLoading={isLoading}
-                state={{ sorting, columnFilters, globalFilter }}
-                manualPagination
-                manualSorting
-                manualFiltering
-                pageIndex={pageIndex}
-                pageSize={pageSize}
-                onPaginationChange={({ pageIndex, pageSize }) => { setPageIndex(pageIndex); setPageSize(pageSize); }}
-                onSortingChange={setSorting}
-                onColumnFiltersChange={setColumnFilters}
-                onGlobalFilterChange={setGlobalFilter}
+                  columns={getAuditColumns(handleViewClick)}
+                  data={data}
+                  pageCount={Math.ceil(total / pageSize)}
+                  totalRows={total}
+                  isPaginated={false}
+                  isLoading={isLoading}
+                  state={{ sorting, columnFilters, globalFilter }}
+                  manualPagination
+                  manualSorting
+                  manualFiltering
+                  pageIndex={pageIndex}
+                  pageSize={pageSize}
+                  onPaginationChange={({ pageIndex, pageSize }) => { 
+                    setPageIndex(pageIndex); 
+                    setPageSize(pageSize); 
+                  }}
+                  onSortingChange={setSorting}
+                  onColumnFiltersChange={setColumnFilters}
+                  onGlobalFilterChange={setGlobalFilter}
                 />
+              </>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <svg 
+                  className="w-16 h-16 text-muted-foreground/40 mb-4" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth={1.5} 
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" 
+                  />
+                </svg>
+                <h3 className="text-lg font-medium text-muted-foreground mb-1">
+                  No Khewat Selected
+                </h3>
+                <p className="text-sm text-muted-foreground/70 max-w-md">
+                  Please select District, Tehsil, Village, and Khewat from the filters above to view audit logs
+                </p>
+              </div>
             )}
           </CardContent>
-        </Card> */}
-        <Card>
+        </Card>
+        {/* <Card>
           <CardContent className="p-2">
             {selectedKhewat ? (
               <DataTable
@@ -380,13 +455,59 @@ export default function AuditLogs() {
               </div>
             )}
           </CardContent>
-        </Card>
+        </Card> */}
+
+        {/* History Dialog */}
+        {/* <Dialog open={!!historyId} onOpenChange={() => setHistoryId(null)}>
+          <DialogContent className="sm:max-w-[90vw] max-h-[90vh] flex flex-col">
+            <DialogHeader>
+              <DialogTitle>Log History</DialogTitle>
+            </DialogHeader>
+            {historyId && (
+              <JamabandiHistory 
+                khasraId={historyId.toUpperCase()} 
+                jamabandiColumns={auditLogHistoryColumns} 
+              />
+            )}
+          </DialogContent>
+        </Dialog> */}
 
         {/* History Dialog */}
         <Dialog open={!!historyId} onOpenChange={() => setHistoryId(null)}>
           <DialogContent className="sm:max-w-[90vw] max-h-[90vh] flex flex-col">
             <DialogHeader>
-              <DialogTitle>Log History</DialogTitle>
+              <div className="flex items-center justify-between">
+                <DialogTitle>Log History</DialogTitle>
+                {historyId && (
+                  <div className="flex gap-2">
+                    <ExportButton
+                      reportKey="AUDIT_LOG_HISTORY"
+                      format="EXCEL"
+                      columns={auditLogHistoryColumns.filter(col => {
+                        const colAccessor = 'accessorKey' in col ? col.accessorKey : '';
+                        return colAccessor !== 'id';
+                      })}
+                      filters={{
+                        khasraId: historyId.toUpperCase()
+                      }}
+                      apiEndPoint="/api/v1/get-history-by-khasra"
+                    />
+
+                    <ExportButton
+                      reportKey="AUDIT_LOG_HISTORY"
+                      format="PDF"
+                      columns={auditLogHistoryColumns.filter(col => {
+                        const colAccessor = 'accessorKey' in col ? col.accessorKey : '';
+                        return colAccessor !== 'id';
+                      })}
+                      filters={{
+                        khasraId: historyId.toUpperCase()
+                      }}
+                      apiEndPoint="/api/v1/get-history-by-khasra"
+                    />
+                  </div>
+                )}
+              </div>
             </DialogHeader>
             {historyId && (
               <JamabandiHistory 
