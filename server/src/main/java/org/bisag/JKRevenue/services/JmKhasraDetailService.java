@@ -750,6 +750,87 @@ public class JmKhasraDetailService {
         }
     }
 
+    // public Map<String, Object> getHistoryByKhasra(JsonNode json, HttpServletResponse response) {
+    //     Map<String, Object> responseMap = new HashMap<>();
+    //     try {
+    //         String reportKey = json.has("reportKey") ? json.get("reportKey").asText() : "";
+            
+    //         int page = json.has("page") ? json.get("page").asInt() : 0;
+    //         int size = json.has("size") ? json.get("size").asInt() : 10;
+    //         int draw = json.has("draw") ? json.get("draw").asInt() : 1;
+    //         String search = json.has("search") ? json.get("search").asText() : "";
+            
+    //         String khasraId;
+    //         if (json.has("filters") && json.get("filters").has("khasraId")) {
+    //             khasraId = json.get("filters").get("khasraId").asText();
+    //         } else {
+    //             khasraId = json.has("khasraId") ? json.get("khasraId").asText() : "";
+    //         }
+            
+    //         if (khasraId == null || khasraId.isEmpty()) {
+    //             responseMap.put("statusCode", "0");
+    //             responseMap.put("message", "Khasra ID required");
+    //             return responseMap;
+    //         }
+            
+    //         String sortDirection = json.has("sortDirection") ? json.get("sortDirection").asText() : "DESC";
+    //         String sortField = json.has("sortField") ? json.get("sortField").asText() : "updatedDate";
+            
+    //         String lang = "en_in";
+    //         String convertTo = "ur_in";
+    //         boolean transrev = "en_in".equals(lang);
+            
+    //         if (!reportKey.isEmpty()) {
+    //             PageRequest exportPageable = PageRequest.of(0, Integer.MAX_VALUE,
+    //                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+                
+    //             Page<JamabandiHistoryDto> exportResult = jamabandiHistoryRepository
+    //                     .findHistoryByKhasraId(search, khasraId, exportPageable);
+                
+    //             List<Map<String, Object>> exportMap = objectMapper.convertValue(
+    //                     exportResult.getContent(),
+    //                     new TypeReference<List<Map<String, Object>>>() {}
+    //             );
+                
+    //             List<Map<String, Object>> exportData = transliterationUtil.processTransliteration(exportMap, convertTo, transrev);
+                
+    //             for (int i = 0; i < exportData.size(); i++) {
+    //                 Map<String, Object> row = exportData.get(i);
+    //                 String status = row.get("status") != null ? row.get("status").toString() : "";
+    //                 row.put("status", convertStatusToReadable(status));
+    //             }
+                                
+    //             exportService.export(json, exportData, response);
+    //             return null;
+    //         }
+            
+    //         PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+            
+    //         Page<JamabandiHistoryDto> result = jamabandiHistoryRepository
+    //                 .findHistoryByKhasraId(search, khasraId, pageable);
+            
+    //         List<Map<String, Object>> map = objectMapper.convertValue(
+    //                 result.getContent(),
+    //                 new TypeReference<List<Map<String, Object>>>() {}
+    //         );
+            
+    //         List<Map<String, Object>> modified = transliterationUtil
+    //                 .processTransliteration(map, convertTo, transrev);
+            
+    //         responseMap.put("draw", draw);
+    //         responseMap.put("data", modified);
+    //         responseMap.put("recordsTotal", result.getTotalElements());
+    //         responseMap.put("recordsFiltered", result.getTotalElements());
+    //         responseMap.put("statusCode", "1");
+    //     } catch (Exception e) {
+    //         e.printStackTrace();
+    //         responseMap.put("statusCode", "0");
+    //         responseMap.put("message", "Error fetching history: " + e.getMessage());
+    //     }
+        
+    //     return responseMap;
+    // }
+
     public Map<String, Object> getHistoryByKhasra(JsonNode json, HttpServletResponse response) {
         Map<String, Object> responseMap = new HashMap<>();
         try {
@@ -792,20 +873,28 @@ public class JmKhasraDetailService {
                         new TypeReference<List<Map<String, Object>>>() {}
                 );
                 
-                List<Map<String, Object>> exportData = transliterationUtil.processTransliteration(exportMap, convertTo, transrev);
+                List<Map<String, Object>> exportData = transliterationUtil
+                        .processTransliteration(exportMap, convertTo, transrev);
                 
+                // Convert status to readable format for export (both Excel and PDF)
                 for (int i = 0; i < exportData.size(); i++) {
                     Map<String, Object> row = exportData.get(i);
-                    row.put("sno", i + 1);
+                    
                     String status = row.get("status") != null ? row.get("status").toString() : "";
                     row.put("status", convertStatusToReadable(status));
                 }
-                                
+                
+                System.out.println("Exporting history data for khasraId: " + khasraId + ", records: " + exportData.size());
+                System.out.println("Format: " + json.get("format").asText());
+                System.out.println("Columns count: " + json.get("columns").size());
+                
                 exportService.export(json, exportData, response);
                 return null;
             }
             
-            PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+            // Normal table request - with pagination
+            PageRequest pageable = PageRequest.of(page, size,
+                    Sort.by(Sort.Direction.fromString(sortDirection), sortField));
             
             Page<JamabandiHistoryDto> result = jamabandiHistoryRepository
                     .findHistoryByKhasraId(search, khasraId, pageable);
@@ -823,6 +912,7 @@ public class JmKhasraDetailService {
             responseMap.put("recordsTotal", result.getTotalElements());
             responseMap.put("recordsFiltered", result.getTotalElements());
             responseMap.put("statusCode", "1");
+            
         } catch (Exception e) {
             e.printStackTrace();
             responseMap.put("statusCode", "0");
@@ -831,6 +921,7 @@ public class JmKhasraDetailService {
         
         return responseMap;
     }
+ 
 
     public Map<String, Object> getJamabandiByKhasra(JsonNode json) {
         try {
