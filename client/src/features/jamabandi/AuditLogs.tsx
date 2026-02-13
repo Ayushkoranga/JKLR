@@ -327,7 +327,7 @@ export default function AuditLogs() {
               <>
                 {/* Export Buttons */}
                 <div className="flex justify-end mb-3 px-4 gap-2">
-                  <ExportButton
+                  {/* <ExportButton
                     reportKey="AUDIT_LOG"
                     format="EXCEL"
                     columns={getExportColumns()}  
@@ -342,7 +342,7 @@ export default function AuditLogs() {
                       }
                     }}
                     apiEndPoint="/api/v1/get-audit-logs"
-                  />
+                  /> */}
 
                   <ExportButton
                     reportKey="AUDIT_LOG"
@@ -480,25 +480,25 @@ export default function AuditLogs() {
                 <DialogTitle>Log History</DialogTitle>
                 {historyId && (
                   <div className="flex gap-2">
-                    <ExportButton
+                    {/* <ExportButton
                       reportKey="AUDIT_LOG_HISTORY"
                       format="EXCEL"
                       columns={auditLogHistoryColumns.filter(col => {
                         const colAccessor = 'accessorKey' in col ? col.accessorKey : '';
-                        return colAccessor !== 'id';
+                        return colAccessor !== 'id' && colAccessor !== 'sno';
                       })}
                       filters={{
                         khasraId: historyId.toUpperCase()
                       }}
                       apiEndPoint="/api/v1/get-history-by-khasra"
-                    />
+                    /> */}
 
                     <ExportButton
                       reportKey="AUDIT_LOG_HISTORY"
                       format="PDF"
                       columns={auditLogHistoryColumns.filter(col => {
                         const colAccessor = 'accessorKey' in col ? col.accessorKey : '';
-                        return colAccessor !== 'id';
+                        return colAccessor !== 'id' && colAccessor !== 'sno'; 
                       })}
                       filters={{
                         khasraId: historyId.toUpperCase()
