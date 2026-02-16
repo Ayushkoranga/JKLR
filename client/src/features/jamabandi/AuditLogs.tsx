@@ -295,7 +295,7 @@ export default function AuditLogs() {
       <InnerHeader />
       <Main>
         <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight">Audit Logs</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Change Logs</h1>
           <p className="text-sm text-muted-foreground">Track all changes, role actions & application status</p>
         </div>
 
@@ -404,7 +404,7 @@ export default function AuditLogs() {
                   No Khewat Selected
                 </h3>
                 <p className="text-sm text-muted-foreground/70 max-w-md">
-                  Please select District, Tehsil, Village, and Khewat from the filters above to view audit logs
+                  Please select District, Tehsil, Village, and Khewat from the filters above to view Change logs
                 </p>
               </div>
             )}

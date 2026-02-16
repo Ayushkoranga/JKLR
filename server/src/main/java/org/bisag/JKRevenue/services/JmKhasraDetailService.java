@@ -1726,7 +1726,7 @@ public class JmKhasraDetailService {
     public Map<String, Object> getAuditLogs(JsonNode json, User user, HttpServletResponse response) {
 
         Map<String, Object> responseMap = new HashMap<>();
-        System.out.println("getAuditLogs called with json: " + json.toString());
+      //  System.out.println("getAuditLogs called with json: " + json.toString());
 
         try {
             String reportKey = json.has("reportKey") ? json.get("reportKey").asText() : "";
@@ -1766,7 +1766,7 @@ public class JmKhasraDetailService {
             List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
             if (!reportKey.isEmpty()) {
-                System.out.println("Exporting audit logs data, records: " + modified.size());
+                System.out.println("Exporting Change logs data, records: " + modified.size());
                 System.out.println("Export Data: " + modified);
                 exportService.export(json, modified, response);
                 return null;
@@ -1780,7 +1780,7 @@ public class JmKhasraDetailService {
         } catch(Exception e){
             e.printStackTrace();
             responseMap.put("statusCode","0");
-            responseMap.put("message","Error fetching audit logs");
+            responseMap.put("message","Error fetching change logs");
         }
 
         return responseMap;

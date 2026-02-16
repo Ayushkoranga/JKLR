@@ -153,7 +153,7 @@ export function getSidebarData(): SidebarData {
         icon: IconFileAnalytics,
       },
       {
-        title: 'Audit Logs',
+        title: 'Change Logs',
         url: urls.auditLogs,
         icon: IconClipboardList,
       },
@@ -197,6 +197,12 @@ export function getSidebarData(): SidebarData {
           url: urls.mutationReports,
           icon: IconFileAnalytics,
         },
+
+         {
+        title: 'Change Logs',
+        url: urls.auditLogs,
+        icon: IconClipboardList,
+      },
 
       ]
       : []),

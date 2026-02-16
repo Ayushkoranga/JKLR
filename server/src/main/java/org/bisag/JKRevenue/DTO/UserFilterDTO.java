@@ -11,4 +11,5 @@ public class UserFilterDTO {
     private String tehsil;
     private String village;
     private List<String> role;
+    private List<Boolean> isactive;
 }

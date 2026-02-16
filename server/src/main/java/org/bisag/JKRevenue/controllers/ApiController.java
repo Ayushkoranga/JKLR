@@ -256,7 +256,8 @@ public class ApiController {
 	public ResponseEntity<String> getJamabandi(@RequestBody String req, Principal p, HttpServletResponse httpResponse)
 			throws Exception {
 		try {
- 			User user = userService.getCurrentUser(p.getName());
+			// System.out.println("Request for Jamabandi: " + req);
+			User user = userService.getCurrentUser(p.getName());
 
 			JsonNode json = Json.deserialize(JsonNode.class, req);
 			Map<String, Object> res = jmKhasraDetailService.getJamabandi(json, user, httpResponse);
@@ -284,7 +285,7 @@ public class ApiController {
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
 			ex.printStackTrace();
-			return ResponseEntity.badRequest().body(Json.serialize("Error getting audit logs"));
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting change logs"));
 		}
 }
 

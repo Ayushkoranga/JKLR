@@ -46,6 +46,7 @@ public class JamabandiHistory {
     private BigDecimal area_kanal;
     private BigDecimal area_marla;
 
+    @Column(length = 3000)
     private String qism_zameen;
 
     @Column(length = 3000)

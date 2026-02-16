@@ -48,16 +48,18 @@ public interface UserRepository extends JpaRepository<User, Long> {
                     ur.district, ur.district_id AS districtId,
                     ur.tehsil, ur.tehsil_id AS tehsilId,
                     ur.village, ur.village_id AS villageId,
-                    ur.createdon, ur.updatedon
+                    ur.createdon, ur.updatedon, ur.isactive
                 FROM registrations ur
                 WHERE (
                     :searchText IS NULL OR :searchText = '' OR
                     LOWER(ur.name) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
                     LOWER(ur.username) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
                     LOWER(ur.email) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-                    LOWER(ur.mobile) LIKE LOWER(CONCAT('%', :searchText, '%'))
+                    LOWER(ur.mobile) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                    ur.isactive::text ILIKE CONCAT('%', :searchText, '%')
                 )
                 AND (:roles IS NULL OR ur.role IN (:roles))
+                AND (:isActive IS NULL OR ur.isactive IN (:isActive))
                 AND (
                     :isMasterAdmin = TRUE
                     OR (:isSuperAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS'))
@@ -72,9 +74,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
                     LOWER(ur.name) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
                     LOWER(ur.username) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
                     LOWER(ur.email) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
-                    LOWER(ur.mobile) LIKE LOWER(CONCAT('%', :searchText, '%'))
+                    LOWER(ur.mobile) LIKE LOWER(CONCAT('%', :searchText, '%')) OR
+                    ur.isactive::text ILIKE CONCAT('%', :searchText, '%')
                 )
                 AND (:roles IS NULL OR ur.role IN (:roles))
+                AND (:isActive IS NULL OR ur.isactive IN (:isActive))
                 AND (
                     :isMasterAdmin = TRUE
                     OR (:isSuperAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS'))
@@ -85,6 +89,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<UserDto> findAllUsers(
             @Param("searchText") String searchText,
             @Param("roles") List<String> roles,
+            @Param("isActive") List<Boolean> isActive,
             @Param("isMasterAdmin") boolean isMasterAdmin,
             @Param("isSuperAdmin") boolean isSuperAdmin,
             @Param("isDistrictAdmin") boolean isDistrictAdmin,
