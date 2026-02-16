@@ -159,7 +159,7 @@ public class JmKhasraDetailService {
         if (!json.has("filters") || !json.get("filters").has("village")) {
             throw new IllegalArgumentException("Village is required for Jamabandi export");
         }
-        System.out.println("Handling Jamabandi export...");
+      //  System.out.println("Handling Jamabandi export...");
         Long villageId = json.get("filters").get("village").asLong();
         for (Role r : user.getRoles()) {
             if (r.getName().equals(ERole.ROLE_PATWARI)) {
@@ -194,7 +194,7 @@ public class JmKhasraDetailService {
         Map<String, Object> response = new HashMap<>();
         try {
             if (isExportRequest(json)) {
-                System.out.println("Export request detected(inside jmKhasraDetailService)...");
+              //  System.out.println("Export request detected(inside jmKhasraDetailService)...");
                 handleJamabandiExport(json, user, httpResponse);
                 return null;
             }
@@ -862,15 +862,12 @@ public class JmKhasraDetailService {
             boolean transrev = "en_in".equals(lang);
             
             if (!reportKey.isEmpty()) {
-                PageRequest exportPageable = PageRequest.of(0, Integer.MAX_VALUE,
-                        Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+                PageRequest exportPageable = PageRequest.of(0, Integer.MAX_VALUE, Sort.by(Sort.Direction.fromString(sortDirection), sortField));
                 
-                Page<JamabandiHistoryDto> exportResult = jamabandiHistoryRepository
-                        .findHistoryByKhasraId(search, khasraId, exportPageable);
+                Page<JamabandiHistoryDto> exportResult = jamabandiHistoryRepository.findHistoryByKhasraId(search, khasraId, exportPageable);
                 
-                List<Map<String, Object>> exportMap = objectMapper.convertValue(
-                        exportResult.getContent(),
-                        new TypeReference<List<Map<String, Object>>>() {}
+                List<Map<String, Object>> exportMap = objectMapper.convertValue(exportResult.getContent(),
+                    new TypeReference<List<Map<String, Object>>>() {}
                 );
                 
                 List<Map<String, Object>> exportData = transliterationUtil
@@ -884,28 +881,20 @@ public class JmKhasraDetailService {
                     row.put("status", convertStatusToReadable(status));
                 }
                 
-                System.out.println("Exporting history data for khasraId: " + khasraId + ", records: " + exportData.size());
-                System.out.println("Format: " + json.get("format").asText());
-                System.out.println("Columns count: " + json.get("columns").size());
-                
                 exportService.export(json, exportData, response);
                 return null;
             }
             
             // Normal table request - with pagination
-            PageRequest pageable = PageRequest.of(page, size,
-                    Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+            PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortField));
             
-            Page<JamabandiHistoryDto> result = jamabandiHistoryRepository
-                    .findHistoryByKhasraId(search, khasraId, pageable);
+            Page<JamabandiHistoryDto> result = jamabandiHistoryRepository.findHistoryByKhasraId(search, khasraId, pageable);
             
-            List<Map<String, Object>> map = objectMapper.convertValue(
-                    result.getContent(),
-                    new TypeReference<List<Map<String, Object>>>() {}
+            List<Map<String, Object>> map = objectMapper.convertValue(result.getContent(),
+                new TypeReference<List<Map<String, Object>>>() {}
             );
             
-            List<Map<String, Object>> modified = transliterationUtil
-                    .processTransliteration(map, convertTo, transrev);
+            List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
             
             responseMap.put("draw", draw);
             responseMap.put("data", modified);
@@ -1779,8 +1768,8 @@ public class JmKhasraDetailService {
             List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
             if (!reportKey.isEmpty()) {
-                System.out.println("Exporting Change logs data, records: " + modified.size());
-                System.out.println("Export Data: " + modified);
+              //  System.out.println("Exporting Change logs data, records: " + modified.size());
+             //   System.out.println("Export Data: " + modified);
                 exportService.export(json, modified, response);
                 return null;
             }

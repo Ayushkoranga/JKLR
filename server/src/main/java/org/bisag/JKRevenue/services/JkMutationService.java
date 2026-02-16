@@ -83,8 +83,8 @@ public class JkMutationService {
                                 .getDistrictMutationAnalytics(distId, null)
                                 .getContent();
                 }
-                System.out.println("Exporting data for reportType: " + reportType + ", records: " + exportData.size());
-                System.out.println("Export Data: " + exportData);
+              //  System.out.println("Exporting data for reportType: " + reportType + ", records: " + exportData.size());
+              //  System.out.println("Export Data: " + exportData);
                 exportService.export(json, exportData, response);
                 return null;
             }

@@ -35,12 +35,17 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.itextpdf.text.BaseColor;
 import com.itextpdf.text.Document;
+import com.itextpdf.text.Element;
 import com.itextpdf.text.PageSize;
 import com.itextpdf.text.Phrase;
 import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
 import com.itextpdf.text.pdf.PdfWriter;
+import com.itextpdf.text.FontFactory;
+
+
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -52,6 +57,24 @@ public class ExportService {
 
     @Autowired
     ExportPdfService exportPdfService;
+
+
+    // ---------- FONTS ----------
+    // ---------- PDF FONTS ----------
+    private static final com.itextpdf.text.Font TITLE_FONT = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16);
+
+    private static final com.itextpdf.text.Font HEADER_FONT = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, BaseColor.WHITE);
+
+    private static final com.itextpdf.text.Font SUB_HEADER_FONT = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10);
+
+    private static final com.itextpdf.text.Font DATA_FONT = FontFactory.getFont(FontFactory.HELVETICA, 9);
+
+
+    // ---------- COLORS ----------
+    private static final BaseColor HEADER_BG = new BaseColor(0, 102, 153);
+    private static final BaseColor SUB_HEADER_BG = new BaseColor(220, 220, 220);
+    private static final BaseColor ROW_ALT_BG = new BaseColor(245, 245, 245);
+
 
     public void export(JsonNode json, List<Map<String, Object>> data, HttpServletResponse response) throws Exception {
         ObjectMapper objectMapper = new ObjectMapper();
@@ -113,6 +136,14 @@ public class ExportService {
         }
     }
 
+    private void setAllBorders(CellStyle style) {
+        style.setBorderTop(BorderStyle.THIN);
+        style.setBorderBottom(BorderStyle.THIN);
+        style.setBorderLeft(BorderStyle.THIN);
+        style.setBorderRight(BorderStyle.THIN);
+    }
+
+
     public void exportExcel(ExportRequest req,
             List<Map<String, Object>> data,
             OutputStream os) throws Exception {
@@ -128,6 +159,57 @@ public class ExportService {
         SXSSFWorkbook wb = new SXSSFWorkbook(100);
         Sheet sheet = wb.createSheet("Report");
 
+        SXSSFSheet sxSheet = (SXSSFSheet) sheet;
+        sxSheet.trackAllColumnsForAutoSizing();
+
+
+        // ===== HEADER STYLE =====
+        CellStyle parentHeaderStyle = wb.createCellStyle();
+        Font parentFont = wb.createFont();
+        parentFont.setBold(true);
+        parentFont.setColor(IndexedColors.WHITE.getIndex());
+        parentHeaderStyle.setFont(parentFont);
+        parentHeaderStyle.setAlignment(HorizontalAlignment.CENTER);
+        parentHeaderStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        parentHeaderStyle.setFillForegroundColor(IndexedColors.DARK_BLUE.getIndex());
+        parentHeaderStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        setAllBorders(parentHeaderStyle);
+
+        // ===== CHILD HEADER STYLE =====
+        CellStyle childHeaderStyle = wb.createCellStyle();
+        Font childFont = wb.createFont();
+        childFont.setBold(true);
+        childHeaderStyle.setFont(childFont);
+        childHeaderStyle.setAlignment(HorizontalAlignment.CENTER);
+        childHeaderStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        childHeaderStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+        childHeaderStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        setAllBorders(childHeaderStyle);
+
+        // ===== TEXT CELL =====
+        CellStyle textStyle = wb.createCellStyle();
+        textStyle.setAlignment(HorizontalAlignment.LEFT);
+        textStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        setAllBorders(textStyle);
+
+        // ===== NUMBER CELL =====
+        CellStyle numberStyle = wb.createCellStyle();
+        numberStyle.setAlignment(HorizontalAlignment.RIGHT);
+        numberStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        setAllBorders(numberStyle);
+
+        // ===== ALTERNATE ROW =====
+        CellStyle altTextStyle = wb.createCellStyle();
+        altTextStyle.cloneStyleFrom(textStyle);
+        altTextStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+        altTextStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        CellStyle altNumberStyle = wb.createCellStyle();
+        altNumberStyle.cloneStyleFrom(numberStyle);
+        altNumberStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+        altNumberStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+
         // Header rows
         Row parentRow = sheet.createRow(0);
         Row childRow = sheet.createRow(1);
@@ -137,7 +219,11 @@ public class ExportService {
         for (ExportColumn col : columns) {
             int span = countLeafColumns(col);
             // Parent header
-            parentRow.createCell(colIndex).setCellValue(col.getHeader());
+
+            //parentRow.createCell(colIndex).setCellValue(col.getHeader());
+            Cell parentCell = parentRow.createCell(colIndex);
+            parentCell.setCellValue(col.getHeader());
+            parentCell.setCellStyle(parentHeaderStyle);
 
             if (span > 1) {
                 sheet.addMergedRegion(
@@ -147,8 +233,10 @@ public class ExportService {
             // Child headers
             if (col.getColumns() != null && !col.getColumns().isEmpty()) {
                 for (ExportColumn child : col.getColumns()) {
-                    childRow.createCell(colIndex++)
-                            .setCellValue(child.getHeader());
+                    //childRow.createCell(colIndex++).setCellValue(child.getHeader());
+                    Cell childCell = childRow.createCell(colIndex++);
+                    childCell.setCellValue(child.getHeader());
+                    childCell.setCellStyle(childHeaderStyle);
                 }
             } else {
                 // Single column → merge vertically
@@ -159,15 +247,53 @@ public class ExportService {
         }
 
         // Data rows start after headers
+        // int rowIdx = 2;
+        // for (Map<String, Object> rowData : data) {
+        //     Row row = sheet.createRow(rowIdx++);
+        //     int cellIdx = 0;
+        //     for (ExportColumn col : flatColumns) {
+        //         Object val = rowData.get(col.getAccessorKey());
+        //         //row.createCell(cellIdx++).setCellValue(val == null ? "" : val.toString());
+        //         String text = val == null ? "" : val.toString();
+        //         Cell cell = row.createCell(cellIdx++);
+        //         boolean numeric = text.matches("-?\\d+(\\.\\d+)?");
+        //         if (numeric) {
+        //             cell.setCellValue(Double.parseDouble(text));
+        //             cell.setCellStyle((rowIdx % 2 == 0) ? altNumberStyle : numberStyle);
+        //         } else {
+        //             cell.setCellValue(text);
+        //             cell.setCellStyle((rowIdx % 2 == 0) ? altTextStyle : textStyle);
+        //         }
+        //     }
+        // }
+
         int rowIdx = 2;
+        boolean alternate = false;
         for (Map<String, Object> rowData : data) {
             Row row = sheet.createRow(rowIdx++);
             int cellIdx = 0;
+
             for (ExportColumn col : flatColumns) {
                 Object val = rowData.get(col.getAccessorKey());
-                row.createCell(cellIdx++)
-                        .setCellValue(val == null ? "" : val.toString());
+                String text = val == null ? "" : val.toString();
+                Cell cell = row.createCell(cellIdx++);
+
+                boolean numeric = text.matches("-?\\d+(\\.\\d+)?");
+
+                if (numeric) {
+                    cell.setCellValue(Double.parseDouble(text));
+                    cell.setCellStyle(alternate ? altNumberStyle : numberStyle);
+                } else {
+                    cell.setCellValue(text);
+                    cell.setCellStyle(alternate ? altTextStyle : textStyle);
+                }
             }
+
+            alternate = !alternate;
+        }
+
+        for (int i = 0; i < flatColumns.size(); i++) {
+            sheet.autoSizeColumn(i);
         }
 
         wb.write(os);
@@ -176,55 +302,153 @@ public class ExportService {
         wb.close();
     }
 
+    private boolean hasNestedColumns(List<ExportColumn> columns) {
+        if (columns == null) return false;
+        for (ExportColumn col : columns) {
+            if (col.getColumns() != null && !col.getColumns().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private PdfPCell styledCell(String text,  com.itextpdf.text.Font font, BaseColor bg, int align) {
+        PdfPCell cell = new PdfPCell(new Phrase(text == null ? "" : text, font));
+        cell.setHorizontalAlignment(align);
+        cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        cell.setPadding(5f);
+        if (bg != null) cell.setBackgroundColor(bg);
+        return cell;
+    }
+
+    private boolean isNumeric(String value) {
+        if (value == null) return false;
+        return value.matches("-?\\d+(\\.\\d+)?");
+    }
+
     public void exportPdf(ExportRequest req, List<Map<String, Object>> data, OutputStream os) throws Exception {
 
         List<ExportColumn> columns = req.getColumns();
-         
         List<ExportColumn> flatColumns = flattenColumns(columns);
+        boolean nested = hasNestedColumns(columns);
 
-        Document doc = new Document(PageSize.A4.rotate());
-        PdfWriter.getInstance(doc, os);
+        Document doc = new Document(PageSize.A4.rotate(), 20, 20, 30, 30);
+        PdfWriter writer = PdfWriter.getInstance(doc, os);
+        writer.setPageEvent(new HeaderFooter());
         doc.open();
+
+        // TITLE
+        if (req.getReportKey() != null) {
+            com.itextpdf.text.Paragraph title =
+                    new com.itextpdf.text.Paragraph(req.getReportKey().replace("_", " "), TITLE_FONT);
+            title.setAlignment(Element.ALIGN_CENTER);
+            title.setSpacingAfter(10);
+            doc.add(title);
+        }
 
         PdfPTable table = new PdfPTable(flatColumns.size());
         table.setWidthPercentage(100);
 
-      
-        for (ExportColumn col : columns) {
-            int span = countLeafColumns(col);
+        float[] widths = new float[flatColumns.size()];
+        java.util.Arrays.fill(widths, 2f);
+        table.setWidths(widths);
 
-            PdfPCell cell = new PdfPCell(new Phrase(col.getHeader()));
-            cell.setColspan(span);
-            cell.setHorizontalAlignment(PdfPCell.ALIGN_CENTER);
-            cell.setVerticalAlignment(PdfPCell.ALIGN_MIDDLE);
+        // HEADER
+        if (nested) {
+            for (ExportColumn col : columns) {
+                int span = countLeafColumns(col);
+                PdfPCell cell = styledCell(col.getHeader(), HEADER_FONT, HEADER_BG, Element.ALIGN_CENTER);
+                cell.setColspan(span);
+                table.addCell(cell);
+            }
 
-            table.addCell(cell);
-        }
-
-        for (ExportColumn col : columns) {
-            if (col.getColumns() != null && !col.getColumns().isEmpty()) {
-                for (ExportColumn child : col.getColumns()) {
-                    PdfPCell cell = new PdfPCell(new Phrase(child.getHeader()));
-                    cell.setHorizontalAlignment(PdfPCell.ALIGN_CENTER);
-                    table.addCell(cell);
+            for (ExportColumn col : columns) {
+                if (col.getColumns() != null && !col.getColumns().isEmpty()) {
+                    for (ExportColumn child : col.getColumns()) {
+                        table.addCell(styledCell(child.getHeader(), SUB_HEADER_FONT, SUB_HEADER_BG, Element.ALIGN_CENTER));
+                    }
+                } else {
+                    table.addCell(styledCell("", SUB_HEADER_FONT, SUB_HEADER_BG, Element.ALIGN_CENTER));
                 }
-            } else {
-                // single column → empty child cell (already spanned)
-                PdfPCell empty = new PdfPCell(new Phrase(""));
-                table.addCell(empty);
+            }
+
+        } else {
+            for (ExportColumn col : flatColumns) {
+                table.addCell(styledCell(col.getHeader(), HEADER_FONT, HEADER_BG, Element.ALIGN_CENTER));
             }
         }
 
+        table.setHeaderRows(nested ? 2 : 1);
+
+        // DATA
+        boolean alternate = false;
         for (Map<String, Object> row : data) {
             for (ExportColumn col : flatColumns) {
-                Object val = row.get(col.getAccessorKey());
-                table.addCell(val == null ? "" : val.toString());
-            }
-        }
 
+                Object val = row.get(col.getAccessorKey());
+                String text = val == null ? "" : val.toString();
+
+                int align = isNumeric(text) ? Element.ALIGN_RIGHT : Element.ALIGN_LEFT;
+
+                table.addCell(styledCell(text, DATA_FONT, alternate ? ROW_ALT_BG : null, align));
+            }
+            alternate = !alternate;
+        }
         doc.add(table);
         doc.close();
     }
+
+
+
+    // public void exportPdf(ExportRequest req, List<Map<String, Object>> data, OutputStream os) throws Exception {
+
+    //     List<ExportColumn> columns = req.getColumns();
+         
+    //     List<ExportColumn> flatColumns = flattenColumns(columns);
+
+    //     Document doc = new Document(PageSize.A4.rotate());
+    //     PdfWriter.getInstance(doc, os);
+    //     doc.open();
+
+    //     PdfPTable table = new PdfPTable(flatColumns.size());
+    //     table.setWidthPercentage(100);
+
+      
+    //     for (ExportColumn col : columns) {
+    //         int span = countLeafColumns(col);
+
+    //         PdfPCell cell = new PdfPCell(new Phrase(col.getHeader()));
+    //         cell.setColspan(span);
+    //         cell.setHorizontalAlignment(PdfPCell.ALIGN_CENTER);
+    //         cell.setVerticalAlignment(PdfPCell.ALIGN_MIDDLE);
+
+    //         table.addCell(cell);
+    //     }
+
+    //     for (ExportColumn col : columns) {
+    //         if (col.getColumns() != null && !col.getColumns().isEmpty()) {
+    //             for (ExportColumn child : col.getColumns()) {
+    //                 PdfPCell cell = new PdfPCell(new Phrase(child.getHeader()));
+    //                 cell.setHorizontalAlignment(PdfPCell.ALIGN_CENTER);
+    //                 table.addCell(cell);
+    //             }
+    //         } else {
+    //             // single column → empty child cell (already spanned)
+    //             PdfPCell empty = new PdfPCell(new Phrase(""));
+    //             table.addCell(empty);
+    //         }
+    //     }
+
+    //     for (Map<String, Object> row : data) {
+    //         for (ExportColumn col : flatColumns) {
+    //             Object val = row.get(col.getAccessorKey());
+    //             table.addCell(val == null ? "" : val.toString());
+    //         }
+    //     }
+
+    //     doc.add(table);
+    //     doc.close();
+    // }
 
     public List<ExportColumn> flattenColumns(List<ExportColumn> columns) {
         List<ExportColumn> flat = new ArrayList<>();
@@ -679,4 +903,26 @@ public class ExportService {
     }
 
 
+}
+
+
+class HeaderFooter extends com.itextpdf.text.pdf.PdfPageEventHelper {
+
+    @Override
+    public void onEndPage(PdfWriter writer, Document document) {
+
+        Phrase footer = new Phrase(
+                "Page " + writer.getPageNumber(),
+                FontFactory.getFont(FontFactory.HELVETICA, 8)
+        );
+
+        com.itextpdf.text.pdf.ColumnText.showTextAligned(
+                writer.getDirectContent(),
+                Element.ALIGN_CENTER,
+                footer,
+                (document.right() + document.left()) / 2,
+                document.bottom() - 10,
+                0
+        );
+    }
 }
