@@ -208,7 +208,7 @@ export default function BacklogInheritanceMutationForm({
                 .join(",");
 
             const newOwnerString = getOwnerString();
-           // console.log("newOwnerString =>", newOwnerString, "oldOwnerString =>", originalOwnerString, "  selectedOwners?.label =>", selectedOwners?.label);
+            // console.log("newOwnerString =>", newOwnerString, "oldOwnerString =>", originalOwnerString, "  selectedOwners?.label =>", selectedOwners?.label);
             const updatedOwnerString = originalOwnerString.replace(selectedOwners?.label || "", newOwnerString);
             const updatedKastString = originalKastString.replace(selectedCultivators?.label || "", newOwnerString);
 
@@ -232,7 +232,7 @@ export default function BacklogInheritanceMutationForm({
             data["village_id"] = villageId;
             // data["updated_owner_str"] = ['Owner_str', 'Both'].includes(strTypeSelected) ? originalOwnerString + "," + newOwnerString : "";
             // data["updated_kast_str"] = ['Kast_str', 'Both'].includes(strTypeSelected) ? originalKastString + "," + newOwnerString : "";
-           // console.log("updatedOwnerString", updatedOwnerString);
+            // console.log("updatedOwnerString", updatedOwnerString);
             data["updated_owner_str"] = ['Owner_str', 'Both'].includes(strTypeSelected) ? updatedOwnerString : "";
             data["updated_kast_str"] = ['Kast_str', 'Both'].includes(strTypeSelected) ? updatedKastString : "";
             data["new_owner_objects"] = JSON.stringify(owners);
@@ -257,23 +257,15 @@ export default function BacklogInheritanceMutationForm({
             //  data["btn_action"] = action;
 
 
-            var consolidateShare = Number(0);
-            owners.map((owner) => {
-                if (typeof owner.share === "string" && owner.share.includes("/")) {
-                    const [num, den] = owner.share.split("/").map(Number);
-                    if (den) consolidateShare += num / den;
-                } else {
-                    consolidateShare += Number(owner.share) || 0;
-                }
-                //consolidateShare+=Number(owner.share) || 0;
-            })
-
+            const consolidateShare = sumShares(owners)
+          
+          //  console.log("consolidateShare ", consolidateShare)
             if (consolidateShare != 1) {
                 toast.error("Sum of shares of new owners should be equal to 1")
                 return;
             }
 
-            //  console.log("data", data)
+          //  console.log("data", data)
             //setIsSubmitted(true); // disable form immediately
 
 
@@ -316,6 +308,46 @@ export default function BacklogInheritanceMutationForm({
             toast.error("Something went wrong!");
         }
     };
+
+    type OwnerShare = {
+  share: string | number | null | undefined;
+};
+
+ function sumShares(owners: OwnerShare[]): number | string {
+  const gcd = (a: number, b: number): number =>
+    b === 0 ? Math.abs(a) : gcd(b, a % b);
+
+  let numerator = 0;
+  let denominator = 1;
+
+  for (const owner of owners) {
+    if (!owner?.share) continue;
+
+    let num = 0;
+    let den = 1;
+
+    if (typeof owner.share === "string" && owner.share.includes("/")) {
+      const parts = owner.share.split("/").map(Number);
+      if (parts.length === 2 && parts[1] !== 0) {
+        [num, den] = parts;
+      }
+    } else {
+      num = Number(owner.share) || 0;
+    }
+
+    // a/b + c/d = (ad + bc) / bd
+    numerator = numerator * den + num * denominator;
+    denominator *= den;
+
+    // Reduce immediately to prevent overflow growth
+    const divisor = gcd(numerator, denominator);
+    numerator /= divisor;
+    denominator /= divisor;
+  }
+
+  return denominator === 1 ? numerator : `${numerator}/${denominator}`;
+}
+
 
     // ---------- ownerSchema ----------
     const ownerSchema = z.object({
@@ -639,9 +671,9 @@ export default function BacklogInheritanceMutationForm({
     const handleKhewatChange = async (khewatId: Array<number | string>, preselectOwner?: string | null) => {
         try {
             const param = { villageId, khewatId };
-           // console.log("handleKhewatChange", param)
+            // console.log("handleKhewatChange", param)
             const response = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param));
-          //  console.log("handleKhewatChange", JSON.parse(await d(response.data)))
+            //  console.log("handleKhewatChange", JSON.parse(await d(response.data)))
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
                 if (result[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {

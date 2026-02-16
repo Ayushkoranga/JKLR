@@ -1277,22 +1277,12 @@ export default function BacklogMutationForm({
       var kanalGrandTotal = Number(0);
       var marlaGrandTotal = Number(0);
       var marabbaGrandTotal = Number(0);
-      var consolidateShare = Number(0);
       owners.map((owner) => {
         kanalGrandTotal += Number(owner.area_kanal) || 0;
         marlaGrandTotal += Number(owner.area_marla) || 0;
         marabbaGrandTotal += Number(owner.marabba_foot) || 0;
-
-        if (typeof owner.share === "string" && owner.share.includes("/")) {
-          const [num, den] = owner.share.split("/").map(Number);
-          if (den) consolidateShare += num / den;
-        } else {
-          consolidateShare += Number(owner.share) || 0;
-        }
-        //consolidateShare+=Number(owner.share) || 0;
       })
 
-      //console.log("consolidateShare", consolidateShare);
 
       const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
       const action = submitter?.value; // e.g. MUTATION_APPROVED
@@ -1302,6 +1292,11 @@ export default function BacklogMutationForm({
       // console.log("kanalGrandTotal:", kanalGrandTotal);
       // console.log("marlaGrandTotal:", marlaGrandTotal);
       // console.log("marabbaGrandTotal:", marabbaGrandTotal);
+
+      const consolidateShare=sumShares(owners);
+
+          //  console.log("consolidateShare", consolidateShare);
+
 
       if(consolidateShare!=1){
         toast.error("Sum of shares of new owners should be equal to 1")
@@ -1318,7 +1313,7 @@ export default function BacklogMutationForm({
         return;
       }
 
-      //console.log("Submitting Mutation Data:", data);
+     // console.log("Submitting Mutation Data:", data);
       //console.log("action  ", action)
 
       setIsSubmitted(true); // disable form immediately
@@ -1357,6 +1352,46 @@ export default function BacklogMutationForm({
       }
     }
   };
+
+    type OwnerShare = {
+  share: string | number | null | undefined;
+};
+
+ function sumShares(owners: OwnerShare[]): number | string {
+  const gcd = (a: number, b: number): number =>
+    b === 0 ? Math.abs(a) : gcd(b, a % b);
+
+  let numerator = 0;
+  let denominator = 1;
+
+  for (const owner of owners) {
+    if (!owner?.share) continue;
+
+    let num = 0;
+    let den = 1;
+
+    if (typeof owner.share === "string" && owner.share.includes("/")) {
+      const parts = owner.share.split("/").map(Number);
+      if (parts.length === 2 && parts[1] !== 0) {
+        [num, den] = parts;
+      }
+    } else {
+      num = Number(owner.share) || 0;
+    }
+
+    // a/b + c/d = (ad + bc) / bd
+    numerator = numerator * den + num * denominator;
+    denominator *= den;
+
+    // Reduce immediately to prevent overflow growth
+    const divisor = gcd(numerator, denominator);
+    numerator /= divisor;
+    denominator /= divisor;
+  }
+
+  return denominator === 1 ? numerator : `${numerator}/${denominator}`;
+}
+
 
 
   const getAreaError = (
