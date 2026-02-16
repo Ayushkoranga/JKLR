@@ -410,67 +410,6 @@ export default function AuditLogs() {
             )}
           </CardContent>
         </Card>
-        {/* <Card>
-          <CardContent className="p-2">
-            {selectedKhewat ? (
-              <DataTable
-                columns={getAuditColumns(handleViewClick)}
-                data={data}
-                pageCount={Math.ceil(total / pageSize)}
-                totalRows={total}
-                isPaginated={false}
-                isLoading={isLoading}
-                state={{ sorting, columnFilters, globalFilter }}
-                manualPagination
-                manualSorting
-                manualFiltering
-                pageIndex={pageIndex}
-                pageSize={pageSize}
-                onPaginationChange={({ pageIndex, pageSize }) => { setPageIndex(pageIndex); setPageSize(pageSize); }}
-                onSortingChange={setSorting}
-                onColumnFiltersChange={setColumnFilters}
-                onGlobalFilterChange={setGlobalFilter}
-              />
-            ) : (
-              <div className="flex flex-col items-center justify-center py-16 text-center">
-                <svg 
-                  className="w-16 h-16 text-muted-foreground/40 mb-4" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    strokeWidth={1.5} 
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" 
-                  />
-                </svg>
-                <h3 className="text-lg font-medium text-muted-foreground mb-1">
-                  No Khewat Selected
-                </h3>
-                <p className="text-sm text-muted-foreground/70 max-w-md">
-                  Please select District, Tehsil, Village, and Khewat from the filters above to view audit logs
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card> */}
-
-        {/* History Dialog */}
-        {/* <Dialog open={!!historyId} onOpenChange={() => setHistoryId(null)}>
-          <DialogContent className="sm:max-w-[90vw] max-h-[90vh] flex flex-col">
-            <DialogHeader>
-              <DialogTitle>Log History</DialogTitle>
-            </DialogHeader>
-            {historyId && (
-              <JamabandiHistory 
-                khasraId={historyId.toUpperCase()} 
-                jamabandiColumns={auditLogHistoryColumns} 
-              />
-            )}
-          </DialogContent>
-        </Dialog> */}
 
         {/* History Dialog */}
         <Dialog open={!!historyId} onOpenChange={() => setHistoryId(null)}>
