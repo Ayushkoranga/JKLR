@@ -266,9 +266,6 @@ export default function BacklogInheritanceMutationForm({
             }
 
           //  console.log("data", data)
-            //setIsSubmitted(true); // disable form immediately
-
-
             try {
 
                 setIsSubmitted(true); // disable form immediately
@@ -366,6 +363,10 @@ export default function BacklogInheritanceMutationForm({
             .trim()
             .min(1, "Please enter parentage"),
         //.regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
+
+         caste_name: z.coerce.string()
+            .trim()
+            .min(1, "Please select caste"),
 
         address: z.string()
             .trim()
@@ -518,6 +519,7 @@ export default function BacklogInheritanceMutationForm({
 
 
     function validateOwnerFieldLive(index: number, field: string, value: any) {
+      //  console.log("field ",field,"  value ",value)
         const orig = owners[index];
         if (!orig) return;
 
@@ -1415,6 +1417,7 @@ export default function BacklogInheritanceMutationForm({
                                                     const value = option?.value ?? "";
                                                     handleChange(index, "caste_id", value);
                                                     handleChange(index, "caste_name", option?.label ?? "");
+                                                    validateOwnerFieldLive(index, "caste_name", option?.value);
                                                 }}
                                                 placeholder="Select Caste"
                                                 className="w-full sm:w-48 md:w-64 lg:w-full text-sm"
@@ -1422,6 +1425,9 @@ export default function BacklogInheritanceMutationForm({
                                                 menuPlacement="auto"
                                                 isClearable
                                             />
+                                             {errors[`owner_${index}_caste_name`] && (
+                                                <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_caste_name`]}</p>
+                                            )}
 
                                         </div>
 
