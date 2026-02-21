@@ -275,6 +275,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
         mobile: "",
         password: "",
         confirmpassword: "",
+        isactive: true,
         isEdit,
       },
   });
@@ -374,6 +375,8 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
   };
 
   // console.log('currentRow', currentRow)
+
+  // console.log('form errors', form.formState.errors);
 
   const saveUser = async (data: UserForm) => {
     try {

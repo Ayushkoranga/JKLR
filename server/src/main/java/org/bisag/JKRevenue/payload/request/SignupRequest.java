@@ -49,4 +49,6 @@ public class SignupRequest {
     @JsonProperty("isEdit")
     private boolean isEdit;
 
+    private boolean isactive;
+
 }
