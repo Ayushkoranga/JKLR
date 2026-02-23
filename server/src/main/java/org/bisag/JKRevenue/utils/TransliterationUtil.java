@@ -496,40 +496,4 @@ public class TransliterationUtil {
         }
     }
 
-    public Object bhashiniTranslation(Map<String, Object> body) throws Exception {
-
-        OkHttpClient client = new OkHttpClient.Builder()
-                .connectTimeout(1, TimeUnit.HOURS) // wait up to 1 hour to connect
-                .writeTimeout(1, TimeUnit.HOURS) // wait up to 1 hour to send the request
-                .readTimeout(2, TimeUnit.HOURS) // wait up to 2 hours for the response
-                .build();
-
-        ObjectMapper objectMapper = new ObjectMapper();
-
-        String jsonBody = objectMapper.writeValueAsString(body);
-
-        RequestBody requestBody = RequestBody.create(
-                jsonBody,
-                MediaType.parse("application/json"));
-
-        Request request = new Request.Builder()
-                .url("https://translation-plugin.bhashini.co.in/v1/translate-text")
-                .post(requestBody)
-                .addHeader("Content-Type", "application/json")
-                .addHeader("auth-token",
-                        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IldlYl9UcmFuc2xhdGlvbl91dGlsaXR5IiwiaWF0IjoxNTE2MjM5MDIyfQ.9lQKhariTqbASWQzLXpox8wh5MAW6ZrhIgkfJyP7rhU")
-                .addHeader("Origin", "http://localhost:3000")
-                .build();
-
-        try (Response response = client.newCall(request).execute()) {
-
-            if (!response.isSuccessful()) {
-                throw new IOException("Unexpected code " + response.code() +
-                        " : " + (response.body() != null ? response.body().string() : ""));
-            }
-
-            String responseBody = response.body().string();
-            return objectMapper.readValue(responseBody, Object.class);
-        }
-    }
 }

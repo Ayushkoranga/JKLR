@@ -159,7 +159,7 @@ public class JmKhasraDetailService {
         if (!json.has("filters") || !json.get("filters").has("village")) {
             throw new IllegalArgumentException("Village is required for Jamabandi export");
         }
-        System.out.println("Handling Jamabandi export...");
+      //  System.out.println("Handling Jamabandi export...");
         Long villageId = json.get("filters").get("village").asLong();
         for (Role r : user.getRoles()) {
             if (r.getName().equals(ERole.ROLE_PATWARI)) {
@@ -194,7 +194,7 @@ public class JmKhasraDetailService {
         Map<String, Object> response = new HashMap<>();
         try {
             if (isExportRequest(json)) {
-                System.out.println("Export request detected(inside jmKhasraDetailService)...");
+              //  System.out.println("Export request detected(inside jmKhasraDetailService)...");
                 handleJamabandiExport(json, user, httpResponse);
                 return null;
             }
@@ -1766,8 +1766,8 @@ public class JmKhasraDetailService {
             List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
             if (!reportKey.isEmpty()) {
-                System.out.println("Exporting Change logs data, records: " + modified.size());
-                System.out.println("Export Data: " + modified);
+              //  System.out.println("Exporting Change logs data, records: " + modified.size());
+             //   System.out.println("Export Data: " + modified);
                 exportService.export(json, modified, response);
                 return null;
             }
