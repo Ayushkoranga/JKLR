@@ -1018,6 +1018,7 @@ public class ApiController {
 	}
 
 	@PostMapping("/update-profile")
+	@RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<?> updateUserProfile(@RequestBody String request, HttpServletRequest httpRequest)
 			throws Exception {
 

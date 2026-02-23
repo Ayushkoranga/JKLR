@@ -14,6 +14,7 @@ import org.bisag.JKRevenue.DTO.MapKhasraToKhataRequest;
 import org.bisag.JKRevenue.DTO.MapKhataToKhewatRequest;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.payload.request.DeleteKhasraRequest;
+import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.KhasraDetailDashboardService;
@@ -120,31 +121,6 @@ public class AnalyticsController {
     }
 
 
-    // @PostMapping("/mis")
-    // public ResponseEntity<String> getMISReport(@RequestBody String d) {
-    //     try {
-    //         JsonNode json = Json.deserialize(JsonNode.class, d);
-    //         String reportType = json.get("reportType").asText();
-    //         JsonNode filters = json.get("filters");
-    //         Long districtId = (filters != null && filters.has("districtId") && !filters.get("districtId").isNull())
-    //                 ? filters.get("districtId").asLong()
-    //                 : null;
-    //         Long tehsilId = (filters != null && filters.has("tehsilId") && !filters.get("tehsilId").isNull())
-    //                 ? filters.get("tehsilId").asLong()
-    //                 : null;
-
-    //         JsonNode pagination = json.get("pagination");
-    //         int pageIndex = pagination.get("pageIndex").asInt();
-    //         int pageSize  = pagination.get("pageSize").asInt();
-
-    //         Map<String, Object> res = jmKhasraDetailService.getMISReport(reportType, districtId, tehsilId, pageIndex, pageSize);
-    //         return ResponseEntity.ok(Json.serialize(res));
-    //     } catch (Exception ex) {
-    //         ex.printStackTrace();
-    //         return ResponseEntity.badRequest().body("Error fetching MIS report");
-    //     }
-    // }
-
     @PostMapping("/get-dist-teh-vill-report-count")
 	public ResponseEntity<String> getDistTehVillCountReport(@RequestBody(required = false) String d) throws Exception {
 		try {
@@ -223,49 +199,8 @@ public class AnalyticsController {
 		}
 	}
 
-
-    // nikhil code for khewat amendment 14012026
-    // @PostMapping("/create-khewat")
-    // public ResponseEntity<?> createKhewat(@RequestBody String request, Principal principal) throws Exception {
-    //     CreateKhewatRequest req = Json.deserialize(CreateKhewatRequest.class, request);
-    //     System.out.println("CreateKhewatRequest: " + req);
-    //     User user = userService.getCurrentUser(principal.getName());
-    //     System.out.println("Logged in user: " + user);
-    //     khewatAmendmentService.createKhewat(req, user);
-    //     return ResponseEntity.ok(new MessageResponse("New Khewat created successfully!"));
-    // }
-
-    // @PostMapping("/create-khewat")
-    // public ResponseEntity<String> createKhewat(@RequestBody String request, Principal principal) {
-    //     try {
-    //         CreateKhewatRequest req = Json.deserialize(CreateKhewatRequest.class, request);
-    //         User user = userService.getCurrentUser(principal.getName());
-
-    //         khewatAmendmentService.createKhewat(req, user);
-
-    //         Map<String, Object> res = new HashMap<>();
-    //         res.put("statusCode", "1");
-    //         res.put("message", "New Khewat created successfully!");
-
-    //         return ResponseEntity.ok(Json.serialize(res));
-
-    //     } catch (RuntimeException ex) {
-    //         Map<String, Object> res = new HashMap<>();
-    //         res.put("statusCode", "2");
-    //         res.put("message", ex.getMessage());  
-
-    //         return ResponseEntity.ok(Json.serialize(res));
-    //     } catch (Exception ex) {
-    //         ex.printStackTrace();
-    //         Map<String, Object> res = new HashMap<>();
-    //         res.put("statusCode", "0");
-    //         res.put("message", "Internal Server Error");
-
-    //         return ResponseEntity.badRequest().body(Json.serialize(res));
-    //     }
-    // }
-
     @PostMapping("/create-khewat")
+    @RateLimited(key = "forms", perUser = true, perIp = true)
     public ResponseEntity<String> createKhewat(@RequestBody String request, Principal principal) throws Exception {
         try {
             CreateKhewatRequest req = Json.deserialize(CreateKhewatRequest.class, request);
@@ -295,6 +230,7 @@ public class AnalyticsController {
     }
 
     @PostMapping("/create-khata")
+    @RateLimited(key = "forms", perUser = true, perIp = true)
     public ResponseEntity<String> createKhata(@RequestBody String request, Principal principal) throws Exception {
         try {
             CreateKhataRequest req = Json.deserialize(CreateKhataRequest.class, request);
@@ -327,6 +263,7 @@ public class AnalyticsController {
     }
 
     @PostMapping("/create-khasra")
+    @RateLimited(key = "forms", perUser = true, perIp = true)
     public ResponseEntity<String> createKhasra(@RequestBody String request, Principal principal) throws Exception {
         try {
             CreateKhasraRequest req = Json.deserialize(CreateKhasraRequest.class, request);
@@ -527,6 +464,7 @@ public class AnalyticsController {
 
 
     @PostMapping("/map-khasra-to-khata")
+    @RateLimited(key = "forms", perUser = true, perIp = true)
     public ResponseEntity<String> mapKhasraToKhata(@RequestBody String request, Principal principal) throws Exception {
         try {
             MapKhasraToKhataRequest req = Json.deserialize(MapKhasraToKhataRequest.class, request);

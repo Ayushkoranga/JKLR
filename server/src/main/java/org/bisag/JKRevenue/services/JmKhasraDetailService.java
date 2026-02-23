@@ -667,9 +667,7 @@ public class JmKhasraDetailService {
         return jamabandiData;
     }
 
-    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData,
-            String submissionType) {
-        // System.out.println("JSON BEFORE HISTORY: " + json.toPrettyString());
+    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData, String submissionType) {
         JamabandiHistory history = new JamabandiHistory();
         history.fromJson(json, status, remark, userData, submissionType);
         return history;
