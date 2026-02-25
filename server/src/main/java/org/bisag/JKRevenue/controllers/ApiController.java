@@ -557,8 +557,8 @@ public class ApiController {
 
 				// save when mutation nature is INHERITANCE
 				String updatingString = mutData.getUpdateString();
-				boolean isCultivator = updatingString.equals("Owner_str") ? false : true;
-				if (isCultivator) {
+			//	boolean isCultivator = updatingString.equals("Owner_str") ? false : true;
+			//	if (isCultivator) {
 				if (updatingString.equals("Kast_str") || updatingString.equals("Both")) {
 					var khataRes = jmKhewatKhataService.updateKhata(mutData, user);
 					if (!"1".equals(khataRes.get("statusCode"))) {
@@ -577,19 +577,23 @@ public class ApiController {
 
 				String khewatId = mutData.getOldKhewatId();
 				String khataId = mutData.getOldKhataId();
-				// // System.out.println("khataId "+khataId);
+				
+				if(khataId==null || khataId.equals("") || khataId.equals("NA")){
+				khataId="";
+				}
+				//System.out.println("khewatId  "+khewatId+" khataId "+khataId);
 				// // Update mutation
 				List<Map<String, Object>> khasraData = jmKhasraDetailService.getDataByKhewatId(khewatId, khataId);
 				for (Map<String, Object> kh : khasraData) {
-					var mutRes = jmMutationDetailService.getMutationByKhasra(mutData, user,
-							kh.get("khasra_id").toString());
+				//	System.out.println("kh   "+kh);
+					var mutRes = jmMutationDetailService.getMutationByKhasra(mutData, user,kh.get("khasra_id").toString());
 					if (!"1".equals(mutRes.get("statusCode"))) {
 						return ResponseEntity.badRequest()
 								.body(Json.serialize("Something went wrong while creating new khewat khata!"));
 					}
 				 }
 
-			}
+			//}
 		}
 			return ResponseEntity.ok(Json.serialize(mutData));
 		} catch (
