@@ -270,6 +270,25 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/get-audit-logs")
+	public ResponseEntity<String> getAuditLogs(@RequestBody String req, Principal p,
+			HttpServletResponse response) throws Exception {
+		try {
+			User user = userService.getCurrentUser(p.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			Map<String, Object> res = jmKhasraDetailService.getAuditLogs(json, user, response);
+			
+			if (response.isCommitted()) {
+				return null;
+			}
+			
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting change logs"));
+		}
+}
+
 	// @PostMapping("/get-jklr-transliteration")
 	// public JSONArray transliteration(@RequestBody Map<String, Object> req) {
 
@@ -351,19 +370,30 @@ public class ApiController {
 		}
 	}
 
-	@PostMapping("/get-history-by-khasra")
-	public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req) throws Exception {
-		try {
+	// @PostMapping("/get-history-by-khasra")
+	// public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req) throws Exception {
+	// 	try {
+	// 		JsonNode json = Json.deserialize(JsonNode.class, req);
+	// 		Map<String, Object> res = jmKhasraDetailService.getHistoryByKhasra(json);
+	// 		return ResponseEntity.ok(Json.serialize(res));
+	// 	} catch (Exception ex) {
+			
+	// 		return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+	// 	}
+	// }
 
+	@PostMapping("/get-history-by-khasra")
+	public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req, HttpServletResponse response) throws Exception {
+		try {
 			JsonNode json = Json.deserialize(JsonNode.class, req);
-			// System.out.println("filtersrd "+json);
-			Map<String, Object> res = jmKhasraDetailService.getHistoryByKhasra(json);
-			// System.out.println("filtersrd "+res.get("recordsTotal"));
+			Map<String, Object> res = jmKhasraDetailService.getHistoryByKhasra(json, response);
+			if (response.isCommitted()) {
+				return null;
+			}
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			// ex.printStackTrace();
-			// System.out.println(ex);
-			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting history"));
 		}
 	}
 
@@ -407,82 +437,10 @@ public class ApiController {
 		}
 	}
 
-	// @PostMapping("/backlog-mutation-entry")
-	// @RateLimited(key = "forms", perUser = true, perIp = true)
-	// public ResponseEntity<String> backlogMutationEntry(@RequestBody String req,
-	// Principal p) throws Exception {
-	// try {
-	// User user = userService.getCurrentUser(p.getName());
-	// JsonNode json = Json.deserialize(JsonNode.class, req);
-	// //System.out.println("JSON: " + json);
-
-	// //Step 1: Create new khewat khata record
-	// var khataRes = jmKhewatKhataService.insertKhewatKhataRecord(json, user);
-	// if (!"1".equals(khataRes.get("statusCode"))) {
-	// return ResponseEntity.badRequest()
-	// .body(Json.serialize("Something went wrong while creating new khewat
-	// khata!"));
-	// }
-	// String khKhataId = khataRes.get("newKhKhataId");
-
-	// // // Step 2: Create new khasra record
-	// var khasraRes = jmKhasraDetailService.insertKhasraRecord(json, user,
-	// khKhataId);
-	// if (!"1".equals(khasraRes.get("statusCode"))) {
-	// return ResponseEntity.badRequest()
-	// .body(Json.serialize("Something went wrong while creating new khasra!"));
-	// }
-	// String khasraId = khasraRes.get("newKhasraId");
-
-	// // // // Step 3: Create new soil record
-	// var soilRes = jmSoilDetailService.insertSoilRecord(json, user, khasraId);
-	// if (!"1".equals(soilRes.get("statusCode"))) {
-	// return ResponseEntity.badRequest()
-	// .body(Json.serialize("Something went wrong while creating new soil!"));
-	// }
-	// //String soilId = soilRes.get("soilId").toString();
-
-	// // // Step 4: Create new mutation detail record
-	// var mutationDtlRes = jmMutationDetailService.insertMutationDtlRecord(json,
-	// user, khasraId);
-	// if (!"1".equals(mutationDtlRes.get("statusCode"))) {
-	// return ResponseEntity.badRequest()
-	// .body(Json.serialize("Something went wrong while creating new mutation
-	// detail!"));
-	// }
-	// String mutDtlId = mutationDtlRes.get("mutDtlId");
-
-	// // Step 6: update owner_str
-
-	// var khewatRes = jmKhewatDetailService.updateOwnerInKhewat(json, user);
-	// if (!"1".equals(khewatRes.get("statusCode"))) {
-	// return ResponseEntity.badRequest()
-	// .body(Json.serialize("Something went wrong while creating new mutation
-	// detail!"));
-	// }
-	// //String mutDtlId = mutationDtlRes.get("mutDtlId");
-
-	// // Step 6: Insert new record in Backlog Mutation
-	// var backlogMutationInsertion =
-	// jmMutationDetailService.insertBacklogMutation(json, user, khKhataId,khasraId,
-	// soilRes, mutDtlId);
-	// if (!"1".equals(backlogMutationInsertion.get("statusCode"))) {
-	// return ResponseEntity.badRequest()
-	// .body(Json.serialize("Something went wrong while inserting backlog
-	// mutation!"));
-	// }
-
-	// return ResponseEntity.ok(Json.serialize(backlogMutationInsertion));
-	// } catch (
-
-	// Exception ex) {
-	// return ResponseEntity.badRequest().body(Json.serialize("Internal Server
-	// Error"));
-	// }
-	// }
+	
 
 	@PostMapping("/backlog-mutation-entry")
-	@RateLimited(key = "mutationForm", perUser = true, perIp = true)
+	@RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<String> backlogMutationEntry(@RequestBody String req, Principal p) throws Exception {
 		try {
 			User user = userService.getCurrentUser(p.getName());
@@ -599,8 +557,8 @@ public class ApiController {
 
 				// save when mutation nature is INHERITANCE
 				String updatingString = mutData.getUpdateString();
-				boolean isCultivator = updatingString.equals("Owner_str") ? false : true;
-				if (isCultivator) {
+			//	boolean isCultivator = updatingString.equals("Owner_str") ? false : true;
+			//	if (isCultivator) {
 				if (updatingString.equals("Kast_str") || updatingString.equals("Both")) {
 					var khataRes = jmKhewatKhataService.updateKhata(mutData, user);
 					if (!"1".equals(khataRes.get("statusCode"))) {
@@ -619,19 +577,23 @@ public class ApiController {
 
 				String khewatId = mutData.getOldKhewatId();
 				String khataId = mutData.getOldKhataId();
-				// // System.out.println("khataId "+khataId);
+				
+				if(khataId==null || khataId.equals("") || khataId.equals("NA")){
+				khataId="";
+				}
+				//System.out.println("khewatId  "+khewatId+" khataId "+khataId);
 				// // Update mutation
 				List<Map<String, Object>> khasraData = jmKhasraDetailService.getDataByKhewatId(khewatId, khataId);
 				for (Map<String, Object> kh : khasraData) {
-					var mutRes = jmMutationDetailService.getMutationByKhasra(mutData, user,
-							kh.get("khasra_id").toString());
+				//	System.out.println("kh   "+kh);
+					var mutRes = jmMutationDetailService.getMutationByKhasra(mutData, user,kh.get("khasra_id").toString());
 					if (!"1".equals(mutRes.get("statusCode"))) {
 						return ResponseEntity.badRequest()
 								.body(Json.serialize("Something went wrong while creating new khewat khata!"));
 					}
 				 }
 
-			}
+			//}
 		}
 			return ResponseEntity.ok(Json.serialize(mutData));
 		} catch (
@@ -1060,6 +1022,7 @@ public class ApiController {
 	}
 
 	@PostMapping("/update-profile")
+	@RateLimited(key = "forms", perUser = true, perIp = true)
 	public ResponseEntity<?> updateUserProfile(@RequestBody String request, HttpServletRequest httpRequest)
 			throws Exception {
 

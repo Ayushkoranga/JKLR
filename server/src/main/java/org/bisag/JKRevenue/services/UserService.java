@@ -274,7 +274,6 @@ public class UserService {
                     ? Collections.emptyList()
                     : filter.getIsactive();
 
-                    System.out.println();
 
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();

@@ -76,6 +76,7 @@ public interface JmMutationBacklogRepository extends JpaRepository<BacklogMutati
                                 'MUTATION_VERIFIED',
                                 'MUTATION_APPROVED'
                             )
+                            AND h.submission_type='MUTATION'    
                         ),
                         '[]'::json
                     ) AS action_list

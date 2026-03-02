@@ -79,6 +79,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         'JAMABANDI_APPROVED',
                         'JAMABANDI_UNDER_VERIFICATION'
                     )
+                    AND h.submission_type='JAMABANDI'
                 ),
                 '[]'::json
             ) AS action_list,
@@ -1118,5 +1119,43 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             """, nativeQuery = true)
     List<Map<String, Object>> findJamabandiForIntegration(
             String khasraId);
+
+    @Query(value = """
+        SELECT
+        khasra.khasra_id as id,
+        COALESCE(khewat.khewat_no, '') AS khewat_no,
+        COALESCE(khewat.owner_str, '') AS owner_name,
+        COALESCE(khasra.khasra_remark, '') AS remarks,
+        COALESCE(khata.khata_no, '') AS khata_no,
+        COALESCE(khata.kast_str, '') AS cultivator_name,
+        COALESCE(khasra.khasra_no, '') AS khasra_no
+
+        FROM jm_khasra_detail khasra
+        LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
+        LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
+
+        WHERE khasra.sft_delete = 1
+        AND khasra.khewat_id = :khewatId
+        AND (:khataId IS NULL OR :khataId = '' OR khasra.kh_khata_id = :khataId)
+        AND (:khasraId IS NULL OR :khasraId = '' OR khasra.khasra_id = :khasraId)
+
+        ORDER BY
+        NULLIF(regexp_replace(khewat.khewat_no, '[^0-9]', '', 'g'), '')::numeric,
+        khewat.khewat_no,
+        NULLIF(regexp_replace(khata.khata_no, '[^0-9]', '', 'g'), '')::numeric,
+        khata.khata_no,
+        NULLIF(regexp_replace(khasra.khasra_no, '[^0-9]', '', 'g'), '')::numeric,
+        khasra.khasra_no
+        """, nativeQuery = true)
+        List<Map<String,Object>> getAuditLogs(
+                String khewatId,
+                String khataId,
+                String khasraId
+        );
+
+
+
+    
+
 
 }

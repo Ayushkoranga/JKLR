@@ -162,21 +162,23 @@ public class JmKhewatDetailService {
 
               
 
-                //String newOwner = mutation.getNewOwners();
-                //String oldOwner = mutation.getOwnerSelectedStr();
-                String remark = mutation.getRemarks();
-                String updatedOwnerStr=mutation.getUpdatedOwnerStr();
+                String newOwner = mutation.getNewOwners();
+                String oldOwner = mutation.getOwnerSelectedStr().trim();
+               String remark = mutation.getRemarks();
+              //  String updatedOwnerStr=mutation.getUpdatedOwnerStr();
                 //String egKastStr = modified.get(0).get("owner_str").toString() + ", " + newOwner;
                 //String modifiedOwner=modified.get(0).get("owner_str").toString().replace(oldOwner, newOwner);
-             //  System.out.println("old  :  "+oldOwner+"  new : "+ newOwner);
-              // System.out.println("modified : "+modifiedOwner);
+            //    System.out.println("old  :"+oldOwner+"  new :"+ newOwner);
+            //   System.out.println("oldOwner :"+khewatData.getOwnerStr());
+             String updatedOwnerStr= normalize(khewatData.getOwnerStr()).replaceAll(normalize(oldOwner), normalize(newOwner));
                 khewatData.setOwnerStr(updatedOwnerStr);
                 khewatData.setKhewatRemark(remark);
                 khewatDataList.add(khewatData);
 
+                //  System.out.println("newOwner :"+updatedOwnerStr);
             }
 
-            jmKhewatDetailRepository.saveAll(khewatDataList);
+           jmKhewatDetailRepository.saveAll(khewatDataList);
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("khewat_no", khewatDataList.get(0).getKhewatNo());
@@ -189,6 +191,15 @@ public class JmKhewatDetailService {
 
         return khKhataMap;
     }
+
+    private String normalize(String input) {
+    if (input == null) return null;
+
+    return input
+            .replaceAll("\\s+", " ")   // remove extra spaces + newlines
+            .trim()
+            .toLowerCase();           // ignore case
+}
 
     // public Map<String, String> updateOwnerInKhewat(JsonNode json, User user) {
     // Map<String, String> khKhataMap = new HashMap<>();

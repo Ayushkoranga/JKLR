@@ -9,7 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -33,7 +32,6 @@ import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.crypto.Crypto;
 import org.bisag.JKRevenue.models.AdministratorDetails;
 import org.bisag.JKRevenue.models.AssignedVillage;
-import org.bisag.JKRevenue.models.FirRecord;
 import org.bisag.JKRevenue.models.RefreshToken;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
@@ -41,14 +39,12 @@ import org.bisag.JKRevenue.models.Visitors;
 import org.bisag.JKRevenue.models.enums.AuditAction;
 import org.bisag.JKRevenue.models.enums.ERole;
 import org.bisag.JKRevenue.payload.request.LoginRequest;
-import org.bisag.JKRevenue.payload.request.ProfileUpdateRequest;
 import org.bisag.JKRevenue.payload.request.SignupRequest;
 import org.bisag.JKRevenue.payload.response.LoginResponse;
 import org.bisag.JKRevenue.payload.response.MessageResponse;
 import org.bisag.JKRevenue.payload.response.UserInfoResponse;
 import org.bisag.JKRevenue.repository.AdministratorDetailsRepository;
 import org.bisag.JKRevenue.repository.AssignedVillageRepository;
-import org.bisag.JKRevenue.repository.FirRecordRepository;
 import org.bisag.JKRevenue.repository.RoleRepository;
 import org.bisag.JKRevenue.repository.TokenBlacklistRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
@@ -59,16 +55,12 @@ import org.bisag.JKRevenue.security.services.UserDetailsImpl;
 import org.bisag.JKRevenue.services.AuditService;
 import org.bisag.JKRevenue.services.ElasticService;
 import org.bisag.JKRevenue.services.JsonToExcelService;
-import org.bisag.JKRevenue.services.KhasraDetailDashboardService;
 import org.bisag.JKRevenue.services.RedisService;
 import org.bisag.JKRevenue.services.RefreshTokenService;
 import org.bisag.JKRevenue.services.UploadExcelService;
 import org.bisag.JKRevenue.services.UserService;
 import org.bisag.JKRevenue.utils.CaptchaUtil;
 import org.bisag.JKRevenue.utils.Json;
-import org.bisag.JKRevenue.utils.NullPropertyUtils;
-import org.bisag.JKRevenue.utils.TransliterationUtil;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -86,7 +78,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -1161,80 +1152,4 @@ public class AuthController {
 				new LoginResponse(jwtToken, "SUCCESS"));
 	}
 
-	@Autowired
-	TransliterationUtil transliterationUtil;
-
-	@Autowired
-	KhasraDetailDashboardService khasraDetailDashboardService;
-
-	@Autowired
-	FirRecordRepository firRecordRepository;
-
-	@PostMapping("/bhasini-translation")
-	 public ResponseEntity<String> translateAllRows() {
-        try {
-            // 1️ Fetch all records
-            List<Map<String, Object>> firList = khasraDetailDashboardService.getAllFirRecords();
-
-            if (firList.isEmpty()) {
-                return ResponseEntity.badRequest().body("No records found.");
-            }
-
-            // 2️ Iterate each row one by one
-            for (Map<String, Object> row : firList) {
-                Long id = ((Number) row.get("id")).longValue();
-
-                // Prepare text data for this row only
-                List<String> textData = List.of(
-                      
-						(String) row.get("crime_act_section"),
-                        (String) row.get("crime_head")
-                      
-                );
-
-                // Skip if all fields are empty
-                if (textData.stream().allMatch(s -> s == null || s.isEmpty())) continue;
-
-                // Prepare request body
-                Map<String, Object> body = new HashMap<>();
-                body.put("sourceLanguage", "hi");
-                body.put("targetLanguage", "en");
-                body.put("textData", textData);
-
-                // Call translation API
-                Object response = transliterationUtil.bhashiniTranslation(body);
-
-                // Extract translated values
-                List<Map<String, String>> responseList = (List<Map<String, String>>) response;
-                List<String> translatedList = new ArrayList<>();
-                for (Map<String, String> item : responseList) {
-                    translatedList.add(item.get("target"));
-                }
-
-				//System.out.println("translatedList.get(0)  "+translatedList.get(0));
-                // Sanity check
-                if (translatedList.size() != 2) {
-                    throw new RuntimeException("Translation mismatch for ID: " + id);
-                }
-
-				FirRecord firrecord =firRecordRepository.findById(id).get();
-				firrecord.setCrimeActSectionEng(translatedList.get(0));
-				firrecord.setCrimeHeadEng(translatedList.get(1));
-				firrecord.setIsEnglish(1);
-
-				
-				firRecordRepository.save(firrecord);
-				//System.out.println("firrecord  "+firrecord);
-
-                System.out.println("Translated and saved: " +translatedList+"  id "+id);
-            }
-
-            return ResponseEntity.ok("All rows translated successfully!");
-
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                 .body("Internal Server Error");
-        }
-    }
 }

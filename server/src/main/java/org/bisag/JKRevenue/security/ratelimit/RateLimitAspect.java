@@ -44,15 +44,15 @@ public class RateLimitAspect {
 
         switch (baseKey) {
             case "forms" -> {
-                capacity = 3;
+                capacity = 1;
                 duration = 30;
                 unitStr = "SECONDS";
             }
-            case "mutationForm" -> {
-                capacity = 1;
-                duration = 5;
-                unitStr = "SECONDS";
-            }
+            // case "mutationForm" -> {
+            //     capacity = 1;
+            //     duration = 5;
+            //     unitStr = "SECONDS";
+            // }
             case "auth" -> {
                 capacity = 2;
                 duration = 1;
