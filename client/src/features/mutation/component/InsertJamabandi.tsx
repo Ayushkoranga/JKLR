@@ -65,7 +65,7 @@ export default function InsertJamabandi({
   return (
     <>
       {(
-        (isPatwari && (status === "" || status === "MUTATION_CLARIFICATION_REQUIRED")) ||
+        (isPatwari && (status === "" || status === "MUTATION_CLARIFICATION_REQUIRED" || status === "MUTATION_REJECTED")) ||
         (isNaibTehsildar && (status === "MUTATION_SUBMITTED" || status === "MUTATION_RESUBMITTED")) ||
         (isTehsildar && status === "MUTATION_VERIFIED")
       ) && (
