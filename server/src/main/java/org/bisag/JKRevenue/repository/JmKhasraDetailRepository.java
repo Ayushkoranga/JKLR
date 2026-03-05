@@ -861,19 +861,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             @Param("limit") int limit,
             @Param("offset") int offset);
 
-    // @Query(value = """
-    // SELECT COUNT(*)
-    // FROM jm_khasra_detail
-    // WHERE village_id = :villageId
-    // AND khewat_id = :khewatId
-    // AND kh_khata_id = :khataId
-    // """, nativeQuery = true)
-    // Long countKhasraByKhata(
-    // @Param("villageId") Long villageId,
-    // @Param("khewatId") String khewatId,
-    // @Param("khataId") String khataId
-    // );
-
     @Query(value = """
                 SELECT COUNT(*)
                 FROM jm_khasra_detail
@@ -952,21 +939,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             @Param("khewatId") String khewatId,
             @Param("khataId") String khataId,
             @Param("khasraId") String khasraId);
-
-    // @Modifying
-    // @Query(value = """
-    // DELETE FROM jm_khasra_detail
-    // WHERE village_id = :villageId
-    // AND khewat_id = :khewatId
-    // AND kh_khata_id = :khataId
-    // AND khasra_id = :khasraId
-    // """, nativeQuery = true)
-    // int deleteKhasraSecure(
-    // @Param("villageId") BigDecimal villageId,
-    // @Param("khewatId") String khewatId,
-    // @Param("khataId") String khataId,
-    // @Param("khasraId") String khasraId
-    // );
 
     @Modifying
     @Query(value = """
