@@ -324,7 +324,7 @@ export default function BacklogMutationForm({
       const response = await axiosPrivate.post("/api/v1/get-backlog-mutation-by-mutation-id", await e(param));
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-       // console.log("mutResult ", result)
+        // console.log("mutResult ", result)
 
         const khewatObj = {
           id: result?.mutData.oldKhewatId,
@@ -431,7 +431,8 @@ export default function BacklogMutationForm({
         //  setCalcSoilTypesByOwner(grouped);
         setSoilCalcValuesByOwner(dedSoils);
 
-        setNewConsolidateSoilArea(consolidateSoilWise(dedSoils).soilWise);
+      //  console.log("dedSoils  ",dedSoils)
+        setNewConsolidateSoilArea(consolidateSoilWise(dedSoils).grandTotal);
         // getUpdatedCultivatorString(originalKastString);
 
         // console.log("grouped  ",editOwners)
@@ -840,6 +841,14 @@ export default function BacklogMutationForm({
       if (n > 271) value = "271";
     }
 
+     if (
+    (field === "area_marla" || field === "marabba_foot" || field==="area_kanal") &&
+    value === ""
+  ) {
+    value = 0;
+  }
+
+
     setOwners((prev) => {
       const next = [...prev];
       next[index] = { ...next[index], [field]: value };
@@ -855,7 +864,8 @@ export default function BacklogMutationForm({
     soilId: string;
     deducted_Kanal: number;
     deducted_Marla: number;
-  }[]>([]);
+    deducted_Marabba:number;
+  }>();
 
   const [replaceAreaByOwner, setReplaceAreaByOwner] = useState<{ old: string; new: string }[]>([]);
   const [isAreNegetive, setIsAreaNegetaive] = useState(false);
@@ -1219,9 +1229,9 @@ export default function BacklogMutationForm({
       data["updated_owner_str"] = ['Owner_str', 'Both'].includes(strTypeSelected) ? replaceOwnerSubstring(originalOwnerString, replaceAreaByOwner) : "NA";
       data["new_owner_objects"] = JSON.stringify(owners);
 
-      const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
+    //  const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
       data["individual_deductions"] = soilCalcValuesByOwner;
-      data["consolidate_deductions"] = newConsolidateSoilArea;
+     // data["consolidate_deductions"] = newConsolidateSoilArea;
       data["updation_string"] = strTypeSelected;
       data["new_soil_area"] = newSoilAreas;
       data["old_khasra_area"] = khasraArea;
@@ -1233,9 +1243,11 @@ export default function BacklogMutationForm({
 
       let totalNewkanal = Number(0);
       let totalNewMarla = Number(0);
+      let totalNewMarabba = Number(0);
       newSoilAreas.map((c) => {
         totalNewkanal += Number(c.kanal) || 0;
         totalNewMarla += Number(c.marla) || 0;
+        totalNewMarabba += Number(c.marabbaFoot) || 0;
       })
 
       if ((totalNewkanal > Number(khasraArea?.kanal)) || (totalNewMarla > Number(khasraArea?.marla))) {
@@ -1266,7 +1278,7 @@ export default function BacklogMutationForm({
       // console.log("soilCalcValuesByOwner:", soilCalcValuesByOwner);
       // console.log("newSoilAreas:", newSoilAreas);
 
-      if(['Owner_str', 'Both'].includes(strTypeSelected)){
+      if (['Owner_str', 'Both'].includes(strTypeSelected)) {
         const error = getAreaError(soilCalcValuesByOwner, newSoilAreas);
         if (error) {
           toast.error(error);
@@ -1284,26 +1296,41 @@ export default function BacklogMutationForm({
       })
 
 
+      //console.log("newConsolidateSoilArea", newConsolidateSoilArea);
+      const deductedTotals = normalizeLandUnits(
+        newConsolidateSoilArea?.deducted_Kanal,
+        newConsolidateSoilArea?.deducted_Marla,
+        newConsolidateSoilArea?.deducted_Marabba
+      );
+
+      const newOwnerTotals = normalizeLandUnits(
+        kanalGrandTotal,
+        marlaGrandTotal,
+        marabbaGrandTotal
+      );
+
+      // const newSoilTotals = normalizeLandUnits(
+      //   totalNewkanal,
+      //   totalNewMarla,
+      //   totalNewMarabba
+      // );
+
+     // console.log("totdeductedTotalsals", deductedTotals);
+     // console.log("newOwnerTotals", newOwnerTotals);
+      // console.log("newSoilTotals", newSoilTotals);
       const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
       const action = submitter?.value; // e.g. MUTATION_APPROVED
 
       data["status"] = action;
 
-      // console.log("kanalGrandTotal:", kanalGrandTotal);
-      // console.log("marlaGrandTotal:", marlaGrandTotal);
-      // console.log("marabbaGrandTotal:", marabbaGrandTotal);
+      const newOwnersConsolidateShare = sumShares(owners);
 
-      const consolidateShare=sumShares(owners);
-
-          //  console.log("consolidateShare", consolidateShare);
-
-
-      if(consolidateShare!=1){
+      if (newOwnersConsolidateShare != 1) {
         toast.error("Sum of shares of new owners should be equal to 1")
         return;
       }
 
-      if ((kanalGrandTotal != consolidatedSoil.grandTotal.deducted_Kanal || marlaGrandTotal != consolidatedSoil.grandTotal.deducted_Marla || marabbaGrandTotal != consolidatedSoil.grandTotal.deducted_Marabba) && ['Owner_str', 'Both'].includes(strTypeSelected)) {
+      if ((newOwnerTotals?.kanal != deductedTotals?.kanal || newOwnerTotals?.marla != deductedTotals?.marla || newOwnerTotals?.marabba != deductedTotals?.marabba) && ['Owner_str', 'Both'].includes(strTypeSelected)) {
         toast.error("Total quantum of soil is not equal to deducted soil area")
         return;
       }
@@ -1313,7 +1340,7 @@ export default function BacklogMutationForm({
         return;
       }
 
-     // console.log("Submitting Mutation Data:", data);
+    // console.log("Submitting Mutation Data:", data);
       //console.log("action  ", action)
 
       setIsSubmitted(true); // disable form immediately
@@ -1324,7 +1351,7 @@ export default function BacklogMutationForm({
           const result = JSON.parse(await d(res.data));
           toast.success(result?.message || "Mutation saved successfully!");
           // optionally call onSuccess
-          onSuccess?.();
+         onSuccess?.();
         }
       } else {
 
@@ -1353,44 +1380,64 @@ export default function BacklogMutationForm({
     }
   };
 
-    type OwnerShare = {
-  share: string | number | null | undefined;
-};
 
- function sumShares(owners: OwnerShare[]): number | string {
-  const gcd = (a: number, b: number): number =>
-    b === 0 ? Math.abs(a) : gcd(b, a % b);
+  function normalizeLandUnits(kanal = 0, marla = 0, marabba = 0) {
+    kanal = Number(kanal) || 0;
+    marla = Number(marla) || 0;
+    marabba = Number(marabba) || 0;
 
-  let numerator = 0;
-  let denominator = 1;
-
-  for (const owner of owners) {
-    if (!owner?.share) continue;
-
-    let num = 0;
-    let den = 1;
-
-    if (typeof owner.share === "string" && owner.share.includes("/")) {
-      const parts = owner.share.split("/").map(Number);
-      if (parts.length === 2 && parts[1] !== 0) {
-        [num, den] = parts;
-      }
-    } else {
-      num = Number(owner.share) || 0;
+    // Convert marla to kanal
+    if (marla >= 20) {
+      const extraKanal = Math.floor(marla / 20);
+      kanal += extraKanal;
+      marla = marla % 20;
     }
 
-    // a/b + c/d = (ad + bc) / bd
-    numerator = numerator * den + num * denominator;
-    denominator *= den;
-
-    // Reduce immediately to prevent overflow growth
-    const divisor = gcd(numerator, denominator);
-    numerator /= divisor;
-    denominator /= divisor;
+    return {
+      kanal,
+      marla,
+      marabba
+    };
   }
 
-  return denominator === 1 ? numerator : `${numerator}/${denominator}`;
-}
+  type OwnerShare = {
+    share: string | number | null | undefined;
+  };
+
+  function sumShares(owners: OwnerShare[]): number | string {
+    const gcd = (a: number, b: number): number =>
+      b === 0 ? Math.abs(a) : gcd(b, a % b);
+
+    let numerator = 0;
+    let denominator = 1;
+
+    for (const owner of owners) {
+      if (!owner?.share) continue;
+
+      let num = 0;
+      let den = 1;
+
+      if (typeof owner.share === "string" && owner.share.includes("/")) {
+        const parts = owner.share.split("/").map(Number);
+        if (parts.length === 2 && parts[1] !== 0) {
+          [num, den] = parts;
+        }
+      } else {
+        num = Number(owner.share) || 0;
+      }
+
+      // a/b + c/d = (ad + bc) / bd
+      numerator = numerator * den + num * denominator;
+      denominator *= den;
+
+      // Reduce immediately to prevent overflow growth
+      const divisor = gcd(numerator, denominator);
+      numerator /= divisor;
+      denominator /= divisor;
+    }
+
+    return denominator === 1 ? numerator : `${numerator}/${denominator}`;
+  }
 
 
 
@@ -1451,16 +1498,22 @@ export default function BacklogMutationForm({
         return `Soil missing: ${soil.soilName}`;
       }
 
+      //  console.log("soil ",soil);
+   //    console.log("total ",total);
+   //   console.log(normalizeLandUnits(total.kanal,total.marla,total.foot));
+
+   const finalTotal=normalizeLandUnits(total.kanal,total.marla,total.foot,);
+
       if (
-        total.kanal !== Number(soil.kanal) ||
-        total.marla !== Number(soil.marla) ||
-        total.foot !== Number(soil.marabbaFoot)
+        finalTotal.kanal !== Number(soil.kanal) ||
+        finalTotal.marla !== Number(soil.marla) ||
+        finalTotal.marabba !== Number(soil.marabbaFoot)
       ) {
         return `Area of deducted soil '${soil.soilName}' is not matching with new soil area`;
       }
     }
 
-    return ""; // ✅ all good
+    return ""; //all good
   };
 
 
@@ -1610,11 +1663,13 @@ export default function BacklogMutationForm({
       if (n > 271) value = "271";
     }
 
-    setNewSoilAreas((prev) =>
-      prev.map((s) =>
-        s.soilId === soilId ? { ...s, [field]: value } : s
-      )
-    );
+   setNewSoilAreas((prev) =>
+  prev.map((s) =>
+    s.soilId === soilId
+      ? { ...s, [field]: value === "" ? 0 : Number(value) }
+      : s
+  )
+);
   };
 
   const [mutationNumber, setMutationNumber] = useState("");
@@ -3170,7 +3225,7 @@ export default function BacklogMutationForm({
 
             {(
               (isPatwari && !iskhewatUnderProcess && mutationStatus === "") ||
-              (isPatwari && mutationStatus === "MUTATION_CLARIFICATION_REQUIRED")
+              (isPatwari && (mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED"))
             ) && (
                 <>
                   {mutationStatus === "" && (
@@ -3186,7 +3241,7 @@ export default function BacklogMutationForm({
                     </div>
                   )}
 
-                  {mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" && (
+                  {(mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED") && (
                     <div>
                       <Button
                         type="submit"

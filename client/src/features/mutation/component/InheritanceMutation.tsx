@@ -689,12 +689,12 @@ export default function BacklogInheritanceMutationForm({
                 const ownerStr = result
                     .map((row: any) => row?.owner_str ?? "")
                     .filter((str: string) => str.trim() !== "")
-                    .join(",");
+                    .join("|");
 
                 setOriginalOwnerString(ownerStr);
                 //  console.log("result ",result)
                 const parsedOptions = ownerStr
-                    .split(",")
+                     .split(/[|,]/) 
                     .map((item: any) => item.trim())
                     .filter((item: any) => item !== "")
                     .map((item: any) => ({ label: item, value: item }));
