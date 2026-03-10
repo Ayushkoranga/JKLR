@@ -262,27 +262,27 @@ export default function BacklogInheritanceMutationForm({
             //  data["btn_action"] = action;
 
 
-            if (['Kast_str', 'Both'].includes(strTypeSelected)) {
+            // if (['Kast_str', 'Both'].includes(strTypeSelected)) {
                 const consolidateShare = sumShares(owners)
                 if (consolidateShare != 1) {
                     toast.error("Sum of shares of new owners should be equal to 1")
                     return;
                 }
-            }
+            // }
 
-            if (['Owner_str', 'Both'].includes(strTypeSelected) && selectedOwners) {
-                const original = parseAreaFromOwnerString(selectedOwners.label);
-                const originalSqFt = toSqFt(original.kanal, original.marla, original.foot);
-                const newTotalSqFt = getTotalNewOwnerArea();
+            // if (['Owner_str', 'Both'].includes(strTypeSelected) && selectedOwners) {
+            //     const original = parseAreaFromOwnerString(selectedOwners.label);
+            //     const originalSqFt = toSqFt(original.kanal, original.marla, original.foot);
+            //     const newTotalSqFt = getTotalNewOwnerArea();
 
-                if (newTotalSqFt > originalSqFt) {
-                    toast.error("Total area of new owners exceeds the original owner's area");
-                    return;
-                }
-            }
-            
+            //     if (newTotalSqFt > originalSqFt) {
+            //         toast.error("Total area of new owners exceeds the original owner's area");
+            //         return;
+            //     }
+            // }
 
-          //  console.log("data", data)
+
+            console.log("data", data)
             try {
 
                 setIsSubmitted(true); // disable form immediately
@@ -324,64 +324,64 @@ export default function BacklogInheritanceMutationForm({
     };
 
     type OwnerShare = {
-  share: string | number | null | undefined;
-};
+        share: string | number | null | undefined;
+    };
 
-const parseAreaFromOwnerString = (label: string): { kanal: number; marla: number; foot: number } => {
-    const kanal = parseInt(label.match(/(\d+)\s*kanal/i)?.[1] ?? "0");
-    const marla = parseInt(label.match(/(\d+)\s*(marla|marala)/i)?.[1] ?? "0");
-    const foot = parseInt(label.match(/(\d+)\s*(marabba|maraba|sqft)/i)?.[1] ?? "0");
-    return { kanal, marla, foot };
-};
+    const parseAreaFromOwnerString = (label: string): { kanal: number; marla: number; foot: number } => {
+        const kanal = parseInt(label.match(/(\d+)\s*kanal/i)?.[1] ?? "0");
+        const marla = parseInt(label.match(/(\d+)\s*(marla|marala)/i)?.[1] ?? "0");
+        const foot = parseInt(label.match(/(\d+)\s*(marabba|maraba|sqft)/i)?.[1] ?? "0");
+        return { kanal, marla, foot };
+    };
 
-const toSqFt = (kanal: number, marla: number, foot: number): number => {
-    return (kanal * 20 * 272.25) + (marla * 272.25) + foot;
-};
+    const toSqFt = (kanal: number, marla: number, foot: number): number => {
+        return (kanal * 20 * 272.25) + (marla * 272.25) + foot;
+    };
 
-const getTotalNewOwnerArea = (): number => {
-    return owners.reduce((total, o) => {
-        return total + toSqFt(
-            Number(o.area_kanal) || 0,
-            Number(o.area_marla) || 0,
-            Number(o.marabba_foot) || 0
-        );
-    }, 0);
-};
+    const getTotalNewOwnerArea = (): number => {
+        return owners.reduce((total, o) => {
+            return total + toSqFt(
+                Number(o.area_kanal) || 0,
+                Number(o.area_marla) || 0,
+                Number(o.marabba_foot) || 0
+            );
+        }, 0);
+    };
 
-function sumShares(owners: OwnerShare[]): number | string {
-    const gcd = (a: number, b: number): number =>
-        b === 0 ? Math.abs(a) : gcd(b, a % b);
+    function sumShares(owners: OwnerShare[]): number | string {
+        const gcd = (a: number, b: number): number =>
+            b === 0 ? Math.abs(a) : gcd(b, a % b);
 
-    let numerator = 0;
-    let denominator = 1;
+        let numerator = 0;
+        let denominator = 1;
 
-    for (const owner of owners) {
-        if (!owner?.share) continue;
+        for (const owner of owners) {
+            if (!owner?.share) continue;
 
-        let num = 0;
-        let den = 1;
+            let num = 0;
+            let den = 1;
 
-        if (typeof owner.share === "string" && owner.share.includes("/")) {
-        const parts = owner.share.split("/").map(Number);
-        if (parts.length === 2 && parts[1] !== 0) {
-            [num, den] = parts;
+            if (typeof owner.share === "string" && owner.share.includes("/")) {
+                const parts = owner.share.split("/").map(Number);
+                if (parts.length === 2 && parts[1] !== 0) {
+                    [num, den] = parts;
+                }
+            } else {
+                num = Number(owner.share) || 0;
+            }
+
+            // a/b + c/d = (ad + bc) / bd
+            numerator = numerator * den + num * denominator;
+            denominator *= den;
+
+            // Reduce immediately to prevent overflow growth
+            const divisor = gcd(numerator, denominator);
+            numerator /= divisor;
+            denominator /= divisor;
         }
-        } else {
-        num = Number(owner.share) || 0;
-        }
 
-        // a/b + c/d = (ad + bc) / bd
-        numerator = numerator * den + num * denominator;
-        denominator *= den;
-
-        // Reduce immediately to prevent overflow growth
-        const divisor = gcd(numerator, denominator);
-        numerator /= divisor;
-        denominator /= divisor;
+        return denominator === 1 ? numerator : `${numerator}/${denominator}`;
     }
-
-    return denominator === 1 ? numerator : `${numerator}/${denominator}`;
-}
 
 
     // ---------- ownerSchema ----------
@@ -402,7 +402,7 @@ function sumShares(owners: OwnerShare[]): number | string {
             .min(1, "Please enter parentage"),
         //.regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
 
-         caste_name: z.coerce.string()
+        caste_name: z.coerce.string()
             .trim()
             .min(1, "Please select caste"),
 
@@ -495,7 +495,7 @@ function sumShares(owners: OwnerShare[]): number | string {
     //             });
     //         }
     //     }
-        
+
     // });
 
     const mutationSchema = mutationBaseSchema.superRefine((data, ctx) => {
@@ -612,7 +612,7 @@ function sumShares(owners: OwnerShare[]): number | string {
 
 
     function validateOwnerFieldLive(index: number, field: string, value: any) {
-      //  console.log("field ",field,"  value ",value)
+        //  console.log("field ",field,"  value ",value)
         const orig = owners[index];
         if (!orig) return;
 
@@ -786,12 +786,23 @@ function sumShares(owners: OwnerShare[]): number | string {
 
                 setOriginalOwnerString(ownerStr);
                 //  console.log("result ",result)
+                // const parsedOptions = ownerStr
+                //      .split(/[|,]/) 
+                //     .map((item: any) => item.trim())
+                //     .filter((item: any) => item !== "")
+                //     .map((item: any) => ({ label: item, value: item }));
+
+             //   console.log("ownerStr ", ownerStr)
                 const parsedOptions = ownerStr
-                     .split(/[|,]/) 
+                    .split(/[|,]/)
                     .map((item: any) => item.trim())
                     .filter((item: any) => item !== "")
-                    .map((item: any) => ({ label: item, value: item }));
+                    .map((item: any) => {
+                        const name = item.split(/\d/)[0].trim(); // take text before first number
+                        return { label: name, value: name };
+                    });
 
+                console.log("parsedOptions  ", parsedOptions)
                 setOwnerOptions(parsedOptions);
 
                 if (preselectOwner) {
@@ -931,7 +942,7 @@ function sumShares(owners: OwnerShare[]): number | string {
 
     const addNewOwner = () => {
         setOwners(prev => {
-            
+
             const next = [...prev, { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "", area_kanal: 0, area_marla: 0, marabba_foot: 0 }];
             //const next = [...prev, { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" }];
             // Clear owner errors (optional)
@@ -1026,7 +1037,7 @@ function sumShares(owners: OwnerShare[]): number | string {
         id: string | number;
         no: string;
     }[]>([]);
-    
+
 
     const [selectedData, setSelectedData] = useState({
         district: "",
@@ -1652,7 +1663,7 @@ function sumShares(owners: OwnerShare[]): number | string {
                                                 menuPlacement="auto"
                                                 isClearable
                                             />
-                                             {errors[`owner_${index}_caste_name`] && (
+                                            {errors[`owner_${index}_caste_name`] && (
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_caste_name`]}</p>
                                             )}
 
@@ -1673,7 +1684,7 @@ function sumShares(owners: OwnerShare[]): number | string {
                                             )}
                                         </div>
 
-                                        {(strTypeSelected === "Kast_str" || strTypeSelected === "Both") && (
+                                        {/* {(strTypeSelected === "Kast_str" || strTypeSelected === "Both") && ( */}
                                             <div className="flex flex-col space-y-1.5">
                                                 <Label>Share (e.g., 1/1, 1/2)</Label>
                                                 <Input value={owner.share}
@@ -1687,19 +1698,18 @@ function sumShares(owners: OwnerShare[]): number | string {
                                                     <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_share`]}</p>
                                                 )}
                                             </div>
-                                        )}
+                                        {/* )} */}
 
-                                        {(strTypeSelected === "Owner_str" || strTypeSelected === "Both") && (
+                                        {/* {(strTypeSelected === "Owner_str" || strTypeSelected === "Both") && (
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                                {/* Kanal */}
                                                 <div className="space-y-1">
                                                     <Label>Kanal</Label>
                                                     <Input
                                                         type="number"
                                                         value={owner.area_kanal}
                                                         onChange={(e) => {
-                                                        handleChange(index, "area_kanal", e.target.value);
-                                                        validateOwnerFieldLive(index, "area_kanal", e.target.value);
+                                                            handleChange(index, "area_kanal", e.target.value);
+                                                            validateOwnerFieldLive(index, "area_kanal", e.target.value);
                                                         }}
                                                         className="w-full"
                                                     />
@@ -1708,15 +1718,14 @@ function sumShares(owners: OwnerShare[]): number | string {
                                                     )}
                                                 </div>
 
-                                                {/* Marla */}
                                                 <div className="space-y-1">
                                                     <Label>Marla</Label>
                                                     <Input
                                                         type="number"
                                                         value={owner.area_marla}
                                                         onChange={(e) => {
-                                                        handleChange(index, "area_marla", e.target.value);
-                                                        validateOwnerFieldLive(index, "area_marla", e.target.value);
+                                                            handleChange(index, "area_marla", e.target.value);
+                                                            validateOwnerFieldLive(index, "area_marla", e.target.value);
                                                         }}
                                                         className="w-full"
                                                     />
@@ -1725,15 +1734,14 @@ function sumShares(owners: OwnerShare[]): number | string {
                                                     )}
                                                 </div>
 
-                                                {/* Sq Ft */}
                                                 <div className="space-y-1">
                                                     <Label>Sq Ft</Label>
                                                     <Input
                                                         type="number"
                                                         value={owner.marabba_foot}
                                                         onChange={(e) => {
-                                                        handleChange(index, "marabba_foot", e.target.value);
-                                                        validateOwnerFieldLive(index, "marabba_foot", e.target.value);
+                                                            handleChange(index, "marabba_foot", e.target.value);
+                                                            validateOwnerFieldLive(index, "marabba_foot", e.target.value);
                                                         }}
                                                         className="w-full"
                                                     />
@@ -1742,9 +1750,9 @@ function sumShares(owners: OwnerShare[]): number | string {
                                                     )}
                                                 </div>
                                             </div>
-                                        )}
+                                        )} */}
                                     </CardContent>
-                                    {(strTypeSelected === "Owner_str" || strTypeSelected === "Both") && selectedOwners && (() => {
+                                    {/* {(strTypeSelected === "Owner_str" || strTypeSelected === "Both") && selectedOwners && (() => {
                                         const original = parseAreaFromOwnerString(selectedOwners.label);
                                         const originalSqFt = toSqFt(original.kanal, original.marla, original.foot);
                                         const newTotalSqFt = getTotalNewOwnerArea();
@@ -1752,11 +1760,11 @@ function sumShares(owners: OwnerShare[]): number | string {
                                         return (
                                             <div className={`p-3 rounded border text-sm ${isOver ? "bg-red-50 border-red-400 text-red-700" : "bg-green-50 border-green-400 text-green-700"}`}>
                                                 <p>Original Area: {original.kanal} kanal {original.marla} marala {original.foot} marabba foot</p>
-                                                <p>New Owners Total: {/* convert back from sqft for display */}</p>
+                                                <p>New Owners Total:</p>
                                                 {isOver && <p className="font-semibold mt-1">⚠️ Total area exceeds original!</p>}
                                             </div>
                                         );
-                                    })()}
+                                    })()} */}
                                 </Card>
                             ))}
                             <Button onClick={addNewOwner} type="button" className="mt-2">➕ Add New Owner</Button>

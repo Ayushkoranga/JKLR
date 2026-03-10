@@ -60,6 +60,8 @@ public interface JKQaomRepository extends JpaRepository<JKQaom, String> {
     @Query(value = "SELECT LOWER(qaom_name_e) FROM jk_qaom", nativeQuery = true)
     List<String> findAllEnglishLower();
 
+    JKQaom findByQaomId(String qaomId);
+
 
 
 

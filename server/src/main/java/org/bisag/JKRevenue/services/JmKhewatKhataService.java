@@ -6,6 +6,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -231,12 +232,15 @@ public class JmKhewatKhataService {
                 // List<Map<String, Object>> modified =
                 // transliterationUtil.processTransliteration(data, convertTo, transrev);
 
+                // System.out.println("origKhata.getKastStr() "+origKhata.getKastStr());
+                // System.out.println("mutation.getUpdatedKastStr() "+mutation.getUpdatedKastStr());
                 String updatedKastStr = updateShares(origKhata.getKastStr(), mutation.getUpdatedKastStr());
                 // System.out.println("updatedKastStr "+updatedKastStr);
 
                 origKhata.setKastStr(updatedKastStr);
                 origKhata.setUpdateBy(user.getId().toString());
                 origKhata.setUpdateDate(Timestamp.from(Instant.now()));
+                
                 jmKhewatKhataRepository.save(origKhata);
 
                 // System.out.println("origKhata "+origKhata);
@@ -254,19 +258,43 @@ public class JmKhewatKhataService {
         return khKhataMap;
     }
 
-    public static String updateShares(String original, String edited) {
-        Map<String, String> editedMap = parseShares(edited);
-        List<String> updatedParts = new ArrayList<>();
+    // public static String updateShares(String original, String edited) {
+    //     Map<String, String> editedMap = parseShares(edited);
+    //     List<String> updatedParts = new ArrayList<>();
 
-        for (Map.Entry<String, String> entry : parseShares(original).entrySet()) {
-            String name = entry.getKey();
-            String oldShare = entry.getValue();
-            String newShare = editedMap.getOrDefault(name, oldShare);
-            updatedParts.add(name + " " + newShare);
+    //     for (Map.Entry<String, String> entry : parseShares(original).entrySet()) {
+    //         String name = entry.getKey();
+    //         String oldShare = entry.getValue();
+    //         String newShare = editedMap.getOrDefault(name, oldShare);
+    //         updatedParts.add(name + " " + newShare);
+    //     }
+
+    //     return String.join(", ", updatedParts) + " hissa daran";
+    // }
+
+       public static String updateShares(String original, String edited) {
+
+    Map<String, String> editedMap = parseShares(edited);
+    String updated = original;
+
+    for (Map.Entry<String, String> entry : editedMap.entrySet()) {
+
+        String name = entry.getKey();
+        String newShare = entry.getValue();
+
+        // escape name for regex
+        String safeName = Pattern.quote(name);
+
+        Pattern pattern = Pattern.compile("(" + safeName + "\\s*)(\\d+/\\d+)", Pattern.CASE_INSENSITIVE);
+        Matcher matcher = pattern.matcher(updated);
+
+        if (matcher.find()) {
+            updated = matcher.replaceFirst(matcher.group(1) + newShare);
         }
-
-        return String.join(", ", updatedParts) + " hissa daran";
     }
+
+    return updated;
+}
 
     private static Map<String, String> parseShares(String input) {
         Map<String, String> map = new LinkedHashMap<>();
@@ -410,7 +438,17 @@ public class JmKhewatKhataService {
             JmKhewatKhata jmKhata = findByKhKhataId(mutation.getOldKhataId());
             // data2.put("kast_str", jmKhata.getKastStr());
             // data.add(data2);
+            //  List<String> idList = Arrays.stream(mutation.getOldKhataId().split(","))
+            //         .map(String::trim)
+            //         .filter(s -> !s.isEmpty())
+            //         .collect(Collectors.toList());
 
+            // for (String khewatIds : idList) {
+            //     JmKhewatKhata khewatData = findByKhKhataId(khewatIds);
+
+            //     System.out.println("khewatData : " + khewatData);
+                
+            // }
             // List<Map<String, Object>> modified
             // =transliterationUtil.processTransliteration(data, convertTo, transrev);
 

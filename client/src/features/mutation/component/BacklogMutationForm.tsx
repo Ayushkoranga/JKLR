@@ -82,7 +82,7 @@ export default function BacklogMutationForm({
 
   // const [editCultivators, setEditCultivators] = useState<{ name: string; share: string }[]>([]);
 
-  const [editCultivators, setEditCultivators] = useState<{ name: string; originalShare: string; share: string; area_kanal: number; area_marla: number; marabba_foot: number }[]>([]);
+  const [editCultivators, setEditCultivators] = useState<{ name: string; originalShare: string; share: string; area_kanal: number; area_marla: number; marabba_foot: number; suffix: string }[]>([]);
 
   const [originalKastString, setOriginalKastString] = useState("");
   const [mutationStatus, setMutationStatus] = useState("")
@@ -538,23 +538,6 @@ export default function BacklogMutationForm({
   }
 
   // ---------- Helper parsers ----------
-  // const NameShareParser = (entry: string) => {
-  //   if (!entry) return [];
-  //   const parts = entry.split(",").map((p) => p.trim()).filter(Boolean);
-  //   const parseSingle = (text: string) => {
-  //     const orig = text;
-  //     text = text.replace(/[()\[\]]+/g, " ").trim();
-  //     const match = text.match(/(\d+\s*\/\s*\d+)/u);
-  //     if (match) {
-  //       const share = match[1].replace(/\s+/g, "");
-  //       let name = text.replace(match[1], "").trim();
-  //       name = name.replace(/[-\s]+$/u, "").trim();
-  //       return { name: name === "" ? orig : name, share };
-  //     }
-  //     return { name: text, share: "" };
-  //   };
-  //   return parts.map(parseSingle);
-  // };
 
   // const NameShareParser = (entry: string) => {
   //   if (!entry) return [];
@@ -606,30 +589,36 @@ export default function BacklogMutationForm({
   //     });
   // };
 
-  const NameShareParser = (entry: string) => {
-    if (!entry) return [];
+  // This function remove extra text from every sub-string
+const NameShareParser = (entry: string) => {
+  if (!entry) return { cultivators: [] };
 
-    const parts = entry
-      .split(",")
-      .map((p) => p.trim())
-      .filter(Boolean);
+  const parts = entry
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
 
-    const parseSingle = (text: string) => {
-      const original = text;
+  const cultivators = parts.map((p) => {
+    // Match the first fraction in the substring
+    const shareMatch = p.match(/\d+\s*\/\s*\d+/);
 
-      // ---- SHARE ----
-      const shareMatch = text.match(/(\d+\s*\/\s*\d+)/u);
-      const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
+    let name = "";
+    let share = "";
+    let suffix = "";
+    let kanal = 0;
+    let marla = 0;
+    let sqft = 0;
 
-      // ---- AREA ----
-      let kanal = 0;
-      let marla = 0;
-      let sqft = 0;
+    if (shareMatch) {
+      share = shareMatch[0].replace(/\s+/g, "");
+      const idx = shareMatch.index ?? 0;
+      name = p.substring(0, idx).trim();
+      suffix = p.substring(idx + share.length).trim();
 
-      const areaMatch = text.match(/\(([^)]+)\)/u);
+      // Extract area info if present in parentheses
+      const areaMatch = p.match(/\(([^)]+)\)/);
       if (areaMatch) {
         const areaText = areaMatch[1];
-
         const k = areaText.match(/(\d+)\s*kanal/i);
         const m = areaText.match(/(\d+)\s*marla/i);
         const s = areaText.match(/(\d+)\s*sqft/i);
@@ -638,28 +627,124 @@ export default function BacklogMutationForm({
         marla = m ? Number(m[1]) : 0;
         sqft = s ? Number(s[1]) : 0;
       }
+    } else {
+      // if no share found, whole string is name, suffix empty
+      name = p.trim();
+      suffix = "";
+    }
 
-      // ---- NAME ----
-      let name = text
-        .replace(/\([^)]*\)/g, " ") // remove area
-        .replace(shareMatch?.[1] ?? "", " ")
-        .replace(/[()\[\]]+/g, " ")
-        .replace(/[-\s]+$/u, "")
-        .trim();
-
-      if (!name) name = original;
-
-      return {
-        name,
-        share,
-        kanal,
-        marla,
-        sqft,
-      };
+    return {
+      name,
+      share,
+      suffix,
+      kanal,
+      marla,
+      sqft,
     };
+  });
 
-    return parts.map(parseSingle);
-  };
+  return { cultivators };
+};
+
+  // This function remove extra text from the end of the string
+//    const NameShareParser = (entry: string) => {
+//   if (!entry) return { cultivators: [], suffix: "" };
+
+//   const shareRegex = /\d+\s*\/\s*\d+/g;
+//   let lastMatch: RegExpExecArray | null = null;
+//   let match;
+
+//   while ((match = shareRegex.exec(entry)) !== null) {
+//     lastMatch = match;
+//   }
+
+//   let suffix = "";
+//   let mainPart = entry;
+
+//   if (lastMatch) {
+//     const endIndex = lastMatch.index + lastMatch[0].length;
+//     suffix = entry.substring(endIndex).trim();
+//     mainPart = entry.substring(0, endIndex);
+//   }
+
+//   const parts = mainPart
+//     .split(",")
+//     .map((p) => p.trim())
+//     .filter(Boolean);
+
+//   const cultivators = parts.map((p) => {
+//     const shareMatch = p.match(/\d+\s*\/\s*\d+/);
+//     const share = shareMatch ? shareMatch[0].replace(/\s+/g, "") : "";
+
+//     const name = p.replace(shareMatch?.[0] ?? "", "").trim();
+
+//     return {
+//       name,
+//       share,
+//       kanal: 0,
+//       marla: 0,
+//       sqft: 0,
+//     };
+//   });
+
+//   return { cultivators, suffix };
+// };
+
+// original function
+  // const NameShareParser = (entry: string) => {
+  //   if (!entry) return [];
+
+  //   const parts = entry
+  //     .split(",")
+  //     .map((p) => p.trim())
+  //     .filter(Boolean);
+
+  //   const parseSingle = (text: string) => {
+  //     const original = text;
+
+  //     // ---- SHARE ----
+  //     const shareMatch = text.match(/(\d+\s*\/\s*\d+)/u);
+  //     const share = shareMatch ? shareMatch[1].replace(/\s+/g, "") : "";
+
+  //     // ---- AREA ----
+  //     let kanal = 0;
+  //     let marla = 0;
+  //     let sqft = 0;
+
+  //     const areaMatch = text.match(/\(([^)]+)\)/u);
+  //     if (areaMatch) {
+  //       const areaText = areaMatch[1];
+
+  //       const k = areaText.match(/(\d+)\s*kanal/i);
+  //       const m = areaText.match(/(\d+)\s*marla/i);
+  //       const s = areaText.match(/(\d+)\s*sqft/i);
+
+  //       kanal = k ? Number(k[1]) : 0;
+  //       marla = m ? Number(m[1]) : 0;
+  //       sqft = s ? Number(s[1]) : 0;
+  //     }
+
+  //     // ---- NAME ----
+  //     let name = text
+  //       .replace(/\([^)]*\)/g, " ") // remove area
+  //       .replace(shareMatch?.[1] ?? "", " ")
+  //       .replace(/[()\[\]]+/g, " ")
+  //       .replace(/[-\s]+$/u, "")
+  //       .trim();
+
+  //     if (!name) name = original;
+
+  //     return {
+  //       name,
+  //       share,
+  //       kanal,
+  //       marla,
+  //       sqft,
+  //     };
+  //   };
+
+  //   return parts.map(parseSingle);
+  // };
 
 
 
@@ -1060,11 +1145,13 @@ export default function BacklogMutationForm({
   };
 
   const getUpdatedCultivatorString = (original: string) => {
+    console.log("getUpdatedCultivatorString ", original)
     let updated = original;
     editCultivators.forEach((c) => {
       const newPart = c.share ? `${c.name} ${c.share}` : c.name;
       updated = replaceCultivatorSubstring(updated, c.name, newPart);
     });
+    console.log("getUpdatedCultivatorString updated ", updated)
     return updated;
   };
 
@@ -1351,7 +1438,7 @@ export default function BacklogMutationForm({
           const result = JSON.parse(await d(res.data));
           toast.success(result?.message || "Mutation saved successfully!");
           // optionally call onSuccess
-         onSuccess?.();
+        onSuccess?.();
         }
       } else {
 
@@ -1536,7 +1623,8 @@ export default function BacklogMutationForm({
         area_kanal: c.area_kanal,
         area_marla: c.area_marla,
         marabba_foot: c.marabba_foot,
-        isEdited: isEdited
+        isEdited: isEdited,
+        suffix: c.suffix
       };
     });
   };
@@ -1556,24 +1644,25 @@ export default function BacklogMutationForm({
       if (response2?.status === 200) {
         const result2 = JSON.parse(await d(response2.data));
         setOriginalKastString(result2[0].kast_str)
-        // console.log(result2[0].kast_str)
+        console.log("result2[0].kast_str ", result2[0].kast_str)
         const parsedOptions = result2.flatMap((item: any) => {
           const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}
-          //  console.log(nameShareArray)
+          console.log("nameShareArray ", nameShareArray)
           //  setEditCultivators(nameShareArray);
-          const unifiedArray = nameShareArray.map((c) => ({
+          const unifiedArray = nameShareArray.cultivators.map((c) => ({
             name: c.name,
             originalShare: c.share, // store original
             share: c.share,
             area_kanal: c.kanal,
             area_marla: c.marla,
-            marabba_foot: c.sqft
+            marabba_foot: c.sqft,
+            suffix: c.suffix,
           }));
-          //  console.log(unifiedArray)
+         // console.log("unifiedArray ", unifiedArray)
           setEditCultivators(unifiedArray);
 
 
-          return nameShareArray.map((ns: any, index: number) => ({
+          return nameShareArray.cultivators.map((ns: any, index: number) => ({
             label: `Cultivator: ${ns.name}${ns.share ? " [Share: " + ns.share + "]" : ""}`,
             value: `${item.kh_khata_id}_${index}_${ns.name}`, // ✅ UNIQUE
           }));
