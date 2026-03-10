@@ -235,9 +235,14 @@ public class JmSoilDetailService {
                                                 }
                                         }
 
+                                     
                                         jmSoilDetailRepository.saveAll(updatedSoilDet);
 
-                                        String oldKhasraId=mutation.getOldKhasraId();
+                                       
+
+                                }
+
+                                 String oldKhasraId=mutation.getOldKhasraId();
                                         String first = mutation.getNewKhasraNo().split("/")[0];
                                         String newKhasra = String.valueOf(Integer.parseInt(first) + 1);
                                         String updatedKhasra = newKhasra.trim() + "/" + mutation.getOldKhasraNo().trim();
@@ -257,15 +262,15 @@ public class JmSoilDetailService {
                                                         .map(JmSoilDetail::getAreaSqftMarabba)
                                                         .filter(Objects::nonNull)
                                                         .reduce(BigDecimal.ZERO, BigDecimal::add);
+
                                         updateJmKhasra.setAreaKanal(updatFinalKanal);
                                         updateJmKhasra.setAreaMarla(updateFinalMarla);
                                         updateJmKhasra.setAreaSqftMarabba(updateFinalMarabba);
                                         updateJmKhasra.setKhasraNo(updatedKhasra);
+                                        updateJmKhasra.setOldKhasraNo(mutation.getOldKhasraNo());
                                         updateJmKhasra.setUpdateDate(Calendar.getInstance().getTime());
                                         updateJmKhasra.setUpdateBy(user.getId().toString());
                                         jmKhasraDetailRepository.save(updateJmKhasra);
-
-                                }
                         }
 
                         // System.out.println("totalSoilArea "+totalSoilArea);

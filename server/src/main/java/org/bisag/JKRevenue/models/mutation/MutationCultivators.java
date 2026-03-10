@@ -33,4 +33,6 @@ public class MutationCultivators {
     private BigDecimal areaMarla;
     @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")
     private BigDecimal areaSqftMarabba = BigDecimal.ZERO;
+    @Column(name = "suffix", length = 3000)
+    private String suffix;
 }
