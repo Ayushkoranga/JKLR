@@ -905,13 +905,34 @@ export default function BacklogInheritanceMutationForm({
                 .join(",");
             setOriginalKastString(allKastStr);
 
-            const parsedOptions = allResults.flatMap((item: any) =>
+            // const parsedOptions = allResults.flatMap((item: any) =>
+            //     (item.kast_str ?? "")
+            //         .split(",")
+            //         .map((name: any) => name.trim())
+            //         .filter((name: any) => name !== "")
+            //         .map((name: any) => ({ label: name, value: item.kh_khata_id }))
+            // );
+
+const parsedOptions = allResults.flatMap((item: any) =>
                 (item.kast_str ?? "")
                     .split(",")
                     .map((name: any) => name.trim())
                     .filter((name: any) => name !== "")
-                    .map((name: any) => ({ label: name, value: item.kh_khata_id }))
+                    // .map((name: any) => ({ label: name, value: item.kh_khata_id }))
+                       .map((item: any) => {
+                        const name = item.split(/\d/)[0].trim(); // take text before first number
+                        return { label: name, value: name };
+                    })
             );
+
+            // const parsedOptions = ownerStr
+            //         .split(/[|,]/)
+            //         .map((item: any) => item.trim())
+            //         .filter((item: any) => item !== "")
+            //         .map((item: any) => {
+            //             const name = item.split(/\d/)[0].trim(); // take text before first number
+            //             return { label: name, value: name };
+            //         });
             setCultivatorOptions(parsedOptions);
 
             if (preselectCultivator) {

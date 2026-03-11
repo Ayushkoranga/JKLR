@@ -233,14 +233,15 @@ public class JmKhewatKhataService {
                 // transliterationUtil.processTransliteration(data, convertTo, transrev);
 
                 // System.out.println("origKhata.getKastStr() "+origKhata.getKastStr());
-                // System.out.println("mutation.getUpdatedKastStr() "+mutation.getUpdatedKastStr());
+                // System.out.println("mutation.getUpdatedKastStr()
+                // "+mutation.getUpdatedKastStr());
                 String updatedKastStr = updateShares(origKhata.getKastStr(), mutation.getUpdatedKastStr());
                 // System.out.println("updatedKastStr "+updatedKastStr);
 
                 origKhata.setKastStr(updatedKastStr);
                 origKhata.setUpdateBy(user.getId().toString());
                 origKhata.setUpdateDate(Timestamp.from(Instant.now()));
-                
+
                 jmKhewatKhataRepository.save(origKhata);
 
                 // System.out.println("origKhata "+origKhata);
@@ -259,42 +260,42 @@ public class JmKhewatKhataService {
     }
 
     // public static String updateShares(String original, String edited) {
-    //     Map<String, String> editedMap = parseShares(edited);
-    //     List<String> updatedParts = new ArrayList<>();
+    // Map<String, String> editedMap = parseShares(edited);
+    // List<String> updatedParts = new ArrayList<>();
 
-    //     for (Map.Entry<String, String> entry : parseShares(original).entrySet()) {
-    //         String name = entry.getKey();
-    //         String oldShare = entry.getValue();
-    //         String newShare = editedMap.getOrDefault(name, oldShare);
-    //         updatedParts.add(name + " " + newShare);
-    //     }
-
-    //     return String.join(", ", updatedParts) + " hissa daran";
+    // for (Map.Entry<String, String> entry : parseShares(original).entrySet()) {
+    // String name = entry.getKey();
+    // String oldShare = entry.getValue();
+    // String newShare = editedMap.getOrDefault(name, oldShare);
+    // updatedParts.add(name + " " + newShare);
     // }
 
-       public static String updateShares(String original, String edited) {
+    // return String.join(", ", updatedParts) + " hissa daran";
+    // }
 
-    Map<String, String> editedMap = parseShares(edited);
-    String updated = original;
+    public static String updateShares(String original, String edited) {
 
-    for (Map.Entry<String, String> entry : editedMap.entrySet()) {
+        Map<String, String> editedMap = parseShares(edited);
+        String updated = original;
 
-        String name = entry.getKey();
-        String newShare = entry.getValue();
+        for (Map.Entry<String, String> entry : editedMap.entrySet()) {
 
-        // escape name for regex
-        String safeName = Pattern.quote(name);
+            String name = entry.getKey();
+            String newShare = entry.getValue();
 
-        Pattern pattern = Pattern.compile("(" + safeName + "\\s*)(\\d+/\\d+)", Pattern.CASE_INSENSITIVE);
-        Matcher matcher = pattern.matcher(updated);
+            // escape name for regex
+            String safeName = Pattern.quote(name);
 
-        if (matcher.find()) {
-            updated = matcher.replaceFirst(matcher.group(1) + newShare);
+            Pattern pattern = Pattern.compile("(" + safeName + "\\s*)(\\d+/\\d+)", Pattern.CASE_INSENSITIVE);
+            Matcher matcher = pattern.matcher(updated);
+
+            if (matcher.find()) {
+                updated = matcher.replaceFirst(matcher.group(1) + newShare);
+            }
         }
-    }
 
-    return updated;
-}
+        return updated;
+    }
 
     private static Map<String, String> parseShares(String input) {
         Map<String, String> map = new LinkedHashMap<>();
@@ -435,44 +436,68 @@ public class JmKhewatKhataService {
             // List<Map<String, Object>> data = new ArrayList<>();
             // Map<String, Object> data2 = new HashMap<>();
 
-            JmKhewatKhata jmKhata = findByKhKhataId(mutation.getOldKhataId());
+            // JmKhewatKhata jmKhata = findByKhKhataId(mutation.getOldKhataId());
             // data2.put("kast_str", jmKhata.getKastStr());
             // data.add(data2);
-            //  List<String> idList = Arrays.stream(mutation.getOldKhataId().split(","))
-            //         .map(String::trim)
-            //         .filter(s -> !s.isEmpty())
-            //         .collect(Collectors.toList());
+            List<String> idList = Arrays.stream(mutation.getOldKhataId().split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.toList());
 
-            // for (String khewatIds : idList) {
-            //     JmKhewatKhata khewatData = findByKhKhataId(khewatIds);
+            List<JmKhewatKhata> khataDataList = new ArrayList<>();
+            for (String khewatKhataIds : idList) {
+                JmKhewatKhata khewatKhataData = findByKhKhataId(khewatKhataIds);
 
-            //     System.out.println("khewatData : " + khewatData);
-                
-            // }
+                // System.out.println("khewatData : " + khewatKhataData);
+
+                String newOwner = mutation.getNewOwners();
+                String selectedKastStr = mutation.getKastSelectedStr().trim();
+                String oldKastStr = selectedKastStr.split("\\d")[0].trim();
+                String remark = mutation.getRemarks();
+
+                // get only name from the string
+                String result = Arrays.stream(khewatKhataData.getKastStr().split("[,]"))
+                        .map(String::trim)
+                        .filter(s -> s.toLowerCase().contains(oldKastStr))
+                        .findFirst()
+                        .orElse(null);
+
+                if (result != null) {
+                    String updatedKastStr = normalize(khewatKhataData.getKastStr()).replaceAll(normalize(result),
+                            normalize(newOwner));
+
+                    khewatKhataData.setKastStr(updatedKastStr);
+                    khewatKhataData.setKhataRemarks(remark);
+
+                    khataDataList.add(khewatKhataData);
+                }
+
+            }
             // List<Map<String, Object>> modified
             // =transliterationUtil.processTransliteration(data, convertTo, transrev);
 
             // System.out.println(modified.get(0).get("kast_str"));
-            String newOwner = mutation.getNewOwners();
-            String oldKastStr = mutation.getKastSelectedStr();
+            // String newOwner = mutation.getNewOwners();
+            // String oldKastStr = mutation.getKastSelectedStr();
             // String egKastStr = modified.get(0).get("kast_str").toString() + ", " +
             // newOwner;
             // String remark = "Original Owner: " + mutation.getKastSelectedStr() + "
             // Inherited To: " + newOwner+ " Mutation Date: " + mutation.getMutationDate();
-            String remark = mutation.getRemarks();
+            // String remark = mutation.getRemarks();
             // System.out.println("oldKast :"+jmKhata.getKastStr());
 
             // String updatedKastStr = mutation.getUpdatedKastStr();
             // String updatedKastStr =
             // modified.get(0).get("kast_str").toString().replace(oldKastStr, newOwner);
-            String updatedKastStr = normalize(jmKhata.getKastStr()).replaceAll(normalize(oldKastStr),
-                    normalize(newOwner));
+            // String updatedKastStr =
+            // normalize(jmKhata.getKastStr()).replaceAll(normalize(oldKastStr),
+            // normalize(newOwner));
             // System.out.println("egKastStr "+egKastStr);
-            jmKhata.setKastStr(updatedKastStr);
-            jmKhata.setKhataRemarks(remark);
+            // jmKhata.setKastStr(updatedKastStr);
+            // jmKhata.setKhataRemarks(remark);
             // jmKhata.setKastStr(mutation.getUpdatedKastStr());
             // jmKhata.setKhataRemarks(mutation.getRemarks());
-            jmKhewatKhataRepository.save(jmKhata);
+            jmKhewatKhataRepository.saveAll(khataDataList);
 
             // System.out.println("newOwner :"+updatedKastStr);
             khKhataMap.put("statusCode", "1");

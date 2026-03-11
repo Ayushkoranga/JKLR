@@ -186,6 +186,7 @@ public class JmKhewatDetailService {
                         .findFirst()
                         .orElse(null);
 
+                        if(result!=null){
                 // extract area from the owner sub-string
                 Map<String, Long> ow = extractLand(result);
 
@@ -237,6 +238,7 @@ public class JmKhewatDetailService {
                 khewatDataList.add(khewatData);
 
                 // // System.out.println("newOwner :"+updatedOwnerStr);
+            }
             }
 
             jmKhewatDetailRepository.saveAll(khewatDataList);
@@ -298,7 +300,7 @@ public class JmKhewatDetailService {
         result.put("marabbaFoot", newFoot);
         result.put("remainderFoot", remainder); // return remainder
 
-        System.out.println("result  "+result);
+       // System.out.println("result  "+result);
         return result;
     }
 
