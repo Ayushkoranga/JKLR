@@ -354,6 +354,7 @@ public class BacklogMutationService {
                 muCu.setAreaKanal(new BigDecimal(cul.path("area_kanal").asText("0")));
                 muCu.setAreaMarla(new BigDecimal(cul.path("area_marla").asText("0")));
                 muCu.setAreaSqftMarabba(new BigDecimal(cul.path("marabba_foot").asText("0")));
+                muCu.setSuffix(cul.path("suffix").asText().trim());
                 culArr.add(muCu);
             }
 
@@ -583,6 +584,7 @@ public class BacklogMutationService {
                 muCu.setAreaKanal(new BigDecimal(cul.path("area_kanal").asText("0")));
                 muCu.setAreaMarla(new BigDecimal(cul.path("area_marla").asText("0")));
                 muCu.setAreaSqftMarabba(new BigDecimal(cul.path("marabba_foot").asText("0")));
+                muCu.setSuffix(cul.path("suffix").asText().trim());
                 culArr.add(muCu);
             }
 
