@@ -210,8 +210,17 @@ export default function BacklogInheritanceMutationForm({
 
             const newOwnerString = getOwnerString();
             // console.log("newOwnerString =>", newOwnerString, "oldOwnerString =>", originalOwnerString, "  selectedOwners?.label =>", selectedOwners?.label);
-            const updatedOwnerString = originalOwnerString.replace(selectedOwners?.label || "", newOwnerString);
-            const updatedKastString = originalKastString.replace(selectedCultivators?.label || "", newOwnerString);
+            // const updatedOwnerString = originalOwnerString.replace(selectedOwners?.label || "", newOwnerString);
+            // const updatedKastString = originalKastString.replace(selectedCultivators?.label || "", newOwnerString);
+
+            console.log("originalOwnerString =>", originalOwnerString);
+            const updatedOwnerString = originalOwnerString.replace(
+                new RegExp(`${selectedOwners?.label}[^,]*`),
+                newOwnerString
+            ); const updatedKastString = originalKastString.replace(
+                new RegExp(`${selectedCultivators?.label}[^,]*`),
+                newOwnerString
+            );
 
             // All validations passed, prepare data for submission
             formData.append("owner_selected_str", ['Owner_str', 'Both'].includes(strTypeSelected) ? selectedOwners?.label || "" : "");
@@ -263,11 +272,11 @@ export default function BacklogInheritanceMutationForm({
 
 
             // if (['Kast_str', 'Both'].includes(strTypeSelected)) {
-                const consolidateShare = sumShares(owners)
-                if (consolidateShare != 1) {
-                    toast.error("Sum of shares of new owners should be equal to 1")
-                    return;
-                }
+            const consolidateShare = sumShares(owners)
+            if (consolidateShare != 1) {
+                toast.error("Sum of shares of new owners should be equal to 1")
+                return;
+            }
             // }
 
             // if (['Owner_str', 'Both'].includes(strTypeSelected) && selectedOwners) {
@@ -792,7 +801,7 @@ export default function BacklogInheritanceMutationForm({
                 //     .filter((item: any) => item !== "")
                 //     .map((item: any) => ({ label: item, value: item }));
 
-             //   console.log("ownerStr ", ownerStr)
+                //   console.log("ownerStr ", ownerStr)
                 const parsedOptions = ownerStr
                     .split(/[|,]/)
                     .map((item: any) => item.trim())
@@ -902,7 +911,7 @@ export default function BacklogInheritanceMutationForm({
             const allKastStr = allResults
                 .map((item: any) => item.kast_str ?? "")
                 .filter((s: string) => s.trim() !== "")
-                .join(",");
+                .join("|");
             setOriginalKastString(allKastStr);
 
             // const parsedOptions = allResults.flatMap((item: any) =>
@@ -913,26 +922,18 @@ export default function BacklogInheritanceMutationForm({
             //         .map((name: any) => ({ label: name, value: item.kh_khata_id }))
             // );
 
-const parsedOptions = allResults.flatMap((item: any) =>
+            const parsedOptions = allResults.flatMap((item: any) =>
                 (item.kast_str ?? "")
-                    .split(",")
+                    .split(/[|,]/)
                     .map((name: any) => name.trim())
                     .filter((name: any) => name !== "")
                     // .map((name: any) => ({ label: name, value: item.kh_khata_id }))
-                       .map((item: any) => {
+                    .map((item: any) => {
                         const name = item.split(/\d/)[0].trim(); // take text before first number
                         return { label: name, value: name };
                     })
             );
 
-            // const parsedOptions = ownerStr
-            //         .split(/[|,]/)
-            //         .map((item: any) => item.trim())
-            //         .filter((item: any) => item !== "")
-            //         .map((item: any) => {
-            //             const name = item.split(/\d/)[0].trim(); // take text before first number
-            //             return { label: name, value: name };
-            //         });
             setCultivatorOptions(parsedOptions);
 
             if (preselectCultivator) {
@@ -1039,10 +1040,10 @@ const parsedOptions = allResults.flatMap((item: any) =>
             .map((o) => {
                 const relationPart = o.relation === "Others" && o.other_relation ? o.other_relation : o.relation;
                 const sharePart = o.share.trim() ? ` ${o.share.trim()}` : "";
-                const areaPart = (strTypeSelected === "Owner_str" || strTypeSelected === "Both")
-                    ? ` ${o.area_kanal} kanal ${o.area_marla} marala ${o.marabba_foot} marabba foot`
-                    : "";
-                return `${o.name.trim()} ${relationPart} ${o.parentage.trim()} ${o.caste_name.trim()} ${o.address.trim()}${sharePart}${areaPart}`;
+                // const areaPart = (strTypeSelected === "Owner_str" || strTypeSelected === "Both")
+                //     ? ` ${o.area_kanal} kanal ${o.area_marla} marala ${o.marabba_foot} marabba foot`
+                //     : "";
+                return `${o.name.trim()} ${relationPart} ${o.parentage.trim()} ${o.caste_name.trim()} ${o.address.trim()}${sharePart}`;
             })
             .join(", ");
     };
@@ -1205,7 +1206,7 @@ const parsedOptions = allResults.flatMap((item: any) =>
 
             setSelectedKhewat(selectedKhewat || []);
 
-            const ids = Array.isArray(mutationRecord.oldKhewatId.toString()) ? mutationRecord.oldKhewatId.toString() : [mutationRecord.oldKhewatId.toString()];
+            const ids = Array.isArray(mutationRecord.oldKhewatId) ? mutationRecord.oldKhewatId : mutationRecord.oldKhewatId.toString().split(",");
 
             handleKhewatChange(
                 ids,
@@ -1706,19 +1707,19 @@ const parsedOptions = allResults.flatMap((item: any) =>
                                         </div>
 
                                         {/* {(strTypeSelected === "Kast_str" || strTypeSelected === "Both") && ( */}
-                                            <div className="flex flex-col space-y-1.5">
-                                                <Label>Share (e.g., 1/1, 1/2)</Label>
-                                                <Input value={owner.share}
-                                                    onChange={(e) => {
-                                                        handleChange(index, "share", e.target.value);
-                                                        validateOwnerFieldLive(index, "share", e.target.value);
-                                                    }} placeholder="Enter share (e.g., 1/2)"
-                                                    onKeyDown={(e) => restrictInputKeys(e, "share")}
-                                                />
-                                                {errors[`owner_${index}_share`] && (
-                                                    <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_share`]}</p>
-                                                )}
-                                            </div>
+                                        <div className="flex flex-col space-y-1.5">
+                                            <Label>Share (e.g., 1/1, 1/2)</Label>
+                                            <Input value={owner.share}
+                                                onChange={(e) => {
+                                                    handleChange(index, "share", e.target.value);
+                                                    validateOwnerFieldLive(index, "share", e.target.value);
+                                                }} placeholder="Enter share (e.g., 1/2)"
+                                                onKeyDown={(e) => restrictInputKeys(e, "share")}
+                                            />
+                                            {errors[`owner_${index}_share`] && (
+                                                <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_share`]}</p>
+                                            )}
+                                        </div>
                                         {/* )} */}
 
                                         {/* {(strTypeSelected === "Owner_str" || strTypeSelected === "Both") && (

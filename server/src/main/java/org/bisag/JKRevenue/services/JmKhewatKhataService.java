@@ -241,6 +241,7 @@ public class JmKhewatKhataService {
                 origKhata.setKastStr(updatedKastStr);
                 origKhata.setUpdateBy(user.getId().toString());
                 origKhata.setUpdateDate(Timestamp.from(Instant.now()));
+                // origKhata.setKhataRemarks(mutation.getRemarks());
                 jmKhewatKhataRepository.save(origKhata);
 
                 // System.out.println("origKhata "+origKhata);

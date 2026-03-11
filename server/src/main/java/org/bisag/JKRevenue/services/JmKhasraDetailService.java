@@ -1079,7 +1079,7 @@ public class JmKhasraDetailService {
                     .khewatId(khewatId)
                     .khKhataId(newKhKahataID)
                     .khasraNo(mutation.getNewKhasraNo())
-                    .oldKhasraNo(mutation.getOldKhasraNo())
+                    // .oldKhasraNo(mutation.getOldKhasraNo())
                     // .areaKanal(new BigDecimal(khasraNode.path("area_kanal").asText("0")))
                     // .areaMarla(new BigDecimal(khasraNode.path("area_marla").asText("0")))
                     .createBy(user.getId().toString())

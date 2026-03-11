@@ -1396,11 +1396,11 @@ const NameShareParser = (entry: string) => {
         marabbaGrandTotal
       );
 
-      // const newSoilTotals = normalizeLandUnits(
-      //   totalNewkanal,
-      //   totalNewMarla,
-      //   totalNewMarabba
-      // );
+      const newSoilTotals = normalizeLandUnits(
+        totalNewkanal,
+        totalNewMarla,
+        totalNewMarabba
+      );
 
      // console.log("totdeductedTotalsals", deductedTotals);
      // console.log("newOwnerTotals", newOwnerTotals);
@@ -1419,6 +1419,11 @@ const NameShareParser = (entry: string) => {
 
       if ((newOwnerTotals?.kanal != deductedTotals?.kanal || newOwnerTotals?.marla != deductedTotals?.marla || newOwnerTotals?.marabba != deductedTotals?.marabba) && ['Owner_str', 'Both'].includes(strTypeSelected)) {
         toast.error("Total quantum of soil is not equal to deducted soil area")
+        return;
+      }
+
+       if ((newOwnerTotals?.kanal != newSoilTotals?.kanal || newOwnerTotals?.marla != newSoilTotals?.marla || newOwnerTotals?.marabba != newSoilTotals?.marabba) && ['Kast_str', 'Both'].includes(strTypeSelected)) {
+        toast.error("Total quantum of new soil is not equal to the new owner soil area")
         return;
       }
 
