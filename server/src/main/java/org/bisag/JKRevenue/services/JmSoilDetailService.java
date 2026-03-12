@@ -197,45 +197,113 @@ public class JmSoilDetailService {
                                 // update old soil
                                 if (saveKhasra != null && !mutation.getUpdateString().equals("Kast_str")) {
 
-                                        List<DeductedSoilArea> dedSoilArea=deductedSoilAreaRepository.findByMutationId(mutation.getId());
+                                        // replace this with mutation soil table data
+                                        //List<MutationSoilDetail> mutSoilDet=mutationSoilDetailRepository.findByMutationId(mutation.getId());
+                                        //List<DeductedSoilArea> dedSoilArea=deductedSoilAreaRepository.findByMutationId(mutation.getId());
+
                                         List<JmSoilDetail> updatedSoilDet = new ArrayList<>();
 
-                                        for (DeductedSoilArea slDt : dedSoilArea) {
+                                        for (MutationSoilDetail slDt : mutSilDet) {
 
-                                                Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.getJmSoilDetailId());
-                                                if (jmSoilDet.isPresent()) {
-                                                        BigDecimal dKanal = slDt.getAreaKanal();
-                                                        BigDecimal dMarla = slDt.getAreaMarla();
-                                                        BigDecimal dMarabba = slDt.getAreaSqftMarabba();
+                                                //change query add find by khasra id and soil type id
+                                                System.out.println("slDt.getSoilTypeId() "+slDt.getSoilTypeId()+" khasraId "+mutation.getOldKhasraId());
+                                                JmSoilDetail jmSoilDet = jmSoilDetailRepository.getSoilByKhasraAndSoilTypeId(mutation.getOldKhasraId(), slDt.getSoilTypeId());
+                                                if (jmSoilDet != null) {
+                                                        System.out.println(jmSoilDet.getAreaSqft());
 
-                                                        BigDecimal origKanal = jmSoilDet.get().getAreaKanal();
-                                                        BigDecimal origMarla = jmSoilDet.get().getAreaMarla();
-                                                        BigDecimal origMarabba = jmSoilDet.get().getAreaSqftMarabba();
+                                                        BigDecimal origAreaSqft = jmSoilDet.getAreaSqft();
+                                                        BigDecimal dAreaSqft = slDt.getAreaSqft();
+                                                        BigDecimal afterDeductAreaSqft = origAreaSqft.subtract(dAreaSqft);
 
-                                                        BigDecimal afterDeductKanal = origKanal.subtract(dKanal);
-                                                        BigDecimal afterDeductMarla = origMarla.subtract(dMarla);
-                                                        BigDecimal afterDeductMarabba = origMarabba
-                                                                        .compareTo(BigDecimal.ZERO) != 0
-                                                                                        ? origMarabba.subtract(dMarabba)
-                                                                                        : dMarabba;
+                                                        System.out.println("origAreaSqft: " + origAreaSqft + ", dAreaSqft: " + dAreaSqft + ", afterDeductAreaSqft: " + afterDeductAreaSqft);
 
+                                                        if (afterDeductAreaSqft.compareTo(BigDecimal.ZERO) < 0) {
+                                                                afterDeductAreaSqft = BigDecimal.ZERO;
+                                                        }
+     
+                                                        BigDecimal kanalDivisor = new BigDecimal("5440");
+                                                        BigDecimal marlaDivisor = new BigDecimal("272");
+
+                                                        BigDecimal afterDeductKanal   = afterDeductAreaSqft.divideToIntegralValue(kanalDivisor);
+                                                        BigDecimal remainAfterKanal   = afterDeductAreaSqft.remainder(kanalDivisor);
+                                                        BigDecimal afterDeductMarla   = remainAfterKanal.divideToIntegralValue(marlaDivisor);
+                                                        BigDecimal afterDeductMarabba = remainAfterKanal.remainder(marlaDivisor);
+
+                                                        // Step 4: Recompute total sqft from normalized values (for consistency)
                                                         BigDecimal dTotalSqFt = afterDeductKanal
-                                                                        .multiply(new BigDecimal("20"))
-                                                                        .add(afterDeductMarla)
-                                                                        .multiply(new BigDecimal("272"));
+                                                                .multiply(new BigDecimal("20"))
+                                                                .add(afterDeductMarla)
+                                                                .multiply(new BigDecimal("272"))
+                                                                .add(afterDeductMarabba);
 
-                                                        // jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
-                                                        jmSoilDet.get().setAreaKanal(afterDeductKanal);
-                                                        jmSoilDet.get().setAreaMarla(afterDeductMarla);
-                                                        jmSoilDet.get().setAreaSqft(dTotalSqFt);
-                                                        jmSoilDet.get().setAreaSqftMarabba(afterDeductMarabba);
+                                                                System.out.println("afterDeductKanal: " + afterDeductKanal);
+                                                                System.out.println("afterDeductMarla: " + afterDeductMarla);
+                                                                System.out.println("afterDeductMarabba: " + afterDeductMarabba);
+                                                        // jmSoilDet.setAreaKanal(afterDeductKanal);
+                                                        // jmSoilDet.setAreaMarla(afterDeductMarla);
+                                                        // jmSoilDet.setAreaSqft(dTotalSqFt);
+                                                        // jmSoilDet.setAreaSqftMarabba(afterDeductMarabba);
+                                                        // updatedSoilDet.add(jmSoilDet);
 
-                                                        updatedSoilDet.add(jmSoilDet.get());
+                                                        if (jmSoilDet != null) {
+                                                        // build a fresh unmanaged object — JPA never tracks this
+                                                        JmSoilDetail updated = JmSoilDetail.builder()
+                                                                .soilId(jmSoilDet.getSoilId())           // same ID = update on saveAll
+                                                                .soilTypId(jmSoilDet.getSoilTypId())
+                                                                .areaKanal(afterDeductKanal)
+                                                                .areaMarla(afterDeductMarla)
+                                                                .areaSqft(dTotalSqFt)
+                                                                .areaSqftMarabba(afterDeductMarabba)
+                                                                .villId(jmSoilDet.getVillId())
+                                                                .khasraId(jmSoilDet.getKhasraId())
+                                                                .build();
+
+                                                        updatedSoilDet.add(updated); // add unmanaged object
+                                                        }
 
                                                 }
                                         }
 
-                                     
+                                        // for (DeductedSoilArea slDt : dedSoilArea) {
+
+                                        //         //change query add find by khasra id and soil type id
+                                        //         Optional<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.findById(slDt.getJmSoilDetailId());
+                                        //         if (jmSoilDet.isPresent()) {
+
+                                        //                 // create helper method
+
+                                        //                 BigDecimal dKanal = slDt.getAreaKanal();
+                                        //                 BigDecimal dMarla = slDt.getAreaMarla();
+                                        //                 BigDecimal dMarabba = slDt.getAreaSqftMarabba();
+
+                                        //                 BigDecimal origKanal = jmSoilDet.get().getAreaKanal();
+                                        //                 BigDecimal origMarla = jmSoilDet.get().getAreaMarla();
+                                        //                 BigDecimal origMarabba = jmSoilDet.get().getAreaSqftMarabba();
+
+                                        //                 BigDecimal afterDeductKanal = origKanal.subtract(dKanal);
+                                        //                 BigDecimal afterDeductMarla = origMarla.subtract(dMarla);
+                                        //                 BigDecimal afterDeductMarabba = origMarabba
+                                        //                                 .compareTo(BigDecimal.ZERO) != 0
+                                        //                                                 ? origMarabba.subtract(dMarabba)
+                                        //                                                 : dMarabba;
+
+                                        //                 BigDecimal dTotalSqFt = afterDeductKanal
+                                        //                                 .multiply(new BigDecimal("20"))
+                                        //                                 .add(afterDeductMarla)
+                                        //                                 .multiply(new BigDecimal("272"));
+
+                                        //                 // jmSoilDet.get().setSoilTypId(slDt.get("soil_id").asText());
+                                        //                 jmSoilDet.get().setAreaKanal(afterDeductKanal);
+                                        //                 jmSoilDet.get().setAreaMarla(afterDeductMarla);
+                                        //                 jmSoilDet.get().setAreaSqft(dTotalSqFt);
+                                        //                 jmSoilDet.get().setAreaSqftMarabba(afterDeductMarabba);
+
+                                        //                 updatedSoilDet.add(jmSoilDet.get());
+
+                                        //         }
+                                        // }
+
+                                     //System.out.println("updatedSoilDet "+updatedSoilDet);
                                         jmSoilDetailRepository.saveAll(updatedSoilDet);
 
                                        
