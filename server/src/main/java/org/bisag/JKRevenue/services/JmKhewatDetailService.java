@@ -191,7 +191,7 @@ public class JmKhewatDetailService {
                 Map<String, Long> ow = extractLand(result);
 
                 // divide the area according to share
-                Map<String, Long> finalArea = divideLandByShare(ow, share);
+                Map<String, Object> finalArea = divideLandByShare(ow, share);
                 String totalArea = finalArea.get("kanal") + " kanal " + finalArea.get("marla") + " marla "+ finalArea.get("marabbaFoot") + " marabba foot";
 
                 StringBuilder finalNewOwnerArea = new StringBuilder();
@@ -270,37 +270,33 @@ public class JmKhewatDetailService {
         return result;
     }
 
-    private static Map<String, Long> divideLandByShare(Map<String, Long> area, String share) {
-
+    private static Map<String, Object> divideLandByShare(Map<String, Long> area, String share) {
+    
         Long kanal = area.getOrDefault("kanal", 0L);
         Long marla = area.getOrDefault("marla", 0L);
-        Long foot = area.getOrDefault("marabbaFoot", 0L);
+        double foot = area.getOrDefault("marabbaFoot", 0L);
 
         Long MARLA_PER_KANAL = 20L;
         Long FOOT_PER_MARLA = 272L;
 
         Long denominator = Long.parseLong(share.split("/")[1]);
 
-        Long totalFoot = (kanal * MARLA_PER_KANAL * FOOT_PER_MARLA) +
-                (marla * FOOT_PER_MARLA) +
-                foot;
+        double totalFoot = (kanal * MARLA_PER_KANAL * FOOT_PER_MARLA) + (marla * FOOT_PER_MARLA) + foot;
+        double dividedFoot = totalFoot / denominator;
 
-        Long dividedFoot = totalFoot / denominator;
-        Long remainder = totalFoot % denominator; // leftover foot
-
-        Long newKanal = dividedFoot / (MARLA_PER_KANAL * FOOT_PER_MARLA);
+        long newKanal = (long) (dividedFoot / (MARLA_PER_KANAL * FOOT_PER_MARLA));
         dividedFoot %= (MARLA_PER_KANAL * FOOT_PER_MARLA);
 
-        Long newMarla = dividedFoot / FOOT_PER_MARLA;
-        Long newFoot = dividedFoot % FOOT_PER_MARLA;
+        long newMarla = (long) (dividedFoot / FOOT_PER_MARLA);
+        double newFoot = dividedFoot % FOOT_PER_MARLA;
+        double newFootMarabba = Math.round(newFoot * 1000.0) / 1000.0;
 
-        Map<String, Long> result = new HashMap<>();
+
+        Map<String, Object> result = new HashMap<>();
         result.put("kanal", newKanal);
         result.put("marla", newMarla);
-        result.put("marabbaFoot", newFoot);
-        result.put("remainderFoot", remainder); // return remainder
+        result.put("marabbaFoot", newFootMarabba);
 
-       // System.out.println("result  "+result);
         return result;
     }
 

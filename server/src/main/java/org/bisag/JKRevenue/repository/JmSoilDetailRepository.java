@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.bisag.JKRevenue.models.jamabandi.JmSoilDetail;
+import org.bisag.JKRevenue.models.mutation.MutationSoilDetail;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -48,6 +49,15 @@ public interface JmSoilDetailRepository extends JpaRepository<JmSoilDetail,Strin
     """, nativeQuery = true)
     List<Map<String, Object>> getSoilSummaryByVillage(
         @Param("villageId") Long villageId
+    );
+
+
+    @Query(value = """
+        select * from jm_soil_detail where soil_typ_id=:soilTypeId and khasra_id=:khasraId
+    """, nativeQuery = true)
+    JmSoilDetail getSoilByKhasraAndSoilTypeId(
+        @Param("khasraId") String khasraId,
+        @Param("soilTypeId") String soilTypeId
     );
 
 

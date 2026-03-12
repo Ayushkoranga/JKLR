@@ -1473,22 +1473,43 @@ const NameShareParser = (entry: string) => {
   };
 
 
+  // function normalizeLandUnits(kanal = 0, marla = 0, marabba = 0) {
+  //   kanal = Number(kanal) || 0;
+  //   marla = Number(marla) || 0;
+  //   marabba = Number(marabba) || 0;
+
+  //   // Convert marla to kanal
+  //   if (marla >= 20) {
+  //     const extraKanal = Math.floor(marla / 20);
+  //     kanal += extraKanal;
+  //     marla = marla % 20;
+  //   }
+
+  //   return {
+  //     kanal,
+  //     marla,
+  //     marabba
+  //   };
+  // }
+
   function normalizeLandUnits(kanal = 0, marla = 0, marabba = 0) {
-    kanal = Number(kanal) || 0;
-    marla = Number(marla) || 0;
+    kanal   = Number(kanal)   || 0;
+    marla   = Number(marla)   || 0;
     marabba = Number(marabba) || 0;
 
-    // Convert marla to kanal
-    if (marla >= 20) {
-      const extraKanal = Math.floor(marla / 20);
-      kanal += extraKanal;
-      marla = marla % 20;
-    }
+    // 1 Kanal = 20 Marla, 1 Marla = 272 sqft → 1 Kanal = 5440 sqft
+    const totalSqft = (kanal * 5440) + (marla * 272) + marabba;
+
+    // Step 2: Convert back to Kanal / Marla / Marabba
+    const normalizedKanal   = Math.floor(totalSqft / 5440);
+    const remainAfterKanal  = totalSqft % 5440;
+    const normalizedMarla   = Math.floor(remainAfterKanal / 272);
+    const normalizedMarabba = remainAfterKanal % 272;
 
     return {
-      kanal,
-      marla,
-      marabba
+      kanal:   normalizedKanal,
+      marla:   normalizedMarla,
+      marabba: normalizedMarabba
     };
   }
 
@@ -1649,10 +1670,10 @@ const NameShareParser = (entry: string) => {
       if (response2?.status === 200) {
         const result2 = JSON.parse(await d(response2.data));
         setOriginalKastString(result2[0].kast_str)
-        console.log("result2[0].kast_str ", result2[0].kast_str)
+        // console.log("result2[0].kast_str ", result2[0].kast_str)
         const parsedOptions = result2.flatMap((item: any) => {
           const nameShareArray = NameShareParser(item.kast_str); // returns array of {name, share}
-          console.log("nameShareArray ", nameShareArray)
+          // console.log("nameShareArray ", nameShareArray)
           //  setEditCultivators(nameShareArray);
           const unifiedArray = nameShareArray.cultivators.map((c) => ({
             name: c.name,
@@ -1745,7 +1766,6 @@ const NameShareParser = (entry: string) => {
   };
 
   const updateSoilArea = (soilId: string, field: "kanal" | "marla" | "marabbaFoot", value: string) => {
-
     // restrict marla to max 19
     if (field === "marla") {
       const n = Number(value);
@@ -1757,13 +1777,13 @@ const NameShareParser = (entry: string) => {
       if (n > 271) value = "271";
     }
 
-   setNewSoilAreas((prev) =>
-  prev.map((s) =>
-    s.soilId === soilId
-      ? { ...s, [field]: value === "" ? 0 : Number(value) }
-      : s
-  )
-);
+    setNewSoilAreas((prev) =>
+      prev.map((s) =>
+        s.soilId === soilId
+          ? { ...s, [field]: value === "" ? 0 : Number(value) }
+          : s
+      )
+    );
   };
 
   const [mutationNumber, setMutationNumber] = useState("");
