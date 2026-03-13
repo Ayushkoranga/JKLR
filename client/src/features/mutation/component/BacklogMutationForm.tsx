@@ -172,12 +172,15 @@ export default function BacklogMutationForm({
       const OwnerResponse = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param2));
       if (OwnerResponse?.status === 200) {
         const ownerResult = JSON.parse(await d(OwnerResponse.data));
+        console.log(ownerResult[0]?.khewat_status)
         if (ownerResult[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
           setIskhewatUnderProcess(true)
           setKhewatErrorMsg("The selected khewat record is under modification.")
         } else {
-          setIskhewatUnderProcess(false)
-          setKhewatErrorMsg("")
+          isKhewatUnderProcessForMutation(khewatId)
+
+          // setIskhewatUnderProcess(false)
+          // setKhewatErrorMsg("")
         }
         const parsedOptions = ownerResult[0].owner_str;
         setOriginalOwnerString(parsedOptions);
@@ -191,7 +194,6 @@ export default function BacklogMutationForm({
         setOwnerOptions(OwnerParsedOptions);
       }
 
-      isKhewatUnderProcessForMutation(khewatId)
 
     } catch (error) {
       console.error("Failed to fetch Tehsil:", error);
@@ -205,6 +207,7 @@ export default function BacklogMutationForm({
       const approvedMutationResponse = await axiosPrivate.post("/api/v1/get-approved-mutation-by-khewat-id", await e(param));
       if (approvedMutationResponse?.status === 200) {
         const approvedMutationResult = JSON.parse(await d(approvedMutationResponse.data));
+
         if (approvedMutationResult) {
           setIskhewatUnderProcess(false)
           setKhewatErrorMsg("")

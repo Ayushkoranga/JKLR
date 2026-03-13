@@ -594,8 +594,7 @@ public class JmKhasraDetailService {
             mutationDetailRepository.saveAll(updatedMutations);
             jmSoilDetailRepository.saveAll(updatedSoilDet);
 
-            boolean isAllKhewatApproved = jmKhasraDetailRepository
-                    .isAllKhasraApprovedInKhewat(savedJmKhasra.getKhewatId());
+            boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(savedJmKhasra.getKhewatId());
             if (isAllKhewatApproved) {
                 JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(savedJmKhasra.getKhewatId());
                 finalKhewat.setStatus("");
