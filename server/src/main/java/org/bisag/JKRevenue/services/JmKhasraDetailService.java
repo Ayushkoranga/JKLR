@@ -1626,6 +1626,9 @@ public class JmKhasraDetailService {
         for (JsonNode idNode : jamabandiIds) {
             String khasraId = idNode.asText();
             JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
+            String khewatId = jmKhasra.getKhewatId();
+
+
             if (jmKhasra == null) {
                 continue;
             }
@@ -1652,7 +1655,11 @@ public class JmKhasraDetailService {
                 newStatus = "JAMABANDI_VERIFIED";
                 remark = "Jamabandi verified by Naib Tehsildar";
             }else if("ROLE_DISTRICT_ADMIN".equals(role)){
+                JmKhewatDetail jmKhewatDetail = jmKhewatDetailRepository.findById(khewatId).get();
                 newStatus = "JAMABANDI_REOPENED";
+                String khewatStatus="JAMABANDI_UNDER_PROCESS";
+                jmKhewatDetail.setStatus(khewatStatus);
+                jmKhewatDetailRepository.save(jmKhewatDetail);
                 remark = "Jamabandi re-opened at Patwari by District Admin";
             } else { 
                 continue;
