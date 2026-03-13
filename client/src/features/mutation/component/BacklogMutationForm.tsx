@@ -1145,13 +1145,11 @@ const NameShareParser = (entry: string) => {
   };
 
   const getUpdatedCultivatorString = (original: string) => {
-    console.log("getUpdatedCultivatorString ", original)
     let updated = original;
     editCultivators.forEach((c) => {
       const newPart = c.share ? `${c.name} ${c.share}` : c.name;
       updated = replaceCultivatorSubstring(updated, c.name, newPart);
     });
-    console.log("getUpdatedCultivatorString updated ", updated)
     return updated;
   };
 
@@ -1432,7 +1430,7 @@ const NameShareParser = (entry: string) => {
         return;
       }
 
-    // console.log("Submitting Mutation Data:", data);
+    console.log("Submitting Mutation Data:", data);
       //console.log("action  ", action)
 
       setIsSubmitted(true); // disable form immediately
