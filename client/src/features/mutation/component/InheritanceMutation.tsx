@@ -291,7 +291,7 @@ export default function BacklogInheritanceMutationForm({
             // }
 
 
-            console.log("data", data)
+            // console.log("data", data)
             try {
 
                 setIsSubmitted(true); // disable form immediately
