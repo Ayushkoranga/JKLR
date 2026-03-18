@@ -160,9 +160,7 @@ public class BacklogMutationService {
             }
 
             BacklogMutation existing = existingOpt.get();
-
             String updaString = existing.getUpdateString();
-
             List<String> khasraIds = new ArrayList<>();
 
             if ("Owner_str".equals(updaString) || "Both".equals(updaString)) {
@@ -191,10 +189,10 @@ public class BacklogMutationService {
                 JamabandiSummaryDto data = jmKhasraDetailRepository.findJamabandiByKhasraId(khasraId);
                 if (data == null) continue;
                 JsonNode jamabandiJson = mapper.valueToTree(data);
-                List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraId(khasraId);
+                List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraIdAndSubmissionType(khasraId, "MUTATION_JAMABANDI_HISTORY");
                 if (existingHistory.isEmpty()) {
-                    jamabandiHistoryRepository.save(
-                            createHistoryFromJson(jamabandiJson, "", "Mutation saved to history", user, "MUTATION_JAMABANDI_HISTORY")
+                     jamabandiHistoryRepository.save(
+                            createHistoryFromJson(jamabandiJson, "JAMABANDI_UPDATED_AFTER_MUTATION", "Jamabandi updated after mutation", user, "MUTATION_JAMABANDI_HISTORY")
                     );
                 }
             }
@@ -684,8 +682,9 @@ public class BacklogMutationService {
 
     private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData,
             String submissionType) {
-        // System.out.println("JSON BEFORE HISTORY: " + json.toPrettyString());
+        System.out.println("JSON BEFORE HISTORY: " + json.toPrettyString());
         JamabandiHistory history = new JamabandiHistory();
+        System.out.println("submissionType Data: " + submissionType);
         history.fromJson(json, status, remark, userData, submissionType);
         return history;
     }
