@@ -102,7 +102,7 @@ export default function BacklogMutationForm({
     return `${a.kanal} Kanal ${a.marla} Marla ${a.foot} Sq Ft`;
   };
 
-  const [khasraArea, setKhasraArea] = useState<{ kanal: number, marla: number }>();
+  const [khasraArea, setKhasraArea] = useState<{ kanal: number, marla: number,marabbaFoot: number }>();
 
   const [caste, setCaste] = useState<Caste[]>([]);
 
@@ -172,7 +172,7 @@ export default function BacklogMutationForm({
       const OwnerResponse = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param2));
       if (OwnerResponse?.status === 200) {
         const ownerResult = JSON.parse(await d(OwnerResponse.data));
-        console.log(ownerResult[0]?.khewat_status)
+     //   console.log(ownerResult[0]?.khewat_status)
         if (ownerResult[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
           setIskhewatUnderProcess(true)
           setKhewatErrorMsg("The selected khewat record is under modification.")
@@ -257,12 +257,13 @@ export default function BacklogMutationForm({
 
       const khasraRes = await axiosPrivate.post("/api/v1/get-khasra-by-khasra-id", await e(param));
       if (khasraRes?.status === 200) {
-        //  console.log(JSON.parse(await d(khasraRes.data)))
+        // console.log(JSON.parse(await d(khasraRes.data)))
         const kharsa = JSON.parse(await d(khasraRes.data));
 
         const data = {
           kanal: kharsa.areaKanal,
-          marla: kharsa.areaMarla
+          marla: kharsa.areaMarla,
+          marabbaFoot:kharsa.areaSqftMarabba
         }
         setKhasraArea(data)
       }
@@ -1338,8 +1339,21 @@ const NameShareParser = (entry: string) => {
         totalNewMarabba += Number(c.marabbaFoot) || 0;
       })
 
-      if ((totalNewkanal > Number(khasraArea?.kanal)) || (totalNewMarla > Number(khasraArea?.marla))) {
+    
+      const totalKhasraArea=areaInSquareFoot(
+       khasraArea?.kanal,
+        khasraArea?.marla,
+        khasraArea?.marabbaFoot
+      );
 
+       const totalNewSoilSqft=areaInSquareFoot(
+      totalNewkanal,
+        totalNewMarla,
+        totalNewMarabba
+      );
+
+      // if ((totalNewkanal > Number(khasraArea?.kanal)) || (totalNewMarla > Number(khasraArea?.marla))) {
+      if ((totalNewSoilSqft > totalKhasraArea)) {
         data["is_calculation_exceed_khasra"] = true;
         //alert("New soil area should not exceeds the existing khasra area")
         // return;
@@ -1364,7 +1378,7 @@ const NameShareParser = (entry: string) => {
 
 
       // console.log("soilCalcValuesByOwner:", soilCalcValuesByOwner);
-      // console.log("newSoilAreas:", newSoilAreas);
+     
 
       if (['Owner_str', 'Both'].includes(strTypeSelected)) {
         const error = getAreaError(soilCalcValuesByOwner, newSoilAreas);
@@ -1436,30 +1450,30 @@ const NameShareParser = (entry: string) => {
     console.log("Submitting Mutation Data:", data);
       //console.log("action  ", action)
 
-      setIsSubmitted(true); // disable form immediately
-      setIsButtonClicked(true); //disable button 
-      if (action == "MUTATION_SUBMITTED") {
-        const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
-        if (res?.status === 200) {
-          const result = JSON.parse(await d(res.data));
-          toast.success(result?.message || "Mutation saved successfully!");
-          // optionally call onSuccess
-        onSuccess?.();
-        }
-      } else {
+      // setIsSubmitted(true); // disable form immediately
+      // setIsButtonClicked(true); //disable button 
+      // if (action == "MUTATION_SUBMITTED") {
+      //   const res = await axiosPrivate.post("/api/v1/backlog-mutation-entry", await e({ mutation: data }));
+      //   if (res?.status === 200) {
+      //     const result = JSON.parse(await d(res.data));
+      //     toast.success(result?.message || "Mutation saved successfully!");
+      //     // optionally call onSuccess
+      //   onSuccess?.();
+      //   }
+      // } else {
 
-        const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
-        if (res?.status === 200) {
-          const result = JSON.parse(await d(res.data));
-          toast.success(result?.message || "Mutation updated successfully!");
+      //   const res = await axiosPrivate.post("/api/v1/edit-backlog-mutation", await e({ mutation: data }));
+      //   if (res?.status === 200) {
+      //     const result = JSON.parse(await d(res.data));
+      //     toast.success(result?.message || "Mutation updated successfully!");
 
-          // Reload after 2 seconds (2000 milliseconds)
-          setTimeout(() => {
-            window.location.reload();
-          }, 1000);
-        }
+      //     // Reload after 2 seconds (2000 milliseconds)
+      //     setTimeout(() => {
+      //       window.location.reload();
+      //     }, 1000);
+      //   }
 
-      }
+      // }
 
 
     } catch (error: any) {
@@ -1512,6 +1526,16 @@ const NameShareParser = (entry: string) => {
       marla:   normalizedMarla,
       marabba: normalizedMarabba
     };
+  }
+
+   function areaInSquareFoot(kanal = 0, marla = 0, marabba = 0) {
+    kanal   = Number(kanal)   || 0;
+    marla   = Number(marla)   || 0;
+    marabba = Number(marabba) || 0;
+
+    // 1 Kanal = 20 Marla, 1 Marla = 272 sqft → 1 Kanal = 5440 sqft
+    const totalSqft = (kanal * 5440) + (marla * 272) + marabba;
+    return totalSqft;
   }
 
   type OwnerShare = {
