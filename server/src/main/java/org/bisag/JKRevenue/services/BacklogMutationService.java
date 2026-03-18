@@ -173,10 +173,10 @@ public class BacklogMutationService {
                     khasraIds.addAll(jmKhasraDetailRepository.findKhasraByKhewatIds(khewatList));
                 }
             } else {
-                List<String> khasraList = Arrays.stream(existing.getOldKhasraId().split(","))
-                        .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
-                if (!khasraList.isEmpty()) {
-                    khasraIds.addAll(khasraList);
+                List<String> khataList = Arrays.stream(existing.getOldKhataId().split(","))
+                    .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
+                if (!khataList.isEmpty()) {
+                    khasraIds.addAll(jmKhasraDetailRepository.findKhasraByKhataIds(khataList));
                 }
             }
 
