@@ -157,6 +157,15 @@ public class JmKhewatDetailService {
             // Map<String, Object> data2 = new HashMap<>();
 
             List<NewOwners> newOwn = newOwnersRepository.findByMutationId(mutation.getId());
+
+            //added check to handle case when no new owners are found for the mutation 18-03-2026
+            if (newOwn == null || newOwn.isEmpty()) {
+                Map<String, String> res = new HashMap<>();
+                res.put("statusCode", "0");
+                res.put("message", "No new owners found for mutationId: " + mutation.getId());
+                return res;
+            }
+
             String share = newOwn.get(0).getShare();
 
             List<String> idList = Arrays.stream(mutation.getOldKhewatId().split(","))
@@ -167,6 +176,13 @@ public class JmKhewatDetailService {
             List<JmKhewatDetail> khewatDataList = new ArrayList<>();
             for (String khewatIds : idList) {
                 JmKhewatDetail khewatData = findByKhewatId(khewatIds);
+
+
+                // check to handle case when khewat data is missing for the given id 18-03-2026
+                if (khewatData == null || khewatData.getOwnerStr() == null) {
+                    System.out.println("Khewat data missing for id: " + khewatIds);
+                    continue;
+                }
 
                 // data2.put("owner_str", khewatData.getOwnerStr());
                 // data.add(data2);
@@ -180,65 +196,72 @@ public class JmKhewatDetailService {
                 String remark = mutation.getRemarks();
 
                 // get only name from the string
+
                 String result = Arrays.stream(khewatData.getOwnerStr().split("[,]"))
                         .map(String::trim)
                         .filter(s -> s.toLowerCase().contains(oldOwner))
                         .findFirst()
                         .orElse(null);
 
-                        if(result!=null){
-                // extract area from the owner sub-string
-                Map<String, Long> ow = extractLand(result);
+                if(result!=null){
+                    // extract area from the owner sub-string
+                    Map<String, Long> ow = extractLand(result);
 
-                // divide the area according to share
-                Map<String, Object> finalArea = divideLandByShare(ow, share);
-                String totalArea = finalArea.get("kanal") + " kanal " + finalArea.get("marla") + " marla "+ finalArea.get("marabbaFoot") + " marabba foot";
+                    // divide the area according to share
+                    Map<String, Object> finalArea = divideLandByShare(ow, share);
+                    String totalArea = finalArea.get("kanal") + " kanal " + finalArea.get("marla") + " marla "+ finalArea.get("marabbaFoot") + " marabba foot";
 
-                StringBuilder finalNewOwnerArea = new StringBuilder();
+                    StringBuilder finalNewOwnerArea = new StringBuilder();
 
-                for (NewOwners newOw : newOwn) {
-                    JKQaom qoam = jkQaomRepository.findByQaomId(newOw.getQaomId());
+                    for (NewOwners newOw : newOwn) {
+                        JKQaom qoam = jkQaomRepository.findByQaomId(newOw.getQaomId());
 
-                    String name = newOw.getName();
-                    String relation = newOw.getRelation();
-                    String parentAge = newOw.getParentAge();
-                    String caste = qoam.getQaomNameE();
-                    String address = newOw.getAddress();
+                        String name = newOw.getName();
+                        String relation = newOw.getRelation();
+                        String parentAge = newOw.getParentAge();
+                        String caste = qoam.getQaomNameE();
+                        String address = newOw.getAddress();
 
-                    String owner = name + " " + totalArea + " " + relation + " " + parentAge + " " + caste + " "
-                            + address;
+                        String owner = name + " " + totalArea + " " + relation + " " + parentAge + " " + caste + " "
+                                + address;
 
-                    if (finalNewOwnerArea.length() > 0) {
-                        finalNewOwnerArea.append(", ");
+                        if (finalNewOwnerArea.length() > 0) {
+                            finalNewOwnerArea.append(", ");
+                        }
+
+                        finalNewOwnerArea.append(owner);
                     }
 
-                    finalNewOwnerArea.append(owner);
+                //   String result = finalNewOwnerArea.toString();
+
+                //  System.out.println("khewatData.getOwnerStr()    " + khewatData.getOwnerStr());
+
+                    String updatedOwnerStr = normalize(khewatData.getOwnerStr()).replaceAll(normalize(result),normalize(finalNewOwnerArea.toString()));
+
+                //   System.out.println("updatedOwnerStr   " + updatedOwnerStr);
+                    // String updatedOwnerStr=mutation.getUpdatedOwnerStr();
+                    // String egKastStr = modified.get(0).get("owner_str").toString() + ", " +
+                    // newOwner;
+                    // String
+                    // modifiedOwner=modified.get(0).get("owner_str").toString().replace(oldOwner,
+                    // newOwner);
+                    // System.out.println("finalNewOwnerArea " + normalize(finalNewOwnerArea));
+                    // System.out.println("oldOwner :"+khewatData.getOwnerStr());
+                    // String updatedOwnerStr=
+                    // normalize(khewatData.getOwnerStr()).replaceAll(normalize(oldOwner),
+                    // normalize(newOwner));
+                    khewatData.setOwnerStr(updatedOwnerStr);
+                    khewatData.setKhewatRemark(remark);
+                    khewatDataList.add(khewatData);
+                } else {
+                    continue;
                 }
-
-             //   String result = finalNewOwnerArea.toString();
-
-              //  System.out.println("khewatData.getOwnerStr()    " + khewatData.getOwnerStr());
-
-                String updatedOwnerStr = normalize(khewatData.getOwnerStr()).replaceAll(normalize(result),normalize(finalNewOwnerArea.toString()));
-
-             //   System.out.println("updatedOwnerStr   " + updatedOwnerStr);
-                // String updatedOwnerStr=mutation.getUpdatedOwnerStr();
-                // String egKastStr = modified.get(0).get("owner_str").toString() + ", " +
-                // newOwner;
-                // String
-                // modifiedOwner=modified.get(0).get("owner_str").toString().replace(oldOwner,
-                // newOwner);
-                // System.out.println("finalNewOwnerArea " + normalize(finalNewOwnerArea));
-                // System.out.println("oldOwner :"+khewatData.getOwnerStr());
-                // String updatedOwnerStr=
-                // normalize(khewatData.getOwnerStr()).replaceAll(normalize(oldOwner),
-                // normalize(newOwner));
-                khewatData.setOwnerStr(updatedOwnerStr);
-                khewatData.setKhewatRemark(remark);
-                khewatDataList.add(khewatData);
-
-                // // System.out.println("newOwner :"+updatedOwnerStr);
             }
+
+            if (khewatDataList.isEmpty()) {
+                khKhataMap.put("statusCode", "0");
+                khKhataMap.put("message", "No matching owner found in any khewat");
+                return khKhataMap;
             }
 
             jmKhewatDetailRepository.saveAll(khewatDataList);

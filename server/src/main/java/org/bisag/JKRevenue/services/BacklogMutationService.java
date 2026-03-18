@@ -161,20 +161,23 @@ public class BacklogMutationService {
 
             BacklogMutation existing = existingOpt.get();
 
-            List<String> khewatList = Arrays.stream(existing.getOldKhewatId().split(","))
-                    .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
-
-            List<String> khataList = Arrays.stream(existing.getOldKhataId().split(","))
-                    .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
+            String updaString = existing.getUpdateString();
 
             List<String> khasraIds = new ArrayList<>();
 
-            if (!khewatList.isEmpty()) {
-                khasraIds.addAll(jmKhasraDetailRepository.findKhasraByKhewatIds(khewatList));
-            }
+            if ("Owner_str".equals(updaString) || "Both".equals(updaString)) {
+                List<String> khewatList = Arrays.stream(existing.getOldKhewatId().split(","))
+                    .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
 
-            if (!khataList.isEmpty()) {
-                khasraIds.addAll(jmKhasraDetailRepository.findKhasraByKhataIds(khataList));
+                if (!khewatList.isEmpty()) {
+                    khasraIds.addAll(jmKhasraDetailRepository.findKhasraByKhewatIds(khewatList));
+                }
+            } else {
+                List<String> khasraList = Arrays.stream(existing.getOldKhasraId().split(","))
+                        .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
+                if (!khasraList.isEmpty()) {
+                    khasraIds.addAll(khasraList);
+                }
             }
 
             if (khasraIds.isEmpty()) {
@@ -195,7 +198,6 @@ public class BacklogMutationService {
                     );
                 }
             }
-
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new RuntimeException("Error processing jamabandi history");
