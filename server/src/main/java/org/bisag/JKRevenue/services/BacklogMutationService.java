@@ -1,6 +1,7 @@
 package org.bisag.JKRevenue.services;
 
 import java.math.BigDecimal;
+import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.bisag.JKRevenue.DTO.BacklogMutationDto;
+import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.AssignedVillage;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.User;
@@ -36,12 +38,16 @@ import org.bisag.JKRevenue.repository.JmMutationBacklogRepository;
 import org.bisag.JKRevenue.repository.MutationCultivatorsRepository;
 import org.bisag.JKRevenue.repository.MutationSoilDetailRepository;
 import org.bisag.JKRevenue.repository.NewOwnersRepository;
+import org.bisag.JKRevenue.security.ratelimit.RateLimited;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -141,6 +147,58 @@ public class BacklogMutationService {
             return mutationRecord;
         } catch (Exception ex) {
             throw new RuntimeException("Error getting data");
+        }
+    }
+
+	public void processAndSaveJamabandiHistory(JsonNode json, User user) {
+        try {
+            Long mutationId = json.path("mutation").path("mutation_id").asLong();
+
+            Optional<BacklogMutation> existingOpt = backlogMutationRepository.findById(mutationId);
+            if (existingOpt.isEmpty()) {
+                throw new RuntimeException("Mutation not found for ID: " + mutationId);
+            }
+
+            BacklogMutation existing = existingOpt.get();
+
+            List<String> khewatList = Arrays.stream(existing.getOldKhewatId().split(","))
+                    .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
+
+            List<String> khataList = Arrays.stream(existing.getOldKhataId().split(","))
+                    .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
+
+            List<String> khasraIds = new ArrayList<>();
+
+            if (!khewatList.isEmpty()) {
+                khasraIds.addAll(jmKhasraDetailRepository.findKhasraByKhewatIds(khewatList));
+            }
+
+            if (!khataList.isEmpty()) {
+                khasraIds.addAll(jmKhasraDetailRepository.findKhasraByKhataIds(khataList));
+            }
+
+            if (khasraIds.isEmpty()) {
+                throw new RuntimeException("No khasra found");
+            }
+
+            khasraIds = khasraIds.stream().distinct().collect(Collectors.toList());
+
+            ObjectMapper mapper = new ObjectMapper();
+            for (String khasraId : khasraIds) {
+                JamabandiSummaryDto data = jmKhasraDetailRepository.findJamabandiByKhasraId(khasraId);
+                if (data == null) continue;
+                JsonNode jamabandiJson = mapper.valueToTree(data);
+                List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraId(khasraId);
+                if (existingHistory.isEmpty()) {
+                    jamabandiHistoryRepository.save(
+                            createHistoryFromJson(jamabandiJson, "", "Mutation saved to history", user, "MUTATION_JAMABANDI_HISTORY")
+                    );
+                }
+            }
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error processing jamabandi history");
         }
     }
 

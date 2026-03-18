@@ -1126,6 +1126,21 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
         );
 
 
+        @Query(value = """
+            SELECT khasra_id
+            FROM jm_khasra_detail
+            WHERE khewat_id IN (:khewatIds)
+        """, nativeQuery = true)
+        List<String> findKhasraByKhewatIds(@Param("khewatIds") List<String> khewatIds);
+
+
+        @Query(value = """
+            SELECT khasra_id
+            FROM jm_khasra_detail
+            WHERE kh_khata_id IN (:khataIds)
+        """, nativeQuery = true)
+        List<String> findKhasraByKhataIds(@Param("khataIds") List<String> khataIds);
+
 
     
 
