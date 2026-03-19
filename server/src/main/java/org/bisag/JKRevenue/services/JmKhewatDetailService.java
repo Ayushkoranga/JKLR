@@ -166,7 +166,7 @@ public class JmKhewatDetailService {
                 return res;
             }
 
-            String share = newOwn.get(0).getShare();
+            //String share = newOwn.get(0).getShare();
 
             List<String> idList = Arrays.stream(mutation.getOldKhewatId().split(","))
                     .map(String::trim)
@@ -208,8 +208,8 @@ public class JmKhewatDetailService {
                     Map<String, Long> ow = extractLand(result);
 
                     // divide the area according to share
-                    Map<String, Object> finalArea = divideLandByShare(ow, share);
-                    String totalArea = finalArea.get("kanal") + " kanal " + finalArea.get("marla") + " marla "+ finalArea.get("marabbaFoot") + " marabba foot";
+                   // Map<String, Object> finalArea = divideLandByShare(ow, share);
+                   // String totalArea = finalArea.get("kanal") + " kanal " + finalArea.get("marla") + " marla "+ finalArea.get("marabbaFoot") + " marabba foot";
 
                     StringBuilder finalNewOwnerArea = new StringBuilder();
 
@@ -221,14 +221,20 @@ public class JmKhewatDetailService {
                         String parentAge = newOw.getParentAge();
                         String caste = qoam.getQaomNameE();
                         String address = newOw.getAddress();
+                        String share = newOw.getShare();
+
+                        Map<String, Object> finalArea = divideLandByShare(ow, share);
+                        String totalArea = finalArea.get("kanal") + " kanal " + finalArea.get("marla") + " marla "+ finalArea.get("marabbaFoot") + " marabba foot";
+                       // System.out.println("totalArea " + totalArea);
 
                         String owner = name + " " + totalArea + " " + relation + " " + parentAge + " " + caste + " "
                                 + address;
 
+                       // System.out.println("owner " + owner);
+
                         if (finalNewOwnerArea.length() > 0) {
                             finalNewOwnerArea.append(", ");
                         }
-
                         finalNewOwnerArea.append(owner);
                     }
 
@@ -302,10 +308,11 @@ public class JmKhewatDetailService {
         Long MARLA_PER_KANAL = 20L;
         Long FOOT_PER_MARLA = 272L;
 
+        Long numerator = Long.parseLong(share.split("/")[0]);
         Long denominator = Long.parseLong(share.split("/")[1]);
 
         double totalFoot = (kanal * MARLA_PER_KANAL * FOOT_PER_MARLA) + (marla * FOOT_PER_MARLA) + foot;
-        double dividedFoot = totalFoot / denominator;
+        double dividedFoot = (totalFoot * numerator) / denominator;
 
         long newKanal = (long) (dividedFoot / (MARLA_PER_KANAL * FOOT_PER_MARLA));
         dividedFoot %= (MARLA_PER_KANAL * FOOT_PER_MARLA);

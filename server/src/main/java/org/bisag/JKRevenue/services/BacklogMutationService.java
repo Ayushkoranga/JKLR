@@ -682,9 +682,8 @@ public class BacklogMutationService {
 
     private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData,
             String submissionType) {
-        System.out.println("JSON BEFORE HISTORY: " + json.toPrettyString());
+        // System.out.println("JSON BEFORE HISTORY: " + json.toPrettyString());
         JamabandiHistory history = new JamabandiHistory();
-        System.out.println("submissionType Data: " + submissionType);
         history.fromJson(json, status, remark, userData, submissionType);
         return history;
     }
