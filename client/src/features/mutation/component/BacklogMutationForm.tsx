@@ -102,7 +102,7 @@ export default function BacklogMutationForm({
     return `${a.kanal} Kanal ${a.marla} Marla ${a.foot} Sq Ft`;
   };
 
-  const [khasraArea, setKhasraArea] = useState<{ kanal: number, marla: number,marabbaFoot: number }>();
+  const [khasraArea, setKhasraArea] = useState<{ kanal: number, marla: number, marabbaFoot: number }>();
 
   const [caste, setCaste] = useState<Caste[]>([]);
 
@@ -172,7 +172,7 @@ export default function BacklogMutationForm({
       const OwnerResponse = await axiosPrivate.post("/api/v1/get-khewat-data-by-khewat-id", await e(param2));
       if (OwnerResponse?.status === 200) {
         const ownerResult = JSON.parse(await d(OwnerResponse.data));
-     //   console.log(ownerResult[0]?.khewat_status)
+        //   console.log(ownerResult[0]?.khewat_status)
         if (ownerResult[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
           setIskhewatUnderProcess(true)
           setKhewatErrorMsg("The selected khewat record is under modification.")
@@ -263,7 +263,7 @@ export default function BacklogMutationForm({
         const data = {
           kanal: kharsa.areaKanal,
           marla: kharsa.areaMarla,
-          marabbaFoot:kharsa.areaSqftMarabba
+          marabbaFoot: kharsa.areaSqftMarabba
         }
         setKhasraArea(data)
       }
@@ -435,7 +435,7 @@ export default function BacklogMutationForm({
         //  setCalcSoilTypesByOwner(grouped);
         setSoilCalcValuesByOwner(dedSoils);
 
-      //  console.log("dedSoils  ",dedSoils)
+        //  console.log("dedSoils  ",dedSoils)
         setNewConsolidateSoilArea(consolidateSoilWise(dedSoils).grandTotal);
         // getUpdatedCultivatorString(originalKastString);
 
@@ -594,107 +594,107 @@ export default function BacklogMutationForm({
   // };
 
   // This function remove extra text from every sub-string
-const NameShareParser = (entry: string) => {
-  if (!entry) return { cultivators: [] };
+  const NameShareParser = (entry: string) => {
+    if (!entry) return { cultivators: [] };
 
-  const parts = entry
-    .split(",")
-    .map((p) => p.trim())
-    .filter(Boolean);
+    const parts = entry
+      .split(",")
+      .map((p) => p.trim())
+      .filter(Boolean);
 
-  const cultivators = parts.map((p) => {
-    // Match the first fraction in the substring
-    const shareMatch = p.match(/\d+\s*\/\s*\d+/);
+    const cultivators = parts.map((p) => {
+      // Match the first fraction in the substring
+      const shareMatch = p.match(/\d+\s*\/\s*\d+/);
 
-    let name = "";
-    let share = "";
-    let suffix = "";
-    let kanal = 0;
-    let marla = 0;
-    let sqft = 0;
+      let name = "";
+      let share = "";
+      let suffix = "";
+      let kanal = 0;
+      let marla = 0;
+      let sqft = 0;
 
-    if (shareMatch) {
-      share = shareMatch[0].replace(/\s+/g, "");
-      const idx = shareMatch.index ?? 0;
-      name = p.substring(0, idx).trim();
-      suffix = p.substring(idx + share.length).trim();
+      if (shareMatch) {
+        share = shareMatch[0].replace(/\s+/g, "");
+        const idx = shareMatch.index ?? 0;
+        name = p.substring(0, idx).trim();
+        suffix = p.substring(idx + share.length).trim();
 
-      // Extract area info if present in parentheses
-      const areaMatch = p.match(/\(([^)]+)\)/);
-      if (areaMatch) {
-        const areaText = areaMatch[1];
-        const k = areaText.match(/(\d+)\s*kanal/i);
-        const m = areaText.match(/(\d+)\s*marla/i);
-        const s = areaText.match(/(\d+)\s*sqft/i);
+        // Extract area info if present in parentheses
+        const areaMatch = p.match(/\(([^)]+)\)/);
+        if (areaMatch) {
+          const areaText = areaMatch[1];
+          const k = areaText.match(/(\d+)\s*kanal/i);
+          const m = areaText.match(/(\d+)\s*marla/i);
+          const s = areaText.match(/(\d+)\s*sqft/i);
 
-        kanal = k ? Number(k[1]) : 0;
-        marla = m ? Number(m[1]) : 0;
-        sqft = s ? Number(s[1]) : 0;
+          kanal = k ? Number(k[1]) : 0;
+          marla = m ? Number(m[1]) : 0;
+          sqft = s ? Number(s[1]) : 0;
+        }
+      } else {
+        // if no share found, whole string is name, suffix empty
+        name = p.trim();
+        suffix = "";
       }
-    } else {
-      // if no share found, whole string is name, suffix empty
-      name = p.trim();
-      suffix = "";
-    }
 
-    return {
-      name,
-      share,
-      suffix,
-      kanal,
-      marla,
-      sqft,
-    };
-  });
+      return {
+        name,
+        share,
+        suffix,
+        kanal,
+        marla,
+        sqft,
+      };
+    });
 
-  return { cultivators };
-};
+    return { cultivators };
+  };
 
   // This function remove extra text from the end of the string
-//    const NameShareParser = (entry: string) => {
-//   if (!entry) return { cultivators: [], suffix: "" };
+  //    const NameShareParser = (entry: string) => {
+  //   if (!entry) return { cultivators: [], suffix: "" };
 
-//   const shareRegex = /\d+\s*\/\s*\d+/g;
-//   let lastMatch: RegExpExecArray | null = null;
-//   let match;
+  //   const shareRegex = /\d+\s*\/\s*\d+/g;
+  //   let lastMatch: RegExpExecArray | null = null;
+  //   let match;
 
-//   while ((match = shareRegex.exec(entry)) !== null) {
-//     lastMatch = match;
-//   }
+  //   while ((match = shareRegex.exec(entry)) !== null) {
+  //     lastMatch = match;
+  //   }
 
-//   let suffix = "";
-//   let mainPart = entry;
+  //   let suffix = "";
+  //   let mainPart = entry;
 
-//   if (lastMatch) {
-//     const endIndex = lastMatch.index + lastMatch[0].length;
-//     suffix = entry.substring(endIndex).trim();
-//     mainPart = entry.substring(0, endIndex);
-//   }
+  //   if (lastMatch) {
+  //     const endIndex = lastMatch.index + lastMatch[0].length;
+  //     suffix = entry.substring(endIndex).trim();
+  //     mainPart = entry.substring(0, endIndex);
+  //   }
 
-//   const parts = mainPart
-//     .split(",")
-//     .map((p) => p.trim())
-//     .filter(Boolean);
+  //   const parts = mainPart
+  //     .split(",")
+  //     .map((p) => p.trim())
+  //     .filter(Boolean);
 
-//   const cultivators = parts.map((p) => {
-//     const shareMatch = p.match(/\d+\s*\/\s*\d+/);
-//     const share = shareMatch ? shareMatch[0].replace(/\s+/g, "") : "";
+  //   const cultivators = parts.map((p) => {
+  //     const shareMatch = p.match(/\d+\s*\/\s*\d+/);
+  //     const share = shareMatch ? shareMatch[0].replace(/\s+/g, "") : "";
 
-//     const name = p.replace(shareMatch?.[0] ?? "", "").trim();
+  //     const name = p.replace(shareMatch?.[0] ?? "", "").trim();
 
-//     return {
-//       name,
-//       share,
-//       kanal: 0,
-//       marla: 0,
-//       sqft: 0,
-//     };
-//   });
+  //     return {
+  //       name,
+  //       share,
+  //       kanal: 0,
+  //       marla: 0,
+  //       sqft: 0,
+  //     };
+  //   });
 
-//   return { cultivators, suffix };
-// };
+  //   return { cultivators, suffix };
+  // };
 
-// original function
+  // original function
   // const NameShareParser = (entry: string) => {
   //   if (!entry) return [];
 
@@ -930,12 +930,12 @@ const NameShareParser = (entry: string) => {
       if (n > 271) value = "271";
     }
 
-     if (
-    (field === "area_marla" || field === "marabba_foot" || field==="area_kanal") &&
-    value === ""
-  ) {
-    value = 0;
-  }
+    if (
+      (field === "area_marla" || field === "marabba_foot" || field === "area_kanal") &&
+      value === ""
+    ) {
+      value = 0;
+    }
 
 
     setOwners((prev) => {
@@ -953,7 +953,7 @@ const NameShareParser = (entry: string) => {
     soilId: string;
     deducted_Kanal: number;
     deducted_Marla: number;
-    deducted_Marabba:number;
+    deducted_Marabba: number;
   }>();
 
   const [replaceAreaByOwner, setReplaceAreaByOwner] = useState<{ old: string; new: string }[]>([]);
@@ -1225,6 +1225,9 @@ const NameShareParser = (entry: string) => {
           ? (selectedCultivators?.map((c) => c.label).join(", ") || "")
           : "";
 
+      const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
+      const action = submitter?.value; // e.g. MUTATION_APPROVED
+         
       // for validation 
       // Build Zod validation object
       const validationData = {
@@ -1255,8 +1258,10 @@ const NameShareParser = (entry: string) => {
       };
 
       // Validate with Zod schema
-      const result = mutationSchema.safeParse(validationData);
-
+      var result = mutationSchema.safeParse(validationData);
+         if(action === "MUTATION_CLARIFICATION_REQUIRED")
+          result.success=true;
+           
       if (!result.success) {
         const uiErrors = zodErrorToUIErrors(result.error);
         setErrors(uiErrors);
@@ -1318,9 +1323,9 @@ const NameShareParser = (entry: string) => {
       data["updated_owner_str"] = ['Owner_str', 'Both'].includes(strTypeSelected) ? replaceOwnerSubstring(originalOwnerString, replaceAreaByOwner) : "NA";
       data["new_owner_objects"] = JSON.stringify(owners);
 
-    //  const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
+      //  const consolidatedSoil = consolidateSoilWise(soilCalcValuesByOwner);
       data["individual_deductions"] = soilCalcValuesByOwner;
-     // data["consolidate_deductions"] = newConsolidateSoilArea;
+      // data["consolidate_deductions"] = newConsolidateSoilArea;
       data["updation_string"] = strTypeSelected;
       data["new_soil_area"] = newSoilAreas;
       data["old_khasra_area"] = khasraArea;
@@ -1339,15 +1344,15 @@ const NameShareParser = (entry: string) => {
         totalNewMarabba += Number(c.marabbaFoot) || 0;
       })
 
-    
-      const totalKhasraArea=areaInSquareFoot(
-       khasraArea?.kanal,
+
+      const totalKhasraArea = areaInSquareFoot(
+        khasraArea?.kanal,
         khasraArea?.marla,
         khasraArea?.marabbaFoot
       );
 
-       const totalNewSoilSqft=areaInSquareFoot(
-      totalNewkanal,
+      const totalNewSoilSqft = areaInSquareFoot(
+        totalNewkanal,
         totalNewMarla,
         totalNewMarabba
       );
@@ -1378,9 +1383,9 @@ const NameShareParser = (entry: string) => {
 
 
       // console.log("soilCalcValuesByOwner:", soilCalcValuesByOwner);
-     
 
-      if (['Owner_str', 'Both'].includes(strTypeSelected)) {
+
+      if (['Owner_str', 'Both'].includes(strTypeSelected) && action != "MUTATION_CLARIFICATION_REQUIRED" ) {
         const error = getAreaError(soilCalcValuesByOwner, newSoilAreas);
         if (error) {
           toast.error(error);
@@ -1417,32 +1422,31 @@ const NameShareParser = (entry: string) => {
         totalNewMarabba
       );
 
-     // console.log("totdeductedTotalsals", deductedTotals);
-     // console.log("newOwnerTotals", newOwnerTotals);
+      // console.log("totdeductedTotalsals", deductedTotals);
+      // console.log("newOwnerTotals", newOwnerTotals);
       // console.log("newSoilTotals", newSoilTotals);
-      const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
-      const action = submitter?.value; // e.g. MUTATION_APPROVED
+
 
       data["status"] = action;
 
       const newOwnersConsolidateShare = sumShares(owners);
 
-      if (newOwnersConsolidateShare != 1) {
+      if (newOwnersConsolidateShare != 1 && action != "MUTATION_CLARIFICATION_REQUIRED") {
         toast.error("Sum of shares of new owners should be equal to 1")
         return;
       }
 
-      if ((newOwnerTotals?.kanal != deductedTotals?.kanal || newOwnerTotals?.marla != deductedTotals?.marla || newOwnerTotals?.marabba != deductedTotals?.marabba) && ['Owner_str', 'Both'].includes(strTypeSelected)) {
+      if ((newOwnerTotals?.kanal != deductedTotals?.kanal || newOwnerTotals?.marla != deductedTotals?.marla || newOwnerTotals?.marabba != deductedTotals?.marabba) && ['Owner_str', 'Both'].includes(strTypeSelected) && action != "MUTATION_CLARIFICATION_REQUIRED") {
         toast.error("Total quantum of soil is not equal to deducted soil area")
         return;
       }
 
-       if ((newOwnerTotals?.kanal != newSoilTotals?.kanal || newOwnerTotals?.marla != newSoilTotals?.marla || newOwnerTotals?.marabba != newSoilTotals?.marabba) && ['Kast_str', 'Both'].includes(strTypeSelected)) {
+      if ((newOwnerTotals?.kanal != newSoilTotals?.kanal || newOwnerTotals?.marla != newSoilTotals?.marla || newOwnerTotals?.marabba != newSoilTotals?.marabba) && ['Kast_str', 'Both'].includes(strTypeSelected) && action != "MUTATION_CLARIFICATION_REQUIRED") {
         toast.error("Total quantum of new soil is not equal to the new owner soil area")
         return;
       }
 
-      if (selectedCultivators.length === 0 && ['Kast_str', 'Both'].includes(strTypeSelected)) {
+      if (selectedCultivators.length === 0 && ['Kast_str', 'Both'].includes(strTypeSelected) && action != "MUTATION_CLARIFICATION_REQUIRED") {
         toast.error("Please select at least one cultivator");
         return;
       }
@@ -1458,7 +1462,7 @@ const NameShareParser = (entry: string) => {
           const result = JSON.parse(await d(res.data));
           toast.success(result?.message || "Mutation saved successfully!");
           // optionally call onSuccess
-        onSuccess?.();
+          onSuccess?.();
         }
       } else {
 
@@ -1472,7 +1476,6 @@ const NameShareParser = (entry: string) => {
             window.location.reload();
           }, 1000);
         }
-
       }
 
 
@@ -1482,7 +1485,7 @@ const NameShareParser = (entry: string) => {
       if (error.response?.status === 429) {
         toast.error(error?.response.data || "Too many requests. Try again later.");
       } else {
-        toast.error("Failed to save mutation entry.");
+        toast.error(error?.response.data);
       }
     }
   };
@@ -1508,29 +1511,29 @@ const NameShareParser = (entry: string) => {
   // }
 
   function normalizeLandUnits(kanal = 0, marla = 0, marabba = 0) {
-    kanal   = Number(kanal)   || 0;
-    marla   = Number(marla)   || 0;
+    kanal = Number(kanal) || 0;
+    marla = Number(marla) || 0;
     marabba = Number(marabba) || 0;
 
     // 1 Kanal = 20 Marla, 1 Marla = 272 sqft → 1 Kanal = 5440 sqft
     const totalSqft = (kanal * 5440) + (marla * 272) + marabba;
 
     // Step 2: Convert back to Kanal / Marla / Marabba
-    const normalizedKanal   = Math.floor(totalSqft / 5440);
-    const remainAfterKanal  = totalSqft % 5440;
-    const normalizedMarla   = Math.floor(remainAfterKanal / 272);
+    const normalizedKanal = Math.floor(totalSqft / 5440);
+    const remainAfterKanal = totalSqft % 5440;
+    const normalizedMarla = Math.floor(remainAfterKanal / 272);
     const normalizedMarabba = remainAfterKanal % 272;
 
     return {
-      kanal:   normalizedKanal,
-      marla:   normalizedMarla,
+      kanal: normalizedKanal,
+      marla: normalizedMarla,
       marabba: normalizedMarabba
     };
   }
 
-   function areaInSquareFoot(kanal = 0, marla = 0, marabba = 0) {
-    kanal   = Number(kanal)   || 0;
-    marla   = Number(marla)   || 0;
+  function areaInSquareFoot(kanal = 0, marla = 0, marabba = 0) {
+    kanal = Number(kanal) || 0;
+    marla = Number(marla) || 0;
     marabba = Number(marabba) || 0;
 
     // 1 Kanal = 20 Marla, 1 Marla = 272 sqft → 1 Kanal = 5440 sqft
@@ -1637,10 +1640,10 @@ const NameShareParser = (entry: string) => {
       }
 
       //  console.log("soil ",soil);
-   //    console.log("total ",total);
-   //   console.log(normalizeLandUnits(total.kanal,total.marla,total.foot));
+      //    console.log("total ",total);
+      //   console.log(normalizeLandUnits(total.kanal,total.marla,total.foot));
 
-   const finalTotal=normalizeLandUnits(total.kanal,total.marla,total.foot,);
+      const finalTotal = normalizeLandUnits(total.kanal, total.marla, total.foot,);
 
       if (
         finalTotal.kanal !== Number(soil.kanal) ||
@@ -1709,7 +1712,7 @@ const NameShareParser = (entry: string) => {
             marabba_foot: c.sqft,
             suffix: c.suffix,
           }));
-         // console.log("unifiedArray ", unifiedArray)
+          // console.log("unifiedArray ", unifiedArray)
           setEditCultivators(unifiedArray);
 
 
@@ -2569,7 +2572,7 @@ const NameShareParser = (entry: string) => {
                 placeholder="Select owners..."
                 className="react-select-container"
                 classNamePrefix="react-select"
-                isDisabled={isFieldsDisabled}
+                // isDisabled={isFieldsDisabled}
               />
               {errors["owner_name"] && (
                 <p className="text-red-600 text-sm mt-1"> {errors["owner_name"]} </p>
@@ -2672,7 +2675,7 @@ const NameShareParser = (entry: string) => {
                       placeholder="Select soil types"
                       className="react-select-container"
                       classNamePrefix="react-select"
-                      isDisabled={isFieldsDisabled}
+                      // isDisabled={isFieldsDisabled}
                     />
                   </div>
 
@@ -3230,7 +3233,7 @@ const NameShareParser = (entry: string) => {
               placeholder="Select Soil Type"
               className="react-select-container"
               classNamePrefix="react-select"
-              isDisabled={isFieldsDisabled}
+              // isDisabled={isFieldsDisabled}
             />
             {errors["soil_types"] && (
               <p className="text-red-600 text-sm mt-1">{errors["soil_types"]}</p>

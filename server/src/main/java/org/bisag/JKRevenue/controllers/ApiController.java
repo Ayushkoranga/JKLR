@@ -460,7 +460,7 @@ public class ApiController {
 		} catch (
 
 		Exception ex) {
-			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+			return ResponseEntity.badRequest().body(ex.getMessage());
 		}
 	}
 

@@ -467,6 +467,16 @@ public class BacklogMutationService {
                 remark = "Seller: " + seller + "; Buyer: " + buyer;
             }
 
+            String newKhataNo=mutationNode.path("new_khata_no").asText();
+            String newKhasraNo=mutationNode.path("new_khasra_no").asText();
+
+            if (newKhasraNo != null && newKhasraNo.startsWith("/")) {
+    throw new RuntimeException("Khasra number cannot start with '/'");
+}
+
+if (newKhataNo != null && newKhataNo.startsWith("/")) {
+    throw new RuntimeException("Khata number cannot start with '/'");
+}
             BacklogMutation backlogMutation = BacklogMutation.builder()
                     // .oldKhewatNo(mutNature=="TRANSACTIONAL" ?
                     // mutationNode.path("old_khewat_no").asText():jmKhDt.getKhewatNo())
@@ -477,11 +487,11 @@ public class BacklogMutationService {
                     .oldKhataNo(mutationNode.path("old_khata_no").asText())
                     .oldKhataId(mutationNode.path("old_khata_id").asText())
                     // .newKhataId(newKhKhataId)
-                    .newKhataNo(mutationNode.path("new_khata_no").asText())
+                    .newKhataNo(newKhataNo)
                     .oldKhasraNo(mutationNode.path("old_khasra_no").asText())
                     .oldKhasraId(mutationNode.path("old_khasra_id").asText())
                     // .newKhasraId(newKhasraId)
-                    .newKhasraNo(mutationNode.path("new_khasra_no").asText())
+                    .newKhasraNo(newKhasraNo)
                     .mutationNumber(mutationNode.path("mutation_number").asText())
                     .mutationType(mutationNode.path("mutation_type").asText())
                     .mutationTypeId(mutationNode.path("mut_type_id").asText())
@@ -682,9 +692,7 @@ public class BacklogMutationService {
 
     private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData,
             String submissionType) {
-        System.out.println("JSON BEFORE HISTORY: " + json.toPrettyString());
         JamabandiHistory history = new JamabandiHistory();
-        System.out.println("submissionType Data: " + submissionType);
         history.fromJson(json, status, remark, userData, submissionType);
         return history;
     }

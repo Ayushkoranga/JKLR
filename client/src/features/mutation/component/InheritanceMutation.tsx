@@ -169,6 +169,9 @@ export default function BacklogInheritanceMutationForm({
             //  const action = mutationRecord !== "" ? "UPDATE" : "SAVE";
             //  console.log("Button Action =>", action);
 
+             const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
+             const action = submitter?.value; // e.g. MUTATION_APPROVED
+
             // Build Zod validation object
             const validationData = {
                 khewat_id: selectedKhewat.map(k => k.id).join(","), // "1,2,3"
@@ -187,6 +190,8 @@ export default function BacklogInheritanceMutationForm({
 
             // Validate with Zod schema
             const result = mutationSchema.safeParse(validationData);
+         if(action === "MUTATION_CLARIFICATION_REQUIRED")
+          result.success=true;
 
             if (!result.success) {
                 const uiErrors = zodErrorToUIErrors(result.error);
@@ -213,7 +218,6 @@ export default function BacklogInheritanceMutationForm({
             // const updatedOwnerString = originalOwnerString.replace(selectedOwners?.label || "", newOwnerString);
             // const updatedKastString = originalKastString.replace(selectedCultivators?.label || "", newOwnerString);
 
-            console.log("originalOwnerString =>", originalOwnerString);
             const updatedOwnerString = originalOwnerString.replace(
                 new RegExp(`${selectedOwners?.label}[^,]*`),
                 newOwnerString
@@ -252,9 +256,6 @@ export default function BacklogInheritanceMutationForm({
             data["new_owner_objects"] = JSON.stringify(owners);
             data["mutation_nature"] = "INHERITANCE";
 
-            const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
-            const action = submitter?.value; // e.g. MUTATION_APPROVED
-
             data["status"] = action;
 
             if (mutationRecord !== "") {
@@ -273,7 +274,7 @@ export default function BacklogInheritanceMutationForm({
 
             // if (['Kast_str', 'Both'].includes(strTypeSelected)) {
             const consolidateShare = sumShares(owners)
-            if (consolidateShare != 1) {
+            if (consolidateShare != 1 && action != "MUTATION_CLARIFICATION_REQUIRED") {
                 toast.error("Sum of shares of new owners should be equal to 1")
                 return;
             }
@@ -811,7 +812,6 @@ export default function BacklogInheritanceMutationForm({
                         return { label: name, value: name };
                     });
 
-                console.log("parsedOptions  ", parsedOptions)
                 setOwnerOptions(parsedOptions);
 
                 if (preselectOwner) {
