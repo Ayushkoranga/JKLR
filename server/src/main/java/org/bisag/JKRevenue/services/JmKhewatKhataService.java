@@ -20,15 +20,21 @@ import java.util.stream.Collectors;
 import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.MutationStatus;
+import org.bisag.JKRevenue.models.jamabandi.JKQaom;
 import org.bisag.JKRevenue.models.jamabandi.JamabandiHistory;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatDetail;
 import org.bisag.JKRevenue.models.jamabandi.JmKhewatKhata;
 import org.bisag.JKRevenue.models.mutation.BacklogMutation;
+import org.bisag.JKRevenue.models.mutation.NewOwners;
+import org.bisag.JKRevenue.models.mutation.NewOwnersMultiplyFactor;
 import org.bisag.JKRevenue.repository.BacklogMutationRepository;
+import org.bisag.JKRevenue.repository.JKQaomRepository;
 import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatKhataRepository;
+import org.bisag.JKRevenue.repository.NewOwnersMultiplyFactorRepository;
+import org.bisag.JKRevenue.repository.NewOwnersRepository;
 import org.bisag.JKRevenue.utils.TransliterationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -63,6 +69,15 @@ public class JmKhewatKhataService {
 
     @Autowired
     BacklogMutationRepository backlogMutationRepository;
+
+    @Autowired
+    JKQaomRepository jkQaomRepository;
+
+    @Autowired
+    NewOwnersRepository newOwnersRepository;
+
+    @Autowired
+    NewOwnersMultiplyFactorRepository newOwnersMultiplyFactorRepository;
 
     public JmKhewatKhata findByKhKhataId(String khataId) {
         try {
@@ -260,42 +275,42 @@ public class JmKhewatKhataService {
     }
 
     // public static String updateShares(String original, String edited) {
-    //     Map<String, String> editedMap = parseShares(edited);
-    //     List<String> updatedParts = new ArrayList<>();
+    // Map<String, String> editedMap = parseShares(edited);
+    // List<String> updatedParts = new ArrayList<>();
 
-    //     for (Map.Entry<String, String> entry : parseShares(original).entrySet()) {
-    //         String name = entry.getKey();
-    //         String oldShare = entry.getValue();
-    //         String newShare = editedMap.getOrDefault(name, oldShare);
-    //         updatedParts.add(name + " " + newShare);
-    //     }
-
-    //     return String.join(", ", updatedParts) + " hissa daran";
+    // for (Map.Entry<String, String> entry : parseShares(original).entrySet()) {
+    // String name = entry.getKey();
+    // String oldShare = entry.getValue();
+    // String newShare = editedMap.getOrDefault(name, oldShare);
+    // updatedParts.add(name + " " + newShare);
     // }
 
-       public static String updateShares(String original, String edited) {
+    // return String.join(", ", updatedParts) + " hissa daran";
+    // }
 
-    Map<String, String> editedMap = parseShares(edited);
-    String updated = original;
+    public static String updateShares(String original, String edited) {
 
-    for (Map.Entry<String, String> entry : editedMap.entrySet()) {
+        Map<String, String> editedMap = parseShares(edited);
+        String updated = original;
 
-        String name = entry.getKey();
-        String newShare = entry.getValue();
+        for (Map.Entry<String, String> entry : editedMap.entrySet()) {
 
-        // escape name for regex
-        String safeName = Pattern.quote(name);
+            String name = entry.getKey();
+            String newShare = entry.getValue();
 
-        Pattern pattern = Pattern.compile("(" + safeName + "\\s*)(\\d+/\\d+)", Pattern.CASE_INSENSITIVE);
-        Matcher matcher = pattern.matcher(updated);
+            // escape name for regex
+            String safeName = Pattern.quote(name);
 
-        if (matcher.find()) {
-            updated = matcher.replaceFirst(matcher.group(1) + newShare);
+            Pattern pattern = Pattern.compile("(" + safeName + "\\s*)(\\d+/\\d+)", Pattern.CASE_INSENSITIVE);
+            Matcher matcher = pattern.matcher(updated);
+
+            if (matcher.find()) {
+                updated = matcher.replaceFirst(matcher.group(1) + newShare);
+            }
         }
-    }
 
-    return updated;
-}
+        return updated;
+    }
 
     private static Map<String, String> parseShares(String input) {
         Map<String, String> map = new LinkedHashMap<>();
@@ -439,12 +454,26 @@ public class JmKhewatKhataService {
             // JmKhewatKhata jmKhata = findByKhKhataId(mutation.getOldKhataId());
             // data2.put("kast_str", jmKhata.getKastStr());
             // data.add(data2);
+
+            List<NewOwners> newOwn = newOwnersRepository.findByMutationId(mutation.getId());
+
+            // added check to handle case when no new owners are found for the mutation
+            // 18-03-2026
+            if (newOwn == null || newOwn.isEmpty()) {
+                Map<String, String> res = new HashMap<>();
+                res.put("statusCode", "0");
+                res.put("message", "No new owners found for mutationId: " + mutation.getId());
+                return res;
+            }
+
             List<String> idList = Arrays.stream(mutation.getOldKhataId().split(","))
                     .map(String::trim)
                     .filter(s -> !s.isEmpty())
                     .collect(Collectors.toList());
 
             List<JmKhewatKhata> khataDataList = new ArrayList<>();
+            List<NewOwnersMultiplyFactor> newOwMuFaList = new ArrayList<>();
+
             for (String khewatKhataIds : idList) {
                 JmKhewatKhata khewatKhataData = findByKhKhataId(khewatKhataIds);
 
@@ -462,9 +491,56 @@ public class JmKhewatKhataService {
                         .findFirst()
                         .orElse(null);
 
+                // System.out.println("result "+result);
                 if (result != null) {
+
+                    String multipleFactor = "1/1"; // default
+
+                    Matcher m = Pattern.compile("(\\d+\\/\\d+|\\d+)").matcher(result);
+                    if (m.find()) {
+                        String val = m.group(1);
+                        multipleFactor = val.contains("/") ? val : val + "/1";
+                    }
+
+                    // System.out.println("multipleFactor "+multipleFactor);
+                    StringBuilder finalNewOwnerArea = new StringBuilder();
+
+                    for (NewOwners newOw : newOwn) {
+                        JKQaom qoam = jkQaomRepository.findByQaomId(newOw.getQaomId());
+
+                        String name = newOw.getName();
+                        String relation = newOw.getRelation();
+                        String parentAge = newOw.getParentAge();
+                        String caste = qoam.getQaomNameE();
+                        String address = newOw.getAddress();
+                        String share = multiplyFractions(newOw.getShare(), multipleFactor);
+
+                        String owner = name + " " + relation + " " + parentAge + " " + caste + " "
+                                + address + " " + share;
+
+                        // System.out.println("owner " + owner);
+
+                        if (finalNewOwnerArea.length() > 0) {
+                            finalNewOwnerArea.append(", ");
+                        }
+                        finalNewOwnerArea.append(owner);
+
+                        NewOwnersMultiplyFactor newOwnMulFac = new NewOwnersMultiplyFactor();
+                        newOwnMulFac.setMultiplyFactor(multipleFactor);
+                        newOwnMulFac.setKhataId(khewatKhataIds);
+                        newOwnMulFac.setKastStr(oldKastStr);
+                        newOwnMulFac.setNewOwnerId(newOw.getId());
+                        newOwnMulFac.setMutationId(mutation.getId());
+
+                        newOwMuFaList.add(newOwnMulFac);
+                    }
+
+                    // System.out.println("newOwMuFaList "+newOwMuFaList);
+
                     String updatedKastStr = normalize(khewatKhataData.getKastStr()).replaceAll(normalize(result),
-                            normalize(newOwner));
+                            normalize(normalize(finalNewOwnerArea.toString())));
+
+                    // System.out.println("updatedKastStr "+updatedKastStr);
 
                     khewatKhataData.setKastStr(updatedKastStr);
                     khewatKhataData.setKhataRemarks(remark);
@@ -473,6 +549,7 @@ public class JmKhewatKhataService {
                 }
 
             }
+
             // List<Map<String, Object>> modified
             // =transliterationUtil.processTransliteration(data, convertTo, transrev);
 
@@ -498,6 +575,7 @@ public class JmKhewatKhataService {
             // jmKhata.setKastStr(mutation.getUpdatedKastStr());
             // jmKhata.setKhataRemarks(mutation.getRemarks());
             jmKhewatKhataRepository.saveAll(khataDataList);
+            newOwnersMultiplyFactorRepository.saveAll(newOwMuFaList);
 
             // System.out.println("newOwner :"+updatedKastStr);
             khKhataMap.put("statusCode", "1");
@@ -510,6 +588,23 @@ public class JmKhewatKhataService {
         }
 
         return khKhataMap;
+    }
+
+    public static String multiplyFractions(String f1, String f2) {
+
+        String[] a = f1.split("/");
+        String[] b = f2.split("/");
+
+        int num1 = Integer.parseInt(a[0]);
+        int den1 = Integer.parseInt(a[1]);
+
+        int num2 = Integer.parseInt(b[0]);
+        int den2 = Integer.parseInt(b[1]);
+
+        int num = num1 * num2;
+        int den = den1 * den2;
+
+        return num + "/" + den;
     }
 
     private String normalize(String input) {
