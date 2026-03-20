@@ -187,8 +187,11 @@ public class BacklogMutationService {
             ObjectMapper mapper = new ObjectMapper();
             for (String khasraId : khasraIds) {
                 JamabandiSummaryDto data = jmKhasraDetailRepository.findJamabandiByKhasraId(khasraId);
+                
                 if (data == null) continue;
                 JsonNode jamabandiJson = mapper.valueToTree(data);
+                //System.out.println("jamabandiJson "+jamabandiJson);
+                ((ObjectNode) jamabandiJson).put("mutationId", mutationId);
                 List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraIdAndSubmissionType(khasraId, "MUTATION_JAMABANDI_HISTORY");
                 if (existingHistory.isEmpty()) {
                      jamabandiHistoryRepository.save(
