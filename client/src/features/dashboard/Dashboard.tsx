@@ -281,6 +281,8 @@ const Dashboard = () => {
 
   const [khewatBubble, setKhewatBubble] = useState<{ no: string; kanal: number, marla: number } | null>(null);
   const [iskhewatUnderProcess, setIskhewatUnderProcess] = useState(false);
+  const [selectedLandType, setSelectedLandType] = useState<string>("");
+
 
 
   const [districts, setDistricts] = useState<District[]>([]); // list from API
@@ -657,6 +659,59 @@ const Dashboard = () => {
     return () => document.removeEventListener("click", handler);
   }, []);
 
+
+  const handleAssignLandType = async () => {
+    if (selectedJamabandiIds.length === 0) {
+      alert("Please select at least one Khasra record.");
+      return;
+    }
+
+    if (!selectedLandType) {
+      alert("Please select a land type.");
+      return;
+    }
+
+    try {
+      const payload = {
+        khasraIds: selectedJamabandiIds,
+        landType: selectedLandType,
+      };
+
+      const response = await axiosPrivate.post("/api/v1/assign-land-type", await e(payload));
+
+      if (response?.status === 200) {
+        toast.success("Land type assigned successfully.");
+
+        setSelectedJamabandiIds([]);
+        setSelectedLandType("");
+
+        // refresh table
+        setIsLoading(true);
+        getJamabandi({
+          pageIndex,
+          pageSize,
+          sorting,
+          filters,
+          globalFilter,
+          filterStatus,
+          selectedData,
+        }).then(res => {
+          const processed = groupByKhasraAndKhata(
+            res.data,
+            setKhewatBubble,
+            setIskhewatUnderProcess,
+            lastBubbleKhewatRef
+          );
+          setJamabandis(processed);
+          setTotal(res.total);
+        }).finally(() => setIsLoading(false));
+      }
+
+    } catch (error) {
+      console.error("Assign land type failed", error);
+      alert("Failed to assign land type. Please try again.");
+    }
+  };
 
   const handleEnableEditing = async () => {
     // console.log("Selected Jamabandi IDs:", selectedJamabandiIds);
@@ -1317,6 +1372,31 @@ const Dashboard = () => {
                               Approve
                             </Button>
                           )}
+
+                          {isPatwari && (
+                            <div className="flex items-center gap-2">
+                               
+                              <Select value={selectedLandType} onValueChange={setSelectedLandType}>
+                                <SelectTrigger className="w-40 text-sm border-gray-300">
+                                  <SelectValue placeholder="Select Land Type" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="STATE_LAND">State Land</SelectItem>
+                                  <SelectItem value="PRIVATE_LAND">Private Land</SelectItem>
+                                  <SelectItem value="COMMON_LAND">Common Land</SelectItem>
+                                  <SelectItem value="OTHERS">Others</SelectItem>
+                                </SelectContent>
+                              </Select>
+
+                              <Button
+                                className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                                onClick={handleAssignLandType}
+                              >
+                                Assign Land
+                              </Button>
+                            </div>
+                          )}
+
                           {isDistrictAdmin && !iskhewatUnderProcess && (
                             <Button
                               className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"

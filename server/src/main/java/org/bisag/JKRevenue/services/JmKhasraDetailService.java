@@ -1798,6 +1798,33 @@ public class JmKhasraDetailService {
         return responseMap;
     }
 
+    public void assignLandType(JsonNode json, User user) {
+        JsonNode khasraIds = json.path("khasraIds");
+        String landType = json.path("landType").asText();
+
+        if (khasraIds.isMissingNode() || !khasraIds.isArray()) {
+            throw new IllegalArgumentException("Invalid khasraIds");
+        }
+
+        if (landType == null || landType.isBlank()) {
+            throw new IllegalArgumentException("Land type is required");
+        }
+
+        System.out.println("Assigning land type '" + landType + "' to khasraIds: " + khasraIds.toString());
+
+        for (JsonNode idNode : khasraIds) {
+            String khasraId = idNode.asText();
+            JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
+
+            if (jmKhasra == null) {
+                continue;
+            }
+
+            jmKhasra.setLandType(landType);
+            jmKhasraDetailRepository.save(jmKhasra);
+        }
+    }
+
 
 
 

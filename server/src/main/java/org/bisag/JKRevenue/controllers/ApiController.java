@@ -372,6 +372,25 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/assign-land-type")
+	public ResponseEntity<String> assignLandType(@RequestBody String req, Principal principal) throws Exception {
+		try {
+			User user = userService.getCurrentUser(principal.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			jmKhasraDetailService.assignLandType(json, user);
+
+			Map<String, String> res = new HashMap<>();
+			res.put("statusCode", "1");
+			res.put("message", "Land type assigned successfully");
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Failed to assign land type"));
+		}
+	}
+
+
+
 	// @PostMapping("/get-history-by-khasra")
 	// public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req) throws Exception {
 	// 	try {
