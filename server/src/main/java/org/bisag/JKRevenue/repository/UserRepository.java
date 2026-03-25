@@ -82,6 +82,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
                 AND (
                     :isMasterAdmin = TRUE
                     OR (:isSuperAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS'))
+                    OR (:isStateAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS'))
                     OR (:isDistrictAdmin = TRUE AND ur.district_id = :districtId)
                 )
                 AND (id <> :id)
@@ -92,6 +93,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("isActive") List<Boolean> isActive,
             @Param("isMasterAdmin") boolean isMasterAdmin,
             @Param("isSuperAdmin") boolean isSuperAdmin,
+            @Param("isStateAdmin") boolean isStateAdmin,
             @Param("isDistrictAdmin") boolean isDistrictAdmin,
             @Param("districtId") Long districtId,
             @Param("id") Long id,
