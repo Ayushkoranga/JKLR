@@ -25,6 +25,8 @@ export default function CommonDt() {
     const { auth } = useAuth() as { auth: AuthType };
     const roles = auth?.roles ?? [];
     const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
+    const isStateAdmin = roles.includes("ROLE_STATE_ADMIN");
+
 
     return (
         <>
@@ -39,14 +41,14 @@ export default function CommonDt() {
                     {/* ✅ Dynamic Generic Buttons */}
 
                     {
-                        !isDistrictAdmin && <GenericPrimaryButtons
+                        !isDistrictAdmin && !isStateAdmin && <GenericPrimaryButtons
                             buttons={buttons}
                             onAction={(action) => setOpen(action)}
                         />
                     }
                 </div>
                 <div className='-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
-                    <ServerSideDataTable fetchData={fetchUsersFromServer} />
+                    <ServerSideDataTable fetchData={fetchUsersFromServer} showActions={!isStateAdmin} />
                 </div>
             </Main>
             <GenericDialogs

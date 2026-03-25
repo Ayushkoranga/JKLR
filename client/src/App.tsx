@@ -34,7 +34,8 @@ const ROLES = {
   DISTRICT_ADMIN: "ROLE_DISTRICT_ADMIN",
   TEHSILDAR: "ROLE_TEHSILDAR",
   NAIB_TEHSILDAR: "ROLE_NAIB_TEHSILDAR",
-  PATWARI: "ROLE_PATWARI"
+  PATWARI: "ROLE_PATWARI",
+  STATE_ADMIN: "ROLE_STATE_ADMIN"
 };
 
 const roleRoutes = [
@@ -71,6 +72,20 @@ const roleRoutes = [
        { path: "audit-logs", element: <AuditLogs /> },
       // { path: "qaom", element: <QaomAddPage /> },
       // { path: "khewat", element: <KhewatRectification /> },
+    ]
+  },
+  {
+    role: ROLES.STATE_ADMIN,
+    basePath: "stateAdmin",
+    routes: [
+      { path: "", element: <Dashboard /> },
+      { path: "users", element: <UsersData /> },
+      { path: "mutation", element: <Mutation /> },
+      { path: "mutation/mutation-status-report", element: <MutationStatusReport /> },
+      { path: "reports", element: <ReportMIS /> },
+      { path: "status-report", element: <StatusReport /> },
+      { path: "mutation-reports", element: <MutationReport /> },
+      { path: "audit-logs", element: <AuditLogs /> },
     ]
   },
   {

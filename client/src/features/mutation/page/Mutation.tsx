@@ -183,6 +183,7 @@ const Mutation = () => {
     const isTehsildar = roles.includes("ROLE_TEHSILDAR");
     const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
     const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
+    const isStateAdmin = roles.includes("ROLE_STATE_ADMIN");
 
 
     const [counts, setCounts] = useState({
@@ -395,8 +396,9 @@ const Mutation = () => {
     }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedDistrict, selectedTehsils, selectedVillage]);
 
 useEffect(() => {
-    if (isMasterAdmin || isSuperAdmin)
-    fetchMutationData();
+    if (isMasterAdmin || isSuperAdmin || isStateAdmin) {
+        fetchMutationData();
+    }
 }, [pageIndex, pageSize, sorting, filters, globalFilter,selectedDistrict, selectedTehsils, selectedVillage]);
 
     return (

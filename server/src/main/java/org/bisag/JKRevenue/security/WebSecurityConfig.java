@@ -105,12 +105,12 @@ public class WebSecurityConfig {
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(PUBLIC_URLS).permitAll()
             .requestMatchers("/api/admin/**", "/api/khewat-amendment/**")
-            .hasAnyRole("SUPER_ADMIN", "ADMIN")
+            .hasAnyRole("SUPER_ADMIN", "ADMIN", "STATE_ADMIN")
             .requestMatchers("/api/v1/jkrp/**").hasAnyRole("MASTER_ADMIN", "JKRP")
             .requestMatchers("/api/v1/ngdrs/**").hasAnyRole("MASTER_ADMIN", "NGDRS")
             .requestMatchers("/api/dashboard/**", "/api/profile/**",
                 "/api/v1/**", "/api/analytics/**")
-            .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN",
+            .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN", "STATE_ADMIN",
                 "DISTRICT_ADMIN", "TEHSILDAR",
                 "NAIB_TEHSILDAR", "PATWARI")
             .anyRequest().authenticated())

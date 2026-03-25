@@ -97,7 +97,11 @@ function formatDateTime(value?: string) {
 }
 
   export const jamabandiColumnsWithSelect = (role?: string, selectedJamabandiIds: string[] = []): ColumnDef<Jamabandi>[] => {
-    if (role !== "ROLE_TEHSILDAR" && role !== "ROLE_NAIB_TEHSILDAR" && role !== "ROLE_DISTRICT_ADMIN" && role !== "ROLE_PATWARI" ) {
+    // if (role !== "ROLE_TEHSILDAR" && role !== "ROLE_NAIB_TEHSILDAR" && role !== "ROLE_DISTRICT_ADMIN" && role !== "ROLE_PATWARI" ) {
+    //   return jamabandiColumns; 
+    // }
+
+    if (role !== "ROLE_TEHSILDAR" && role !== "ROLE_NAIB_TEHSILDAR" && role !== "ROLE_DISTRICT_ADMIN" ) {
       return jamabandiColumns; 
     }
 

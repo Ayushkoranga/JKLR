@@ -62,12 +62,14 @@ interface DataTableProps {
     filters: Filter
     globalFilter: string
   }) => Promise<ServerData>
+  showActions?: boolean  
 }
 
 /* ---------------- COMPONENT ---------------- */
 
 export function ServerSideDataTable({
   fetchData,
+  showActions = true,
 }: DataTableProps) {
   const { setOpen, setCurrentRow } = useGenericDialog<DataRow>()
 
@@ -137,55 +139,57 @@ export function ServerSideDataTable({
       const generatedColumns: ColumnDef<DataRow>[] = []
 
       /* -------- Actions column -------- */
-      generatedColumns.push({
-        id: "actions",
-        size: 65,
-        meta: { sticky: "left" },
-        header: "Action",
-        cell: ({ row }) => (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="flex h-8 w-8 p-0"
-              >
-                <DotsHorizontalIcon className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
+      if (showActions) {
+        generatedColumns.push({
+          id: "actions",
+          size: 65,
+          meta: { sticky: "left" },
+          header: "Action",
+          cell: ({ row }) => (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="flex h-8 w-8 p-0"
+                >
+                  <DotsHorizontalIcon className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                onClick={() => {
-                  setCurrentRow(row.original)
-                  setOpen("edit")
-                }}
-              >
-                Edit
-                <DropdownMenuShortcut>
-                  <IconEdit size={16} />
-                </DropdownMenuShortcut>
-              </DropdownMenuItem>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={() => {
+                    setCurrentRow(row.original)
+                    setOpen("edit")
+                  }}
+                >
+                  Edit
+                  <DropdownMenuShortcut>
+                    <IconEdit size={16} />
+                  </DropdownMenuShortcut>
+                </DropdownMenuItem>
 
-              <DropdownMenuSeparator />
+                <DropdownMenuSeparator />
 
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setCurrentRow(row.original)
-                  setOpen("delete")
-                }}
-                className="text-red-500 focus:text-red-500"
-              >
-                Delete
-                <DropdownMenuShortcut>
-                  <IconTrash size={16} />
-                </DropdownMenuShortcut>
-              </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setCurrentRow(row.original)
+                    setOpen("delete")
+                  }}
+                  className="text-red-500 focus:text-red-500"
+                >
+                  Delete
+                  <DropdownMenuShortcut>
+                    <IconTrash size={16} />
+                  </DropdownMenuShortcut>
+                </DropdownMenuItem>
 
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ),
-      })
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ),
+        })
+      }
 
       /* -------- S.No column -------- */
       generatedColumns.push({

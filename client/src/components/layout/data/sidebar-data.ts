@@ -24,6 +24,7 @@ import { report } from 'process'
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
   SUPER_ADMIN: "ROLE_SUPER_ADMIN",
+  STATE_ADMIN: "ROLE_STATE_ADMIN",
   DISTRICT_ADMIN: "ROLE_DISTRICT_ADMIN",
   TEHSILDAR: "ROLE_TEHSILDAR",
   NAIB_TEHSILDAR: "ROLE_NAIB_TEHSILDAR",
@@ -37,6 +38,7 @@ const roleDashboardMap: { [key: string]: string } = {
   [ROLES.TEHSILDAR]: '/tehsildar',
   [ROLES.NAIB_TEHSILDAR]: '/naibTehsildar',
   [ROLES.PATWARI]: '/patwari',
+  [ROLES.STATE_ADMIN]: '/stateAdmin',
 }
 
 
@@ -61,6 +63,8 @@ export function getSidebarData(): SidebarData {
   const isTehsildar = hasRole(ROLES.TEHSILDAR)
   const isNaibTehsildar = hasRole(ROLES.NAIB_TEHSILDAR)
   const isPatwari = hasRole(ROLES.PATWARI)
+  const isStateAdmin = hasRole(ROLES.STATE_ADMIN)
+
 
   const baseTeams = []
   if (isMasterAdmin) {
@@ -80,6 +84,9 @@ export function getSidebarData(): SidebarData {
   }
   if (isPatwari) {
     baseTeams.push({ name: 'Patwari', logo: Command, plan: 'Revenue Dashboard' })
+  }
+  if (isStateAdmin) {
+    baseTeams.push({ name: 'State Admin', logo: Command, plan: 'Revenue Dashboard' })
   }
 
   // URLs based on roles
@@ -161,6 +168,53 @@ export function getSidebarData(): SidebarData {
     ] : []),
 
     ...(isSuperAdmin
+      ? [
+        {
+          title: 'Manage Users',
+          url: urls.users,
+          icon: IconUsers,
+        },
+        {
+          title: 'Reports',
+          url: urls.reports,
+          icon: IconFileAnalytics,
+        },
+       
+        //   {
+        //   title: 'Qaom',
+        //   url: urls.qaom,
+        //   icon: IconFileAnalytics,
+        // },
+        // {
+        //   title: 'Jamabandi Rectification',
+        //   url: urls.khewat,
+        //   icon: IconFileDiff,
+        // },
+
+        ...(isAllowed ? [
+          {
+            title: 'Mutation',
+            url: urls.mutation,
+            icon: IconDatabasePlus,
+          }
+        ] : []),
+
+         {
+          title: 'Mutation Reports',
+          url: urls.mutationReports,
+          icon: IconFileAnalytics,
+        },
+
+         {
+        title: 'Change Logs',
+        url: urls.auditLogs,
+        icon: IconClipboardList,
+      },
+
+      ]
+      : []),
+
+      ...(isStateAdmin
       ? [
         {
           title: 'Manage Users',

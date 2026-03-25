@@ -336,6 +336,8 @@ const Dashboard = () => {
   const isNaibTehsildar = roles.includes("ROLE_NAIB_TEHSILDAR");
   const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
   const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
+  const isStateAdmin = roles.includes("ROLE_STATE_ADMIN");
+
 
 
   const [counts, setCounts] = useState({
@@ -764,7 +766,7 @@ const Dashboard = () => {
 
 
   useEffect(() => {
-    if (!selectedDistrict && !isMasterAdmin && !isSuperAdmin) return;
+    if (!selectedDistrict && !isMasterAdmin && !isSuperAdmin && !isStateAdmin) return;
     // For roles where tehsil/village may be optional
     jamabandiCount();
   }, [selectedDistrict, selectedTehsils, selectedVillage]);
@@ -1373,7 +1375,8 @@ const Dashboard = () => {
                             </Button>
                           )}
 
-                          {isPatwari && (
+                        {/* Note: Patwari role does not have the "Assign Land" button as per the original code, but the code is left here for reference if needed in the future.*/}
+                          {/* {isPatwari && (
                             <div className="flex items-center gap-2">
                                
                               <Select value={selectedLandType} onValueChange={setSelectedLandType}>
@@ -1395,7 +1398,7 @@ const Dashboard = () => {
                                 Assign Land
                               </Button>
                             </div>
-                          )}
+                          )} */}
 
                           {isDistrictAdmin && !iskhewatUnderProcess && (
                             <Button

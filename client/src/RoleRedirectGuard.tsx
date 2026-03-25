@@ -10,6 +10,7 @@ const RESTRICTED_ROLES = [
     "ROLE_TEHSILDAR",
     "ROLE_NAIB_TEHSILDAR",
     "ROLE_PATWARI",
+    "ROLE_STATE_ADMIN"
 ];
 
 const ROLE_DASHBOARDS: Record<string, string> = {
@@ -19,6 +20,7 @@ const ROLE_DASHBOARDS: Record<string, string> = {
     ROLE_TEHSILDAR: "/tehsildar",
     ROLE_NAIB_TEHSILDAR: "/naibTehsildar",
     ROLE_PATWARI: "/patwari",
+    ROLE_STATE_ADMIN: "/stateAdmin",
 };
 
 export function RoleRedirectGuard({ children }: { children: React.ReactNode }) {

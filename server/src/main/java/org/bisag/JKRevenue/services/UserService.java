@@ -295,7 +295,7 @@ public class UserService {
                         isMasterAdmin = true;
                         break;
 
-                    case "ROLE_SUPER_ADMIN":
+                    case "ROLE_SUPER_ADMIN", "ROLE_STATE_ADMIN":
                         isSuperAdmin = true;
                         break;
 
