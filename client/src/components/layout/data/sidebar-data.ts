@@ -107,7 +107,7 @@ export function getSidebarData(): SidebarData {
 
   const navItems = [
     {
-      title: 'Dashboard',
+      title: 'Jamabandi Dashboard',
       url: urls.dashboard,
       icon: IconLayoutDashboard,
     },
@@ -137,14 +137,14 @@ export function getSidebarData(): SidebarData {
         icon: IconMessage,
       },
       {
-        title: 'Reports',
+        title: 'Jamabandi Reports',
         url: urls.reports,
         icon: IconFileAnalytics,
       },
 
       ...(isAllowed ? [
         {
-          title: 'Mutation',
+          title: 'Mutation Dashboard',
           url: urls.mutation,
           icon: IconDatabasePlus,
         }
@@ -175,7 +175,7 @@ export function getSidebarData(): SidebarData {
           icon: IconUsers,
         },
         {
-          title: 'Reports',
+          title: 'Jamabandi Reports',
           url: urls.reports,
           icon: IconFileAnalytics,
         },
@@ -193,7 +193,7 @@ export function getSidebarData(): SidebarData {
 
         ...(isAllowed ? [
           {
-            title: 'Mutation',
+            title: 'Mutation Dashboard',
             url: urls.mutation,
             icon: IconDatabasePlus,
           }
@@ -222,7 +222,7 @@ export function getSidebarData(): SidebarData {
           icon: IconUsers,
         },
         {
-          title: 'Reports',
+          title: 'Jamabandi Reports',
           url: urls.reports,
           icon: IconFileAnalytics,
         },
@@ -240,7 +240,7 @@ export function getSidebarData(): SidebarData {
 
         ...(isAllowed ? [
           {
-            title: 'Mutation',
+            title: 'Mutation Dashboard',
             url: urls.mutation,
             icon: IconDatabasePlus,
           }
@@ -265,7 +265,7 @@ export function getSidebarData(): SidebarData {
       ? [
         ...(isAllowed ? [
           {
-            title: 'Mutation',
+            title: 'Mutation Dashboard',
             url: urls.mutation,
             icon: IconDatabasePlus,
           }
@@ -276,7 +276,7 @@ export function getSidebarData(): SidebarData {
           icon: IconUsers,
         },
         {
-          title: 'Reports',
+          title: 'Jamabandi Reports',
           url: urls.reports,
           icon: IconFileAnalytics,
         },
@@ -292,7 +292,7 @@ export function getSidebarData(): SidebarData {
         // },
         ...(isAllowed ? [
           {
-            title: 'Mutation',
+            title: 'Mutation Dashboard',
             url: urls.mutation,
             icon: IconDatabasePlus,
           }
@@ -309,7 +309,7 @@ export function getSidebarData(): SidebarData {
         // },
         ...(isAllowed ? [
           {
-            title: 'Mutation',
+            title: 'Mutation Dashboard',
             url: urls.mutation,
             icon: IconDatabasePlus,
           }
@@ -321,7 +321,7 @@ export function getSidebarData(): SidebarData {
       ? [
         ...(isAllowed ? [
           {
-            title: 'Mutation',
+            title: 'Mutation Dashboard',
             url: urls.mutation,
             icon: IconDatabasePlus,
           }
