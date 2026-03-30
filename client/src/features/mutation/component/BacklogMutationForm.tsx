@@ -1046,23 +1046,46 @@ export default function BacklogMutationForm({
       const ownerM = parseFloat(owner?.marla || "0");
       const ownerF = parseFloat(owner?.marabba || "0");
 
-      const kanalDiff = (ownerK - totalK).toFixed(2);
-      const marlaDiff = (ownerM - totalM).toFixed(2);
-      const footDiff = (ownerF - totalF).toFixed(2);
+      // const kanalDiff = (ownerK - totalK).toFixed(2);
+      // const marlaDiff = (ownerM - totalM).toFixed(2);
+      // const footDiff = (ownerF - totalF).toFixed(2);
 
-      const hasNegative = Number(kanalDiff) < 0 || Number(marlaDiff) < 0 || Number(footDiff) < 0;
-      if (hasNegative) {
-        setIsAreaNegetaive(hasNegative)
-      } else {
-        setIsAreaNegetaive(false)
-      }
+      // ✅ Convert owner total to sqft
+      const ownerSqft = areaInSquareFoot(ownerK, ownerM, ownerF);
+
+      // ✅ Convert deducted total to sqft
+      const deductSqft = areaInSquareFoot(totalK, totalM, totalF);
+
+      // ✅ Subtract
+      const diffSqft = ownerSqft - deductSqft;
+      const normalized = normalizeLandUnits(0, 0, diffSqft);
+
+
+      // const hasNegative = Number(kanalDiff) < 0 || Number(marlaDiff) < 0 || Number(footDiff) < 0;
+      // if (hasNegative) {
+      //   setIsAreaNegetaive(hasNegative)
+      // } else {
+      //   setIsAreaNegetaive(false)
+      // }
+
+      const hasNegative = diffSqft < 0;
+      setIsAreaNegetaive(hasNegative);
+
+      // setAreaByOwner(prevArea => ({
+      //   ...prevArea,
+      //   [ownerId]: {
+      //     kanal: kanalDiff,
+      //     marla: marlaDiff,
+      //     foot: footDiff
+      //   }
+      // }));
 
       setAreaByOwner(prevArea => ({
         ...prevArea,
         [ownerId]: {
-          kanal: kanalDiff,
-          marla: marlaDiff,
-          foot: footDiff
+          kanal: normalized.kanal.toString(),
+          marla: normalized.marla.toString(),
+          foot: normalized.marabba.toString()
         }
       }));
 
@@ -1071,7 +1094,8 @@ export default function BacklogMutationForm({
 
         const updatedItem = {
           old: ownerId,
-          new: replaceAreaInOwnerString(ownerId, parseFloat(kanalDiff), parseFloat(marlaDiff), parseFloat(footDiff))
+          //new: replaceAreaInOwnerString(ownerId, parseFloat(kanalDiff), parseFloat(marlaDiff), parseFloat(footDiff))
+          new: replaceAreaInOwnerString(ownerId, normalized.kanal, normalized.marla, normalized.marabba)
         };
 
 
@@ -1083,7 +1107,8 @@ export default function BacklogMutationForm({
       // attach it to the relevant record(s)
       updatedList = updatedList.map(e =>
         e.ownerId === ownerId
-          ? { ...e, deductedStr: replaceAreaInOwnerString(ownerId, parseFloat(kanalDiff), parseFloat(marlaDiff), parseFloat(footDiff)) }
+          //? { ...e, deductedStr: replaceAreaInOwnerString(ownerId, parseFloat(kanalDiff), parseFloat(marlaDiff), parseFloat(footDiff)) }
+          ? { ...e, deductedStr:  replaceAreaInOwnerString(ownerId, normalized.kanal, normalized.marla, normalized.marabba) }
           : e
       );
 
@@ -1519,17 +1544,26 @@ export default function BacklogMutationForm({
     const totalSqft = (kanal * 5440) + (marla * 272) + marabba;
 
     // Step 2: Convert back to Kanal / Marla / Marabba
-    const normalizedKanal = Math.floor(totalSqft / 5440);
-    const remainAfterKanal = totalSqft % 5440;
-    const normalizedMarla = Math.floor(remainAfterKanal / 272);
-    const normalizedMarabba = remainAfterKanal % 272;
+    // const normalizedKanal = Math.floor(totalSqft / 5440);
+    // const remainAfterKanal = totalSqft % 5440;
+    // const normalizedMarla = Math.floor(remainAfterKanal / 272);
+    // const normalizedMarabba = remainAfterKanal % 272;
+    const sign = totalSqft < 0 ? -1 : 1;
+    let absSqft = Math.abs(totalSqft);
+
+    const normalizedKanal = Math.floor(absSqft / 5440);
+    absSqft = absSqft % 5440;
+
+    const normalizedMarla = Math.floor(absSqft / 272);
+    const normalizedMarabba = absSqft % 272;
 
     return {
-      kanal: normalizedKanal,
-      marla: normalizedMarla,
-      marabba: normalizedMarabba
+      kanal: normalizedKanal * sign,
+      marla: normalizedMarla * sign,
+      marabba: normalizedMarabba * sign
     };
   }
+
 
   function areaInSquareFoot(kanal = 0, marla = 0, marabba = 0) {
     kanal = Number(kanal) || 0;
