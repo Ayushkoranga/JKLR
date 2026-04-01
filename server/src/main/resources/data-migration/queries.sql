@@ -125,3 +125,34 @@ GROUP BY village_id
 HAVING COUNT(*) = COUNT(CASE WHEN status != 'MUTATION_APPROVED' THEN 1 END)
 order by village_id
 )
+
+
+--nikhil 01042026  sequence generator for khata and khewat
+
+--created sequence for jmkhewatkhataid
+
+CREATE SEQUENCE IF NOT EXISTS jm_khewat_khata_seq
+    START WITH 272198 -- Set this to the next value after the current max kh_khata_id in jm_khewat_khata
+    INCREMENT BY 1
+    NO MAXVALUE
+    NO MINVALUE
+    NO CYCLE;
+
+--for finding the latest record starting from different prefix like (SR, DI, etc)
+
+SELECT 
+    SUBSTRING(kh_khata_id FROM 1 FOR 2) AS prefix,
+    COUNT(*) AS total_records,
+    MAX(CAST(SUBSTRING(kh_khata_id FROM 3) AS BIGINT)) AS max_numeric_value
+FROM jm_khewat_khata
+GROUP BY prefix;
+
+-- to check the current value and starting value in the sequence 
+
+SELECT 
+    sequencename,
+    start_value,
+    last_value,
+    increment_by
+FROM pg_sequences
+WHERE sequencename = 'jm_khewat_khata_seq';
