@@ -781,13 +781,18 @@ export default function BacklogInheritanceMutationForm({
             //  console.log("handleKhewatChange", JSON.parse(await d(response.data)))
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
-                if (result[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
+                
+                 const hasUnderProcess = result?.some(
+                (item: any) => item?.khewat_status === "JAMABANDI_UNDER_PROCESS"
+                 );
+                if (hasUnderProcess) {
                     setIskhewatUnderProcess(true)
                     setKhewatErrorMsg("The selected khewat record is under modification.")
 
                 } else {
-                    setIskhewatUnderProcess(false)
-                    setKhewatErrorMsg("")
+                    // setIskhewatUnderProcess(false)
+                    // setKhewatErrorMsg("")
+                    isKhewatUnderProcessForMutation(khewatId.toString())
                 }
                 const ownerStr = result
                     .map((row: any) => row?.owner_str ?? "")
@@ -821,7 +826,7 @@ export default function BacklogInheritanceMutationForm({
                     setSelectedOwners(null);
                 }
 
-                isKhewatUnderProcessForMutation(khewatId.toString())
+                // isKhewatUnderProcessForMutation(khewatId.toString())
             }
         } catch (error) {
             console.error("Failed to fetch khewat data:", error);
