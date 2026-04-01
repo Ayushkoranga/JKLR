@@ -17,7 +17,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@GenerateId(prefix = "SR0000000", idField = "khKhataId", idDb = "kh_khata_id", table = "jm_khewat_khata")
+@GenerateId(prefix = "SR0000000", idField = "khKhataId", idDb = "kh_khata_id", table = "jm_khewat_khata", sequence = "jm_khewat_khata_seq")
 @EntityListeners(org.bisag.JKRevenue.common.EntityIdListener.class)
 @Table(name = "jm_khewat_khata")
 @Builder
