@@ -125,3 +125,57 @@ GROUP BY village_id
 HAVING COUNT(*) = COUNT(CASE WHEN status != 'MUTATION_APPROVED' THEN 1 END)
 order by village_id
 )
+
+
+--nikhil 07042026 for dynamic remark as per mutation type
+
+
+ALTER TABLE jk_mutation
+ADD COLUMN seller character varying(100),
+ADD COLUMN sellers character varying(100),
+ADD COLUMN buyer character varying(100),
+ADD COLUMN buyers character varying(100);
+
+ 
+
+-- SALE DEED
+UPDATE public.jk_mutation
+	SET  seller='VENDOR', sellers='VENDORS', buyer='VENDEE', buyers='VENDEES'
+	WHERE mut_id='M000000076';
+	
+-- GIFT DEED
+UPDATE public.jk_mutation
+	SET  seller='DONOR', sellers='DONORS', buyer='DONEE', buyers='DONEES'
+	WHERE mut_id='M000000041';
+
+-- EXCHANGE
+UPDATE public.jk_mutation
+	SET  seller='TRANSFEROR', sellers='TRANSFERORS', buyer='TRANSFEREE', buyers='TRANSFEREES'
+	WHERE mut_id='M000000030';
+
+-- FAMILY SETTLEMENT
+UPDATE public.jk_mutation
+	SET  seller='SETTLOR', buyer='SETTLEE'  
+	WHERE mut_id='M000000038';
+
+
+-- SEC 4 
+UPDATE public.jk_mutation
+	SET  seller='FORMER OWNER', sellers='FORMER OWNERS', buyer='PROSPECTIVE OWNER', buyers='PROSPECTIVE OWNERS'
+	WHERE mut_id='M000000088';
+
+-- SEC 8
+UPDATE public.jk_mutation
+	SET  seller='PROSPECTIVE OWNER', sellers='PROSPECTIVE OWNERS', buyer='PERFECT OWNER', buyers='PERFECT OWNERS'
+	WHERE mut_id='M000000093';
+
+-- ALLOTMENT
+UPDATE public.jk_mutation
+	SET  seller='ALLOTTER', buyer='ALLOTTEE'  
+	WHERE mut_id='M000000007';
+
+
+
+
+
+
