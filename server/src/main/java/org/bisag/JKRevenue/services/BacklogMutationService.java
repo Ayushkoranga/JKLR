@@ -484,18 +484,20 @@ public class BacklogMutationService {
                 int buyerCount = buyer != null && !buyer.trim().isEmpty()
                         ? (int) Arrays.stream(buyer.split(",")).filter(s -> !s.trim().isEmpty()).count() : 0;
 
-                String sellerValue = sellerCount > 1
-                        ? (String) sellerBuyerRemarks.get("sellers")
+                String sellersVal = (String) sellerBuyerRemarks.get("sellers");
+                String sellerValue = (sellerCount > 1 && sellersVal != null && !sellersVal.trim().isEmpty())
+                        ? sellersVal
                         : (String) sellerBuyerRemarks.get("seller");
 
                 if (sellerValue != null) {
                     sellerRemark = sellerValue;
                 }
 
-                String buyerValue = buyerCount > 1
-                        ? (String) sellerBuyerRemarks.get("buyers")
+                String buyersVal = (String) sellerBuyerRemarks.get("buyers");
+                String buyerValue = (buyerCount > 1 && buyersVal != null && !buyersVal.trim().isEmpty())
+                        ? buyersVal
                         : (String) sellerBuyerRemarks.get("buyer");
-
+ 
                 if (buyerValue != null) {
                     buyerRemark = buyerValue;
                 }

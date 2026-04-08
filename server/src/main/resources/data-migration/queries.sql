@@ -175,6 +175,11 @@ UPDATE public.jk_mutation
 	WHERE mut_id='M000000007';
 
 
+-- MORTGAGE
+UPDATE public.jk_mutation
+	SET  seller='MORTGAGOR', buyer='MORTGAGEE'  
+	WHERE mut_id='M000000064';
+
 
 
 
