@@ -63,4 +63,16 @@ public class JkMutation {
     @Column(name = "mut_type_code", precision = 38, scale = 0)
     private BigDecimal mutTypeCode;
 
+    @Column(name = "seller")
+    private String seller;
+
+    @Column(name = "sellers")
+    private String sellers;
+
+    @Column(name = "buyer")
+    private String buyer;
+
+    @Column(name = "buyers")
+    private String buyers;
+
 }
