@@ -275,13 +275,53 @@ public class BacklogMutationService {
             String seller = mutationNode.path("seller").asText();
             String buyer = mutationNode.path("buyer").asText();
 
+            String mutTypeId = mutationNode.path("mut_type_id").asText();
+            String sellerRemark="Seller";
+            String buyerRemark="Buyer";
+
+            Map<String, Object> sellerBuyerRemarks = jkMutationRepository.getSellerBuyerRemarksByMutId(mutTypeId);
+
+            if (sellerBuyerRemarks != null) {
+                int sellerCount = seller != null && !seller.trim().isEmpty() 
+                        ? (int) Arrays.stream(seller.split(",")).filter(s -> !s.trim().isEmpty()).count(): 0;
+
+                int buyerCount = buyer != null && !buyer.trim().isEmpty()
+                        ? (int) Arrays.stream(buyer.split(",")).filter(s -> !s.trim().isEmpty()).count() : 0;
+
+                String sellersVal = (String) sellerBuyerRemarks.get("sellers");
+                String sellerValue = (sellerCount > 1 && sellersVal != null && !sellersVal.trim().isEmpty())
+                        ? sellersVal
+                        : (String) sellerBuyerRemarks.get("seller");
+
+                if (sellerValue != null) {
+                    sellerRemark = sellerValue;
+                }
+
+                String buyersVal = (String) sellerBuyerRemarks.get("buyers");
+                String buyerValue = (buyerCount > 1 && buyersVal != null && !buyersVal.trim().isEmpty())
+                        ? buyersVal
+                        : (String) sellerBuyerRemarks.get("buyer");
+ 
+                if (buyerValue != null) {
+                    buyerRemark = buyerValue;
+                }
+            }
+
             String remark = "";
             if (mutNature.equals("INHERITANCE")) {
                 remark = "Inheritance Of Deceased: " + seller + "; Legal Heir: " + buyer;
             } else if (mutNature.equals("TRANSACTIONAL")) {
-                remark = "Seller: " + seller + "; Buyer: " + buyer;
+                remark = sellerRemark + ": " + seller + "; " + buyerRemark + ": " + buyer;
+                //remark = "Seller: " + seller + "; Buyer: " + buyer;
             }
-            // String remark = "Seller Owners: " + newOwner;
+
+            // String remark = "";
+            // if (mutNature.equals("INHERITANCE")) {
+            //     remark = "Inheritance Of Deceased: " + seller + "; Legal Heir: " + buyer;
+            // } else if (mutNature.equals("TRANSACTIONAL")) {
+            //     remark = "Seller: " + seller + "; Buyer: " + buyer;
+            // }
+             
 
             JsonNode oldKhasraArea = mutationNode.path("old_khasra_area");
             boolean isCalculationExceedKhasra = mutationNode.path("is_calculation_exceed_khasra").asBoolean();
