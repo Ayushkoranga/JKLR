@@ -197,6 +197,10 @@ CREATE SEQUENCE IF NOT EXISTS jm_khewat_khata_seq
     NO MINVALUE
     NO CYCLE;
 
+
+SELECT setval('jm_khewat_khata_seq', 272209, true);
+
+
 --for finding the latest record starting from different prefix like (SR, DI, etc)
 
 SELECT 
@@ -238,6 +242,9 @@ no cycle
 
 select * from pg_sequences where sequencename='jm_khasra_detail_seq'
 
+SELECT setval('jm_khasra_detail_seq', 6557391, true);
+
+
 -- for mutation detail
 
 SELECT 
@@ -254,6 +261,7 @@ CREATE SEQUENCE IF NOT EXISTS jm_mutation_detail_seq
     NO MINVALUE
     NO CYCLE;
 
+SELECT setval('jm_mutation_detail_seq', 3078004, true);
 
 
 -- for soil detail
@@ -274,6 +282,7 @@ CREATE SEQUENCE IF NOT EXISTS jm_soil_detail_seq
     NO CYCLE;
 
 
+SELECT setval('jm_soil_detail_seq', 8810430, true);
 
 
 
