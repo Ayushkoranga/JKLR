@@ -156,3 +156,65 @@ SELECT
     increment_by
 FROM pg_sequences
 WHERE sequencename = 'jm_khewat_khata_seq';
+
+
+--for khasraId nikhil 09042026
+-- find the maximum numeric value assigned for khasra_id starting with DI
+SELECT 
+    SUBSTRING(khasra_id FROM 1 FOR 2) AS prefix,
+    COUNT(*) AS total_records,
+    MAX(CAST(SUBSTRING(khasra_id FROM 3) AS BIGINT)) AS max_numeric_value
+FROM jm_khasra_detail
+GROUP BY prefix;
+
+-- khasra_id sequencer creation
+
+create sequence if not exists jm_khasra_detail_seq 
+start with 6557391
+increment by 1
+no maxvalue
+no minvalue
+no cycle
+
+
+select * from pg_sequences where sequencename='jm_khasra_detail_seq'
+
+-- for mutation detail
+
+SELECT 
+    SUBSTRING(mutdtl_id FROM 1 FOR 2) AS prefix,
+    COUNT(*) AS total_records,
+    MAX(CAST(SUBSTRING(mutdtl_id FROM 3) AS BIGINT)) AS max_numeric_value
+FROM jm_mutation_detail
+GROUP BY prefix;
+
+CREATE SEQUENCE IF NOT EXISTS jm_mutation_detail_seq
+    START WITH 3078004
+    INCREMENT BY 1
+    NO MAXVALUE
+    NO MINVALUE
+    NO CYCLE;
+
+
+
+-- for soil detail
+
+SELECT 
+    SUBSTRING(soil_id FROM 1 FOR 2) AS prefix,
+    COUNT(*) AS total_records,
+    MAX(CAST(SUBSTRING(soil_id FROM 3) AS BIGINT)) AS max_numeric_value
+FROM jm_soil_detail
+GROUP BY prefix;
+
+
+CREATE SEQUENCE IF NOT EXISTS jm_soil_detail_seq
+    START WITH 8810430
+    INCREMENT BY 1
+    NO MAXVALUE
+    NO MINVALUE
+    NO CYCLE;
+
+
+
+
+
