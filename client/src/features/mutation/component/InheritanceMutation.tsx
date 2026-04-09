@@ -801,21 +801,21 @@ export default function BacklogInheritanceMutationForm({
 
                 setOriginalOwnerString(ownerStr);
                 //  console.log("result ",result)
-                // const parsedOptions = ownerStr
-                //      .split(/[|,]/) 
-                //     .map((item: any) => item.trim())
-                //     .filter((item: any) => item !== "")
-                //     .map((item: any) => ({ label: item, value: item }));
-
-                //   console.log("ownerStr ", ownerStr)
                 const parsedOptions = ownerStr
-                    .split(/[|,]/)
+                     .split(/[|,]/) 
                     .map((item: any) => item.trim())
                     .filter((item: any) => item !== "")
-                    .map((item: any) => {
-                        const name = item.split(/\d/)[0].trim(); // take text before first number
-                        return { label: name, value: name };
-                    });
+                    .map((item: any) => ({ label: item, value: item }));
+
+                //   console.log("ownerStr ", ownerStr)
+                // const parsedOptions = ownerStr
+                //     .split(/[|,]/)
+                //     .map((item: any) => item.trim())
+                //     .filter((item: any) => item !== "")
+                //     .map((item: any) => {
+                //         const name = item.split(/\d/)[0].trim(); // take text before first number
+                //         return { label: name, value: name };
+                //     });
 
                 setOwnerOptions(parsedOptions);
 
