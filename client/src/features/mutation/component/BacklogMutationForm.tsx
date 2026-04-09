@@ -407,13 +407,24 @@ export default function BacklogMutationForm({
           const dedM = ownerDeductions.reduce((acc, d) => acc + parseFloat(d.ded_marla || "0"), 0);
           const dedF = ownerDeductions.reduce((acc, d) => acc + parseFloat(d.ded_foot || "0"), 0);
 
-          const kanalDiff = (totalK - dedK).toFixed(2);
-          const marlaDiff = (totalM - dedM).toFixed(2);
-          const footDiff = (totalF - dedF).toFixed(2);
+          // const kanalDiff = (totalK - dedK).toFixed(2);
+          // const marlaDiff = (totalM - dedM).toFixed(2);
+          // const footDiff = (totalF - dedF).toFixed(2);
+          const ownerSqft = areaInSquareFoot(totalK, totalM, totalF);
+
+          // ✅ convert deduction to sqft
+          const deductSqft = areaInSquareFoot(dedK, dedM, dedF);
+
+          // ✅ subtract
+          const diffSqft = ownerSqft - deductSqft;
+
+          // ✅ normalize (your fixed function)
+          const normalized = normalizeLandUnits(0, 0, diffSqft);
 
           setAreaByOwner((prev) => ({
             ...prev,
-            [parsed.name]: { kanal: kanalDiff, marla: marlaDiff, foot: footDiff },
+            //[parsed.name]: { kanal: kanalDiff, marla: marlaDiff, foot: footDiff },
+            [parsed.name]: { kanal: normalized.kanal.toString(), marla: normalized.marla.toString(), foot: normalized.marabba.toString() },
           }));
 
           setReplaceAreaByOwner(prev => {
@@ -421,7 +432,8 @@ export default function BacklogMutationForm({
 
             const updatedItem = {
               old: parsed.name,
-              new: replaceAreaInOwnerString(parsed.name, parseFloat(kanalDiff), parseFloat(marlaDiff), parseFloat(footDiff))
+              //new: replaceAreaInOwnerString(parsed.name, parseFloat(kanalDiff), parseFloat(marlaDiff), parseFloat(footDiff))
+              new: replaceAreaInOwnerString(parsed.name, normalized.kanal, normalized.marla, normalized.marabba)
             };
 
             return exists
