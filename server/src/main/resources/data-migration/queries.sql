@@ -131,10 +131,10 @@ order by village_id
 
 
 ALTER TABLE jk_mutation
-ADD COLUMN seller character varying(100),
-ADD COLUMN sellers character varying(100),
-ADD COLUMN buyer character varying(100),
-ADD COLUMN buyers character varying(100);
+ADD COLUMN seller character varying(255),
+ADD COLUMN sellers character varying(255),
+ADD COLUMN buyer character varying(255),
+ADD COLUMN buyers character varying(255);
 
  
 

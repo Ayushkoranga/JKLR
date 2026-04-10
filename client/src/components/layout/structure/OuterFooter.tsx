@@ -32,8 +32,8 @@ export default function OuterFooter() {
     year: "numeric",
   }).format(new Date());
 
-  const lastUpdated = "April 1st, 2026";
-  const buildVersion = "1.2.6 R";
+  const lastUpdated = "April 10th, 2026";
+  const buildVersion = "1.2.7 R";
 
   return (
     <footer
