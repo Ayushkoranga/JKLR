@@ -287,13 +287,22 @@ public class JmKhewatDetailService {
     public static Map<String, Long> extractLand(String text) {
         Map<String, Long> result = new HashMap<>();
 
-       Pattern pattern = Pattern.compile("(\\d+)\\s+kanal\\s+(\\d+)\\s+(marla|marala)\\s+(\\d+)\\s+marabba");
+        //Pattern pattern = Pattern.compile("(\\d+)\\s+kanal\\s+(\\d+)\\s+(marla|marala)\\s+(\\d+)\\s+marabba");
+        Pattern pattern = Pattern.compile(
+            "(\\d+)\\s+kanal(?:\\s+(\\d+)\\s+(marla|marala))?(?:\\s+(\\d+)\\s+marabba(?:\\s+foot)?)?",
+            Pattern.CASE_INSENSITIVE
+        );
         Matcher matcher = pattern.matcher(text);
 
+        // if (matcher.find()) {
+        //     result.put("kanal", Long.parseLong(matcher.group(1)));
+        //     result.put("marla", Long.parseLong(matcher.group(2)));
+        //     result.put("marabbaFoot", Long.parseLong(matcher.group(4)));
+        // }
         if (matcher.find()) {
             result.put("kanal", Long.parseLong(matcher.group(1)));
-            result.put("marla", Long.parseLong(matcher.group(2)));
-            result.put("marabbaFoot", Long.parseLong(matcher.group(4)));
+            result.put("marla", matcher.group(2) != null ? Long.parseLong(matcher.group(2)) : 0L);
+            result.put("marabbaFoot", matcher.group(4) != null ? Long.parseLong(matcher.group(4)) : 0L);
         }
 
         return result;
