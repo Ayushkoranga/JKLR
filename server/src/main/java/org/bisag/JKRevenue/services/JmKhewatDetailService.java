@@ -289,7 +289,7 @@ public class JmKhewatDetailService {
 
         //Pattern pattern = Pattern.compile("(\\d+)\\s+kanal\\s+(\\d+)\\s+(marla|marala)\\s+(\\d+)\\s+marabba");
         Pattern pattern = Pattern.compile(
-            "(\\d+)\\s+kanal(?:\\s+(\\d+)\\s+(marla|marala))?(?:\\s+(\\d+)\\s+marabba(?:\\s+foot)?)?",
+            "(\\d+)\\s+kanal(?:\\s+(\\d+)\\s+(marla|marala|marlas|maralas))?(?:\\s+(\\d+)\\s+marabba(?:\\s+foot)?)?",
             Pattern.CASE_INSENSITIVE
         );
         Matcher matcher = pattern.matcher(text);
@@ -302,7 +302,7 @@ public class JmKhewatDetailService {
         if (matcher.find()) {
             result.put("kanal", Long.parseLong(matcher.group(1)));
             result.put("marla", matcher.group(2) != null ? Long.parseLong(matcher.group(2)) : 0L);
-            result.put("marabbaFoot", matcher.group(4) != null ? Long.parseLong(matcher.group(4)) : 0L);
+            result.put("marabbaFoot", matcher.group(4) != null ? Long.parseLong(matcher.group(6)) : 0L);
         }
 
         return result;

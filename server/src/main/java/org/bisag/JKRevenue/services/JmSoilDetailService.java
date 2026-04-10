@@ -336,6 +336,7 @@ public class JmSoilDetailService {
                                         
                                         if (updateTotalSqFt.compareTo(BigDecimal.ZERO) <= 0) {
                                                 updatedKhasra = mutation.getOldKhasraNo().trim();
+                                                updateJmKhasra.setKhasraRemark("Excess soil deduction from this khasra ");
                                         } else {
                                                 updatedKhasra = newKhasra.trim() + "/" + mutation.getOldKhasraNo().trim();
                                         }
@@ -347,6 +348,7 @@ public class JmSoilDetailService {
                                         updateJmKhasra.setOldKhasraNo(mutation.getOldKhasraNo());
                                         updateJmKhasra.setUpdateDate(Calendar.getInstance().getTime());
                                         updateJmKhasra.setUpdateBy(user.getId().toString());
+                                        
                                         jmKhasraDetailRepository.save(updateJmKhasra);
                                 }
                         }
