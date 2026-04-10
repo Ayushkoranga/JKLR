@@ -283,6 +283,7 @@ public class UserService {
             boolean isMasterAdmin = false;
             boolean isSuperAdmin = false;
             boolean isDistrictAdmin = false;
+            boolean isStateAdmin = false;
             Long districtId = null;
             // Long tehsilId = null;
 
@@ -297,6 +298,10 @@ public class UserService {
 
                     case "ROLE_SUPER_ADMIN":
                         isSuperAdmin = true;
+                        break;
+
+                    case "ROLE_STATE_ADMIN":
+                        isStateAdmin = true;
                         break;
 
                     case "ROLE_DISTRICT_ADMIN":
@@ -319,6 +324,7 @@ public class UserService {
                     isActive,
                     isMasterAdmin,
                     isSuperAdmin,
+                    isStateAdmin,
                     isDistrictAdmin,
                     districtId,
                     user.getId(),

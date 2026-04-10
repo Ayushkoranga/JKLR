@@ -594,8 +594,7 @@ public class JmKhasraDetailService {
             mutationDetailRepository.saveAll(updatedMutations);
             jmSoilDetailRepository.saveAll(updatedSoilDet);
 
-            boolean isAllKhewatApproved = jmKhasraDetailRepository
-                    .isAllKhasraApprovedInKhewat(savedJmKhasra.getKhewatId());
+            boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(savedJmKhasra.getKhewatId());
             if (isAllKhewatApproved) {
                 JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(savedJmKhasra.getKhewatId());
                 finalKhewat.setStatus("");
@@ -1079,7 +1078,7 @@ public class JmKhasraDetailService {
                     .khewatId(khewatId)
                     .khKhataId(newKhKahataID)
                     .khasraNo(mutation.getNewKhasraNo())
-                    .oldKhasraNo(mutation.getOldKhasraNo())
+                    // .oldKhasraNo(mutation.getOldKhasraNo())
                     // .areaKanal(new BigDecimal(khasraNode.path("area_kanal").asText("0")))
                     // .areaMarla(new BigDecimal(khasraNode.path("area_marla").asText("0")))
                     .createBy(user.getId().toString())
@@ -1626,6 +1625,9 @@ public class JmKhasraDetailService {
         for (JsonNode idNode : jamabandiIds) {
             String khasraId = idNode.asText();
             JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
+            String khewatId = jmKhasra.getKhewatId();
+
+
             if (jmKhasra == null) {
                 continue;
             }
@@ -1648,11 +1650,21 @@ public class JmKhasraDetailService {
                 // } else {
                 //     continue;
                 // }
+                boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(khewatId);
+                if (isAllKhewatApproved) {
+                    JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(khewatId);
+                    finalKhewat.setStatus("");
+                    jmKhewatDetailRepository.save(finalKhewat);
+                }
             } else if ("ROLE_NAIB_TEHSILDAR".equals(role)) {
                 newStatus = "JAMABANDI_VERIFIED";
                 remark = "Jamabandi verified by Naib Tehsildar";
             }else if("ROLE_DISTRICT_ADMIN".equals(role)){
+                JmKhewatDetail jmKhewatDetail = jmKhewatDetailRepository.findById(khewatId).get();
                 newStatus = "JAMABANDI_REOPENED";
+                String khewatStatus="JAMABANDI_UNDER_PROCESS";
+                jmKhewatDetail.setStatus(khewatStatus);
+                jmKhewatDetailRepository.save(jmKhewatDetail);
                 remark = "Jamabandi re-opened at Patwari by District Admin";
             } else { 
                 continue;
@@ -1784,6 +1796,33 @@ public class JmKhasraDetailService {
         }
 
         return responseMap;
+    }
+
+    public void assignLandType(JsonNode json, User user) {
+        JsonNode khasraIds = json.path("khasraIds");
+        String landType = json.path("landType").asText();
+
+        if (khasraIds.isMissingNode() || !khasraIds.isArray()) {
+            throw new IllegalArgumentException("Invalid khasraIds");
+        }
+
+        if (landType == null || landType.isBlank()) {
+            throw new IllegalArgumentException("Land type is required");
+        }
+
+        System.out.println("Assigning land type '" + landType + "' to khasraIds: " + khasraIds.toString());
+
+        for (JsonNode idNode : khasraIds) {
+            String khasraId = idNode.asText();
+            JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
+
+            if (jmKhasra == null) {
+                continue;
+            }
+
+            jmKhasra.setLandType(landType);
+            jmKhasraDetailRepository.save(jmKhasra);
+        }
     }
 
 

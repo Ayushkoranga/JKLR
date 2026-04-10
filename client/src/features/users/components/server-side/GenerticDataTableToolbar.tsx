@@ -38,7 +38,7 @@ export function GenerticDataTableToolbar<TData>({
         .getAllColumns()
         .find(c => c.id === 'isactive');
 
-    const sanitizeSearch = (value: string) => value.replace(/[^a-zA-Z0-9\s]/g, "");
+    const sanitizeSearch = (value: string) => value.replace(/[^a-zA-Z0-9_\s]/g, "");
 
 
 

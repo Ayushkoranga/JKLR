@@ -29,6 +29,7 @@ import { Eye, EyeOff } from "lucide-react";
 const roleRedirectMap: Record<string, string> = {
   ROLE_MASTER_ADMIN: "/masterAdmin",
   ROLE_SUPER_ADMIN: "/superAdmin",
+  ROLE_STATE_ADMIN: "/stateAdmin",
   ROLE_DISTRICT_ADMIN: "/districtAdmin",
   ROLE_TEHSILDAR: "/tehsildar",
   ROLE_NAIB_TEHSILDAR: "/naibTehsildar",

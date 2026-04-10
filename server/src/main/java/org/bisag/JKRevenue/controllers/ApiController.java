@@ -15,6 +15,7 @@ import java.util.UUID;
 import org.bisag.JKRevenue.DTO.VillageMultiSelectRequest;
 import org.bisag.JKRevenue.DTO.VillageOption;
 import org.bisag.JKRevenue.DTO.ExportRequest;
+import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.JamabandiErrorMaster;
@@ -74,6 +75,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -370,6 +372,25 @@ public class ApiController {
 		}
 	}
 
+	@PostMapping("/assign-land-type")
+	public ResponseEntity<String> assignLandType(@RequestBody String req, Principal principal) throws Exception {
+		try {
+			User user = userService.getCurrentUser(principal.getName());
+			JsonNode json = Json.deserialize(JsonNode.class, req);
+			jmKhasraDetailService.assignLandType(json, user);
+
+			Map<String, String> res = new HashMap<>();
+			res.put("statusCode", "1");
+			res.put("message", "Land type assigned successfully");
+			return ResponseEntity.ok(Json.serialize(res));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Failed to assign land type"));
+		}
+	}
+
+
+
 	// @PostMapping("/get-history-by-khasra")
 	// public ResponseEntity<String> getHistoryByKhasra(@RequestBody String req) throws Exception {
 	// 	try {
@@ -458,7 +479,7 @@ public class ApiController {
 		} catch (
 
 		Exception ex) {
-			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+			return ResponseEntity.badRequest().body(ex.getMessage());
 		}
 	}
 
@@ -480,6 +501,8 @@ public class ApiController {
 			if ("MUTATION_APPROVED".equals(json.path("mutation").path("status").asText())) {
 				// System.out.println("mut"+json.path("mutation").path("mutation_id").asLong());
 				insertJamabandi(json.path("mutation").path("mutation_id").asLong(), p);
+				backlogMutationService.processAndSaveJamabandiHistory(json, user);
+
 			}
 
 			return ResponseEntity.ok(Json.serialize(backlogMutationUpdation));
@@ -602,6 +625,7 @@ public class ApiController {
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}
+	
 
 	// @PostMapping("/inheritance-mutation-entry")
 	// @RateLimited(key = "forms", perUser = true, perIp = true)

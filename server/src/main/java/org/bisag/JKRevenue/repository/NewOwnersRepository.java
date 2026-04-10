@@ -22,4 +22,6 @@ public interface NewOwnersRepository extends JpaRepository<NewOwners,Long>{
 
     void deleteByMutationId(Long id);
 
+    List<NewOwners> findByMutationId(Long id);
+
 }

@@ -402,6 +402,20 @@ public class AuthController {
 						}
 						roles.add(superAdminRole);
 					}
+
+					//nikhil 24032026 - Adding STATE_ADMIN role
+					case "STATE_ADMIN" -> {
+						Role stateAdminRole = roleRepository.findByName(ERole.ROLE_STATE_ADMIN)
+								.orElse(null);
+
+						if (stateAdminRole == null) {
+							stateAdminRole = new Role();
+							stateAdminRole.setName(ERole.ROLE_STATE_ADMIN);
+							roleRepository.save(stateAdminRole);
+						}
+						roles.add(stateAdminRole);
+					}
+					//nikhil 24032026 - End of STATE_ADMIN role addition
 					case "DISTRICT_ADMIN" -> {
 						Role districtAdminRole = roleRepository.findByName(ERole.ROLE_DISTRICT_ADMIN)
 								.orElse(null);

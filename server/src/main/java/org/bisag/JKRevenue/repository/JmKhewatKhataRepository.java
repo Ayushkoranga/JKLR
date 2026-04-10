@@ -121,22 +121,6 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
                 """, nativeQuery=true)
     String findMaxKhataId();
 
-
-    // @Query(value = """
-    // SELECT EXISTS (
-    //     SELECT 1
-    //     FROM jm_khewat_khata
-    //     WHERE village_id = :villageId
-    //     AND khewat_id = :khewatId
-    //     AND trim(khata_no) = trim(:khataNo)
-    // )
-    // """, nativeQuery = true)
-    // boolean checkKhataInKhewat(
-    //     @Param("villageId") BigDecimal villageId,
-    //     @Param("khewatId") String khewatId,
-    //     @Param("khataNo") String khataNo
-    // );
-
     @Query(value = """
         SELECT EXISTS (
             SELECT 1

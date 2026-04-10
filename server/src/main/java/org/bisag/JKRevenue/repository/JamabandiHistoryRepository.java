@@ -68,4 +68,6 @@ public interface JamabandiHistoryRepository extends JpaRepository<JamabandiHisto
                 """, nativeQuery = true)
         Page<JamabandiHistoryDto> findHistoryByKhasraId(String search, String khasraId, PageRequest pageable);
 
+   List<JamabandiHistory> findByKhasraIdAndSubmissionType(String khasraId, String string);
+
 }

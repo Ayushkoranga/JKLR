@@ -99,3 +99,29 @@ GROUP BY
     khasra.khasra_id,
     khata.kh_khata_id
 ORDER BY khewat.khewat_no ASC, khasra.khasra_no;
+
+
+-- update khewat status query
+select * from jm_backlog_mutation where village_id in (SELECT village_id
+FROM jm_backlog_mutation
+WHERE village_id IN (
+    SELECT vill_id 
+    FROM vw_jk_district_tehsil_village 
+    WHERE dist_id = 1
+)
+GROUP BY village_id
+HAVING COUNT(*) = COUNT(CASE WHEN status != 'MUTATION_APPROVED' THEN 1 END)
+order by village_id
+);
+
+update jm_khewat_detail set status='MUTATION_UNDER_PROCESS' where village_id in (SELECT village_id
+FROM jm_backlog_mutation
+WHERE village_id IN (
+    SELECT vill_id 
+    FROM vw_jk_district_tehsil_village 
+    WHERE dist_id = 1
+)
+GROUP BY village_id
+HAVING COUNT(*) = COUNT(CASE WHEN status != 'MUTATION_APPROVED' THEN 1 END)
+order by village_id
+)

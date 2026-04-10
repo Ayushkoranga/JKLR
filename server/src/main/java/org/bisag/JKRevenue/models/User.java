@@ -142,7 +142,7 @@ public class User {
 	private Set<AssignedVillage> assignedVillages = new HashSet<>();
 
 	@Column(nullable = false)
-	private boolean isDashboardVisible = false;
+	private boolean isDashboardVisible = true;
 
 	@Column(nullable = false)
 	private String userScope = "";

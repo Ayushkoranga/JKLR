@@ -92,4 +92,7 @@ public class JmKhasraDetail {
 
     @Column(name = "farm_id", length = 14)
     private String farmId;
+
+    @Column(name = "land_type")
+    private String landType;
 }

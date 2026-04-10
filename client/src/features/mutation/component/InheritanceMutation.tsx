@@ -169,13 +169,17 @@ export default function BacklogInheritanceMutationForm({
             //  const action = mutationRecord !== "" ? "UPDATE" : "SAVE";
             //  console.log("Button Action =>", action);
 
+             const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
+             const action = submitter?.value; // e.g. MUTATION_APPROVED
+
             // Build Zod validation object
             const validationData = {
                 khewat_id: selectedKhewat.map(k => k.id).join(","), // "1,2,3"
                 strTypeSelected: strTypeSelected,
                 owner_str_label: selectedOwners?.label || "",
                 kast_str_label: selectedCultivators?.label || "",
-                khata_id: selectedKhata.id?.toString() || "",
+                //khata_id: selectedKhata.id?.toString() || "",
+                khata_id: selectedKhata.map(k => k.id).filter(id => String(id).trim() !== "").join(","),
                 officer_remark: officerRemark || "",
                 mutation_number,
                 mutation_date,
@@ -186,6 +190,8 @@ export default function BacklogInheritanceMutationForm({
 
             // Validate with Zod schema
             const result = mutationSchema.safeParse(validationData);
+         if(action === "MUTATION_CLARIFICATION_REQUIRED")
+          result.success=true;
 
             if (!result.success) {
                 const uiErrors = zodErrorToUIErrors(result.error);
@@ -209,14 +215,26 @@ export default function BacklogInheritanceMutationForm({
 
             const newOwnerString = getOwnerString();
             // console.log("newOwnerString =>", newOwnerString, "oldOwnerString =>", originalOwnerString, "  selectedOwners?.label =>", selectedOwners?.label);
-            const updatedOwnerString = originalOwnerString.replace(selectedOwners?.label || "", newOwnerString);
-            const updatedKastString = originalKastString.replace(selectedCultivators?.label || "", newOwnerString);
+            // const updatedOwnerString = originalOwnerString.replace(selectedOwners?.label || "", newOwnerString);
+            // const updatedKastString = originalKastString.replace(selectedCultivators?.label || "", newOwnerString);
+
+            const updatedOwnerString = originalOwnerString.replace(
+                new RegExp(`${selectedOwners?.label}[^,]*`),
+                newOwnerString
+            ); const updatedKastString = originalKastString.replace(
+                new RegExp(`${selectedCultivators?.label}[^,]*`),
+                newOwnerString
+            );
 
             // All validations passed, prepare data for submission
             formData.append("owner_selected_str", ['Owner_str', 'Both'].includes(strTypeSelected) ? selectedOwners?.label || "" : "");
             formData.append("kast_selected_str", ['Kast_str', 'Both'].includes(strTypeSelected) ? selectedCultivators?.label || "" : "");
-            formData.append("old_khata_id", selectedCultivators?.value || "");
-            formData.append("old_khata_no", selectedKhata?.no || "");
+            // formData.append("old_khata_id", selectedCultivators?.value || "");
+            // formData.append("old_khata_no", selectedKhata?.no || "");
+            const khataIds = selectedKhata.map(k => k.id).filter(id => String(id).trim() !== "").join(",");
+            const khataNos = selectedKhata.map(k => k.no).filter(no => no.trim() !== "").join(",");
+            formData.append("old_khata_id", khataIds);
+            formData.append("old_khata_no", khataNos);
 
             formData.append("new_owners", newOwnerString);
             formData.append("updation_string", strTypeSelected);
@@ -238,9 +256,6 @@ export default function BacklogInheritanceMutationForm({
             data["new_owner_objects"] = JSON.stringify(owners);
             data["mutation_nature"] = "INHERITANCE";
 
-            const submitter = (ee.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
-            const action = submitter?.value; // e.g. MUTATION_APPROVED
-
             data["status"] = action;
 
             if (mutationRecord !== "") {
@@ -257,15 +272,27 @@ export default function BacklogInheritanceMutationForm({
             //  data["btn_action"] = action;
 
 
+            // if (['Kast_str', 'Both'].includes(strTypeSelected)) {
             const consolidateShare = sumShares(owners)
-          
-          //  console.log("consolidateShare ", consolidateShare)
-            if (consolidateShare != 1) {
+            if (consolidateShare != 1 && action != "MUTATION_CLARIFICATION_REQUIRED") {
                 toast.error("Sum of shares of new owners should be equal to 1")
                 return;
             }
+            // }
 
-          //  console.log("data", data)
+            // if (['Owner_str', 'Both'].includes(strTypeSelected) && selectedOwners) {
+            //     const original = parseAreaFromOwnerString(selectedOwners.label);
+            //     const originalSqFt = toSqFt(original.kanal, original.marla, original.foot);
+            //     const newTotalSqFt = getTotalNewOwnerArea();
+
+            //     if (newTotalSqFt > originalSqFt) {
+            //         toast.error("Total area of new owners exceeds the original owner's area");
+            //         return;
+            //     }
+            // }
+
+
+            // console.log("data", data)
             try {
 
                 setIsSubmitted(true); // disable form immediately
@@ -307,43 +334,64 @@ export default function BacklogInheritanceMutationForm({
     };
 
     type OwnerShare = {
-  share: string | number | null | undefined;
-};
+        share: string | number | null | undefined;
+    };
 
- function sumShares(owners: OwnerShare[]): number | string {
-  const gcd = (a: number, b: number): number =>
-    b === 0 ? Math.abs(a) : gcd(b, a % b);
+    const parseAreaFromOwnerString = (label: string): { kanal: number; marla: number; foot: number } => {
+        const kanal = parseInt(label.match(/(\d+)\s*kanal/i)?.[1] ?? "0");
+        const marla = parseInt(label.match(/(\d+)\s*(marla|marala)/i)?.[1] ?? "0");
+        const foot = parseInt(label.match(/(\d+)\s*(marabba|maraba|sqft)/i)?.[1] ?? "0");
+        return { kanal, marla, foot };
+    };
 
-  let numerator = 0;
-  let denominator = 1;
+    const toSqFt = (kanal: number, marla: number, foot: number): number => {
+        return (kanal * 20 * 272.25) + (marla * 272.25) + foot;
+    };
 
-  for (const owner of owners) {
-    if (!owner?.share) continue;
+    const getTotalNewOwnerArea = (): number => {
+        return owners.reduce((total, o) => {
+            return total + toSqFt(
+                Number(o.area_kanal) || 0,
+                Number(o.area_marla) || 0,
+                Number(o.marabba_foot) || 0
+            );
+        }, 0);
+    };
 
-    let num = 0;
-    let den = 1;
+    function sumShares(owners: OwnerShare[]): number | string {
+        const gcd = (a: number, b: number): number =>
+            b === 0 ? Math.abs(a) : gcd(b, a % b);
 
-    if (typeof owner.share === "string" && owner.share.includes("/")) {
-      const parts = owner.share.split("/").map(Number);
-      if (parts.length === 2 && parts[1] !== 0) {
-        [num, den] = parts;
-      }
-    } else {
-      num = Number(owner.share) || 0;
+        let numerator = 0;
+        let denominator = 1;
+
+        for (const owner of owners) {
+            if (!owner?.share) continue;
+
+            let num = 0;
+            let den = 1;
+
+            if (typeof owner.share === "string" && owner.share.includes("/")) {
+                const parts = owner.share.split("/").map(Number);
+                if (parts.length === 2 && parts[1] !== 0) {
+                    [num, den] = parts;
+                }
+            } else {
+                num = Number(owner.share) || 0;
+            }
+
+            // a/b + c/d = (ad + bc) / bd
+            numerator = numerator * den + num * denominator;
+            denominator *= den;
+
+            // Reduce immediately to prevent overflow growth
+            const divisor = gcd(numerator, denominator);
+            numerator /= divisor;
+            denominator /= divisor;
+        }
+
+        return denominator === 1 ? numerator : `${numerator}/${denominator}`;
     }
-
-    // a/b + c/d = (ad + bc) / bd
-    numerator = numerator * den + num * denominator;
-    denominator *= den;
-
-    // Reduce immediately to prevent overflow growth
-    const divisor = gcd(numerator, denominator);
-    numerator /= divisor;
-    denominator /= divisor;
-  }
-
-  return denominator === 1 ? numerator : `${numerator}/${denominator}`;
-}
 
 
     // ---------- ownerSchema ----------
@@ -364,7 +412,7 @@ export default function BacklogInheritanceMutationForm({
             .min(1, "Please enter parentage"),
         //.regex(/^\d+(\.\d+)?$/, "Parentage can't be empty and must contain only digits"),
 
-         caste_name: z.coerce.string()
+        caste_name: z.coerce.string()
             .trim()
             .min(1, "Please select caste"),
 
@@ -374,21 +422,23 @@ export default function BacklogInheritanceMutationForm({
 
         // share: z.string()
         //     .trim()
-        //     .min(1, "Please enter share")
-        //     .regex(/^\d+\/\d+$/, "Share can't be empty and must follow format like 1/2"),
-        share: z.string()
-            .trim()
-            .min(1, "Please enter share (e.g., 1/2)")
-            .regex(/^\d+\/\d+$/, "Share must be in format(eg. 1/2)")
-            .refine((val) => {
-                if (val === "" || !/^\d+\/\d+$/.test(val)) return true;
-                const [numStr, denStr] = val.split("/");
-                const num = Number(numStr);
-                const den = Number(denStr);
-                return num >= 1 && den >= 1 && den <= 9999 && num <= den;
-            }, {
-                message: "Invalid share entered"
-            })
+        //     .min(1, "Please enter share (e.g., 1/2)")
+        //     .regex(/^\d+\/\d+$/, "Share must be in format(eg. 1/2)")
+        //     .refine((val) => {
+        //         if (val === "" || !/^\d+\/\d+$/.test(val)) return true;
+        //         const [numStr, denStr] = val.split("/");
+        //         const num = Number(numStr);
+        //         const den = Number(denStr);
+        //         return num >= 1 && den >= 1 && den <= 9999 && num <= den;
+        //     }, {
+        //         message: "Invalid share entered"
+        //     })
+        share: z.string().trim().optional().default(""),
+        area_kanal: z.coerce.number().min(0, "Area in kanal can't be negative").optional().default(0),
+        area_marla: z.coerce.number().min(0, "Area in marla can't be negative").max(19).optional().default(0),
+        marabba_foot: z.coerce.number().min(0, "Marabba foot can't be negative").max(271).optional().default(0),
+
+
     })
         .superRefine((o, ctx) => {
             if (o.relation === "Others" && (!o.other_relation || o.other_relation === "")) {
@@ -428,6 +478,36 @@ export default function BacklogInheritanceMutationForm({
         owners: z.array(ownerSchema).min(1, "Please add at least one owner"),
     });
 
+    // const mutationSchema = mutationBaseSchema.superRefine((data, ctx) => {
+    //     if (['Owner_str', 'Both'].includes(data.strTypeSelected)) {
+    //         if (!data.owner_str_label) {
+    //             ctx.addIssue({
+    //                 path: ["owner_str_label"],
+    //                 code: z.ZodIssueCode.custom,
+    //                 message: "Please select owner name",
+    //             });
+    //         }
+    //     }
+
+    //     if (['Kast_str', 'Both'].includes(data.strTypeSelected)) {
+    //         if (!data.khata_id) {
+    //             ctx.addIssue({
+    //                 path: ["khata_id"],
+    //                 code: z.ZodIssueCode.custom,
+    //                 message: "Please select khata number",
+    //             });
+    //         }
+    //         if (!data.kast_str_label) {
+    //             ctx.addIssue({
+    //                 path: ["kast_str_label"],
+    //                 code: z.ZodIssueCode.custom,
+    //                 message: "Please select cultivator",
+    //             });
+    //         }
+    //     }
+
+    // });
+
     const mutationSchema = mutationBaseSchema.superRefine((data, ctx) => {
         if (['Owner_str', 'Both'].includes(data.strTypeSelected)) {
             if (!data.owner_str_label) {
@@ -454,6 +534,29 @@ export default function BacklogInheritanceMutationForm({
                     message: "Please select cultivator",
                 });
             }
+
+            // ← Share validation belongs HERE
+            data.owners?.forEach((owner: any, i: number) => {
+                const val = owner.share ?? "";
+                if (!val || !/^\d+\/\d+$/.test(val)) {
+                    ctx.addIssue({
+                        path: ["owners", i, "share"],
+                        code: z.ZodIssueCode.custom,
+                        message: !val ? "Please enter share (e.g., 1/2)" : "Share must be in format (e.g., 1/2)",
+                    });
+                    return;
+                }
+                const [numStr, denStr] = val.split("/");
+                const num = Number(numStr);
+                const den = Number(denStr);
+                if (!(num >= 1 && den >= 1 && den <= 9999 && num <= den)) {
+                    ctx.addIssue({
+                        path: ["owners", i, "share"],
+                        code: z.ZodIssueCode.custom,
+                        message: "Invalid share entered",
+                    });
+                }
+            });
         }
     });
 
@@ -519,7 +622,7 @@ export default function BacklogInheritanceMutationForm({
 
 
     function validateOwnerFieldLive(index: number, field: string, value: any) {
-      //  console.log("field ",field,"  value ",value)
+        //  console.log("field ",field,"  value ",value)
         const orig = owners[index];
         if (!orig) return;
 
@@ -678,13 +781,18 @@ export default function BacklogInheritanceMutationForm({
             //  console.log("handleKhewatChange", JSON.parse(await d(response.data)))
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
-                if (result[0]?.khewat_status == "JAMABANDI_UNDER_PROCESS") {
+                
+                 const hasUnderProcess = result?.some(
+                (item: any) => item?.khewat_status === "JAMABANDI_UNDER_PROCESS"
+                 );
+                if (hasUnderProcess) {
                     setIskhewatUnderProcess(true)
                     setKhewatErrorMsg("The selected khewat record is under modification.")
 
                 } else {
-                    setIskhewatUnderProcess(false)
-                    setKhewatErrorMsg("")
+                    // setIskhewatUnderProcess(false)
+                    // setKhewatErrorMsg("")
+                    isKhewatUnderProcessForMutation(khewatId.toString())
                 }
                 const ownerStr = result
                     .map((row: any) => row?.owner_str ?? "")
@@ -699,6 +807,16 @@ export default function BacklogInheritanceMutationForm({
                     .filter((item: any) => item !== "")
                     .map((item: any) => ({ label: item, value: item }));
 
+                //   console.log("ownerStr ", ownerStr)
+                // const parsedOptions = ownerStr
+                //     .split(/[|,]/)
+                //     .map((item: any) => item.trim())
+                //     .filter((item: any) => item !== "")
+                //     .map((item: any) => {
+                //         const name = item.split(/\d/)[0].trim(); // take text before first number
+                //         return { label: name, value: name };
+                //     });
+
                 setOwnerOptions(parsedOptions);
 
                 if (preselectOwner) {
@@ -708,38 +826,126 @@ export default function BacklogInheritanceMutationForm({
                     setSelectedOwners(null);
                 }
 
-                isKhewatUnderProcessForMutation(khewatId.toString())
+                // isKhewatUnderProcessForMutation(khewatId.toString())
             }
         } catch (error) {
             console.error("Failed to fetch khewat data:", error);
         }
     };
 
-    const handleKhataChange = async (khataId: string | number, preselectCultivator?: string | null) => {
+    // const handleKhataChange = async (khataId: string | number, preselectCultivator?: string | null) => {
+    //     try {
+    //         const param = { villageId, khataId };
+    //         const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
+    //         if (response2?.status === 200) {
+    //             const result2 = JSON.parse(await d(response2.data));
+    //             const kastStr = result2[0]?.kast_str ?? "";
+    //             setOriginalKastString(kastStr);
+
+    //             const parsedOptions = result2.flatMap((item: any) => {
+    //                 return item.kast_str
+    //                     .split(",")
+    //                     .map((name: any) => name.trim())
+    //                     .filter((name: any) => name !== "")
+    //                     .map((name: any) => ({ label: name, value: item.kh_khata_id }));
+    //             });
+
+    //             setCultivatorOptions(parsedOptions);
+
+    //             if (preselectCultivator) {
+    //                 const found = parsedOptions.find((o: { label: string; }) => o.label === preselectCultivator);
+    //                 setSelectedCultivators(found ?? { label: preselectCultivator, value: preselectCultivator });
+    //             } else {
+    //                 setSelectedCultivators(null);
+    //             }
+    //         }
+    //     } catch (error) {
+    //         console.error("Failed to fetch khata data:", error);
+    //     }
+    // };
+
+    // const handleKhataChange = async (khataIds: Array<string | number>, preselectCultivator?: string | null) => {
+    //     try {
+    //         const param = { villageId, khataId: khataIds };
+    //         console.log("handleKhataChange param =>", param); 
+    //         const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
+    //         console.log("handleKhataChange result =>", JSON.parse(await d(response2.data))); 
+    //         if (response2?.status === 200) {
+    //             const result2 = JSON.parse(await d(response2.data));
+
+    //             // Aggregate ALL kast_str from all returned khatas
+    //             const allKastStr = result2
+    //                 .map((item: any) => item.kast_str ?? "")
+    //                 .filter((s: string) => s.trim() !== "")
+    //                 .join(",");
+    //             setOriginalKastString(allKastStr);
+
+    //             const parsedOptions = result2.flatMap((item: any) =>
+    //                 item.kast_str
+    //                     .split(",")
+    //                     .map((name: any) => name.trim())
+    //                     .filter((name: any) => name !== "")
+    //                     .map((name: any) => ({ label: name, value: item.kh_khata_id }))
+    //             );
+    //             setCultivatorOptions(parsedOptions);
+
+    //             if (preselectCultivator) {
+    //                 const found = parsedOptions.find((o: { label: string }) => o.label === preselectCultivator);
+    //                 setSelectedCultivators(found ?? { label: preselectCultivator, value: preselectCultivator });
+    //             } else {
+    //                 setSelectedCultivators(null);
+    //             }
+    //         }
+    //     } catch (error) {
+    //         console.error("Failed to fetch khata data:", error);
+    //     }
+    // };
+
+    const handleKhataChange = async (khataIds: Array<string | number>, preselectCultivator?: string | null) => {
         try {
-            const param = { villageId, khataId };
-            const response2 = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e(param));
-            if (response2?.status === 200) {
-                const result2 = JSON.parse(await d(response2.data));
-                const kastStr = result2[0]?.kast_str ?? "";
-                setOriginalKastString(kastStr);
+            const allResults: any[] = [];
 
-                const parsedOptions = result2.flatMap((item: any) => {
-                    return item.kast_str
-                        .split(",")
-                        .map((name: any) => name.trim())
-                        .filter((name: any) => name !== "")
-                        .map((name: any) => ({ label: name, value: item.kh_khata_id }));
-                });
-
-                setCultivatorOptions(parsedOptions);
-
-                if (preselectCultivator) {
-                    const found = parsedOptions.find((o: { label: string; }) => o.label === preselectCultivator);
-                    setSelectedCultivators(found ?? { label: preselectCultivator, value: preselectCultivator });
-                } else {
-                    setSelectedCultivators(null);
+            for (const id of khataIds) {
+                const res = await axiosPrivate.post("/api/v1/get-khata-by-khata-id", await e({ villageId, khataId: id }));
+                if (res?.status === 200) {
+                    const result = JSON.parse(await d(res.data));
+                    allResults.push(...result);
                 }
+            }
+
+            const allKastStr = allResults
+                .map((item: any) => item.kast_str ?? "")
+                .filter((s: string) => s.trim() !== "")
+                .join("|");
+            setOriginalKastString(allKastStr);
+
+            // const parsedOptions = allResults.flatMap((item: any) =>
+            //     (item.kast_str ?? "")
+            //         .split(",")
+            //         .map((name: any) => name.trim())
+            //         .filter((name: any) => name !== "")
+            //         .map((name: any) => ({ label: name, value: item.kh_khata_id }))
+            // );
+
+            const parsedOptions = allResults.flatMap((item: any) =>
+                (item.kast_str ?? "")
+                    .split(/[|,]/)
+                    .map((name: any) => name.trim())
+                    .filter((name: any) => name !== "")
+                    // .map((name: any) => ({ label: name, value: item.kh_khata_id }))
+                    .map((item: any) => {
+                        const name = item.split(/\d/)[0].trim(); // take text before first number
+                        return { label: name, value: name };
+                    })
+            );
+
+            setCultivatorOptions(parsedOptions);
+
+            if (preselectCultivator) {
+                const found = parsedOptions.find((o: { label: string }) => o.label === preselectCultivator);
+                setSelectedCultivators(found ?? { label: preselectCultivator, value: preselectCultivator });
+            } else {
+                setSelectedCultivators(null);
             }
         } catch (error) {
             console.error("Failed to fetch khata data:", error);
@@ -747,8 +953,11 @@ export default function BacklogInheritanceMutationForm({
     };
 
 
+
+
     const [owners, setOwners] = useState([
-        { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" },
+        //{ name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" },
+        { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "", area_kanal: 0, area_marla: 0, marabba_foot: 0 }
     ]);
 
     // const addNewOwner = () => {
@@ -760,7 +969,9 @@ export default function BacklogInheritanceMutationForm({
 
     const addNewOwner = () => {
         setOwners(prev => {
-            const next = [...prev, { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" }];
+
+            const next = [...prev, { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "", area_kanal: 0, area_marla: 0, marabba_foot: 0 }];
+            //const next = [...prev, { name: "", caste_id: "", caste_name: "", relation: "S/o", other_relation: "", parentage: "", address: "", share: "" }];
             // Clear owner errors (optional)
             setErrors(prevErr => {
                 const filtered = Object.fromEntries(Object.entries(prevErr).filter(([k]) => !k.startsWith("owner_")));
@@ -785,7 +996,31 @@ export default function BacklogInheritanceMutationForm({
         validateOwnersArray(next);
     };
 
+    // const handleChange = (index: number, field: string, value: any) => {
+    //     setOwners((prev) => {
+    //         const next = [...prev];
+    //         next[index] = { ...next[index], [field]: value };
+    //         return next;
+    //     });
+    // };
+
     const handleChange = (index: number, field: string, value: any) => {
+        if (field === "area_marla") {
+            const n = Number(value);
+            if (n > 19) value = "19";
+        }
+        if (field === "marabba_foot") {
+            const n = Number(value);
+            if (n > 271) value = "271";
+        }
+        if ((field === "area_marla" || field === "marabba_foot" || field === "area_kanal") && value === "") {
+            value = 0;
+        }
+
+        if (field === "area_kanal" || field === "area_marla" || field === "marabba_foot") {
+            value = Number(value);
+        }
+
         setOwners((prev) => {
             const next = [...prev];
             next[index] = { ...next[index], [field]: value };
@@ -793,21 +1028,43 @@ export default function BacklogInheritanceMutationForm({
         });
     };
 
+    // const getOwnerString = () => {
+    //     return owners
+    //         .map((o) => {
+    //             const relationPart = o.relation === "Others" && o.other_relation ? o.other_relation : o.relation;
+    //             //return `${o.name.trim()} ${relationPart} ${o.parentage.trim()} ${o.caste_name.trim()} ${o.address.trim()} ${o.share.trim()}`;
+    //             return `${o.name.trim()} ${relationPart} ${o.parentage.trim()} ${o.caste_name.trim()} ${o.address.trim()} ${o.share.trim()} (${o.area_kanal} kanal ${o.area_marla} marla ${o.marabba_foot} sqft)`;
+
+    //         })
+    //         .join(", ");
+    // };
+
+
     const getOwnerString = () => {
         return owners
             .map((o) => {
                 const relationPart = o.relation === "Others" && o.other_relation ? o.other_relation : o.relation;
-                return `${o.name.trim()} ${relationPart} ${o.parentage.trim()} ${o.caste_name.trim()} ${o.address.trim()} ${o.share.trim()}`;
+                const sharePart = o.share.trim() ? ` ${o.share.trim()}` : "";
+                // const areaPart = (strTypeSelected === "Owner_str" || strTypeSelected === "Both")
+                //     ? ` ${o.area_kanal} kanal ${o.area_marla} marala ${o.marabba_foot} marabba foot`
+                //     : "";
+                return `${o.name.trim()} ${relationPart} ${o.parentage.trim()} ${o.caste_name.trim()} ${o.address.trim()}${sharePart}`;
             })
             .join(", ");
     };
 
     const [strTypeSelected, setStrTypeSelected] = useState("Owner_str");
     const [khata, setKhata] = useState<Khatas[]>([]);
+    // const [selectedKhata, setSelectedKhata] = useState<{
+    //     id: string | number;
+    //     no: string;
+    // }>({ id: "", no: "" });
+
     const [selectedKhata, setSelectedKhata] = useState<{
         id: string | number;
         no: string;
-    }>({ id: "", no: "" });
+    }[]>([]);
+
 
     const [selectedData, setSelectedData] = useState({
         district: "",
@@ -954,7 +1211,7 @@ export default function BacklogInheritanceMutationForm({
 
             setSelectedKhewat(selectedKhewat || []);
 
-            const ids = Array.isArray(mutationRecord.oldKhewatId.toString()) ? mutationRecord.oldKhewatId.toString() : [mutationRecord.oldKhewatId.toString()];
+            const ids = Array.isArray(mutationRecord.oldKhewatId) ? mutationRecord.oldKhewatId : mutationRecord.oldKhewatId.toString().split(",");
 
             handleKhewatChange(
                 ids,
@@ -963,16 +1220,30 @@ export default function BacklogInheritanceMutationForm({
             fetchKhataByKhewat(mutationRecord.oldKhewatId.toString());
         }
 
-        if (['Kast_str', 'Both'].includes(mutationRecord.updateString) && mutationRecord.oldKhataId && mutationRecord.oldKhataNo) {
-            setSelectedKhata({
-                id: mutationRecord.oldKhataId,
-                no: mutationRecord.oldKhataNo,
-            });
+        // if (['Kast_str', 'Both'].includes(mutationRecord.updateString) && mutationRecord.oldKhataId && mutationRecord.oldKhataNo) {
+        //     setSelectedKhata({
+        //         id: mutationRecord.oldKhataId,
+        //         no: mutationRecord.oldKhataNo,
+        //     });
 
-            handleKhataChange(
-                mutationRecord.oldKhataId.toString(),
-                mutationRecord.kastSelectedStr ?? null
-            );
+        //     handleKhataChange(
+        //         mutationRecord.oldKhataId.toString(),
+        //         mutationRecord.kastSelectedStr ?? null
+        //     );
+        // }
+
+        if (['Kast_str', 'Both'].includes(mutationRecord.updateString) && mutationRecord.oldKhataId && mutationRecord.oldKhataNo) {
+            const selectedKhataArr = mutationRecord.oldKhataId
+                .split(",")
+                .map((id: string, index: number) => ({
+                    id: id.trim(),
+                    no: mutationRecord.oldKhataNo.split(",")[index]?.trim() ?? "",
+                }))
+                .filter((k: any) => k.id !== "");
+            setSelectedKhata(selectedKhataArr);
+
+            const ids = selectedKhataArr.map((k: any) => k.id);
+            handleKhataChange(ids, mutationRecord.kastSelectedStr ?? null);
         }
     }, [mutationRecord, mutType]);
 
@@ -1161,33 +1432,27 @@ export default function BacklogInheritanceMutationForm({
                                         Khata Number
                                     </Label>
                                     <ReactSelect
-                                        options={khata.map((ka) => ({
-                                            value: ka.khataid,
-                                            label: ka.khatano,
-                                        }))}
+                                        options={khata.map((ka) => ({ value: ka.khataid, label: ka.khatano }))}
                                         value={
-                                            selectedKhata.id
-                                                ? { value: selectedKhata.id, label: selectedKhata.no }
-                                                : null
+                                            selectedKhata.length > 0
+                                                ? selectedKhata.map(kh => ({ value: kh.id, label: kh.no }))
+                                                : []
                                         }
-                                        onChange={(option) => {
-                                            if (!option) return;
-
-                                            setSelectedKhata({ id: option.value, no: option.label });
+                                        onChange={(options) => {
+                                            if (!options) return;
+                                            const selected = options.map(opt => ({ id: opt.value, no: opt.label }));
+                                            setSelectedKhata(selected);
                                             setSelectedCultivators(null);
                                             setOriginalKastString("");
-                                            handleKhataChange(option.value);
-                                            setSelectedData((prev) => ({
-                                                ...prev,
-                                                khata: option.value.toString(),
-                                                khasra: '',
-                                            }));
-                                            validateFieldLive("khata_id", option.value.toString(), { strTypeSelected });
+                                            const ids = options.map(opt => opt.value.toString());
+                                            handleKhataChange(ids);
+                                            validateFieldLive("khata_id", ids[0] || "", { strTypeSelected });
                                         }}
                                         placeholder="Select Khata Number"
                                         className="mt-2 w-full text-sm"
                                         classNamePrefix="react-select"
                                         menuPlacement="auto"
+                                        isMulti
                                     />
                                     {errors["khata_number"] && (
                                         <p className="text-red-600 text-sm mt-1">{errors["khata_number"]}</p>
@@ -1425,7 +1690,7 @@ export default function BacklogInheritanceMutationForm({
                                                 menuPlacement="auto"
                                                 isClearable
                                             />
-                                             {errors[`owner_${index}_caste_name`] && (
+                                            {errors[`owner_${index}_caste_name`] && (
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_caste_name`]}</p>
                                             )}
 
@@ -1445,6 +1710,8 @@ export default function BacklogInheritanceMutationForm({
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_address`]}</p>
                                             )}
                                         </div>
+
+                                        {/* {(strTypeSelected === "Kast_str" || strTypeSelected === "Both") && ( */}
                                         <div className="flex flex-col space-y-1.5">
                                             <Label>Share (e.g., 1/1, 1/2)</Label>
                                             <Input value={owner.share}
@@ -1458,7 +1725,73 @@ export default function BacklogInheritanceMutationForm({
                                                 <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_share`]}</p>
                                             )}
                                         </div>
+                                        {/* )} */}
+
+                                        {/* {(strTypeSelected === "Owner_str" || strTypeSelected === "Both") && (
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                                <div className="space-y-1">
+                                                    <Label>Kanal</Label>
+                                                    <Input
+                                                        type="number"
+                                                        value={owner.area_kanal}
+                                                        onChange={(e) => {
+                                                            handleChange(index, "area_kanal", e.target.value);
+                                                            validateOwnerFieldLive(index, "area_kanal", e.target.value);
+                                                        }}
+                                                        className="w-full"
+                                                    />
+                                                    {errors[`owner_${index}_area_kanal`] && (
+                                                        <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_area_kanal`]}</p>
+                                                    )}
+                                                </div>
+
+                                                <div className="space-y-1">
+                                                    <Label>Marla</Label>
+                                                    <Input
+                                                        type="number"
+                                                        value={owner.area_marla}
+                                                        onChange={(e) => {
+                                                            handleChange(index, "area_marla", e.target.value);
+                                                            validateOwnerFieldLive(index, "area_marla", e.target.value);
+                                                        }}
+                                                        className="w-full"
+                                                    />
+                                                    {errors[`owner_${index}_area_marla`] && (
+                                                        <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_area_marla`]}</p>
+                                                    )}
+                                                </div>
+
+                                                <div className="space-y-1">
+                                                    <Label>Sq Ft</Label>
+                                                    <Input
+                                                        type="number"
+                                                        value={owner.marabba_foot}
+                                                        onChange={(e) => {
+                                                            handleChange(index, "marabba_foot", e.target.value);
+                                                            validateOwnerFieldLive(index, "marabba_foot", e.target.value);
+                                                        }}
+                                                        className="w-full"
+                                                    />
+                                                    {errors[`owner_${index}_marabba_foot`] && (
+                                                        <p className="text-red-600 text-sm mt-1">{errors[`owner_${index}_marabba_foot`]}</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )} */}
                                     </CardContent>
+                                    {/* {(strTypeSelected === "Owner_str" || strTypeSelected === "Both") && selectedOwners && (() => {
+                                        const original = parseAreaFromOwnerString(selectedOwners.label);
+                                        const originalSqFt = toSqFt(original.kanal, original.marla, original.foot);
+                                        const newTotalSqFt = getTotalNewOwnerArea();
+                                        const isOver = newTotalSqFt > originalSqFt;
+                                        return (
+                                            <div className={`p-3 rounded border text-sm ${isOver ? "bg-red-50 border-red-400 text-red-700" : "bg-green-50 border-green-400 text-green-700"}`}>
+                                                <p>Original Area: {original.kanal} kanal {original.marla} marala {original.foot} marabba foot</p>
+                                                <p>New Owners Total:</p>
+                                                {isOver && <p className="font-semibold mt-1">⚠️ Total area exceeds original!</p>}
+                                            </div>
+                                        );
+                                    })()} */}
                                 </Card>
                             ))}
                             <Button onClick={addNewOwner} type="button" className="mt-2">➕ Add New Owner</Button>
