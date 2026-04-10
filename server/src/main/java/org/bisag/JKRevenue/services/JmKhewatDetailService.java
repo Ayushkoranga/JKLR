@@ -192,7 +192,8 @@ public class JmKhewatDetailService {
 
                // String newOwner = mutation.getNewOwners();
                 String selectedOwner = mutation.getOwnerSelectedStr().trim();
-                String oldOwner = selectedOwner.split("\\d")[0].trim();
+                // String oldOwner = selectedOwner.split("\\d")[0].trim();
+                String oldOwner = selectedOwner.trim();
                 String remark = mutation.getRemarks();
 
                 // get only name from the string
@@ -270,7 +271,7 @@ public class JmKhewatDetailService {
                 return khKhataMap;
             }
 
-            jmKhewatDetailRepository.saveAll(khewatDataList);
+           jmKhewatDetailRepository.saveAll(khewatDataList);
 
             khKhataMap.put("statusCode", "1");
             khKhataMap.put("khewat_no", khewatDataList.get(0).getKhewatNo());
@@ -284,37 +285,67 @@ public class JmKhewatDetailService {
         return khKhataMap;
     }
 
+    // public static Map<String, Long> extractLand(String text) {
+    //     Map<String, Long> result = new HashMap<>();
+
+    //     System.out.println("text  "+text);
+    //     //Pattern pattern = Pattern.compile("(\\d+)\\s+kanal\\s+(\\d+)\\s+(marla|marala)\\s+(\\d+)\\s+marabba");
+    //     Pattern pattern = Pattern.compile(
+    //         "(?:(\\d+)\\s+kanal)?\\s*" +
+    //         "(?:(\\d+)\\s+(marla|marala|marlas|maralas))?\\s*" +
+    //         "(?:(\\d+)\\s+marabba(?:\\s+foot)?)?",
+    //         Pattern.CASE_INSENSITIVE
+    //     );
+    //     Matcher matcher = pattern.matcher(text);
+
+    //     // if (matcher.find()) {
+    //     //     result.put("kanal", Long.parseLong(matcher.group(1)));
+    //     //     result.put("marla", Long.parseLong(matcher.group(2)));
+    //     //     result.put("marabbaFoot", Long.parseLong(matcher.group(4)));
+    //     // }
+    //     if (matcher.find()) {
+    //         result.put("kanal", matcher.group(1) != null ? Long.parseLong(matcher.group(1)) : 0L);
+    //         result.put("marla", matcher.group(2) != null ? Long.parseLong(matcher.group(2)) : 0L);
+    //         result.put("marabbaFoot", matcher.group(4) != null ? Long.parseLong(matcher.group(4)) : 0L);
+    //     }
+    //     // if (matcher.find()) {
+    //     //     result.put("kanal", Long.parseLong(matcher.group(1)));
+    //     //     result.put("marla", matcher.group(2) != null ? Long.parseLong(matcher.group(2)) : 0L);
+    //     //     result.put("marabbaFoot", matcher.group(4) != null ? Long.parseLong(matcher.group(4)) : 0L);
+    //     // }
+
+    //     System.out.println("result  "+result);
+    //     return result;
+    // }
+
     public static Map<String, Long> extractLand(String text) {
-        Map<String, Long> result = new HashMap<>();
+    Map<String, Long> result = new HashMap<>();
+    result.put("kanal", 0L);
+    result.put("marla", 0L);
+    result.put("marabbaFoot", 0L);
 
-        //Pattern pattern = Pattern.compile("(\\d+)\\s+kanal\\s+(\\d+)\\s+(marla|marala)\\s+(\\d+)\\s+marabba");
-        Pattern pattern = Pattern.compile(
-            "(?:(\\d+)\\s+kanal)?\\s*" +
-            "(?:(\\d+)\\s+(marla|marala|marlas|maralas))?\\s*" +
-            "(?:(\\d+)\\s+marabba(?:\\s+foot)?)?",
-            Pattern.CASE_INSENSITIVE
-        );
-        Matcher matcher = pattern.matcher(text);
+    Pattern pattern = Pattern.compile(
+        "(\\d+)\\s*(kanal|marla|marala|marlas|maralas|marabba(?:\\s+foot)?)",
+        Pattern.CASE_INSENSITIVE
+    );
 
-        // if (matcher.find()) {
-        //     result.put("kanal", Long.parseLong(matcher.group(1)));
-        //     result.put("marla", Long.parseLong(matcher.group(2)));
-        //     result.put("marabbaFoot", Long.parseLong(matcher.group(4)));
-        // }
-        if (matcher.find()) {
-            result.put("kanal", matcher.group(1) != null ? Long.parseLong(matcher.group(1)) : 0L);
-            result.put("marla", matcher.group(2) != null ? Long.parseLong(matcher.group(2)) : 0L);
-            result.put("marabbaFoot", matcher.group(4) != null ? Long.parseLong(matcher.group(4)) : 0L);
+    Matcher matcher = pattern.matcher(text);
+
+    while (matcher.find()) {
+        long value = Long.parseLong(matcher.group(1));
+        String unit = matcher.group(2).toLowerCase();
+
+        if (unit.contains("kanal")) {
+            result.put("kanal", value);
+        } else if (unit.contains("marla") || unit.contains("marala") ||unit.contains("maralas") || unit.contains("marlas")) {
+            result.put("marla", value);
+        } else if (unit.contains("marabba")) {
+            result.put("marabbaFoot", value);
         }
-        // if (matcher.find()) {
-        //     result.put("kanal", Long.parseLong(matcher.group(1)));
-        //     result.put("marla", matcher.group(2) != null ? Long.parseLong(matcher.group(2)) : 0L);
-        //     result.put("marabbaFoot", matcher.group(4) != null ? Long.parseLong(matcher.group(4)) : 0L);
-        // }
-
-        return result;
     }
 
+    return result;
+}
     private static Map<String, Object> divideLandByShare(Map<String, Long> area, String share) {
     
         Long kanal = area.getOrDefault("kanal", 0L);
