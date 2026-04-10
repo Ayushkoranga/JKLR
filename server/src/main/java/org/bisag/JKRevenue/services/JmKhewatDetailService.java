@@ -325,7 +325,7 @@ public class JmKhewatDetailService {
     result.put("marabbaFoot", 0L);
 
     Pattern pattern = Pattern.compile(
-        "(\\d+)\\s*(kanal|marla|marala|marlas|maralas|marabba(?:\\s+foot)?)",
+        "(\\d+)\\s*(kanal|kanals|marla|marala|marlas|maralas|marabba(?:\\s*foot)?)\\b",
         Pattern.CASE_INSENSITIVE
     );
 
@@ -337,7 +337,7 @@ public class JmKhewatDetailService {
 
         if (unit.contains("kanal")) {
             result.put("kanal", value);
-        } else if (unit.contains("marla") || unit.contains("marala") ||unit.contains("maralas") || unit.contains("marlas")) {
+        } else if (unit.contains("marla")) {
             result.put("marla", value);
         } else if (unit.contains("marabba")) {
             result.put("marabbaFoot", value);
