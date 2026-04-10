@@ -499,7 +499,7 @@ public class BacklogMutationService {
 
             // System.out.println("kanal : " + soilRes.get("finalKanal"));
             JsonNode mutationNode = json.path("mutation");
-            System.out.println("mutationNode " + mutationNode);
+            //System.out.println("mutationNode " + mutationNode);
 
             String updatingString = mutationNode.path("updation_string").asText();
             JsonNode NewSoilArea = mutationNode.path("new_soil_area");
