@@ -228,7 +228,7 @@ public class AuthController {
 	}
 
 	@PostMapping("/signup")
-	// @RateLimited(key = "forms", perUser = true, perIp = true)
+	@RateLimited(key = "forms", perUser = true, perIp = true)
 	@Auditable(action = AuditAction.CREATE, entityType = "User")
 	public ResponseEntity<?> registerUser(@RequestBody String request) throws Exception {
 
