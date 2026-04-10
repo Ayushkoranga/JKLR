@@ -102,7 +102,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                         FROM jamabandi_history h
                         WHERE h.khasra_id = khasra.khasra_id
                         )
-                        WHERE  khasra.khewat_id=:khewatId AND khasra.sft_delete=1 
+                        WHERE  khasra.khewat_id=:khewatId AND khasra.sft_delete=1
                         AND (''=:khataId OR khasra.kh_khata_id=:khataId)
                         AND (''=:khasraId OR khasra.khasra_id=:khasraId)
 
@@ -582,7 +582,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
     boolean isAllKhasraApprovedInKhewat(String khewatId);
 
     // Jamabandi Summary Query for export to excel
-@Query(value = """
+    @Query(value = """
                 SELECT * FROM (
                     SELECT
                         khasra.khasra_id as id,
@@ -1093,56 +1093,125 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             String khasraId);
 
     @Query(value = """
-        SELECT
-        khasra.khasra_id as id,
-        COALESCE(khewat.khewat_no, '') AS khewat_no,
-        COALESCE(khewat.owner_str, '') AS owner_name,
-        COALESCE(khasra.khasra_remark, '') AS remarks,
-        COALESCE(khata.khata_no, '') AS khata_no,
-        COALESCE(khata.kast_str, '') AS cultivator_name,
-        COALESCE(khasra.khasra_no, '') AS khasra_no
+            SELECT
+            khasra.khasra_id as id,
+            COALESCE(khewat.khewat_no, '') AS khewat_no,
+            COALESCE(khewat.owner_str, '') AS owner_name,
+            COALESCE(khasra.khasra_remark, '') AS remarks,
+            COALESCE(khata.khata_no, '') AS khata_no,
+            COALESCE(khata.kast_str, '') AS cultivator_name,
+            COALESCE(khasra.khasra_no, '') AS khasra_no
 
-        FROM jm_khasra_detail khasra
-        LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
-        LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
+            FROM jm_khasra_detail khasra
+            LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
+            LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
 
-        WHERE khasra.sft_delete = 1
-        AND khasra.khewat_id = :khewatId
-        AND (:khataId IS NULL OR :khataId = '' OR khasra.kh_khata_id = :khataId)
-        AND (:khasraId IS NULL OR :khasraId = '' OR khasra.khasra_id = :khasraId)
+            WHERE khasra.sft_delete = 1
+            AND khasra.khewat_id = :khewatId
+            AND (:khataId IS NULL OR :khataId = '' OR khasra.kh_khata_id = :khataId)
+            AND (:khasraId IS NULL OR :khasraId = '' OR khasra.khasra_id = :khasraId)
 
-        ORDER BY
-        NULLIF(regexp_replace(khewat.khewat_no, '[^0-9]', '', 'g'), '')::numeric,
-        khewat.khewat_no,
-        NULLIF(regexp_replace(khata.khata_no, '[^0-9]', '', 'g'), '')::numeric,
-        khata.khata_no,
-        NULLIF(regexp_replace(khasra.khasra_no, '[^0-9]', '', 'g'), '')::numeric,
-        khasra.khasra_no
-        """, nativeQuery = true)
-        List<Map<String,Object>> getAuditLogs(
-                String khewatId,
-                String khataId,
-                String khasraId
-        );
+            ORDER BY
+            NULLIF(regexp_replace(khewat.khewat_no, '[^0-9]', '', 'g'), '')::numeric,
+            khewat.khewat_no,
+            NULLIF(regexp_replace(khata.khata_no, '[^0-9]', '', 'g'), '')::numeric,
+            khata.khata_no,
+            NULLIF(regexp_replace(khasra.khasra_no, '[^0-9]', '', 'g'), '')::numeric,
+            khasra.khasra_no
+            """, nativeQuery = true)
+    List<Map<String, Object>> getAuditLogs(
+            String khewatId,
+            String khataId,
+            String khasraId);
+
+    @Query(value = """
+                SELECT khasra_id
+                FROM jm_khasra_detail
+                WHERE khewat_id IN (:khewatIds)
+            """, nativeQuery = true)
+    List<String> findKhasraByKhewatIds(@Param("khewatIds") List<String> khewatIds);
+
+    @Query(value = """
+                SELECT khasra_id
+                FROM jm_khasra_detail
+                WHERE kh_khata_id IN (:khataIds)
+            """, nativeQuery = true)
+    List<String> findKhasraByKhataIds(@Param("khataIds") List<String> khataIds);
+
+    @Query(value = """
+                     SELECT * FROM (
+                     SELECT
+                     khasra.khasra_id as id,
+                     COALESCE(khewat.khewat_no, '') AS khewat_no,
+                     COALESCE(khewat.old_khewat_no, '') AS old_khewat_no,
+                     COALESCE(khewat.taraf_patti_nm, '') AS taraf_patti_nm,
+                     COALESCE(khewat.owner_str, '') AS owner_str,
+                     COALESCE(khewat.khewat_remark, '') AS khewat_remark,
+                     COALESCE(khasra.khasra_remark, '') AS khasra_remark,
+                     COALESCE(khata.khata_remarks, '') AS khata_remark,
+                     COALESCE(khata.khata_no, '') AS khata_no,
+                     COALESCE(khata.old_khata_no, '') AS old_khata_no,
+                     COALESCE(khata.kast_str, '') AS kast_str,
+                     COALESCE(khasra.khasra_no, '') AS khasra_no,
+                     COALESCE(khasra.old_khasra_no, '') AS old_khasra_no,
+                     COALESCE(sdetail.area_kanal::text, '') AS area_kanal,
+                     COALESCE(sdetail.area_marla::text, '') AS area_marla,
+                     COALESCE(soiltyp.soil_name_e, '') AS qism_zameen,
+                     COALESCE(string_agg(DISTINCT sdetail.soil_typ_id::text, ', '), '') AS soil_typ_id_list,
+                     COALESCE(string_agg(DISTINCT irrtype.irr_name_e, ', '), '') AS irrigation_source,
+                     COALESCE(string_agg(DISTINCT irrig.irr_typ_id::text, ', '), '') AS irr_typ_id_list,
+                     COALESCE(string_agg(DISTINCT mutdtl.mut_no::text, ', '), '') AS mutation_no_list,
+                     COALESCE(string_agg(DISTINCT muttype.mut_type_e, ', '), '') AS mutation_type_list,
+                     COALESCE(khata.laggan_mall, 0) AS laggan_mall,
+                     COALESCE(khata.laggan_siva, 0) AS laggan_siva
+                     FROM jm_khasra_detail khasra
+                     LEFT JOIN jm_khewat_detail khewat ON khasra.khewat_id = khewat.khewat_id
+                     LEFT JOIN jm_khewat_khata khata ON khasra.kh_khata_id = khata.kh_khata_id
+                     LEFT JOIN jm_soil_detail sdetail ON khasra.khasra_id = sdetail.khasra_id
+                     LEFT JOIN jk_soil_typ soiltyp ON sdetail.soil_typ_id = soiltyp.soil_id
+                     LEFT JOIN jm_irrigation_detail irrig ON khasra.khasra_id = irrig.khasra_id
+                     LEFT JOIN jk_irrigation_typ irrtype ON irrig.irr_typ_id = irrtype.irr_id
+                     LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
+                     LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
+
+                     WHERE khasra.sft_delete = 1 AND khasra.khasra_id = :khasraId
+                     AND khasra.village_id = :villageId
+                     AND khasra.khasra_no = :khasraNo
 
 
-        @Query(value = """
-            SELECT khasra_id
-            FROM jm_khasra_detail
-            WHERE khewat_id IN (:khewatIds)
-        """, nativeQuery = true)
-        List<String> findKhasraByKhewatIds(@Param("khewatIds") List<String> khewatIds);
+                     GROUP BY
+                     khasra.khewat_id,
+                     khewat.khewat_no,
+                     khewat.old_khewat_no,
+                     khata.khata_no,
+                     khewat.taraf_patti_nm,
+                     khewat.owner_str,
+                     khewat.khewat_remark,
+                     khata.kast_str,
+                     khasra.khasra_no,
+                     khasra.old_khasra_no,
+                     sdetail.area_kanal,
+                     sdetail.area_marla,
+                     khasra.khasra_id,
+                     khata.kh_khata_id,
+                     khata.laggan_mall,
+                     khata.laggan_siva,
+                     soiltyp.soil_name_e
 
-
-        @Query(value = """
-            SELECT khasra_id
-            FROM jm_khasra_detail
-            WHERE kh_khata_id IN (:khataIds)
-        """, nativeQuery = true)
-        List<String> findKhasraByKhataIds(@Param("khataIds") List<String> khataIds);
-
-
-    
-
+                     ORDER BY
+                     NULLIF(regexp_replace(khewat.khewat_no, '[^0-9]', '', 'g'), '')::numeric,
+                     khewat.khewat_no,
+                     NULLIF(regexp_replace(khata.khata_no, '[^0-9]', '', 'g'), '')::numeric,
+                     khata.khata_no,
+                     NULLIF(regexp_replace(khasra.khasra_no, '[^0-9]', '', 'g'), '')::numeric,
+                     khasra.khasra_no
+             ) q
+            """, nativeQuery = true)
+    List<Map<String, Object>> findJamabandiForIntegration(
+            Long districtId,
+            Long tehsilId,
+            Long villageId,
+            String khasraNo,
+            String khasraId);
 
 }

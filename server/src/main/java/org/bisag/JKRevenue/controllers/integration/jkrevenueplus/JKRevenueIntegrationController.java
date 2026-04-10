@@ -202,4 +202,28 @@ public class JKRevenueIntegrationController {
                                 ApiResponse.success(jmKhasraDetailService
                                                 .getJamabandiForIntegration(request.getKhasraId())));
         }
+
+        /**
+         * Fetches the Jamabandi data for a given districtID, tehsildID,
+         * villageID, khasraNo, khasraID.
+         * 
+         * @param request      The request containing the districtID, tehsildID,
+         *                     villageID, khasraNo, khasraID.
+         * @param httpResponse The HTTP response to be used for setting response
+         *                     headers.
+         * @return ResponseEntity containing the Jamabandi data wrapped in ApiResponse
+         */
+        @PostMapping("/outbound/jamabandi/by-district-tehsil-village-khasra")
+        public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getJamabandiByDistrictTehsilVillageKhasra(
+                        @RequestBody JamabandiRequest request,
+                        HttpServletResponse httpResponse) {
+                return ResponseEntity.ok(
+                                ApiResponse.success(jmKhasraDetailService
+                                                .getJamabandiForIntegration(
+                                                                request.getDistrictId(),
+                                                                request.getTehsilId(),
+                                                                request.getVillageId(),
+                                                                request.getKhasraNo(),
+                                                                request.getKhasraId())));
+        }
 }
