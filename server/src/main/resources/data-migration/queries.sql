@@ -188,7 +188,7 @@ UPDATE public.jk_mutation
 
 --nikhil 01042026  sequence generator for khata and khewat
 
---created sequence for jmkhewatkhataid
+--created sequence for jmkhewatkhataid SR prefix
 
 CREATE SEQUENCE IF NOT EXISTS jm_khewat_khata_seq
     START WITH 272198 -- Set this to the next value after the current max kh_khata_id in jm_khewat_khata
@@ -210,6 +210,7 @@ SELECT
 FROM jm_khewat_khata
 GROUP BY prefix;
 
+
 -- to check the current value and starting value in the sequence 
 
 SELECT 
@@ -219,6 +220,23 @@ SELECT
     increment_by
 FROM pg_sequences
 WHERE sequencename = 'jm_khewat_khata_seq';
+
+
+--**  dynamic sequence value setting for jmkhewatkhataid SR prefix
+DO $$
+DECLARE
+    next_val BIGINT;
+BEGIN
+    SELECT COALESCE(MAX(CAST(SUBSTRING(kh_khata_id FROM 3) AS BIGINT)), 0) + 1
+    INTO next_val
+    FROM jm_khewat_khata
+    WHERE kh_khata_id LIKE 'SR%';
+
+    EXECUTE format(
+        'CREATE SEQUENCE IF NOT EXISTS jm_khewat_khata_seq START WITH %s INCREMENT BY 1 NO MAXVALUE NO MINVALUE NO CYCLE',
+        next_val
+    );
+END $$;
 
 
 --for khasraId nikhil 09042026
@@ -244,6 +262,22 @@ select * from pg_sequences where sequencename='jm_khasra_detail_seq'
 
 SELECT setval('jm_khasra_detail_seq', 6557391, true);
 
+--** dynamic sequence value setting for khasra_id DI prefix
+DO $$
+DECLARE
+    next_val BIGINT;
+BEGIN
+    SELECT COALESCE(MAX(CAST(SUBSTRING(khasra_id FROM 3) AS BIGINT)), 0) + 1
+    INTO next_val
+    FROM jm_khasra_detail
+    WHERE khasra_id LIKE 'DI%';
+
+    EXECUTE format(
+        'CREATE SEQUENCE IF NOT EXISTS jm_khasra_detail_seq START WITH %s INCREMENT BY 1 NO MAXVALUE NO MINVALUE NO CYCLE',
+        next_val
+    );
+END $$;
+
 
 -- for mutation detail
 
@@ -262,6 +296,23 @@ CREATE SEQUENCE IF NOT EXISTS jm_mutation_detail_seq
     NO CYCLE;
 
 SELECT setval('jm_mutation_detail_seq', 3078004, true);
+
+--** dynamic sequence value setting for mutdtl_id DI prefix
+DO $$
+DECLARE
+    next_val BIGINT;
+BEGIN
+    SELECT COALESCE(MAX(CAST(SUBSTRING(mutdtl_id FROM 3) AS BIGINT)), 0) + 1
+    INTO next_val
+    FROM jm_mutation_detail
+    WHERE mutdtl_id LIKE 'DI%';
+
+    EXECUTE format(
+        'CREATE SEQUENCE IF NOT EXISTS jm_mutation_detail_seq START WITH %s INCREMENT BY 1 NO MAXVALUE NO MINVALUE NO CYCLE',
+        next_val
+    );
+END $$;
+
 
 
 -- for soil detail
@@ -284,5 +335,19 @@ CREATE SEQUENCE IF NOT EXISTS jm_soil_detail_seq
 
 SELECT setval('jm_soil_detail_seq', 8810430, true);
 
+--** dynamic sequence value setting for soil_id DI prefix
+DO $$
+DECLARE
+    next_val BIGINT;
+BEGIN
+    SELECT COALESCE(MAX(CAST(SUBSTRING(soil_id FROM 3) AS BIGINT)), 0) + 1
+    INTO next_val
+    FROM jm_soil_detail
+    WHERE soil_id LIKE 'DI%';
 
+    EXECUTE format(
+        'CREATE SEQUENCE IF NOT EXISTS jm_soil_detail_seq START WITH %s INCREMENT BY 1 NO MAXVALUE NO MINVALUE NO CYCLE',
+        next_val
+    );
+END $$;
 

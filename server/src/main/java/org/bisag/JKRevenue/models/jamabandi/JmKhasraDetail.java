@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 import org.bisag.JKRevenue.common.GenerateId;
-import org.bisag.JKRevenue.models.enums.MutationStatus;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
