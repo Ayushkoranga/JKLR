@@ -32,7 +32,7 @@ export default function OuterFooter() {
     year: "numeric",
   }).format(new Date());
 
-  const lastUpdated = "April 10th, 2026";
+  const lastUpdated = "April 13th, 2026";
   const buildVersion = "1.2.7 R";
 
   return (
