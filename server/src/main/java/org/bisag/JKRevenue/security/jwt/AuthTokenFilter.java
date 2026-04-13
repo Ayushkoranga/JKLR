@@ -108,7 +108,8 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     private boolean isIntegrationApi(HttpServletRequest request) {
         String path = request.getRequestURI();
         return path.startsWith("/api/v1/jkrp")
-                || path.startsWith("/api/v1/ngdrs");
+                || path.startsWith("/api/v1/ngdrs")
+                || path.startsWith("/api/v1/bhunaksha");
     }
 
     private boolean validateClientHeaders(

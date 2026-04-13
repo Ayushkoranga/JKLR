@@ -1174,7 +1174,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
                      LEFT JOIN jm_mutation_detail mutdtl ON khasra.khasra_id = mutdtl.khasra_id
                      LEFT JOIN jk_mutation muttype ON mutdtl.mut_type = muttype.mut_id
 
-                     WHERE khasra.sft_delete = 1 AND khasra.khasra_id = :khasraId
+                     WHERE khasra.sft_delete = 1
                      AND khasra.village_id = :villageId
                      AND khasra.khasra_no = :khasraNo
 
@@ -1211,7 +1211,6 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             Long districtId,
             Long tehsilId,
             Long villageId,
-            String khasraNo,
-            String khasraId);
+            String khasraNo);
 
 }

@@ -11,5 +11,6 @@ public enum ERole {
   ROLE_USER,
   ROLE_GIRDAWAR,
   ROLE_JKRP,
-  ROLE_NGDRS
+  ROLE_NGDRS,
+  ROLE_BHUNAKSHA
 }

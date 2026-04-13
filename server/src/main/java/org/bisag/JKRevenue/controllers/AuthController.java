@@ -358,6 +358,17 @@ public class AuthController {
 		} else {
 			strRoles.forEach(role -> {
 				switch (role) {
+					case "BHUNAKSHA" -> {
+						Role bhunakshaRole = roleRepository.findByName(ERole.ROLE_BHUNAKSHA)
+								.orElse(null);
+
+						if (bhunakshaRole == null) {
+							bhunakshaRole = new Role();
+							bhunakshaRole.setName(ERole.ROLE_BHUNAKSHA);
+							roleRepository.save(bhunakshaRole);
+						}
+						roles.add(bhunakshaRole);
+					}
 					case "JKRP" -> {
 						Role jkrpRole = roleRepository.findByName(ERole.ROLE_JKRP)
 								.orElse(null);
@@ -403,7 +414,7 @@ public class AuthController {
 						roles.add(superAdminRole);
 					}
 
-					//nikhil 24032026 - Adding STATE_ADMIN role
+					// nikhil 24032026 - Adding STATE_ADMIN role
 					case "STATE_ADMIN" -> {
 						Role stateAdminRole = roleRepository.findByName(ERole.ROLE_STATE_ADMIN)
 								.orElse(null);
@@ -415,7 +426,7 @@ public class AuthController {
 						}
 						roles.add(stateAdminRole);
 					}
-					//nikhil 24032026 - End of STATE_ADMIN role addition
+					// nikhil 24032026 - End of STATE_ADMIN role addition
 					case "DISTRICT_ADMIN" -> {
 						Role districtAdminRole = roleRepository.findByName(ERole.ROLE_DISTRICT_ADMIN)
 								.orElse(null);
@@ -636,6 +647,15 @@ public class AuthController {
 					} else {
 						for (String role : strRoles) {
 							switch (role) {
+								case "BHUNAKSHA" -> {
+									Role bhunakshaRole = roleRepository.findByName(ERole.ROLE_BHUNAKSHA)
+											.orElseGet(() -> {
+												Role r = new Role();
+												r.setName(ERole.ROLE_BHUNAKSHA);
+												return roleRepository.save(r);
+											});
+									roles.add(bhunakshaRole);
+								}
 								case "JKRP" -> {
 									Role jkrpRole = roleRepository.findByName(ERole.ROLE_JKRP)
 											.orElseGet(() -> {
@@ -870,7 +890,8 @@ public class AuthController {
 			boolean isBlockedRole = authentication.getAuthorities().stream()
 					.map(a -> a.getAuthority())
 					.anyMatch(role -> role.equals(ERole.ROLE_JKRP.name()) ||
-							role.equals(ERole.ROLE_NGDRS.name()));
+							role.equals(ERole.ROLE_NGDRS.name()) ||
+							role.equals(ERole.ROLE_BHUNAKSHA.name()));
 
 			if (isBlockedRole) {
 				return ResponseEntity
@@ -1134,11 +1155,12 @@ public class AuthController {
 					.body(new LoginResponse(null, "INVALID_CREDENTIALS"));
 		}
 
-		// 3️⃣ Role check (ONLY JKRP & NGDRS)
+		// 3️⃣ Role check (ONLY JKRP & NGDRS & BHUNAKSHA)
 		boolean isAllowed = authentication.getAuthorities().stream()
 				.map(GrantedAuthority::getAuthority)
 				.anyMatch(role -> role.equals(ERole.ROLE_JKRP.name()) ||
-						role.equals(ERole.ROLE_NGDRS.name()));
+						role.equals(ERole.ROLE_NGDRS.name()) ||
+						role.equals(ERole.ROLE_BHUNAKSHA.name()));
 
 		if (!isAllowed) {
 			return ResponseEntity

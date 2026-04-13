@@ -1700,13 +1700,12 @@ public class JmKhasraDetailService {
     }
 
     public List<Map<String, Object>> getJamabandiForIntegration(Long districtId, Long tehsilId, Long villageId,
-            String khasraNo, String khasraId) {
+            String khasraNo) {
         try {
-            return jmKhasraDetailRepository.findJamabandiForIntegration(districtId, tehsilId, villageId, khasraNo,
-                    khasraId);
+            return jmKhasraDetailRepository.findJamabandiForIntegration(districtId, tehsilId, villageId, khasraNo);
         } catch (Exception ex) {
             throw new IllegalStateException(
-                    "Failed to fetch Jamabandi data for khasraId = " + khasraId, ex);
+                    "Failed to fetch Jamabandi data for khasraNo = " + khasraNo, ex);
         }
     }
 
