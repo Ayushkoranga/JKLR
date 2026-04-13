@@ -1868,7 +1868,7 @@ export default function BacklogInheritanceMutationForm({
 
                     {(
                         (isPatwari && !iskhewatUnderProcess && mutationStatus === "") ||
-                        (isPatwari && mutationStatus === "MUTATION_CLARIFICATION_REQUIRED")
+                        (isPatwari && (mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED"))
                     ) && (
                             <>
                                 {(mutationStatus === "") && (
@@ -1884,7 +1884,7 @@ export default function BacklogInheritanceMutationForm({
                                     </div>
                                 )}
 
-                                {mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" && (
+                                {(mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED") && (
                                     <div>
                                         <Button
                                             type="submit"
