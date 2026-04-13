@@ -967,10 +967,27 @@ export default function BacklogInheritanceMutationForm({
             );
 
             setCultivatorOptions(parsedOptions);
+            
 
+            // if (preselectCultivator) {
+            //     const found = parsedOptions.find((o: { label: string }) => o.label === preselectCultivator);
+            //     setSelectedCultivators(found ?? { label: preselectCultivator, value: preselectCultivator });
+            // } else {
+            //     setSelectedCultivators(null);
+            // }
             if (preselectCultivator) {
-                const found = parsedOptions.find((o: { label: string }) => o.label === preselectCultivator);
-                setSelectedCultivators(found ?? { label: preselectCultivator, value: preselectCultivator });
+                const found = parsedOptions.find(
+                    (o: { value: string }) => o.value === preselectCultivator
+                );
+
+                setSelectedCultivators(
+                    found ?? {
+                        label: preselectCultivator
+                            .replace(/^kasht\s+/i, "")
+                            .trim(), // ✅ clean UI
+                        value: preselectCultivator // ✅ original
+                    }
+                );
             } else {
                 setSelectedCultivators(null);
             }
