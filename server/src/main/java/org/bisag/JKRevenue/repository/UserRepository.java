@@ -62,7 +62,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
                 AND (:isActive IS NULL OR ur.isactive IN (:isActive))
                 AND (
                     :isMasterAdmin = TRUE
-                    OR (:isSuperAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS'))
+                    OR (:isSuperAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS', 'ROLE_BHUNAKSHA'))
                     OR (:isDistrictAdmin = TRUE AND ur.district_id = :districtId)
                 )
                 AND (id <> :id)
@@ -81,8 +81,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
                 AND (:isActive IS NULL OR ur.isactive IN (:isActive))
                 AND (
                     :isMasterAdmin = TRUE
-                    OR (:isSuperAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS'))
-                    OR (:isStateAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS'))
+                    OR (:isSuperAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS', 'ROLE_BHUNAKSHA'))
+                    OR (:isStateAdmin = TRUE AND ur.role_code NOT IN ('ROLE_MASTER_ADMIN', 'ROLE_JKRP', 'ROLE_NGDRS', 'ROLE_BHUNAKSHA'))
                     OR (:isDistrictAdmin = TRUE AND ur.district_id = :districtId)
                 )
                 AND (id <> :id)

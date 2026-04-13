@@ -62,7 +62,11 @@ export const userTypes = [
     label: "NGDRS",
     value: "NGDRS",
   },
-  
+  {
+    label: "Bhunaksha",
+    value: "BHUNAKSHA",
+  },
+
 ] as const;
 
 
@@ -75,7 +79,7 @@ export const getAssignableRoles = (authRoles: string[]) => {
   if (authRoles.includes("ROLE_SUPER_ADMIN") || authRoles.includes("ROLE_STATE_ADMIN")) {
     return userTypes.filter(
       r =>
-        !["MASTER_ADMIN", "JKRP", "NGDRS"].includes(r.value)
+        !["MASTER_ADMIN", "JKRP", "NGDRS", "BHUNAKSHA"].includes(r.value)
     );
   }
 
