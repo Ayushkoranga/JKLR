@@ -2,6 +2,8 @@ package org.bisag.JKRevenue.models.mutation;
 
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -35,4 +37,7 @@ public class MutationCultivators {
     private BigDecimal areaSqftMarabba = BigDecimal.ZERO;
     @Column(name = "suffix", length = 3000)
     private String suffix;
+
+    @Column(name = "exclude_cultivator", columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean excludeCultivator;
 }

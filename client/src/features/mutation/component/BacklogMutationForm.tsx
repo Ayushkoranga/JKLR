@@ -82,7 +82,7 @@ export default function BacklogMutationForm({
 
   // const [editCultivators, setEditCultivators] = useState<{ name: string; share: string }[]>([]);
 
-  const [editCultivators, setEditCultivators] = useState<{ name: string; originalShare: string; share: string; area_kanal: number; area_marla: number; marabba_foot: number; suffix: string }[]>([]);
+  const [editCultivators, setEditCultivators] = useState<{ name: string; originalShare: string; share: string; area_kanal: number; area_marla: number; marabba_foot: number; suffix: string , excludeCultivator: boolean;}[]>([]);
 
   const [originalKastString, setOriginalKastString] = useState("");
   const [mutationStatus, setMutationStatus] = useState("")
@@ -497,7 +497,13 @@ export default function BacklogMutationForm({
         // setPatwariName(result?.mutData?.patwariName)
         setNewKhata(result?.mutData?.newKhataNo)
         setNewKhasra(result?.mutData?.newKhasraNo)
-        setEditCultivators(result?.mutCultivators)
+        //setEditCultivators(result?.mutCultivators)
+        setEditCultivators(
+          (result?.mutCultivators ?? []).map((c: any) => ({
+            ...c,
+            excludeCultivator: c.excludeCultivator ?? false,
+          }))
+        );
         //console.log("result?.mutData?.status",result?.mutData?.status)
         setMutationStatus(result?.mutData?.status)
 
@@ -1724,7 +1730,8 @@ export default function BacklogMutationForm({
         area_marla: c.area_marla,
         marabba_foot: c.marabba_foot,
         isEdited: isEdited,
-        suffix: c.suffix
+        suffix: c.suffix,
+        excludeCultivator: c.excludeCultivator, 
       };
     });
   };
@@ -1757,6 +1764,7 @@ export default function BacklogMutationForm({
             area_marla: c.marla,
             marabba_foot: c.sqft,
             suffix: c.suffix,
+            excludeCultivator: false,
           }));
           // console.log("unifiedArray ", unifiedArray)
           setEditCultivators(unifiedArray);
@@ -1975,6 +1983,10 @@ export default function BacklogMutationForm({
     const newErrors: { [k: string]: string } = {};
 
     editCultivators.forEach((c, index) => {
+
+      if (c.excludeCultivator) {
+        return;
+      }
       const res = cultivatorSchema.safeParse(c);
 
       if (!res.success) {
@@ -2871,6 +2883,22 @@ export default function BacklogMutationForm({
                     key={index}
                     className="border p-5 rounded-lg bg-gray-50 space-y-3"
                   >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id={`excludeCultivator_${index}`}
+                      checked={cultivator.excludeCultivator}
+                      onChange={(e) =>
+                        handleInputChange(index, "excludeCultivator", e.target.checked)
+                      }
+                      className="h-4 w-4 rounded border-gray-300 accent-blue-600 cursor-pointer"
+                    />
+                    <Label
+                      htmlFor={`excludeCultivator_${index}`}
+                      className="text-sm font-medium text-gray-700 cursor-pointer select-none"
+                    >Exclude Cultivator</Label>
+                  </div>
+
                     <Label className="font-semibold">Cultivator</Label>
 
                     <div className="flex flex-wrap gap-4">
