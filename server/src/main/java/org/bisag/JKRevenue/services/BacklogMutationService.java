@@ -961,4 +961,42 @@ public class BacklogMutationService {
 
     }
 
+
+    @Transactional
+    public Map<String, Object> deleteBacklogMutationById(Long mutationId) {
+        try {
+            Map<String, Object> response = new HashMap<>();
+
+            BacklogMutation mutData = backlogMutationRepository.findById(mutationId)
+                    .orElseThrow(() -> new RuntimeException("Mutation not found with id: " + mutationId));
+
+            System.out.println("Attempting to delete mutation with ID: " + mutationId + " and status: " + mutData.getStatus());
+
+            // Only allow deletion if status is MUTATION_REJECTED
+            if (!"MUTATION_REJECTED".equals(mutData.getStatus())) {
+                response.put("success", false);
+                response.put("message", "Only MUTATION_REJECTED mutations can be deleted. Current status: " + mutData.getStatus());
+                return response;
+            }
+
+            // Delete all related records first (child records before parent)
+            newOwnersRepository.deleteByMutationId(mutationId);
+            mutationSoilDetailRepository.deleteByMutationId(mutationId);
+            deductedSoilAreaRepository.deleteByMutationId(mutationId);
+            mutationCultivatorsRepository.deleteByMutationId(mutationId);
+
+            // Delete the parent mutation record
+            backlogMutationRepository.deleteById(mutationId);
+
+            response.put("success", true);
+            response.put("message", "Mutation deleted successfully");
+            return response;
+
+        } catch (RuntimeException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new RuntimeException("Error deleting mutation data: " + ex.getMessage());
+        }
+    }
+
 }

@@ -953,7 +953,6 @@ export default function BacklogInheritanceMutationForm({
                     //     return { label: name, value: name };
                     // })
                     .map((item: any) => {
-                        console.log("Raw ", item);
                         const original = item;
 
                         // remove "kasht" from beginning only
@@ -1343,6 +1342,34 @@ export default function BacklogInheritanceMutationForm({
             }
         } catch (error) {
             console.error("Failed to fetch Tehsil:", error);
+        }
+    };
+
+
+    const handleDeleteMutation = async () => {
+        try {
+            setIsSubmitted(true);
+            const res = await axiosPrivate.delete(
+                "/api/v1/delete-backlog-mutation-by-mutation-id",
+                {
+                    data: await e({ mutationId: mutationRecord?.id }),
+                }
+            );
+            if (res?.status === 200) {
+                const result = JSON.parse(await d(res.data));
+                if (result?.success) {
+                    toast.success(result?.message || "Mutation deleted successfully!");
+                    setTimeout(() => {
+                        onSuccess?.();
+                    }, 1000);
+                } else {
+                    toast.error(result?.message || "Failed to delete mutation.");
+                    setIsSubmitted(false);
+                }
+            }
+        } catch (error: any) {
+            setIsSubmitted(false);
+            toast.error("Failed to delete mutation.");
         }
     };
 
@@ -1985,6 +2012,18 @@ export default function BacklogInheritanceMutationForm({
                                             name="but_val"
                                         >
                                             Resubmit
+                                        </Button>
+                                    </div>
+                                )}
+
+                                {(mutationStatus === "MUTATION_REJECTED") && (
+                                    <div>
+                                        <Button
+                                            type="button"               
+                                            variant="destructive"
+                                            onClick={handleDeleteMutation}  
+                                        >
+                                            Delete
                                         </Button>
                                     </div>
                                 )}
