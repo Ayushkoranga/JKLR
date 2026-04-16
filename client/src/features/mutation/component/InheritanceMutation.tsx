@@ -942,6 +942,7 @@ export default function BacklogInheritanceMutationForm({
             // );
 
             const parsedOptions = allResults.flatMap((item: any) =>
+                
                 (item.kast_str ?? "")
                     .split(/[|,]/)
                     .map((name: any) => name.trim())
@@ -952,13 +953,11 @@ export default function BacklogInheritanceMutationForm({
                     //     return { label: name, value: name };
                     // })
                     .map((item: any) => {
-                        const original = item.split(/\d/)[0].trim();
+                        console.log("Raw ", item);
+                        const original = item;
 
                         // remove "kasht" from beginning only
                         const display = original.replace(/^kasht\s+/i, "");
-                        
-                        //console.log("item.kast_str ", item.kast_str, " original ", original, " display ", display);
-
                         return {
                             label: display,
                             value: original,
