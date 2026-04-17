@@ -979,16 +979,15 @@ public class BacklogMutationService {
                 return response;
             }
 
-            if ("INHERITANCE".equals(mutData.getMutationNature())) {
-                newOwnersRepository.deleteByMutationId(mutationId);
-            } else {
-                newOwnersRepository.deleteByMutationId(mutationId);
+            newOwnersRepository.deleteByMutationId(mutationId);
+            if (!"INHERITANCE".equals(mutData.getMutationNature())) {
                 mutationSoilDetailRepository.deleteByMutationId(mutationId);
                 deductedSoilAreaRepository.deleteByMutationId(mutationId);
                 mutationCultivatorsRepository.deleteByMutationId(mutationId);
             }
             // Delete the parent mutation record
             backlogMutationRepository.deleteById(mutationId);
+            jamabandiHistoryRepository.deleteByMutationId(mutationId);
 
             response.put("success", true);
             response.put("message", "Mutation deleted successfully");
