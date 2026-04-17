@@ -2016,7 +2016,7 @@ export default function BacklogInheritanceMutationForm({
                                     </div>
                                 )}
 
-                                {(mutationStatus === "MUTATION_REJECTED") && (
+                                {/* {(mutationStatus === "MUTATION_REJECTED") && (
                                     <div>
                                         <Button
                                             type="button"               
@@ -2026,7 +2026,7 @@ export default function BacklogInheritanceMutationForm({
                                             Delete
                                         </Button>
                                     </div>
-                                )}
+                                )} */}
                             </>
                         )}
                 </div>

@@ -3497,7 +3497,7 @@ export default function BacklogMutationForm({
                     </div>
                   )}
 
-                  {(mutationStatus === "MUTATION_REJECTED") && (
+                  {/* {(mutationStatus === "MUTATION_REJECTED") && (
                     <div>
                         <Button
                             type="button"               
@@ -3507,7 +3507,7 @@ export default function BacklogMutationForm({
                             Delete
                         </Button>
                     </div>
-                  )}
+                  )} */}
                 </>
               )}
 
