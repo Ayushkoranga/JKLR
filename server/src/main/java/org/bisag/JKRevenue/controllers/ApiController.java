@@ -947,15 +947,11 @@ public class ApiController {
 	@PostMapping("/get-backlog-mutation-by-mutation-id")
 	public ResponseEntity<String> getBacklogMutationById(@RequestBody String d) throws Exception {
 		try {
-
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			
 			// System.out.println("khasra: " + jsonData.get("khasraId").asText());
 			System.out.println("mutationId: " + jsonData.get("mutationId").asLong());
 			Map<String, Object> data = backlogMutationService
 					.getBacklogMutationById(jsonData.get("mutationId").asLong());
-			System.out.println("jsonData: " + data);
-
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();
@@ -966,10 +962,7 @@ public class ApiController {
 	@DeleteMapping("/delete-backlog-mutation-by-mutation-id")
 	public ResponseEntity<String> deleteBacklogMutationById(@RequestBody String d) throws Exception {
 		try {
-
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			// System.out.println("khasra: " + jsonData.get("khasraId").asText());
-			//System.out.println("mutationId: " + jsonData.get("mutationId").asLong());
 			Map<String, Object> data = backlogMutationService.deleteBacklogMutationById(jsonData.get("mutationId").asLong());
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {

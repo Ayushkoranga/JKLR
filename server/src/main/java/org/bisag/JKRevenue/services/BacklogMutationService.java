@@ -973,18 +973,20 @@ public class BacklogMutationService {
             System.out.println("Attempting to delete mutation with ID: " + mutationId + " and status: " + mutData.getStatus());
 
             // Only allow deletion if status is MUTATION_REJECTED
-            if (!"MUTATION_REJECTED".equals(mutData.getStatus())) {
+            if ((mutData.getStatus() != MutationStatus.MUTATION_REJECTED)) {
                 response.put("success", false);
                 response.put("message", "Only MUTATION_REJECTED mutations can be deleted. Current status: " + mutData.getStatus());
                 return response;
             }
 
-            // Delete all related records first (child records before parent)
-            newOwnersRepository.deleteByMutationId(mutationId);
-            mutationSoilDetailRepository.deleteByMutationId(mutationId);
-            deductedSoilAreaRepository.deleteByMutationId(mutationId);
-            mutationCultivatorsRepository.deleteByMutationId(mutationId);
-
+            if ("INHERITANCE".equals(mutData.getMutationNature())) {
+                newOwnersRepository.deleteByMutationId(mutationId);
+            } else {
+                newOwnersRepository.deleteByMutationId(mutationId);
+                mutationSoilDetailRepository.deleteByMutationId(mutationId);
+                deductedSoilAreaRepository.deleteByMutationId(mutationId);
+                mutationCultivatorsRepository.deleteByMutationId(mutationId);
+            }
             // Delete the parent mutation record
             backlogMutationRepository.deleteById(mutationId);
 

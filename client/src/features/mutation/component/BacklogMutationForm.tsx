@@ -936,6 +936,34 @@ export default function BacklogMutationForm({
     validateOwnersArray(next);
   };
 
+
+  const handleDeleteMutation = async () => {
+    try {
+        setIsSubmitted(true);
+        const res = await axiosPrivate.delete(
+            "/api/v1/delete-backlog-mutation-by-mutation-id",
+            {
+                data: await e({ mutationId: mutationId }),
+            }
+        );
+        if (res?.status === 200) {
+            const result = JSON.parse(await d(res.data));
+            if (result?.success) {
+                toast.success(result?.message || "Mutation deleted successfully!");
+                setTimeout(() => {
+                        window.location.reload();
+                }, 1000);
+            } else {
+                toast.error(result?.message || "Failed to delete mutation.");
+                setIsSubmitted(false);
+            }
+        }
+    } catch (error: any) {
+        setIsSubmitted(false);
+        toast.error("Failed to delete mutation.");
+    }
+  };
+
   const handleChange = (index: number, field: string, value: any) => {
 
     if (field === "area_marla") {
@@ -3466,6 +3494,18 @@ export default function BacklogMutationForm({
                       >
                         Resubmit
                       </Button>
+                    </div>
+                  )}
+
+                  {(mutationStatus === "MUTATION_REJECTED") && (
+                    <div>
+                        <Button
+                            type="button"               
+                            variant="destructive"
+                            onClick={handleDeleteMutation}  
+                        >
+                            Delete
+                        </Button>
                     </div>
                   )}
                 </>

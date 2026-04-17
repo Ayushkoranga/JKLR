@@ -1360,7 +1360,7 @@ export default function BacklogInheritanceMutationForm({
                 if (result?.success) {
                     toast.success(result?.message || "Mutation deleted successfully!");
                     setTimeout(() => {
-                        onSuccess?.();
+                            window.location.reload();
                     }, 1000);
                 } else {
                     toast.error(result?.message || "Failed to delete mutation.");
