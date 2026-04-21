@@ -14,7 +14,7 @@ import {
   InputOTPGroup,
   InputOTPSeparator,
   InputOTPSlot,
-} from "@/components/ui/input-otp"
+} from "@/components/ui/input-otp";
 
 import {
   Card,
@@ -23,7 +23,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card'
+} from "@/components/ui/card";
 import { Eye, EyeOff } from "lucide-react";
 
 const roleRedirectMap: Record<string, string> = {
@@ -42,8 +42,13 @@ const Login = () => {
   const userRef = useRef<HTMLDivElement>(null);
   const errorRef = useRef(null);
 
-  const { auth, setAuth } = useAuth() as { auth: AuthType; setAuth: React.Dispatch<React.SetStateAction<AuthType>> };
-  const [step, setStep] = useState<"credentials" | "otp" | "captcha">("credentials");
+  const { auth, setAuth } = useAuth() as {
+    auth: AuthType;
+    setAuth: React.Dispatch<React.SetStateAction<AuthType>>;
+  };
+  const [step, setStep] = useState<"credentials" | "otp" | "captcha">(
+    "credentials",
+  );
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || "/user";
@@ -68,29 +73,25 @@ const Login = () => {
       const payload = JSON.stringify({ username: user, password });
       const encrypted = await e(payload);
 
-      await axios.post(
-        "/api/auth/verify-credentials",
-        encrypted,
-        { headers: { "Content-Type": "text/plain" } }
-      );
+      await axios.post("/api/auth/verify-credentials", encrypted, {
+        headers: { "Content-Type": "text/plain" },
+      });
 
       fetchCaptcha();
-
     } catch ({ response }: any) {
       const messageMap = {
         401: "Invalid username or password.",
         403: response?.data || "Access denied for this role",
         404: "User not found.",
-        500: "Internal server error."
+        500: "Internal server error.",
       };
 
       toast.error(
         messageMap[response?.status] ??
-        "Unable to verify credentials. Please try again."
+          "Unable to verify credentials. Please try again.",
       );
     }
   };
-
 
   const fetchCaptcha = async () => {
     try {
@@ -118,8 +119,17 @@ const Login = () => {
   const handleCaptchaSubmit = async (event: FormEvent) => {
     event.preventDefault();
     try {
-      const encrypted = await e(JSON.stringify({ username: user, password, captcha: captchaInput, captchaId }));
-      await axios.post("/api/auth/verify-captcha", encrypted, { headers: { "Content-Type": "text/plain" } });
+      const encrypted = await e(
+        JSON.stringify({
+          username: user,
+          password,
+          captcha: captchaInput,
+          captchaId,
+        }),
+      );
+      await axios.post("/api/auth/verify-captcha", encrypted, {
+        headers: { "Content-Type": "text/plain" },
+      });
       toast.success("CAPTCHA verified. OTP sent.");
       setStep("otp");
       setResendTimer(300); // restart countdown
@@ -144,49 +154,73 @@ const Login = () => {
     }
   };
 
-
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const handleOtpSubmit = async (event: FormEvent) => {
     event.preventDefault();
+
     try {
-      const encrypted = await e(JSON.stringify({ username: user, password, otp }));
+      const urlParams = new URLSearchParams(window.location.search);
+      const isSsoClientPresent = urlParams.has("sso_client_id");
+
+      const encrypted = await e(
+        JSON.stringify({ username: user, password, otp }),
+      );
+
       const res = await axios.post(LOGIN_URL, encrypted, {
         headers: { "Content-Type": "text/plain" },
         withCredentials: true,
+        params: isSsoClientPresent
+          ? {
+              sso_client_id: urlParams.get("sso_client_id"),
+              sso_redirect_uri: urlParams.get("sso_redirect_uri"),
+              state: urlParams.get("state"),
+            }
+          : {},
       });
+
       const response = JSON.parse(await d(res.data));
-    //  console.log("Login Response", response);
+
+      if (response.ssoRedirectUrl && response.isSsoLogin) {
+        setIsRedirecting(true);
+        setTimeout(() => {
+          window.location.replace(response.ssoRedirectUrl);
+        }, 1200);
+        return;
+      }
+
       setAuth({
-        user: response.username, accessToken: response.accessToken,
-        roles: response.roles, email: response.email, maskedEmail: response.maskedEmail,
-        name: response.name, mobile: response.mobile,
-        isDashboardVisible: response.dashboardVisible
+        user: response.username,
+        accessToken: response.accessToken,
+        roles: response.roles,
+        email: response.email,
+        maskedEmail: response.maskedEmail,
+        name: response.name,
+        mobile: response.mobile,
+        isDashboardVisible: response.isDashboardVisible,
       });
-      // setAuth({ user: response.username, accessToken: response.accessToken, roles: response.roles, email: response.email, name: response.name, mobile: response.mobile, profileImage: response.profileImage });
+
       resetUser("");
       setPassword("");
       toast.success("Login successful");
-
       setupAxiosPrivate(response.accessToken);
 
-      // 🔁 Redirect based on role
-      const roles: string[] = response?.roles || [];
-      const matchedRole = roles.find((r: string) => roleRedirectMap[r]);
-      const destination = matchedRole ? roleRedirectMap[matchedRole] : "/unauthorized";
+      const rolesList = response.roles || [];
+      const matchedRole = rolesList.find((r: string) => roleRedirectMap[r]);
+      const destination = matchedRole
+        ? roleRedirectMap[matchedRole]
+        : "/unauthorized";
       navigate(destination, { replace: true });
-
     } catch (err) {
       toast.error("Invalid OTP");
     }
   };
-
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
-
 
   useEffect(() => {
     userRef?.current?.focus();
@@ -207,7 +241,6 @@ const Login = () => {
     }
   }, [step, resendTimer]);
 
-
   const autoOtpSubmissionRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -215,7 +248,6 @@ const Login = () => {
       autoOtpSubmissionRef.current?.requestSubmit();
     }
   }, [otp]);
-
 
   const validateText = (value: string) => {
     return /^[a-zA-Z0-9\s._-]*$/.test(value);
@@ -228,21 +260,25 @@ const Login = () => {
   return (
     <>
       <DocumentTitle title="Login" />
-      <div className='container grid max-w-none items-center justify-center'>
-        <div className='mx-auto flex w-full flex-col justify-center space-y-2 py-8 sm:w-[480px] sm:p-8'>
-          <Card className='gap-4'>
+      <div className="container grid max-w-none items-center justify-center">
+        <div className="mx-auto flex w-full flex-col justify-center space-y-2 py-8 sm:w-[480px] sm:p-8">
+          <Card className="gap-4">
             <CardHeader>
-              <CardTitle className='text-lg tracking-tight'>Login</CardTitle>
+              <CardTitle className="text-lg tracking-tight">Login</CardTitle>
               <CardDescription>
                 Enter your email and password below to <br />
                 log into your account
               </CardDescription>
             </CardHeader>
             <CardContent>
-
-
               {errorMsg && (
-                <p ref={errorRef} className="bg-red-700 text-white font-semibold py-2 px-4 mb-4 rounded-md" aria-live="assertive">{errorMsg}</p>
+                <p
+                  ref={errorRef}
+                  className="bg-red-700 text-white font-semibold py-2 px-4 mb-4 rounded-md"
+                  aria-live="assertive"
+                >
+                  {errorMsg}
+                </p>
               )}
 
               {step === "credentials" && (
@@ -259,7 +295,8 @@ const Login = () => {
                     }}
                     autoComplete="off"
                     required
-                    className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white" />
+                    className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-black dark:text-white"
+                  />
                   {/* Password with animated eye */}
                   <div className="relative mb-3">
                     <input
@@ -278,7 +315,9 @@ const Login = () => {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
                       className="
           absolute right-3 top-1/2 -translate-y-1/2
           text-gray-500 hover:text-gray-700
@@ -287,13 +326,24 @@ const Login = () => {
         "
                     >
                       {showPassword ? (
-                        <EyeOff size={20} className="transition-all duration-200" />
+                        <EyeOff
+                          size={20}
+                          className="transition-all duration-200"
+                        />
                       ) : (
-                        <Eye size={20} className="transition-all duration-200" />
+                        <Eye
+                          size={20}
+                          className="transition-all duration-200"
+                        />
                       )}
                     </button>
                   </div>
-                  <button type="submit" className="w-full py-2 text-white font-bold rounded-md bg-green-600 hover:bg-green-700">Next</button>
+                  <button
+                    type="submit"
+                    className="w-full py-2 text-white font-bold rounded-md bg-green-600 hover:bg-green-700"
+                  >
+                    Next
+                  </button>
                 </form>
               )}
 
@@ -350,9 +400,8 @@ const Login = () => {
                     onChange={(e) => {
                       const value = e.target.value;
                       if (!validateText(value)) return;
-                      setCaptchaInput(e.target.value)
-                    }
-                    }
+                      setCaptchaInput(e.target.value);
+                    }}
                     placeholder="Enter CAPTCHA"
                     required
                     className="w-full px-3 py-2 border text-black dark:text-white border-gray-300 rounded-md mb-3"
@@ -367,9 +416,12 @@ const Login = () => {
                 </form>
               )}
 
-
               {step === "otp" && (
-                <form ref={autoOtpSubmissionRef} onSubmit={handleOtpSubmit} className="w-full">
+                <form
+                  ref={autoOtpSubmissionRef}
+                  onSubmit={handleOtpSubmit}
+                  className="w-full"
+                >
                   <InputOTP
                     maxLength={6}
                     value={otp}
@@ -377,15 +429,39 @@ const Login = () => {
                     containerClassName="w-full py-2 mb-2"
                   >
                     <InputOTPGroup className="w-full flex justify-between">
-                      <InputOTPSlot index={0} className="flex-1 text-center" inputMode="numeric" />
-                      <InputOTPSlot index={1} className="flex-1 text-center" inputMode="numeric" />
-                      <InputOTPSlot index={2} className="flex-1 text-center" inputMode="numeric" />
+                      <InputOTPSlot
+                        index={0}
+                        className="flex-1 text-center"
+                        inputMode="numeric"
+                      />
+                      <InputOTPSlot
+                        index={1}
+                        className="flex-1 text-center"
+                        inputMode="numeric"
+                      />
+                      <InputOTPSlot
+                        index={2}
+                        className="flex-1 text-center"
+                        inputMode="numeric"
+                      />
                     </InputOTPGroup>
                     <InputOTPSeparator className="my-2" />
                     <InputOTPGroup className="w-full flex justify-between">
-                      <InputOTPSlot index={3} className="flex-1 text-center" inputMode="numeric" />
-                      <InputOTPSlot index={4} className="flex-1 text-center" inputMode="numeric" />
-                      <InputOTPSlot index={5} className="flex-1 text-center" inputMode="numeric" />
+                      <InputOTPSlot
+                        index={3}
+                        className="flex-1 text-center"
+                        inputMode="numeric"
+                      />
+                      <InputOTPSlot
+                        index={4}
+                        className="flex-1 text-center"
+                        inputMode="numeric"
+                      />
+                      <InputOTPSlot
+                        index={5}
+                        className="flex-1 text-center"
+                        inputMode="numeric"
+                      />
                     </InputOTPGroup>
                   </InputOTP>
 
@@ -433,21 +509,20 @@ const Login = () => {
                 Don&apos;t have an account?
                 <Link to="/register" className="text-blue-500 font-semibold hover:underline ml-1">Sign Up</Link>
               </p> */}
-
             </CardContent>
             <CardFooter>
-              <p className='text-muted-foreground px-8 text-center text-sm'>
-                By clicking login, you agree to our{' '}
+              <p className="text-muted-foreground px-8 text-center text-sm">
+                By clicking login, you agree to our{" "}
                 <a
-                  href='/terms'
-                  className='hover:text-primary underline underline-offset-4'
+                  href="/terms"
+                  className="hover:text-primary underline underline-offset-4"
                 >
                   Terms of Service
-                </a>{' '}
-                and{' '}
+                </a>{" "}
+                and{" "}
                 <a
-                  href='/privacy'
-                  className='hover:text-primary underline underline-offset-4'
+                  href="/privacy"
+                  className="hover:text-primary underline underline-offset-4"
                 >
                   Privacy Policy
                 </a>
@@ -457,6 +532,23 @@ const Login = () => {
           </Card>
         </div>
       </div>
+      {isRedirecting && (
+        <div className="fixed inset-0 bg-white/95 dark:bg-gray-950/95 flex items-center justify-center z-50">
+          <div className="text-center">
+            <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
+
+            <h2 className="text-2xl font-semibold text-gray-800 dark:text-white mb-2">
+              Redirecting...
+            </h2>
+
+            <p className="text-gray-600 dark:text-gray-400 max-w-xs mx-auto">
+              You are being redirected to the requested application.
+              <br />
+              Please wait a moment.
+            </p>
+          </div>
+        </div>
+      )}
     </>
   );
 };

@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 
 import org.bisag.JKRevenue.DTO.LineChartPoint;
+import org.bisag.JKRevenue.DTO.SsoTokenRequest;
 import org.bisag.JKRevenue.audit.AuditEvent;
 import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.crypto.Crypto;
@@ -92,6 +93,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
@@ -163,10 +165,75 @@ public class AuthController {
 	@Autowired
 	private AdministratorDetailsRepository administratorDetailsRepository;
 
+	@PostMapping("/sso/token")
+	public ResponseEntity<?> ssoTokenExchange(@RequestBody SsoTokenRequest request) {
+		if (request.getCode() == null || request.getCode().isBlank()) {
+			return ResponseEntity.badRequest().body(Map.of("error", "Code is required"));
+		}
+
+		try {
+			// Validate the signed SSO code
+			Claims claims = jwtUtils.validateSsoCode(request.getCode());
+
+			if (!"sso_code".equals(claims.get("purpose"))) {
+				return ResponseEntity.badRequest().body(Map.of("error", "Invalid code purpose"));
+			}
+
+			String userUuid = claims.getSubject();
+			String clientId = claims.get("client_id", String.class);
+
+			if (userUuid == null) {
+				return ResponseEntity.badRequest().body(Map.of("error", "Invalid code"));
+			}
+
+			// Load user
+			User user = userRepository.findByUuid(UUID.fromString(userUuid))
+					.orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+			// ==================== ONE-TIME USE ENFORCEMENT ====================
+			// Blacklist the SSO code immediately after successful validation
+			tokenBlacklistRepository.addTokenToBlacklist(request.getCode());
+
+			System.out.println("✅ SSO Token exchanged and blacklisted for client: " + clientId);
+
+			// Prepare response for third-party
+			Map<String, Object> userData = new HashMap<>();
+			userData.put("username", user.getUsername());
+			userData.put("name", user.getName());
+			userData.put("email", user.getEmail());
+			userData.put("mobile", user.getMobile());
+			userData.put("roles", user.getRoles().stream()
+					.map(role -> role.getName().name())
+					.collect(Collectors.toList()));
+			userData.put("uuid", user.getUuid().toString());
+
+			return ResponseEntity.ok(userData);
+
+		} catch (RuntimeException e) {
+			String errorType = e.getMessage();
+			if ("Expired".equals(errorType)) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(Map.of("error", "Code has expired"));
+			} else if ("Blacklisted".equals(errorType)) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(Map.of("error", "Code has already been used"));
+			} else {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(Map.of("error", "Invalid or tampered code"));
+			}
+		} catch (Exception e) {
+			System.err.println("SSO Token exchange error: " + e.getMessage());
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+					.body(Map.of("error", "Invalid code"));
+		}
+	}
+	// ==================== UPDATED /signin (Secure SSO) ====================
+
 	@PostMapping("/signin")
 	// @RateLimited(key = "auth", perUser = false, perIp = true)
 	@Auditable(action = AuditAction.LOGIN, entityType = "User")
-	public ResponseEntity<?> authenticateUser(@Valid @RequestBody String encryptedRequest) throws Exception {
+	public ResponseEntity<?> authenticateUser(@Valid @RequestBody String encryptedRequest,
+			HttpServletRequest request) throws Exception {
 
 		LoginRequest loginRequest = Json.deserialize(LoginRequest.class, encryptedRequest);
 
@@ -180,7 +247,7 @@ public class AuthController {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid OTP");
 		}
 
-		redisService.deleteKey("otp:" + loginRequest.getUsername()); // optional
+		redisService.deleteKey("otp:" + loginRequest.getUsername());
 
 		Authentication authentication = authenticationManager
 				.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.getUsername(),
@@ -197,7 +264,6 @@ public class AuthController {
 				.collect(Collectors.toList());
 
 		User user = userRepository.findById(userDetails.getId()).orElseThrow();
-
 		String name = user.getName();
 
 		RefreshToken refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
@@ -210,6 +276,21 @@ public class AuthController {
 				.maxAge(24 * 60 * 60)
 				.build();
 
+		// SECURE SSO DETECTION
+		String ssoClientId = request.getParameter("sso_client_id");
+		String ssoRedirectUri = request.getParameter("sso_redirect_uri");
+		String ssoState = request.getParameter("state");
+
+		if (ssoClientId != null && ssoRedirectUri != null) {
+			String ssoCode = jwtUtils.generateSsoCode(ssoClientId, userDetails.getUuid().toString(), ssoState);
+			String redirectUrl = ssoRedirectUri +
+					"?code=" + ssoCode +
+					"&state=" + (ssoState != null ? ssoState : "");
+			Map<String, Object> responseMap = new HashMap<>();
+			responseMap.put("ssoRedirectUrl", redirectUrl);
+			responseMap.put("isSsoLogin", true);
+			return ResponseEntity.ok().body(Json.serialize(responseMap));
+		}
 		return ResponseEntity.ok()
 				.header(HttpHeaders.SET_COOKIE, refreshTokenCookie.toString() + "; Priority=High")
 				.body(Json.serialize(new UserInfoResponse(
@@ -219,12 +300,9 @@ public class AuthController {
 						userDetails.getMaskedEmail(),
 						name,
 						user.getMobile(),
-						// URLEncoder.encode(crypto.encrypt(user.getProfileimage()), "UTF-8"),
 						roles,
 						refreshToken.getToken(),
-						userDetails.isDashboardVisible()
-
-				)));
+						userDetails.isDashboardVisible())));
 	}
 
 	@PostMapping("/signup")

@@ -11,9 +11,11 @@ import javax.crypto.SecretKey;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.bisag.JKRevenue.repository.TokenBlacklistRepository;
 import org.bisag.JKRevenue.security.services.UserDetailsImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.GrantedAuthority;
@@ -36,6 +38,9 @@ public class JwtUtils {
 
   @Value("${jkt.app.jwtCookieName}")
   private String jwtCookie;
+
+  @Autowired
+  private TokenBlacklistRepository tokenBlacklistRepository;
 
   public String getJwtFromCookies(HttpServletRequest request) {
     Cookie cookie = WebUtils.getCookie(request, jwtCookie);
@@ -128,6 +133,45 @@ public class JwtUtils {
         .expiration(new Date((new Date()).getTime() + jwtExpirationMs))
         .signWith(key())
         .compact();
+  }
+
+  // Generate secure signed SSO code
+  public String generateSsoCode(String clientId, String userUuid, String state) {
+    return Jwts.builder()
+        .subject(userUuid)
+        .claim("client_id", clientId)
+        .claim("state", state)
+        .claim("purpose", "sso_code")
+        .issuedAt(new Date())
+        .expiration(new Date(System.currentTimeMillis() + 5 * 60 * 1000)) // 5 minutes
+        .signWith(key())
+        .compact();
+  }
+
+  // Validate and return Claims if valid for secure signed SSO code
+  public Claims validateSsoCode(String ssoCode) {
+    try {
+      // First: Check blacklist (even before parsing)
+      if (tokenBlacklistRepository.isTokenBlacklisted(ssoCode)) {
+        throw new RuntimeException("Blacklisted");
+      }
+      // Then: Verify JWT signature and parse
+      Claims claims = Jwts.parser()
+          .verifyWith((SecretKey) key())
+          .build()
+          .parseSignedClaims(ssoCode)
+          .getPayload();
+      if (!"sso_code".equals(claims.get("purpose"))) {
+        throw new RuntimeException("Invalid Code Purpose");
+      }
+      return claims;
+    } catch (ExpiredJwtException e) {
+      throw new RuntimeException("Expired");
+    } catch (RuntimeException e) {
+      throw e;
+    } catch (Exception e) {
+      throw new RuntimeException("Invalid");
+    }
   }
 
 }

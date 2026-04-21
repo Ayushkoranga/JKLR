@@ -1,11 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useState } from "react";
-import {
-  ChevronDown,
-  Users,
-  CreditCard,
-} from "lucide-react";
+import { ChevronDown, Users, CreditCard } from "lucide-react";
 
 import { FaNetworkWired } from "react-icons/fa";
 import { IoIosMan } from "react-icons/io";
@@ -14,6 +10,7 @@ import { ThemeSwitch } from "../../theme-switch";
 import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
 import { HamburgerMenuIcon } from "@radix-ui/react-icons";
+import OAuthLogin from "@/components/auth/OAuthLogin";
 
 export default function OuterHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -34,11 +31,9 @@ export default function OuterHeader() {
         { name: "History", href: "#" },
         { name: "Geography", href: "#" },
         { name: "Demographics", href: "#" },
-        { name: "Administration", href: "#" }
-      ]
+        { name: "Administration", href: "#" },
+      ],
     },
-
-
 
     {
       title: "DOCUMENTS",
@@ -47,8 +42,8 @@ export default function OuterHeader() {
       dropdownItems: [
         { name: "Policies", href: "#" },
         { name: "Reports", href: "#" },
-        { name: "Circulars", href: "#" }
-      ]
+        { name: "Circulars", href: "#" },
+      ],
     },
     {
       title: "NOTICES",
@@ -57,10 +52,8 @@ export default function OuterHeader() {
       dropdownItems: [
         { name: "Public Notices", href: "#" },
         { name: "Tender Notices", href: "#" },
-
-      ]
+      ],
     },
-
   ];
 
   return (
@@ -122,11 +115,8 @@ export default function OuterHeader() {
                 </Button>
 
                 <ThemeSwitch />
-
               </div>
-
             </div>
-
           </div>
         </div>
       </div>
@@ -135,19 +125,21 @@ export default function OuterHeader() {
       <div className="bg-white dark:bg-[#101828]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between py-2 space-x-4 sm:space-x-8">
-
             {/* Left Section - Logo and Center Text */}
-            <div className="flex items-center space-x-2 sm:space-x-4">  {/* Reduced space-x for mobile */}
+            <div className="flex items-center space-x-2 sm:space-x-4">
+              {" "}
+              {/* Reduced space-x for mobile */}
               <div className="w-12 sm:w-16 h-12 sm:h-16 flex items-center justify-center">
                 <img
-                  src={`${import.meta.env.VITE_BASE.replace(/\/$/, '')}/national_Logo.png`}
+                  src={`${import.meta.env.VITE_BASE.replace(/\/$/, "")}/national_Logo.png`}
                   alt="National Logo"
                   className="h-14 sm:h-16 md:h-20 object-contain"
                 />
               </div>
-
               {/* Center Text */}
-              <div className="leading-tight text-left"> {/* Removed text-center for mobile */}
+              <div className="leading-tight text-left">
+                {" "}
+                {/* Removed text-center for mobile */}
                 <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
                   राजस्व विभाग
                 </h1>
@@ -163,12 +155,11 @@ export default function OuterHeader() {
             {/* Right Section - Seal Logo */}
             <div className="flex items-center justify-center sm:justify-end">
               <img
-                src={`${import.meta.env.VITE_BASE.replace(/\/$/, '')}/swach-bharat_icon.png`}
+                src={`${import.meta.env.VITE_BASE.replace(/\/$/, "")}/swach-bharat_icon.png`}
                 alt="Swachh Bharat Icon"
                 className="md:h-20 object-contain rounded-md dark:invert"
               />
             </div>
-
           </div>
         </div>
       </div>
@@ -192,17 +183,19 @@ export default function OuterHeader() {
                     to={item.href}
                     className={`
                       flex items-center gap-1 px-3 sm:px-4 py-3 text-xs sm:text-sm font-medium transition-all text-black dark:text-white
-                      ${item.active
-                        ? "bg-[#9e6b22] text-white"
-                        : "hover:bg-[#9e6b22] text-amber-100 hover:text-white"
+                      ${
+                        item.active
+                          ? "bg-[#9e6b22] text-white"
+                          : "hover:bg-[#9e6b22] text-amber-100 hover:text-white"
                       }
                     `}
                   >
                     {item.title}
                     {item.hasDropdown && (
                       <ChevronDown
-                        className={`w-3 sm:w-4 h-3 sm:h-4 transition-transform duration-200 ${dropdownOpen === item.title ? "rotate-180" : ""
-                          }`}
+                        className={`w-3 sm:w-4 h-3 sm:h-4 transition-transform duration-200 ${
+                          dropdownOpen === item.title ? "rotate-180" : ""
+                        }`}
                       />
                     )}
                   </Link>
@@ -215,15 +208,17 @@ export default function OuterHeader() {
                       exit={{ opacity: 0, y: -10 }}
                       className="absolute top-full left-0 w-52 sm:w-64 bg-[#e5ab57] dark:bg-gray-800 shadow-lg border border-white dark:border-gray-700 z-50"
                     >
-                      {item.dropdownItems?.map((dropdownItem, dropdownIndex) => (
-                        <Link
-                          key={dropdownIndex}
-                          to={dropdownItem.href}
-                          className="block px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-black dark:text-gray-300 hover:bg-[#9e6b22] dark:hover:bg-gray-700 hover:text-white dark:hover:text-amber-400 transition-colors"
-                        >
-                          {dropdownItem.name}
-                        </Link>
-                      ))}
+                      {item.dropdownItems?.map(
+                        (dropdownItem, dropdownIndex) => (
+                          <Link
+                            key={dropdownIndex}
+                            to={dropdownItem.href}
+                            className="block px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-black dark:text-gray-300 hover:bg-[#9e6b22] dark:hover:bg-gray-700 hover:text-white dark:hover:text-amber-400 transition-colors"
+                          >
+                            {dropdownItem.name}
+                          </Link>
+                        ),
+                      )}
                     </motion.div>
                   )}
                 </div>
@@ -244,26 +239,21 @@ export default function OuterHeader() {
                   Login
                 </Button>
               )}
+              <OAuthLogin />
             </div>
           </div>
 
           {/* Mobile Nav Header */}
           <div className="md:hidden flex items-center justify-center py-2">
-
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setMenuOpen(!menuOpen)}
               className="text-black dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700"
             >
-
               <HamburgerMenuIcon className="w-4 h-4" />
-
             </Button>
           </div>
-
-
-
         </div>
 
         {/* Mobile Nav */}
@@ -282,9 +272,11 @@ export default function OuterHeader() {
                       to={item.href}
                       className={`
                         block px-3 py-2 rounded-md text-sm font-medium dark:bg-[#101828] dark:text-white 
-                        ${item.active
-                          ? "bg-amber-900 text-white dark:bg-blue-900"
-                          : "text-amber-100 hover:bg-amber-700 hover:text-white"}
+                        ${
+                          item.active
+                            ? "bg-amber-900 text-white dark:bg-blue-900"
+                            : "text-amber-100 hover:bg-amber-700 hover:text-white"
+                        }
                       `}
                       onClick={() => setMenuOpen(false)}
                     >
@@ -312,7 +304,6 @@ export default function OuterHeader() {
           )}
         </AnimatePresence>
       </nav>
-
     </header>
   );
 }
