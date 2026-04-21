@@ -384,3 +384,6 @@ and status not in ('MUTATION_UNDER_PROCESS','')
 
 update jm_khewat_detail set status='' where khewat_id in (select regexp_split_to_table(old_khewat_id, ',') AS split_id from jm_backlog_mutation where status='MUTATION_APPROVED');
 update jm_khewat_detail set status='MUTATION_UNDER_PROCESS' where khewat_id in (select regexp_split_to_table(old_khewat_id, ',') AS split_id from jm_backlog_mutation where status!='MUTATION_APPROVED');
+
+create index idx_khewat_status
+on jm_khewat_detail (status)
