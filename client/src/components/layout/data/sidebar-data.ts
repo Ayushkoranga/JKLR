@@ -102,6 +102,7 @@ export function getSidebarData(): SidebarData {
     jamabandiRectification: `${dashboardUrl}/jamabandiRectification`,
     mutationReports: `${dashboardUrl}/mutation-reports`,
     auditLogs: `${dashboardUrl}/audit-logs`,
+    khewatModification: `${dashboardUrl}/khewatModification`,
   }
 
 
@@ -329,6 +330,11 @@ export function getSidebarData(): SidebarData {
         {
           title: 'Jamabandi Rectification',
           url: urls.jamabandiRectification,
+          icon: IconFileDiff,
+        },
+        {
+          title: 'Khewat Modification',
+          url: urls.khewatModification,
           icon: IconFileDiff,
         },
       ]
