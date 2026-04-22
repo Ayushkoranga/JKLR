@@ -231,7 +231,7 @@ public class KhewatAmendmentService {
         JmKhasraDetail savedKhasra = jmKhasraDetailRepository.save(entity);
         String nextKhasraId = savedKhasra.getKhasraId();
 
-        if (request.getSelectedSoilType() != null && !request.getSelectedSoilType().isEmpty()) {
+        if (request.getSelectedSoilType() != null && !request.getSelectedSoilType().isEmpty() && savedKhasra!=null) {
             ObjectMapper mapper = new ObjectMapper();
             for (CreateKhasraRequest.SoilAreaDto slDt : request.getSelectedSoilType()) {
                 JsonNode soilJson = mapper.valueToTree(slDt);
@@ -244,7 +244,7 @@ public class KhewatAmendmentService {
             }
         }
 
-        if (request.getSelectedMutationType() != null && !request.getSelectedMutationType().isEmpty()) {
+        if (request.getSelectedMutationType() != null && !request.getSelectedMutationType().isEmpty() && savedKhasra!=null) {
             for (CreateKhasraRequest.MutationDto mut : request.getSelectedMutationType()) {
                 if (mut.getMut_type() == null || mut.getMut_type().trim().isEmpty()) continue;
                 if (mut.getMut_no() == null || mut.getMut_no().trim().isEmpty()) continue;
