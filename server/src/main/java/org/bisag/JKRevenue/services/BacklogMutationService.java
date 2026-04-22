@@ -970,7 +970,7 @@ public class BacklogMutationService {
             BacklogMutation mutData = backlogMutationRepository.findById(mutationId)
                     .orElseThrow(() -> new RuntimeException("Mutation not found with id: " + mutationId));
 
-            System.out.println("Attempting to delete mutation with ID: " + mutationId + " and status: " + mutData.getStatus());
+          //  System.out.println("Attempting to delete mutation with ID: " + mutationId + " and status: " + mutData.getStatus());
 
             // Only allow deletion if status is MUTATION_REJECTED
             if ((mutData.getStatus() != MutationStatus.MUTATION_REJECTED)) {

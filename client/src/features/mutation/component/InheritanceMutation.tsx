@@ -1350,11 +1350,8 @@ export default function BacklogInheritanceMutationForm({
     const handleDeleteMutation = async () => {
         try {
             setIsSubmitted(true);
-            const res = await axiosPrivate.delete(
-                "/api/v1/delete-backlog-mutation-by-mutation-id",
-                {
-                    data: await e({ mutationId: mutationRecord?.id }),
-                }
+            const res = await axiosPrivate.post(
+                "/api/v1/delete-backlog-mutation-by-mutation-id",await e({ mutationId: mutationRecord?.id }),
             );
             if (res?.status === 200) {
                 const result = JSON.parse(await d(res.data));
@@ -2017,7 +2014,7 @@ export default function BacklogInheritanceMutationForm({
                                     </div>
                                 )}
 
-                                {/* {(mutationStatus === "MUTATION_REJECTED") && (
+                                {(mutationStatus === "MUTATION_REJECTED") && (
                                     <div>
                                         <Button
                                             type="button"               
@@ -2027,7 +2024,7 @@ export default function BacklogInheritanceMutationForm({
                                             Delete
                                         </Button>
                                     </div>
-                                )} */}
+                                )}
                             </>
                         )}
                 </div>

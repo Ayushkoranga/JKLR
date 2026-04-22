@@ -959,7 +959,7 @@ public class ApiController {
 		}
 	}
 
-	@DeleteMapping("/delete-backlog-mutation-by-mutation-id")
+	@PostMapping("/delete-backlog-mutation-by-mutation-id")
 	public ResponseEntity<String> deleteBacklogMutationById(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
