@@ -696,7 +696,7 @@ public class ApiController {
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			// ex.printStackTrace();
+			ex.printStackTrace();
 			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}

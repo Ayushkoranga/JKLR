@@ -851,6 +851,13 @@ export default function BacklogMutationForm({
       const n = Number(value);
       if (n > 271) value = "271";
     }
+
+     if (
+      (field === "area_marla" || field === "marabba_foot" || field === "area_kanal") &&
+      value === ""
+    ) {
+      value = 0;
+    }
     // used for editCultivators currently and also earlier owner fields possibly
     setEditCultivators((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
   };
