@@ -110,7 +110,7 @@ public class WebSecurityConfig {
             .requestMatchers("/api/v1/ngdrs/**").hasAnyRole("MASTER_ADMIN", "NGDRS")
             .requestMatchers("/api/v1/bhunaksha/**").hasAnyRole("MASTER_ADMIN", "BHUNAKSHA")
             .requestMatchers("/api/dashboard/**", "/api/profile/**",
-                "/api/v1/**", "/api/analytics/**")
+                "/api/v1/**", "/api/analytics/**", "/api/khewatModification/**")
             .hasAnyRole("MASTER_ADMIN", "SUPER_ADMIN", "STATE_ADMIN",
                 "DISTRICT_ADMIN", "TEHSILDAR",
                 "NAIB_TEHSILDAR", "PATWARI")
