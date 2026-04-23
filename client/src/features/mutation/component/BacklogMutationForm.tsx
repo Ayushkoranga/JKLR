@@ -635,6 +635,7 @@ export default function BacklogMutationForm({
         share = shareMatch[0].replace(/\s+/g, "");
         const idx = shareMatch.index ?? 0;
         name = p.substring(0, idx).trim();
+        //  name = p.trim();
         suffix = p.substring(idx + share.length).trim();
 
         // Extract area info if present in parentheses
@@ -3455,7 +3456,7 @@ export default function BacklogMutationForm({
               </div>
             }
             {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
-              <div>
+              <div className="flex gap-3">
                 <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
                   Verify
                 </Button>
@@ -3484,7 +3485,7 @@ export default function BacklogMutationForm({
                   )}
 
                   {(mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED") && (
-                    <div>
+                    <div className="flex gap-3">
                       <Button
                         type="submit"
                         value="MUTATION_RESUBMITTED"
@@ -3492,11 +3493,7 @@ export default function BacklogMutationForm({
                       >
                         Resubmit
                       </Button>
-                    </div>
-                  )}
-
-                  {(mutationStatus === "MUTATION_REJECTED") && (
-                    <div>
+                  
                         <Button
                             type="button"               
                             variant="destructive"
@@ -3506,10 +3503,20 @@ export default function BacklogMutationForm({
                         </Button>
                     </div>
                   )}
+
+                  {/* {(mutationStatus === "MUTATION_REJECTED") && (
+                    <div>
+                        <Button
+                            type="button"               
+                            variant="destructive"
+                            onClick={handleDeleteMutation}  
+                        >
+                            Delete
+                        </Button>
+                    </div>
+                  )} */}
                 </>
               )}
-
-
           </div>
           {/* } */}
         </fieldset>

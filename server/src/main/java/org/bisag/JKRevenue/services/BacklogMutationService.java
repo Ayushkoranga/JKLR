@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -972,12 +973,18 @@ public class BacklogMutationService {
 
           //  System.out.println("Attempting to delete mutation with ID: " + mutationId + " and status: " + mutData.getStatus());
 
-            // Only allow deletion if status is MUTATION_REJECTED
-            if ((mutData.getStatus() != MutationStatus.MUTATION_REJECTED)) {
+            // Only allow deletion if status is MUTATION_REJECTED or MUTATION_CLARIFICATION_REQUIRED
+
+            if (!EnumSet.of(MutationStatus.MUTATION_REJECTED,MutationStatus.MUTATION_CLARIFICATION_REQUIRED).contains(mutData.getStatus())){
                 response.put("success", false);
-                response.put("message", "Only MUTATION_REJECTED mutations can be deleted. Current status: " + mutData.getStatus());
+                response.put("message", "Only REJECTED and SEEK CLARIFICATION mutations can be deleted. Current status: " + mutData.getStatus());
                 return response;
             }
+            // if ((mutData.getStatus() != MutationStatus.MUTATION_REJECTED && mutData.getStatus() != MutationStatus.MUTATION_CLARIFICATION_REQUIRED)) {
+            //     response.put("success", false);
+            //     response.put("message", "Only REJECTED and SEEK CLARIFICATION mutations can be deleted. Current status: " + mutData.getStatus());
+            //     return response;
+            // }
 
             newOwnersRepository.deleteByMutationId(mutationId);
             if (!"INHERITANCE".equals(mutData.getMutationNature())) {

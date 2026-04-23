@@ -1974,7 +1974,7 @@ export default function BacklogInheritanceMutationForm({
                         </div>
                     }
                     {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
-                        <div>
+                        <div className="flex gap-3">
                             <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
                                 Verify
                             </Button>
@@ -2003,7 +2003,7 @@ export default function BacklogInheritanceMutationForm({
                                 )}
 
                                 {(mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED") && (
-                                    <div>
+                                    <div className="flex gap-3">
                                         <Button
                                             type="submit"
                                             value={"MUTATION_RESUBMITTED"}
@@ -2011,10 +2011,18 @@ export default function BacklogInheritanceMutationForm({
                                         >
                                             Resubmit
                                         </Button>
+
+                                         <Button
+                                            type="button"               
+                                            variant="destructive"
+                                            onClick={handleDeleteMutation}  
+                                        >
+                                            Delete
+                                        </Button>
                                     </div>
                                 )}
 
-                                {(mutationStatus === "MUTATION_REJECTED") && (
+                                {/* {(mutationStatus === "MUTATION_REJECTED") && (
                                     <div>
                                         <Button
                                             type="button"               
@@ -2024,7 +2032,7 @@ export default function BacklogInheritanceMutationForm({
                                             Delete
                                         </Button>
                                     </div>
-                                )}
+                                )} */}
                             </>
                         )}
                 </div>
