@@ -65,6 +65,10 @@ public class CultivatorDetail {
     @Column(name = "share")
     private String share;
 
+    @Column(name = "caste_name")
+    private String casteName;
+
+
     @CreatedDate
     @Column(name = "created_date", updatable = false)
     private LocalDateTime createdDate;

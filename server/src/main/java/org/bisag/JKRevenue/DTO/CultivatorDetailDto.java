@@ -17,5 +17,7 @@ public class CultivatorDetailDto {
     private String parentage;
     private String address;
     private String share;
+    private String casteName;
+
     
 }

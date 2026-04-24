@@ -20,6 +20,7 @@ import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.JamabandiErrorMaster;
 import org.bisag.JKRevenue.models.JamabandiSubError;
+import org.bisag.JKRevenue.models.LandCategory;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.models.DistrictMasters;
@@ -51,6 +52,7 @@ import org.bisag.JKRevenue.services.JmKhewatDetailService;
 import org.bisag.JKRevenue.services.JmKhewatKhataService;
 import org.bisag.JKRevenue.services.JmMutationDetailService;
 import org.bisag.JKRevenue.services.JmSoilDetailService;
+import org.bisag.JKRevenue.services.LandCategoryService;
 import org.bisag.JKRevenue.services.NotificationService;
 import org.bisag.JKRevenue.services.TehsilMasterService;
 import org.bisag.JKRevenue.services.UserService;
@@ -150,6 +152,9 @@ public class ApiController {
 
 	@Autowired
 	JKQaomService jkQaomService;
+
+	@Autowired
+	LandCategoryService landCategoryService;
 
 	@PostMapping("/get-all-users")
 	@Auditable(action = AuditAction.READ, entityType = "User")
@@ -746,7 +751,7 @@ public class ApiController {
 	public ResponseEntity<String> getKhasra(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			// System.out.println("JSON: " + jsonData);
+			 System.out.println("JSON: " + jsonData);
 			List<Map<String, Object>> khata = jmKhasraDetailService
 					.getKhasraByKhataByVillage(jsonData.get("villageId").asLong(), jsonData.get("khataId").asText());
 			return ResponseEntity.ok(Json.serialize(khata));
@@ -1152,6 +1157,42 @@ public class ApiController {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
+	}
+
+
+	@PostMapping("/get-kast-by-khata")
+	public ResponseEntity<String> getKastByKhata(@RequestBody String d) throws Exception {
+		try {
+			JsonNode json = Json.deserialize(JsonNode.class, d);
+
+			Long villageId = json.get("villageId").asLong();
+			String khewatId = json.get("khewatId").asText();
+			String khataId = json.get("khataId").asText();
+
+			List<Map<String, Object>> data =
+				jmKhewatKhataService.getKastStrByKhata(villageId, khewatId, khataId);
+
+			return ResponseEntity.ok(Json.serialize(data));
+
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error fetching kast_str"));
+		}
+	}
+
+	@GetMapping("/get-all-land-categories")
+	public ResponseEntity<String> getAllLandCategories() {
+		try {
+			List<LandCategory> data = landCategoryService.getAllLandCategories();
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+            ex.printStackTrace();
+            try {
+                return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body("Error");
+            }
+        }
 	}
 
 }

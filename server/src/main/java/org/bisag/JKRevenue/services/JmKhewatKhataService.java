@@ -652,4 +652,14 @@ public class JmKhewatKhataService {
         }
     }
 
+
+    public List<Map<String, Object>> getKastStrByKhata(Long villageId, String khewatId, String khataId) {
+        try {
+            return jmKhewatKhataRepository.getKastByAllIds(villageId, khewatId, khataId);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error fetching kast_str");
+        }
+    }
+
 }

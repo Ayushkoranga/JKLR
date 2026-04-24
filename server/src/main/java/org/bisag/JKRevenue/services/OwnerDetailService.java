@@ -53,5 +53,33 @@ public class OwnerDetailService {
         return "Owners saved successfully";
     }
 
+    public List<OwnerDetailsDto> getOwners(Long villageId, String khewatId) {
+
+        List<OwnerDetail> list = ownerDetailRepository
+                .findByVillageIdAndKhewatId(villageId, khewatId);
+
+        return list.stream().map(o -> {
+            OwnerDetailsDto dto = new OwnerDetailsDto();
+
+            dto.setKhewatId(o.getKhewatId());
+            dto.setDistrictId(o.getDistrictId());
+            dto.setTehsilId(o.getTehsilId());
+            dto.setVillageId(o.getVillageId());
+
+            dto.setOwnerName(o.getOwnerName());
+            dto.setRelation(o.getRelation());
+            dto.setOtherRelation(o.getOtherRelation());
+            dto.setParentage(o.getParentage());
+            dto.setCasteName(o.getCasteName());
+            dto.setAddress(o.getAddress());
+
+            dto.setAreaKanal(o.getAreaKanal() != null ? o.getAreaKanal().intValue() : 0);
+            dto.setAreaMarla(o.getAreaMarla() != null ? o.getAreaMarla().intValue() : 0);
+            dto.setMarabbaFoot(o.getMarabbaFoot() != null ? o.getMarabbaFoot().intValue() : 0);
+
+            return dto;
+        }).toList();
+    }
+
 
 }
