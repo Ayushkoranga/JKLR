@@ -186,7 +186,7 @@ const Login = () => {
         setIsRedirecting(true);
         setTimeout(() => {
           window.location.replace(response.ssoRedirectUrl);
-        }, 1200);
+        }, 1500);
         return;
       }
 
@@ -533,19 +533,30 @@ const Login = () => {
         </div>
       </div>
       {isRedirecting && (
-        <div className="fixed inset-0 bg-white/95 dark:bg-gray-950/95 flex items-center justify-center z-50">
-          <div className="text-center">
-            <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/80 dark:bg-gray-950/80 backdrop-blur-sm">
+          <div className="relative w-full max-w-sm mx-4 rounded-2xl bg-white dark:bg-gray-900 shadow-xl border border-gray-200 dark:border-gray-800 p-8 text-center">
+            {/* Spinner */}
+            <div className="relative flex items-center justify-center mb-6">
+              <div className="h-16 w-16 rounded-full border-4 border-blue-500/20"></div>
+              <div className="absolute h-16 w-16 rounded-full border-4 border-blue-600 border-t-transparent animate-spin"></div>
+            </div>
 
-            <h2 className="text-2xl font-semibold text-gray-800 dark:text-white mb-2">
-              Redirecting...
+            {/* Title */}
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+              Redirecting
             </h2>
 
-            <p className="text-gray-600 dark:text-gray-400 max-w-xs mx-auto">
-              You are being redirected to the requested application.
+            {/* Subtext */}
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+              Taking you to the secure login service.
               <br />
-              Please wait a moment.
+              This will only take a moment.
             </p>
+
+            {/* Optional subtle progress bar */}
+            <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
+              <div className="h-full w-1/3 bg-blue-600 animate-[loading_1.2s_ease-in-out_infinite]"></div>
+            </div>
           </div>
         </div>
       )}

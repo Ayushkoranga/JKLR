@@ -44,7 +44,7 @@ const OAuthLogin: React.FC = () => {
       sessionStorage.setItem("sso_state", state);
 
       const url =
-        `http://localhost:5173/login?` +
+        `login?` +
         `sso_client_id=${encodeURIComponent(clientId)}&` +
         `sso_redirect_uri=${encodeURIComponent(redirectUri)}&` +
         `sso_user_consent=${encodeURIComponent(clientConsent)}&` +
