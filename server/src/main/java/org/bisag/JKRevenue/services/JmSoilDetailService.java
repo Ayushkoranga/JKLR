@@ -208,7 +208,8 @@ public class JmSoilDetailService {
 
                                                 //change query add find by khasra id and soil type id
                                               //  System.out.println("slDt.getSoilTypeId() "+slDt.getSoilTypeId()+" khasraId "+mutation.getOldKhasraId());
-                                                JmSoilDetail jmSoilDet = jmSoilDetailRepository.getSoilByKhasraAndSoilTypeId(mutation.getOldKhasraId(), slDt.getSoilTypeId());
+                                                // List<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.getSoilByKhasraAndSoilTypeId(mutation.getOldKhasraId(), slDt.getSoilTypeId());
+                                               JmSoilDetail jmSoilDet=jmSoilDetailRepository.findBySoilId(slDt.getJmSoilDetailId());
                                                 if (jmSoilDet != null) {
                                                       //  System.out.println(jmSoilDet.getAreaSqft());
 

@@ -143,8 +143,7 @@ public class BacklogMutationService {
             List<Map<String, Object>> newOwner = newOwnersRepository.findNewOwnersByMutationId(mutationId);
             List<Map<String, Object>> mutSoilDet = mutationSoilDetailRepository.findMutationByMutationId(mutationId);
             List<DeductedSoilArea> dedSoilArea = deductedSoilAreaRepository.findByMutationId(mutationId);
-            List<Map<String, Object>> cultivators = mutationCultivatorsRepository
-                    .findCultivatorsByMutationId(mutationId);
+            List<Map<String, Object>> cultivators = mutationCultivatorsRepository.findCultivatorsByMutationId(mutationId);
 
             mutationRecord.put("mutData", mutData);
             mutationRecord.put("newOwner", newOwner);
@@ -386,6 +385,7 @@ public class BacklogMutationService {
                             .areaSqft(newTotalSqFt)
                             .areaSqftMarabba(newMarabba)
                             .villId(new BigDecimal(mutationNode.path("village_id").asText("0")))
+                            .jmSoilDetailId(newSlDt.path("soilDetId").asText())
                             .mutationId(existing.getId())
                             .build();
 
@@ -646,6 +646,7 @@ public class BacklogMutationService {
                             .areaSqft(newTotalSqFt)
                             .areaSqftMarabba(newMarabba)
                             .villId(new BigDecimal(mutationNode.path("village_id").asText("0")))
+                            .jmSoilDetailId(newSlDt.path("soilDetId").asText())
                             .mutationId(jmMutDet.getId())
                             .build();
 

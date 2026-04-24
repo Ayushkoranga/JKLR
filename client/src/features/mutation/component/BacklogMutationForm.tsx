@@ -1841,11 +1841,11 @@ export default function BacklogMutationForm({
 
   // Instead of single selected soil, now store an array
   const [selectedSoilTypes, setSelectedSoilTypes] = useState<
-    { id: string; name: string }[]
+    { id: string; name: string,soilDetId:string }[]
   >([]);
 
   const [newSoilAreas, setNewSoilAreas] = useState<
-    { soilId: string; soilName: string; kanal: string; marla: string, marabbaFoot: string }[]
+    { soilId: string; soilName: string; kanal: string; marla: string, marabbaFoot: string,soilDetId:string }[]
   >([]);
 
 
@@ -1856,7 +1856,7 @@ export default function BacklogMutationForm({
       return;
     }
 
-    const selected = options.map((o: any) => ({ id: o.value, name: o.label }));
+    const selected = options.map((o: any) => ({ id: o.value, name: o.label ,soilDetId:o.soilDetId}));
     setSelectedSoilTypes(selected);
 
     setNewSoilAreas((prev) => {
@@ -1870,7 +1870,8 @@ export default function BacklogMutationForm({
             soilName: s.name,
             kanal: "0",
             marla: "0",
-            marabbaFoot: "0"
+            marabbaFoot: "0",
+            soilDetId:s.soilDetId
           });
         }
       });
@@ -3324,11 +3325,13 @@ export default function BacklogMutationForm({
               options={soilType.map((sl) => ({
                 value: sl.soil_id,
                 label: sl.soil_name_e,
+                soilDetId:sl.soildetid
               }))}
 
               value={selectedSoilTypes.map((s) => ({
                 value: s.id,
                 label: s.name,
+                soilDetId:s.soilDetId
               }))}
 
               //onChange={handleMultiSoilSelect}
