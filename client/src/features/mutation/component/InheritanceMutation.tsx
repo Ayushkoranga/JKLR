@@ -78,10 +78,14 @@ export default function BacklogInheritanceMutationForm({
 
     // Create hooks & map types
     const [khewat, setKhewat] = useState<Khewats[]>([]);
-    const [selectedKhewat, setSelectedKhewat] = useState<{
-        id: string | number;
-        no: string;
-    }[]>([{ id: "", no: "" }]);
+    // const [selectedKhewat, setSelectedKhewat] = useState<{
+    //     id: string | number;
+    //     no: string;
+    // }[]>([{ id: "", no: "" }]);
+
+    const [selectedKhewat, setSelectedKhewat] = useState<
+        { id: string | number; no: string }[]
+    >([]);
 
     const [mutType, setMutType] = useState<MutationTypes[]>([]);
     const [selectedMutType, setSelectedMutType] = useState<{
@@ -177,7 +181,8 @@ export default function BacklogInheritanceMutationForm({
                 khewat_id: selectedKhewat.map(k => k.id).join(","), // "1,2,3"
                 strTypeSelected: strTypeSelected,
                 owner_str_label: selectedOwners?.label || "",
-                kast_str_label: selectedCultivators?.label || "",
+               // kast_str_label: selectedCultivators?.label || "",
+                kast_str_label: selectedCultivators?.value || "",
                 //khata_id: selectedKhata.id?.toString() || "",
                 khata_id: selectedKhata.map(k => k.id).filter(id => String(id).trim() !== "").join(","),
                 officer_remark: officerRemark || "",
@@ -221,14 +226,17 @@ export default function BacklogInheritanceMutationForm({
             const updatedOwnerString = originalOwnerString.replace(
                 new RegExp(`${selectedOwners?.label}[^,]*`),
                 newOwnerString
-            ); const updatedKastString = originalKastString.replace(
-                new RegExp(`${selectedCultivators?.label}[^,]*`),
+            );
+            
+            const updatedKastString = originalKastString.replace(
+                new RegExp(`${selectedCultivators?.value}[^,]*`),
                 newOwnerString
             );
 
             // All validations passed, prepare data for submission
             formData.append("owner_selected_str", ['Owner_str', 'Both'].includes(strTypeSelected) ? selectedOwners?.label || "" : "");
-            formData.append("kast_selected_str", ['Kast_str', 'Both'].includes(strTypeSelected) ? selectedCultivators?.label || "" : "");
+            //formData.append("kast_selected_str", ['Kast_str', 'Both'].includes(strTypeSelected) ? selectedCultivators?.label || "" : "");
+            formData.append("kast_selected_str", ['Kast_str', 'Both'].includes(strTypeSelected) ? selectedCultivators?.value || "" : "");
             // formData.append("old_khata_id", selectedCultivators?.value || "");
             // formData.append("old_khata_no", selectedKhata?.no || "");
             const khataIds = selectedKhata.map(k => k.id).filter(id => String(id).trim() !== "").join(",");
@@ -264,7 +272,8 @@ export default function BacklogInheritanceMutationForm({
             }
 
             const ownerSeller = selectedOwners?.label || "";
-            const kastSeller = selectedCultivators?.label || "";
+            //const kastSeller = selectedCultivators?.label || "";
+            const kastSeller = selectedCultivators?.value || "";
 
             const seller = strTypeSelected == "Both" ? ownerSeller + "," + kastSeller : (strTypeSelected == "Owner_str" ? ownerSeller : kastSeller);
             data["seller"] = seller;
@@ -392,6 +401,11 @@ export default function BacklogInheritanceMutationForm({
 
         return denominator === 1 ? numerator : `${numerator}/${denominator}`;
     }
+
+    type OptionType = {
+        value: string | number;
+        label: string;
+    };
 
 
     // ---------- ownerSchema ----------
@@ -928,22 +942,51 @@ export default function BacklogInheritanceMutationForm({
             // );
 
             const parsedOptions = allResults.flatMap((item: any) =>
+                
                 (item.kast_str ?? "")
                     .split(/[|,]/)
                     .map((name: any) => name.trim())
                     .filter((name: any) => name !== "")
                     // .map((name: any) => ({ label: name, value: item.kh_khata_id }))
+                    // .map((item: any) => {
+                    //     const name = item.split(/\d/)[0].trim(); // take text before first number
+                    //     return { label: name, value: name };
+                    // })
                     .map((item: any) => {
-                        const name = item.split(/\d/)[0].trim(); // take text before first number
-                        return { label: name, value: name };
+                        console.log("Raw ", item);
+                        const original = item;
+
+                        // remove "kasht" from beginning only
+                        const display = original.replace(/^kasht\s+/i, "");
+                        return {
+                            label: display,
+                            value: original,
+                        };
                     })
             );
 
             setCultivatorOptions(parsedOptions);
+            
 
+            // if (preselectCultivator) {
+            //     const found = parsedOptions.find((o: { label: string }) => o.label === preselectCultivator);
+            //     setSelectedCultivators(found ?? { label: preselectCultivator, value: preselectCultivator });
+            // } else {
+            //     setSelectedCultivators(null);
+            // }
             if (preselectCultivator) {
-                const found = parsedOptions.find((o: { label: string }) => o.label === preselectCultivator);
-                setSelectedCultivators(found ?? { label: preselectCultivator, value: preselectCultivator });
+                const found = parsedOptions.find(
+                    (o: { value: string }) => o.value === preselectCultivator
+                );
+
+                setSelectedCultivators(
+                    found ?? {
+                        label: preselectCultivator
+                            .replace(/^kasht\s+/i, "")
+                            .trim(), // ✅ clean UI
+                        value: preselectCultivator // ✅ original
+                    }
+                );
             } else {
                 setSelectedCultivators(null);
             }
@@ -1304,6 +1347,31 @@ export default function BacklogInheritanceMutationForm({
     };
 
 
+    const handleDeleteMutation = async () => {
+        try {
+            setIsSubmitted(true);
+            const res = await axiosPrivate.post(
+                "/api/v1/delete-backlog-mutation-by-mutation-id",await e({ mutationId: mutationRecord?.id }),
+            );
+            if (res?.status === 200) {
+                const result = JSON.parse(await d(res.data));
+                if (result?.success) {
+                    toast.success(result?.message || "Mutation deleted successfully!");
+                    setTimeout(() => {
+                            window.location.reload();
+                    }, 1000);
+                } else {
+                    toast.error(result?.message || "Failed to delete mutation.");
+                    setIsSubmitted(false);
+                }
+            }
+        } catch (error: any) {
+            setIsSubmitted(false);
+            toast.error("Failed to delete mutation.");
+        }
+    };
+
+
     return (
         <>
             <FullScreenLoader />
@@ -1344,37 +1412,60 @@ export default function BacklogInheritanceMutationForm({
                                         value: kh.khewatid,
                                         label: kh.khewatno,
                                     }))}
+                                    // value={
+                                    //     selectedKhewat.length > 0
+                                    //         ? selectedKhewat.map(kh => ({
+                                    //             value: kh.id,
+                                    //             label: kh.no,
+                                    //         }))
+                                    //         : []
+                                    // }
                                     value={
                                         selectedKhewat.length > 0
-                                            ? selectedKhewat.map(kh => ({
-                                                value: kh.id,
-                                                label: kh.no,
-                                            }))
-                                            : []
+                                            ? {
+                                                value: selectedKhewat[0].id,
+                                                label: selectedKhewat[0].no,
+                                            }
+                                            : null
                                     }
-                                    onChange={(options) => {
-                                        if (!options) return;
+                                    // onChange={(options) => {
+                                    //     if (!options) return;
 
-                                        const selected = options.map(opt => ({
-                                            id: opt.value,
-                                            no: opt.label,
-                                        }));
+                                    //     const selected = options.map(opt => ({
+                                    //         id: opt.value,
+                                    //         no: opt.label,
+                                    //     }));
 
-                                        setSelectedKhewat(selected || []);
+                                    //     setSelectedKhewat(selected || []);
 
-                                        // Example: handle multiple IDs
-                                        const ids = options.map(opt => opt.value.toString());
+                                    //     // Example: handle multiple IDs
+                                    //     const ids = options.map(opt => opt.value.toString());
 
-                                        handleKhewatChange(ids);
-                                        fetchKhataByKhewat(ids);
-                                        // validateFieldLive("khewat_id", ids[0]);
+                                    //     handleKhewatChange(ids);
+                                    //     fetchKhataByKhewat(ids);
+                                    //     // validateFieldLive("khewat_id", ids[0]);
+                                    // }}
+                                    onChange={(option) => {
+                                        if (!option) return;
+
+                                        const selected = {
+                                            id: option.value,
+                                            no: option.label,
+                                        };
+
+                                        setSelectedKhewat([selected]); // keep array (important for backend compatibility)
+
+                                        const id = option.value.toString();
+
+                                        handleKhewatChange([id]); // still send array
+                                        fetchKhataByKhewat([id]); // still send array
                                     }}
 
                                     placeholder="Select Khewat Number"
                                     className="mt-2 w-full text-sm"
                                     classNamePrefix="react-select"
                                     menuPlacement="auto"
-                                    isMulti
+                                    //isMulti
                                 />
 
                                 {iskhewatUnderProcess && (
@@ -1433,26 +1524,53 @@ export default function BacklogInheritanceMutationForm({
                                     </Label>
                                     <ReactSelect
                                         options={khata.map((ka) => ({ value: ka.khataid, label: ka.khatano }))}
+                                        // value={
+                                        //     selectedKhata.length > 0
+                                        //         ? selectedKhata.map(kh => ({ value: kh.id, label: kh.no }))
+                                        //         : []
+                                        // }
                                         value={
                                             selectedKhata.length > 0
-                                                ? selectedKhata.map(kh => ({ value: kh.id, label: kh.no }))
-                                                : []
+                                                ? {
+                                                    value: selectedKhata[0].id,
+                                                    label: selectedKhata[0].no,
+                                                }
+                                                : null
                                         }
-                                        onChange={(options) => {
-                                            if (!options) return;
-                                            const selected = options.map(opt => ({ id: opt.value, no: opt.label }));
-                                            setSelectedKhata(selected);
+                                        // onChange={(options) => {
+                                        //     if (!options) return;
+                                        //     const selected = options.map(opt => ({ id: opt.value, no: opt.label }));
+                                        //     setSelectedKhata(selected);
+                                        //     setSelectedCultivators(null);
+                                        //     setOriginalKastString("");
+                                        //     const ids = options.map(opt => opt.value.toString());
+                                        //     handleKhataChange(ids);
+                                        //     validateFieldLive("khata_id", ids[0] || "", { strTypeSelected });
+                                        // }}
+                                        onChange={(option) => {
+                                            if (!option) return;
+
+                                            const selected = {
+                                                id: option.value,
+                                                no: option.label,
+                                            };
+
+                                            setSelectedKhata([selected]); // keep array
+
+                                            // reset dependent data
                                             setSelectedCultivators(null);
                                             setOriginalKastString("");
-                                            const ids = options.map(opt => opt.value.toString());
-                                            handleKhataChange(ids);
-                                            validateFieldLive("khata_id", ids[0] || "", { strTypeSelected });
+
+                                            const id = option.value.toString();
+
+                                            handleKhataChange([id]); // still array
+                                            validateFieldLive("khata_id", id, { strTypeSelected });
                                         }}
                                         placeholder="Select Khata Number"
                                         className="mt-2 w-full text-sm"
                                         classNamePrefix="react-select"
                                         menuPlacement="auto"
-                                        isMulti
+                                        //isMulti
                                     />
                                     {errors["khata_number"] && (
                                         <p className="text-red-600 text-sm mt-1">{errors["khata_number"]}</p>
@@ -1856,7 +1974,7 @@ export default function BacklogInheritanceMutationForm({
                         </div>
                     }
                     {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
-                        <div>
+                        <div className="flex gap-3">
                             <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
                                 Verify
                             </Button>
@@ -1868,7 +1986,7 @@ export default function BacklogInheritanceMutationForm({
 
                     {(
                         (isPatwari && !iskhewatUnderProcess && mutationStatus === "") ||
-                        (isPatwari && mutationStatus === "MUTATION_CLARIFICATION_REQUIRED")
+                        (isPatwari && (mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED"))
                     ) && (
                             <>
                                 {(mutationStatus === "") && (
@@ -1884,8 +2002,8 @@ export default function BacklogInheritanceMutationForm({
                                     </div>
                                 )}
 
-                                {mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" && (
-                                    <div>
+                                {(mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED") && (
+                                    <div className="flex gap-3">
                                         <Button
                                             type="submit"
                                             value={"MUTATION_RESUBMITTED"}
@@ -1893,8 +2011,28 @@ export default function BacklogInheritanceMutationForm({
                                         >
                                             Resubmit
                                         </Button>
+
+                                         <Button
+                                            type="button"               
+                                            variant="destructive"
+                                            onClick={handleDeleteMutation}  
+                                        >
+                                            Delete
+                                        </Button>
                                     </div>
                                 )}
+
+                                {/* {(mutationStatus === "MUTATION_REJECTED") && (
+                                    <div>
+                                        <Button
+                                            type="button"               
+                                            variant="destructive"
+                                            onClick={handleDeleteMutation}  
+                                        >
+                                            Delete
+                                        </Button>
+                                    </div>
+                                )} */}
                             </>
                         )}
                 </div>

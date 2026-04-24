@@ -1663,12 +1663,6 @@ public class JmKhasraDetailService {
                 // } else {
                 // continue;
                 // }
-                boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(khewatId);
-                if (isAllKhewatApproved) {
-                    JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(khewatId);
-                    finalKhewat.setStatus("");
-                    jmKhewatDetailRepository.save(finalKhewat);
-                }
             } else if ("ROLE_NAIB_TEHSILDAR".equals(role)) {
                 newStatus = "JAMABANDI_VERIFIED";
                 remark = "Jamabandi verified by Naib Tehsildar";
@@ -1687,6 +1681,15 @@ public class JmKhasraDetailService {
                     createHistoryFromJson(getJamabandiByKhasraId(khasraId), newStatus, remark, user, "JAMABANDI"));
             jmKhasra.setStatus(newStatus);
             jmKhasraDetailRepository.save(jmKhasra);
+
+            if("ROLE_TEHSILDAR".equals(role)){
+               boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(khewatId);
+                if (isAllKhewatApproved) {
+                    JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(khewatId);
+                    finalKhewat.setStatus("");
+                    jmKhewatDetailRepository.save(finalKhewat);
+                }
+            }
         }
     }
 

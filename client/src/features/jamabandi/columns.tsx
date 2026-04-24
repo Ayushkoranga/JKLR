@@ -1573,12 +1573,14 @@ export type BacklogMutation = {
 export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
 // export const backlogMutationColumns = (onEdit: (record: any) => void) : ColumnDef<BacklogMutation>[] => [
   
-{
-    accessorKey: "id",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="ID" />
-    ),
-  },
+// {
+//     accessorKey: "id",
+//     header: ({ column }) => (
+//       <DataTableColumnHeader column={column} title="ID" />
+//     ),
+//   },
+  { accessorKey: "id", header: "ID" },
+
   {
     id: "actions",
     header: () => <div className="font-medium">Action</div>,
@@ -1603,52 +1605,59 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
 
   },
 
-  {
-    accessorKey: "oldKhewatNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khewat No" />
-    ),
-  },
-  {
-    accessorKey: "oldKhataNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khata No" />
-    ),
-  },
-   {
-    accessorKey: "oldKhasraNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khasra No" />
-    ),
-  },
-  {
-    accessorKey: "newKhataNo",
-    id: "newKhataDisplay",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="New Khata" />
-    )
-
-  },
- 
-  {
-    accessorKey: "newKhasraNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="New Khasra" />
-    ),
-  },
-
-   {
-    accessorKey: "newOwners",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Buyer Details" />
-    ),
-  },
   // {
-  //   accessorKey: "newOwners",
+  //   accessorKey: "oldKhewatNo",
   //   header: ({ column }) => (
-  //     <DataTableColumnHeader column={column} title="Buyer Details: New Cultivator_str" />
+  //     <DataTableColumnHeader column={column} title="Khewat No" />
   //   ),
   // },
+  { accessorKey: "oldKhewatNo", header: "Khewat No" },
+  // {
+  //   accessorKey: "oldKhataNo",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Khata No" />
+  //   ),
+  // },
+   { accessorKey: "oldKhataNo", header: "Khata No" },
+  //  {
+  //   accessorKey: "oldKhasraNo",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Khasra No" />
+  //   ),
+  // },
+     { accessorKey: "oldKhasraNo", header: "Khasra No" },
+
+  // {
+  //   accessorKey: "newKhataNo",
+  //   id: "newKhataDisplay",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="New Khata" />
+  //   )
+
+  // },
+
+       { accessorKey: "newKhataNo", header: "New Khata" },
+
+ 
+  // {
+  //   accessorKey: "newKhasraNo",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="New Khasra" />
+  //   ),
+  // },
+
+         { accessorKey: "newKhasraNo", header: "New Khasra" },
+
+
+  //  {
+  //   accessorKey: "newOwners",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Buyer Details" />
+  //   ),
+  // },
+           { accessorKey: "newOwners", header: "Buyer Details" },
+
+
 
    {
     header: "Area",
@@ -1748,25 +1757,33 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
     ],
   },
  
-    {
-    accessorKey: "mutationDate",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation Date" />
-    ),
-  },
+  //   {
+  //   accessorKey: "mutationDate",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Mutation Date" />
+  //   ),
+  // },
 
-  {
-    accessorKey: "mutationNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation No" />
-    ),
-  },
-  {
-    accessorKey: "mutationType",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation Type" />
-    ),
-  },
+             { accessorKey: "mutationDate", header: "Mutation Date" },
+
+
+  // {
+  //   accessorKey: "mutationNo",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Mutation No" />
+  //   ),
+  // },
+               { accessorKey: "mutationNo", header: "Mutation No" },
+
+  // {
+  //   accessorKey: "mutationType",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Mutation Type" />
+  //   ),
+  // },
+
+                 { accessorKey: "mutationType", header: "Mutation Type" },
+
 
  
     // {
@@ -1819,12 +1836,15 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
     //   ],
     // },
 
-     {
-    accessorKey: "remarks",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Remarks" />
-    ),
-  },
+  //    {
+  //   accessorKey: "remarks",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Remarks" />
+  //   ),
+  // },
+
+                   { accessorKey: "remarks", header: "Remarks" },
+
  
     {
     accessorKey: "status",

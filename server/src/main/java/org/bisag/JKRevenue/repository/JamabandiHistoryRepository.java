@@ -70,4 +70,6 @@ public interface JamabandiHistoryRepository extends JpaRepository<JamabandiHisto
 
    List<JamabandiHistory> findByKhasraIdAndSubmissionType(String khasraId, String string);
 
+   void deleteByMutationId(Long mutationId);
+
 }

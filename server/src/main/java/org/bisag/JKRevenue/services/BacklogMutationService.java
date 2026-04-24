@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -142,8 +143,7 @@ public class BacklogMutationService {
             List<Map<String, Object>> newOwner = newOwnersRepository.findNewOwnersByMutationId(mutationId);
             List<Map<String, Object>> mutSoilDet = mutationSoilDetailRepository.findMutationByMutationId(mutationId);
             List<DeductedSoilArea> dedSoilArea = deductedSoilAreaRepository.findByMutationId(mutationId);
-            List<Map<String, Object>> cultivators = mutationCultivatorsRepository
-                    .findCultivatorsByMutationId(mutationId);
+            List<Map<String, Object>> cultivators = mutationCultivatorsRepository.findCultivatorsByMutationId(mutationId);
 
             mutationRecord.put("mutData", mutData);
             mutationRecord.put("newOwner", newOwner);
@@ -385,6 +385,7 @@ public class BacklogMutationService {
                             .areaSqft(newTotalSqFt)
                             .areaSqftMarabba(newMarabba)
                             .villId(new BigDecimal(mutationNode.path("village_id").asText("0")))
+                            .jmSoilDetailId(newSlDt.path("soilDetId").asText())
                             .mutationId(existing.getId())
                             .build();
 
@@ -463,6 +464,7 @@ public class BacklogMutationService {
                 muCu.setAreaMarla(new BigDecimal(cul.path("area_marla").asText("0")));
                 muCu.setAreaSqftMarabba(new BigDecimal(cul.path("marabba_foot").asText("0")));
                 muCu.setSuffix(cul.path("suffix").asText().trim());
+                muCu.setExcludeCultivator(cul.path("excludeCultivator").asBoolean(false));
                 culArr.add(muCu);
             }
 
@@ -644,6 +646,7 @@ public class BacklogMutationService {
                             .areaSqft(newTotalSqFt)
                             .areaSqftMarabba(newMarabba)
                             .villId(new BigDecimal(mutationNode.path("village_id").asText("0")))
+                            .jmSoilDetailId(newSlDt.path("soilDetId").asText())
                             .mutationId(jmMutDet.getId())
                             .build();
 
@@ -736,6 +739,7 @@ public class BacklogMutationService {
                 muCu.setAreaMarla(new BigDecimal(cul.path("area_marla").asText("0")));
                 muCu.setAreaSqftMarabba(new BigDecimal(cul.path("marabba_foot").asText("0")));
                 muCu.setSuffix(cul.path("suffix").asText().trim());
+                muCu.setExcludeCultivator(cul.path("excludeCultivator").asBoolean(false));
                 culArr.add(muCu);
             }
 
@@ -957,6 +961,51 @@ public class BacklogMutationService {
             throw new RuntimeException("Something went wrong: " + ex.getMessage(), ex);
         }
 
+    }
+
+
+    @Transactional
+    public Map<String, Object> deleteBacklogMutationById(Long mutationId) {
+        try {
+            Map<String, Object> response = new HashMap<>();
+
+            BacklogMutation mutData = backlogMutationRepository.findById(mutationId)
+                    .orElseThrow(() -> new RuntimeException("Mutation not found with id: " + mutationId));
+
+          //  System.out.println("Attempting to delete mutation with ID: " + mutationId + " and status: " + mutData.getStatus());
+
+            // Only allow deletion if status is MUTATION_REJECTED or MUTATION_CLARIFICATION_REQUIRED
+
+            if (!EnumSet.of(MutationStatus.MUTATION_REJECTED,MutationStatus.MUTATION_CLARIFICATION_REQUIRED).contains(mutData.getStatus())){
+                response.put("success", false);
+                response.put("message", "Only REJECTED and SEEK CLARIFICATION mutations can be deleted. Current status: " + mutData.getStatus());
+                return response;
+            }
+            // if ((mutData.getStatus() != MutationStatus.MUTATION_REJECTED && mutData.getStatus() != MutationStatus.MUTATION_CLARIFICATION_REQUIRED)) {
+            //     response.put("success", false);
+            //     response.put("message", "Only REJECTED and SEEK CLARIFICATION mutations can be deleted. Current status: " + mutData.getStatus());
+            //     return response;
+            // }
+
+            newOwnersRepository.deleteByMutationId(mutationId);
+            if (!"INHERITANCE".equals(mutData.getMutationNature())) {
+                mutationSoilDetailRepository.deleteByMutationId(mutationId);
+                deductedSoilAreaRepository.deleteByMutationId(mutationId);
+                mutationCultivatorsRepository.deleteByMutationId(mutationId);
+            }
+            // Delete the parent mutation record
+            backlogMutationRepository.deleteById(mutationId);
+            jamabandiHistoryRepository.deleteByMutationId(mutationId);
+
+            response.put("success", true);
+            response.put("message", "Mutation deleted successfully");
+            return response;
+
+        } catch (RuntimeException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new RuntimeException("Error deleting mutation data: " + ex.getMessage());
+        }
     }
 
 }

@@ -351,7 +351,7 @@ BEGIN
     );
 END $$;
 
---update khewat status
+--update khewat status by village
 
 update jm_khewat_detail set status='' where village_id in (
 	SELECT village_id
@@ -365,5 +365,25 @@ order by village_id
 	)
 and status not in ('MUTATION_UNDER_PROCESS','')
 
+--update khewat status by khewat_id
+update jm_khewat_detail set status='' where khewat_id in (
+	SELECT khewat_id
+FROM jm_khasra_detail
+WHERE village_id IN (
+    SELECT vill_id
+    FROM vw_jk_district_tehsil_village
+    WHERE dist_id = 21
+)
+AND sft_delete = 1
+GROUP BY khewat_id
+HAVING 
+    COUNT(*) = COUNT(CASE WHEN status = 'JAMABANDI_APPROVED' THEN 1 END)
+ORDER BY khewat_id
+	)
+and status not in ('MUTATION_UNDER_PROCESS','')
+
 update jm_khewat_detail set status='' where khewat_id in (select regexp_split_to_table(old_khewat_id, ',') AS split_id from jm_backlog_mutation where status='MUTATION_APPROVED');
 update jm_khewat_detail set status='MUTATION_UNDER_PROCESS' where khewat_id in (select regexp_split_to_table(old_khewat_id, ',') AS split_id from jm_backlog_mutation where status!='MUTATION_APPROVED');
+
+create index idx_khewat_status
+on jm_khewat_detail (status)

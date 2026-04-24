@@ -82,7 +82,7 @@ export default function BacklogMutationForm({
 
   // const [editCultivators, setEditCultivators] = useState<{ name: string; share: string }[]>([]);
 
-  const [editCultivators, setEditCultivators] = useState<{ name: string; originalShare: string; share: string; area_kanal: number; area_marla: number; marabba_foot: number; suffix: string }[]>([]);
+  const [editCultivators, setEditCultivators] = useState<{ name: string; originalShare: string; share: string; area_kanal: number; area_marla: number; marabba_foot: number; suffix: string , excludeCultivator: boolean;}[]>([]);
 
   const [originalKastString, setOriginalKastString] = useState("");
   const [mutationStatus, setMutationStatus] = useState("")
@@ -497,7 +497,13 @@ export default function BacklogMutationForm({
         // setPatwariName(result?.mutData?.patwariName)
         setNewKhata(result?.mutData?.newKhataNo)
         setNewKhasra(result?.mutData?.newKhasraNo)
-        setEditCultivators(result?.mutCultivators)
+        //setEditCultivators(result?.mutCultivators)
+        setEditCultivators(
+          (result?.mutCultivators ?? []).map((c: any) => ({
+            ...c,
+            excludeCultivator: c.excludeCultivator ?? false,
+          }))
+        );
         //console.log("result?.mutData?.status",result?.mutData?.status)
         setMutationStatus(result?.mutData?.status)
 
@@ -629,6 +635,7 @@ export default function BacklogMutationForm({
         share = shareMatch[0].replace(/\s+/g, "");
         const idx = shareMatch.index ?? 0;
         name = p.substring(0, idx).trim();
+        //  name = p.trim();
         suffix = p.substring(idx + share.length).trim();
 
         // Extract area info if present in parentheses
@@ -844,6 +851,13 @@ export default function BacklogMutationForm({
       const n = Number(value);
       if (n > 271) value = "271";
     }
+
+     if (
+      (field === "area_marla" || field === "marabba_foot" || field === "area_kanal") &&
+      value === ""
+    ) {
+      value = 0;
+    }
     // used for editCultivators currently and also earlier owner fields possibly
     setEditCultivators((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
   };
@@ -928,6 +942,32 @@ export default function BacklogMutationForm({
       return filtered as { [k: string]: string };
     });
     validateOwnersArray(next);
+  };
+
+
+  const handleDeleteMutation = async () => {
+    try {
+        setIsSubmitted(true);
+        const res = await axiosPrivate.post(
+            "/api/v1/delete-backlog-mutation-by-mutation-id",await e({ mutationId: mutationId }),
+            
+        );
+        if (res?.status === 200) {
+            const result = JSON.parse(await d(res.data));
+            if (result?.success) {
+                toast.success(result?.message || "Mutation deleted successfully!");
+                setTimeout(() => {
+                        window.location.reload();
+                }, 1000);
+            } else {
+                toast.error(result?.message || "Failed to delete mutation.");
+                setIsSubmitted(false);
+            }
+        }
+    } catch (error: any) {
+        setIsSubmitted(false);
+        toast.error("Failed to delete mutation.");
+    }
   };
 
   const handleChange = (index: number, field: string, value: any) => {
@@ -1724,7 +1764,8 @@ export default function BacklogMutationForm({
         area_marla: c.area_marla,
         marabba_foot: c.marabba_foot,
         isEdited: isEdited,
-        suffix: c.suffix
+        suffix: c.suffix,
+        excludeCultivator: c.excludeCultivator, 
       };
     });
   };
@@ -1757,6 +1798,7 @@ export default function BacklogMutationForm({
             area_marla: c.marla,
             marabba_foot: c.sqft,
             suffix: c.suffix,
+            excludeCultivator: false,
           }));
           // console.log("unifiedArray ", unifiedArray)
           setEditCultivators(unifiedArray);
@@ -1799,11 +1841,11 @@ export default function BacklogMutationForm({
 
   // Instead of single selected soil, now store an array
   const [selectedSoilTypes, setSelectedSoilTypes] = useState<
-    { id: string; name: string }[]
+    { id: string; name: string,soilDetId:string }[]
   >([]);
 
   const [newSoilAreas, setNewSoilAreas] = useState<
-    { soilId: string; soilName: string; kanal: string; marla: string, marabbaFoot: string }[]
+    { soilId: string; soilName: string; kanal: string; marla: string, marabbaFoot: string,soilDetId:string }[]
   >([]);
 
 
@@ -1814,7 +1856,7 @@ export default function BacklogMutationForm({
       return;
     }
 
-    const selected = options.map((o: any) => ({ id: o.value, name: o.label }));
+    const selected = options.map((o: any) => ({ id: o.value, name: o.label ,soilDetId:o.soilDetId}));
     setSelectedSoilTypes(selected);
 
     setNewSoilAreas((prev) => {
@@ -1828,7 +1870,8 @@ export default function BacklogMutationForm({
             soilName: s.name,
             kanal: "0",
             marla: "0",
-            marabbaFoot: "0"
+            marabbaFoot: "0",
+            soilDetId:s.soilDetId
           });
         }
       });
@@ -1975,6 +2018,10 @@ export default function BacklogMutationForm({
     const newErrors: { [k: string]: string } = {};
 
     editCultivators.forEach((c, index) => {
+
+      if (c.excludeCultivator) {
+        return;
+      }
       const res = cultivatorSchema.safeParse(c);
 
       if (!res.success) {
@@ -2871,6 +2918,22 @@ export default function BacklogMutationForm({
                     key={index}
                     className="border p-5 rounded-lg bg-gray-50 space-y-3"
                   >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id={`excludeCultivator_${index}`}
+                      checked={cultivator.excludeCultivator}
+                      onChange={(e) =>
+                        handleInputChange(index, "excludeCultivator", e.target.checked)
+                      }
+                      className="h-4 w-4 rounded border-gray-300 accent-blue-600 cursor-pointer"
+                    />
+                    <Label
+                      htmlFor={`excludeCultivator_${index}`}
+                      className="text-sm font-medium text-gray-700 cursor-pointer select-none"
+                    >Exclude Cultivator</Label>
+                  </div>
+
                     <Label className="font-semibold">Cultivator</Label>
 
                     <div className="flex flex-wrap gap-4">
@@ -3262,11 +3325,13 @@ export default function BacklogMutationForm({
               options={soilType.map((sl) => ({
                 value: sl.soil_id,
                 label: sl.soil_name_e,
+                soilDetId:sl.soildetid
               }))}
 
               value={selectedSoilTypes.map((s) => ({
                 value: s.id,
                 label: s.name,
+                soilDetId:s.soilDetId
               }))}
 
               //onChange={handleMultiSoilSelect}
@@ -3401,7 +3466,7 @@ export default function BacklogMutationForm({
               </div>
             }
             {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
-              <div>
+              <div className="flex gap-3">
                 <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
                   Verify
                 </Button>
@@ -3430,7 +3495,7 @@ export default function BacklogMutationForm({
                   )}
 
                   {(mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED") && (
-                    <div>
+                    <div className="flex gap-3">
                       <Button
                         type="submit"
                         value="MUTATION_RESUBMITTED"
@@ -3438,12 +3503,30 @@ export default function BacklogMutationForm({
                       >
                         Resubmit
                       </Button>
+                  
+                        <Button
+                            type="button"               
+                            variant="destructive"
+                            onClick={handleDeleteMutation}  
+                        >
+                            Delete
+                        </Button>
                     </div>
                   )}
+
+                  {/* {(mutationStatus === "MUTATION_REJECTED") && (
+                    <div>
+                        <Button
+                            type="button"               
+                            variant="destructive"
+                            onClick={handleDeleteMutation}  
+                        >
+                            Delete
+                        </Button>
+                    </div>
+                  )} */}
                 </>
               )}
-
-
           </div>
           {/* } */}
         </fieldset>

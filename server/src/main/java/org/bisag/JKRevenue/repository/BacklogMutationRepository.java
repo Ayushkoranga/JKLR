@@ -35,7 +35,7 @@ public interface BacklogMutationRepository extends JpaRepository<BacklogMutation
         Long getMaxKhasra(Long villId);
 
         @Query(value = """
-                        SELECT MAX(NULLIF(split_part(new_khata_no, '/', 1), '')::numeric) AS max_khata
+                        SELECT MAX( NULLIF(regexp_replace(split_part(new_khata_no, '/', 1), '[^0-9]', '', 'g'),'')::numeric) AS max_khata
                         FROM jm_backlog_mutation
                         WHERE village_id =:villageId and  new_khata_no!='NA'
                                       """, nativeQuery = true)

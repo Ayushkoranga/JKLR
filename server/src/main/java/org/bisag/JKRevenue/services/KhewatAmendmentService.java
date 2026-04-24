@@ -55,18 +55,18 @@ public class KhewatAmendmentService {
         if (exists) {
             throw new RuntimeException("Khewat No " + request.getKhewatNo() + " already exists in this village.");
         }
-        String maxKhewatId = jmKhewatDetailRepository.findMaxKhewatId();
-         if (maxKhewatId == null || maxKhewatId.isBlank()) {
-            maxKhewatId = "DI0000000000000";
-        }
-        String numericPart = maxKhewatId.substring(2); 
-        long nextNumber = Long.parseLong(numericPart) + 1;
-        String nextKhewatId = "DI" + String.format("%013d", nextNumber);
+        // String maxKhewatId = jmKhewatDetailRepository.findMaxKhewatId();
+        //  if (maxKhewatId == null || maxKhewatId.isBlank()) {
+        //     maxKhewatId = "DI0000000000000";
+        // }
+        // String numericPart = maxKhewatId.substring(2); 
+        // long nextNumber = Long.parseLong(numericPart) + 1;
+        // String nextKhewatId = "DI" + String.format("%013d", nextNumber);
  
         String createdByUserId=user.getId().toString();
         
         JmKhewatDetail entity = new JmKhewatDetail();
-        entity.setKhewatId(nextKhewatId);
+        //entity.setKhewatId(nextKhewatId);
         entity.setKhewatNo(request.getKhewatNo());
         entity.setOldKhewatNo(request.getOldKhewatNo());
         entity.setOwnerStr(request.getOwnerStr());
@@ -147,19 +147,19 @@ public class KhewatAmendmentService {
             throw new RuntimeException("Khata no. already Exist in this Khewat for this village");
         }
 
-        String maxKhataId = jmKhewatKhataRepository.findMaxKhataId();
-        // System.out.println("maxKhataId: " + maxKhataId);
-        if (maxKhataId == null || maxKhataId.isBlank()) {
-            maxKhataId = "DI0000000000000";
-        }
-        String numericPart = maxKhataId.substring(2);   
-        long nextNumber = Long.parseLong(numericPart) + 1;
-        String nextKhataId = "DI" + String.format("%013d", nextNumber);  
+        // String maxKhataId = jmKhewatKhataRepository.findMaxKhataId();
+        // // System.out.println("maxKhataId: " + maxKhataId);
+        // if (maxKhataId == null || maxKhataId.isBlank()) {
+        //     maxKhataId = "DI0000000000000";
+        // }
+        // String numericPart = maxKhataId.substring(2);   
+        // long nextNumber = Long.parseLong(numericPart) + 1;
+        // String nextKhataId = "DI" + String.format("%013d", nextNumber);  
 
         String createdByUserId = user.getId().toString();
 
         JmKhewatKhata entity = new JmKhewatKhata();
-        entity.setKhKhataId(nextKhataId);
+        //entity.setKhKhataId(nextKhataId);
         entity.setKhewatId(request.getKhewatId());
         entity.setVillageId(request.getVillageId());
         entity.setKhataNo(request.getKhataNo()); 
@@ -198,29 +198,29 @@ public class KhewatAmendmentService {
         if (isKhasraExist) {
             throw new RuntimeException("Khasra no. already Exist in this khata for this Khewat");
         }
-        String maxKhasraId = jmKhasraDetailRepository.findMaxKhasraId();
+        // String maxKhasraId = jmKhasraDetailRepository.findMaxKhasraId();
 
-        String prefix = "DI";            
-        int paddingLength = 13;    
+        // String prefix = "DI";            
+        // int paddingLength = 13;    
 
-        if (maxKhasraId == null || maxKhasraId.isBlank()) {
-            maxKhasraId = prefix + "0".repeat(paddingLength);
-        }
+        // if (maxKhasraId == null || maxKhasraId.isBlank()) {
+        //     maxKhasraId = prefix + "0".repeat(paddingLength);
+        // }
 
-        String numericPart = maxKhasraId.substring(prefix.length());
-        long nextNumber;
-        try {
-            nextNumber = Long.parseLong(numericPart) + 1;
-        } catch (NumberFormatException e) {
-            throw new RuntimeException("Invalid max khasra ID format: " + maxKhasraId);
-        }
+        // String numericPart = maxKhasraId.substring(prefix.length());
+        // long nextNumber;
+        // try {
+        //     nextNumber = Long.parseLong(numericPart) + 1;
+        // } catch (NumberFormatException e) {
+        //     throw new RuntimeException("Invalid max khasra ID format: " + maxKhasraId);
+        // }
 
-        String nextKhasraId = prefix + String.format("%0" + paddingLength + "d", nextNumber);
+        // String nextKhasraId = prefix + String.format("%0" + paddingLength + "d", nextNumber);
         String createdByUserId = user.getId().toString();
 
         JmKhasraDetail entity = new JmKhasraDetail();
         
-        entity.setKhasraId(nextKhasraId);
+        //entity.setKhasraId(nextKhasraId);
         entity.setKhKhataId(request.getKhataId());
         entity.setKhewatId(request.getKhewatId());
         entity.setVillageId(request.getVillageId());
@@ -229,8 +229,9 @@ public class KhewatAmendmentService {
         entity.setCreateBy(createdByUserId);
 
         JmKhasraDetail savedKhasra = jmKhasraDetailRepository.save(entity);
+        String nextKhasraId = savedKhasra.getKhasraId();
 
-        if (request.getSelectedSoilType() != null && !request.getSelectedSoilType().isEmpty()) {
+        if (request.getSelectedSoilType() != null && !request.getSelectedSoilType().isEmpty() && savedKhasra!=null) {
             ObjectMapper mapper = new ObjectMapper();
             for (CreateKhasraRequest.SoilAreaDto slDt : request.getSelectedSoilType()) {
                 JsonNode soilJson = mapper.valueToTree(slDt);
@@ -243,7 +244,7 @@ public class KhewatAmendmentService {
             }
         }
 
-        if (request.getSelectedMutationType() != null && !request.getSelectedMutationType().isEmpty()) {
+        if (request.getSelectedMutationType() != null && !request.getSelectedMutationType().isEmpty() && savedKhasra!=null) {
             for (CreateKhasraRequest.MutationDto mut : request.getSelectedMutationType()) {
                 if (mut.getMut_type() == null || mut.getMut_type().trim().isEmpty()) continue;
                 if (mut.getMut_no() == null || mut.getMut_no().trim().isEmpty()) continue;

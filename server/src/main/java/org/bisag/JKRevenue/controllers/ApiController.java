@@ -65,6 +65,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -695,7 +696,7 @@ public class ApiController {
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			// ex.printStackTrace();
+			ex.printStackTrace();
 			// System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
@@ -946,11 +947,23 @@ public class ApiController {
 	@PostMapping("/get-backlog-mutation-by-mutation-id")
 	public ResponseEntity<String> getBacklogMutationById(@RequestBody String d) throws Exception {
 		try {
-
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			// System.out.println("khasra: " + jsonData.get("khasraId").asText());
+			System.out.println("mutationId: " + jsonData.get("mutationId").asLong());
 			Map<String, Object> data = backlogMutationService
 					.getBacklogMutationById(jsonData.get("mutationId").asLong());
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/delete-backlog-mutation-by-mutation-id")
+	public ResponseEntity<String> deleteBacklogMutationById(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			Map<String, Object> data = backlogMutationService.deleteBacklogMutationById(jsonData.get("mutationId").asLong());
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();
