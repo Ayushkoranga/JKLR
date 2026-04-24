@@ -35,6 +35,7 @@ import org.bisag.JKRevenue.models.AdministratorDetails;
 import org.bisag.JKRevenue.models.AssignedVillage;
 import org.bisag.JKRevenue.models.RefreshToken;
 import org.bisag.JKRevenue.models.Role;
+import org.bisag.JKRevenue.models.SsoClient;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.Visitors;
 import org.bisag.JKRevenue.models.enums.AuditAction;
@@ -47,6 +48,7 @@ import org.bisag.JKRevenue.payload.response.UserInfoResponse;
 import org.bisag.JKRevenue.repository.AdministratorDetailsRepository;
 import org.bisag.JKRevenue.repository.AssignedVillageRepository;
 import org.bisag.JKRevenue.repository.RoleRepository;
+import org.bisag.JKRevenue.repository.SsoClientRepository;
 import org.bisag.JKRevenue.repository.TokenBlacklistRepository;
 import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.repository.VisitorRepository;
@@ -90,6 +92,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -98,7 +101,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
-@SuppressWarnings("null")
 @RequestMapping("/api/auth")
 public class AuthController {
 
@@ -165,38 +167,63 @@ public class AuthController {
 	@Autowired
 	private AdministratorDetailsRepository administratorDetailsRepository;
 
+	@Autowired
+	private SsoClientRepository ssoClientRepository;
+
 	@PostMapping("/sso/token")
-	public ResponseEntity<?> ssoTokenExchange(@RequestBody SsoTokenRequest request) {
-		if (request.getCode() == null || request.getCode().isBlank()) {
+	public ResponseEntity<?> ssoTokenExchange(@RequestBody SsoTokenRequest ssoRequest,
+			HttpServletRequest httpRequest) {
+
+		// 1. Validate request fields
+		if (ssoRequest.getCode() == null || ssoRequest.getCode().isBlank())
 			return ResponseEntity.badRequest().body(Map.of("error", "Code is required"));
-		}
+		if (ssoRequest.getCodeVerifier() == null || ssoRequest.getCodeVerifier().isBlank())
+			return ResponseEntity.badRequest().body(Map.of("error", "code_verifier is required (PKCE)"));
+		if (ssoRequest.getClientId() == null || ssoRequest.getClientId().isBlank())
+			return ResponseEntity.badRequest().body(Map.of("error", "client_id is required"));
+		if (ssoRequest.getClientSecret() == null || ssoRequest.getClientSecret().isBlank())
+			return ResponseEntity.badRequest().body(Map.of("error", "client_secret is required"));
+
+		Long userId = 0L;
 
 		try {
-			// Validate the signed SSO code
-			Claims claims = jwtUtils.validateSsoCode(request.getCode());
+			// 2. Validate client exists
+			SsoClient ssoClient = ssoClientRepository.findByClientId(ssoRequest.getClientId())
+					.orElseThrow(() -> new RuntimeException("Invalid client_id"));
 
-			if (!"sso_code".equals(claims.get("purpose"))) {
-				return ResponseEntity.badRequest().body(Map.of("error", "Invalid code purpose"));
+			// 3. Validate client is active
+			if (!ssoClient.isActive()) {
+				auditService.auditSsoTokenExchangeFailed(
+						ssoRequest.getClientId(), "Client is inactive", null, httpRequest);
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(Map.of("error", "Client is inactive"));
 			}
 
-			String userUuid = claims.getSubject();
-			String clientId = claims.get("client_id", String.class);
-
-			if (userUuid == null) {
-				return ResponseEntity.badRequest().body(Map.of("error", "Invalid code"));
+			// 4. Validate client secret
+			if (!encoder.matches(ssoRequest.getClientSecret(), ssoClient.getClientSecret())) {
+				auditService.auditSsoTokenExchangeFailed(
+						ssoRequest.getClientId(), "Invalid client_secret", null, httpRequest);
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(Map.of("error", "Invalid client_secret"));
 			}
 
-			// Load user
-			User user = userRepository.findByUuid(UUID.fromString(userUuid))
+			// 5. Validate code + PKCE (blacklist check happens inside here)
+			Claims claims = jwtUtils.validateSsoCodeWithPKCE(
+					ssoRequest.getCode(), ssoRequest.getCodeVerifier());
+
+			// 6. Blacklist code — only after full validation passes
+			tokenBlacklistRepository.addTokenToBlacklist(ssoRequest.getCode());
+
+			// 7. Load user
+			User user = userRepository.findByUuid(UUID.fromString(claims.getSubject()))
 					.orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-			// ==================== ONE-TIME USE ENFORCEMENT ====================
-			// Blacklist the SSO code immediately after successful validation
-			tokenBlacklistRepository.addTokenToBlacklist(request.getCode());
+			// 8. Audit success
+			auditService.auditSsoTokenExchange(
+					ssoRequest.getClientId(), user.getUsername(), user.getId(), httpRequest);
 
-			System.out.println("✅ SSO Token exchanged and blacklisted for client: " + clientId);
+			userId = user.getId();
 
-			// Prepare response for third-party
 			Map<String, Object> userData = new HashMap<>();
 			userData.put("username", user.getUsername());
 			userData.put("name", user.getName());
@@ -210,43 +237,44 @@ public class AuthController {
 			return ResponseEntity.ok(userData);
 
 		} catch (RuntimeException e) {
-			String errorType = e.getMessage();
-			if ("Expired".equals(errorType)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+			String msg = e.getMessage();
+			auditService.auditSsoTokenExchangeFailed(
+					ssoRequest.getClientId(), msg, userId, httpRequest);
+
+			return switch (msg) {
+				case "Expired" -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
 						.body(Map.of("error", "Code has expired"));
-			} else if ("Blacklisted".equals(errorType)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+				case "Blacklisted" -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
 						.body(Map.of("error", "Code has already been used"));
-			} else {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-						.body(Map.of("error", "Invalid or tampered code"));
-			}
+				case "PKCE verification failed" -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(Map.of("error", "PKCE verification failed"));
+				default -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(Map.of("error", "Invalid client or code"));
+			};
+
 		} catch (Exception e) {
-			System.err.println("SSO Token exchange error: " + e.getMessage());
+			auditService.auditSsoTokenExchangeFailed(
+					ssoRequest.getClientId(), e.getMessage(), userId, httpRequest);
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
 					.body(Map.of("error", "Invalid code"));
 		}
 	}
-	// ==================== UPDATED /signin (Secure SSO) ====================
 
 	@PostMapping("/signin")
-	// @RateLimited(key = "auth", perUser = false, perIp = true)
 	@Auditable(action = AuditAction.LOGIN, entityType = "User")
 	public ResponseEntity<?> authenticateUser(@Valid @RequestBody String encryptedRequest,
 			HttpServletRequest request) throws Exception {
 
 		LoginRequest loginRequest = Json.deserialize(LoginRequest.class, encryptedRequest);
 
+		// OTP Verification
 		String storedOtp = redisService.getValue("otp:" + loginRequest.getUsername());
-
 		if (storedOtp == null) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("OTP expired or not found");
 		}
-
 		if (!storedOtp.equals(loginRequest.getOtp())) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid OTP");
 		}
-
 		redisService.deleteKey("otp:" + loginRequest.getUsername());
 
 		Authentication authentication = authenticationManager
@@ -256,7 +284,6 @@ public class AuthController {
 		SecurityContextHolder.getContext().setAuthentication(authentication);
 
 		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-
 		String jwtToken = jwtUtils.generateTokenFromUuid(userDetails.getUuid(), userDetails.getAuthorities());
 
 		List<String> roles = userDetails.getAuthorities().stream()
@@ -269,28 +296,87 @@ public class AuthController {
 		RefreshToken refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
 
 		ResponseCookie refreshTokenCookie = ResponseCookie.from("_-|-_", refreshToken.getToken())
-				.httpOnly(true)
-				.secure(true)
-				.path("/")
-				.sameSite("Strict")
-				.maxAge(24 * 60 * 60)
-				.build();
+				.httpOnly(true).secure(true).path("/").sameSite("Strict").maxAge(24 * 60 * 60).build();
 
-		// SECURE SSO DETECTION
+		// ==================== SECURE SSO WITH PKCE ====================
 		String ssoClientId = request.getParameter("sso_client_id");
-		String ssoRedirectUri = request.getParameter("sso_redirect_uri");
+		Boolean ssoUserConsent = Boolean.parseBoolean(request.getParameter("sso_user_consent"));
 		String ssoState = request.getParameter("state");
+		String codeChallenge = request.getParameter("code_challenge");
+		String codeChallengeMethod = request.getParameter("code_challenge_method");
 
-		if (ssoClientId != null && ssoRedirectUri != null) {
-			String ssoCode = jwtUtils.generateSsoCode(ssoClientId, userDetails.getUuid().toString(), ssoState);
-			String redirectUrl = ssoRedirectUri +
-					"?code=" + ssoCode +
-					"&state=" + (ssoState != null ? ssoState : "");
+		if (ssoClientId != null) {
+
+			if (ssoUserConsent == null || !ssoUserConsent) {
+				auditService.auditSsoAuthFailed(ssoClientId, userDetails.getUsername(), userDetails.getId(),
+						"User consent not granted", request);
+				return ResponseEntity.status(HttpStatus.FORBIDDEN)
+						.body(Map.of("error", "User consent is required"));
+			}
+
+			if (codeChallenge == null || codeChallenge.isBlank()) {
+				auditService.auditSsoAuthFailed(ssoClientId, userDetails.getUsername(), userDetails.getId(),
+						"Missing code_challenge", request);
+				return ResponseEntity.badRequest()
+						.body(Map.of("error", "code_challenge is required (PKCE mandatory)"));
+			}
+
+			if (!"S256".equals(codeChallengeMethod)) {
+				auditService.auditSsoAuthFailed(ssoClientId, userDetails.getUsername(), userDetails.getId(),
+						"Invalid code_challenge_method: " + codeChallengeMethod, request);
+				return ResponseEntity.badRequest()
+						.body(Map.of("error", "Only S256 code_challenge_method is supported"));
+			}
+
+			SsoClient ssoRegisteredClient = ssoClientRepository.findByClientId(ssoClientId)
+					.orElseGet(() -> {
+						auditService.auditSsoAuthFailed(ssoClientId, userDetails.getUsername(), userDetails.getId(),
+								"Invalid client_id", request);
+						return null;
+					});
+
+			if (ssoRegisteredClient == null) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(Map.of("error", "Invalid client_id: " + ssoClientId));
+			}
+
+			if (!ssoRegisteredClient.isActive()) {
+				auditService.auditSsoAuthFailed(ssoClientId, userDetails.getUsername(), userDetails.getId(),
+						"Client is inactive", request);
+				return ResponseEntity.status(HttpStatus.FORBIDDEN)
+						.body(Map.of("error", "Client is inactive"));
+			}
+
+			String ssoCode = jwtUtils.generateSsoCode(
+					ssoClientId,
+					userDetails.getUuid().toString(),
+					ssoState,
+					codeChallenge);
+
+			UriComponentsBuilder builder = UriComponentsBuilder
+					.fromUriString(ssoRegisteredClient.getRedirectUri())
+					.queryParam("code", ssoCode);
+
+			if (ssoState != null) {
+				builder.queryParam("state", ssoState);
+			}
+
+			String redirectUrl = builder.build().toUriString();
+
+			// ✅ Audit consent + success
+			auditService.auditSsoUserConsent(ssoClientId, userDetails.getUsername(), userDetails.getId(),
+					request.getRemoteAddr(), request.getHeader("User-Agent"), request);
+
+			auditService.auditSsoAuthSuccess(ssoClientId, userDetails.getId(),
+					userDetails.getUsername(), request);
+
 			Map<String, Object> responseMap = new HashMap<>();
 			responseMap.put("ssoRedirectUrl", redirectUrl);
 			responseMap.put("isSsoLogin", true);
+
 			return ResponseEntity.ok().body(Json.serialize(responseMap));
 		}
+
 		return ResponseEntity.ok()
 				.header(HttpHeaders.SET_COOKIE, refreshTokenCookie.toString() + "; Priority=High")
 				.body(Json.serialize(new UserInfoResponse(

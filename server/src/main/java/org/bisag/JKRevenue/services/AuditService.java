@@ -1,6 +1,5 @@
 package org.bisag.JKRevenue.services;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -11,11 +10,9 @@ import java.util.concurrent.TimeUnit;
 
 import org.bisag.JKRevenue.audit.AuditEvent;
 import org.bisag.JKRevenue.audit.AuditLogMapper;
-import org.bisag.JKRevenue.models.AuditLogs;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.AuditAction;
 import org.bisag.JKRevenue.repository.AuditLogRepository;
-import org.bisag.JKRevenue.repository.UserRepository;
 import org.bisag.JKRevenue.security.services.UserDetailsImpl;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -33,7 +30,7 @@ public class AuditService {
 
     private final AuditLogRepository repository;
     private final RedisService redis;
-    private final UserRepository userRepository;
+    private final ObjectMapper objectMapper;
 
     private static final List<String> IP_HEADERS = List.of(
             "X-Forwarded-For",
@@ -117,7 +114,36 @@ public class AuditService {
         return "Unknown";
     }
 
-    @SuppressWarnings("null")
+    private String toJson(Map<String, Object> data) {
+        try {
+            return objectMapper.writeValueAsString(data);
+        } catch (JsonProcessingException e) {
+            // log.error("Audit metadata serialization failed: {}", e.getMessage());
+            return "{\"error\":\"metadata serialization failed\"}";
+        }
+    }
+
+    private AuditEvent buildRequestEvent(AuditAction action, String entityType,
+            String entityId, String description, String metadata,
+            HttpServletRequest httpRequest) {
+        String userAgent = httpRequest.getHeader("User-Agent");
+        return AuditEvent.builder()
+                .action(action)
+                .entityType(entityType)
+                .entityId(entityId)
+                .httpMethod(httpRequest.getMethod())
+                .endpoint(httpRequest.getRequestURI())
+                .browser(getBrowserType(userAgent))
+                .os(getPlatform(userAgent))
+                .device(getDeviceType(userAgent))
+                .ipAddress(getClientIp(httpRequest))
+                .userAgent(userAgent)
+                .timestamp(Instant.now())
+                .description(description)
+                .metadata(metadata)
+                .build();
+    }
+
     public void publish(AuditEvent event) {
 
         enrichWithUserContext(event);
@@ -283,6 +309,144 @@ public class AuditService {
                 .description("OTP resend successfully")
                 .build();
         return auditEvent;
+    }
+
+    // =========================================================
+    // SSO AUDIT METHODS
+    // =========================================================
+
+    @Async
+    public void auditSsoUserConsent(String ssoClientId, String username, Long userId,
+            String ipAddress, String userAgent, HttpServletRequest httpRequest) {
+        try {
+            String metadata = toJson(Map.of(
+                    "username", username,
+                    "clientId", ssoClientId));
+
+            AuditEvent event = AuditEvent.builder()
+                    .action(AuditAction.SSO_USER_CONSENT)
+                    .entityType("SsoClient")
+                    .entityId(ssoClientId)
+                    .ipAddress(ipAddress)
+                    .userAgent(userAgent)
+                    .endpoint(httpRequest.getRequestURI())
+                    .httpMethod(httpRequest.getMethod())
+                    .browser(getBrowserType(userAgent))
+                    .os(getPlatform(userAgent))
+                    .device(getDeviceType(userAgent))
+                    .timestamp(Instant.now())
+                    .description("User granted consent for SSO client: " + ssoClientId)
+                    .metadata(metadata)
+                    .userId(userId)
+                    .isAuthenticated(true)
+                    .isSso(true)
+                    .build();
+
+            publish(event);
+        } catch (Exception e) {
+            // log.error("SSO audit failed | action=SSO_USER_CONSENT | client={} |
+            // error={}",
+            // ssoClientId, e.getMessage());
+        }
+    }
+
+    @Async
+    public void auditSsoAuthSuccess(String ssoClientId, Long userId,
+            String username, HttpServletRequest httpRequest) {
+        try {
+            String metadata = toJson(Map.of(
+                    "username", username,
+                    "clientId", ssoClientId));
+
+            AuditEvent event = buildRequestEvent(
+                    AuditAction.SSO_AUTH_SUCCESS, "SsoClient", ssoClientId,
+                    "SSO authentication successful for client: " + ssoClientId,
+                    metadata, httpRequest);
+            event.setSso(true);
+            event.setUserId(userId);
+            event.setAuthenticated(true);
+
+            publish(event);
+        } catch (Exception e) {
+            // log.error("SSO audit failed | action=SSO_AUTH_SUCCESS | client={} | user={} |
+            // error={}",
+            // ssoClientId, username, e.getMessage());
+        }
+    }
+
+    @Async
+    public void auditSsoAuthFailed(String ssoClientId, String username, Long userId,
+            String failureReason, HttpServletRequest httpRequest) {
+        try {
+            String metadata = toJson(Map.of(
+                    "username", username != null ? username : "unknown",
+                    "clientId", ssoClientId != null ? ssoClientId : "unknown",
+                    "failureReason", failureReason != null ? failureReason : "unknown"));
+
+            AuditEvent event = buildRequestEvent(
+                    AuditAction.SSO_AUTH_FAILED, "SsoClient",
+                    ssoClientId,
+                    "SSO authentication failed: " + failureReason,
+                    metadata, httpRequest);
+
+            event.setSso(true);
+            event.setUserId(userId);
+            event.setAuthenticated(false);
+
+            publish(event);
+        } catch (Exception e) {
+            // log.error("SSO audit failed | action=SSO_AUTH_FAILED | client={} | error={}",
+            // ssoClientId, e.getMessage());
+        }
+    }
+
+    @Async
+    public void auditSsoTokenExchange(String ssoClientId, String username, Long userId,
+            HttpServletRequest httpRequest) {
+        try {
+            String metadata = toJson(Map.of(
+                    "username", username,
+                    "clientId", ssoClientId));
+
+            AuditEvent event = buildRequestEvent(
+                    AuditAction.SSO_TOKEN_EXCHANGE, "SsoClient", ssoClientId,
+                    "SSO token exchange successful for client: " + ssoClientId,
+                    metadata, httpRequest);
+            event.setUserId(userId);
+            event.setAuthenticated(true);
+            event.setSso(true);
+            publish(event);
+        } catch (Exception e) {
+            // log.error("SSO audit failed | action=SSO_TOKEN_EXCHANGE | client={} |
+            // error={}",
+            // ssoClientId, e.getMessage());
+        }
+    }
+
+    @Async
+    public void auditSsoTokenExchangeFailed(String ssoClientId, String failureReason, Long userId,
+            HttpServletRequest httpRequest) {
+        try {
+            String metadata = toJson(Map.of(
+                    "clientId", ssoClientId != null ? ssoClientId : "unknown",
+                    "failureReason", failureReason != null ? failureReason : "unknown"));
+
+            AuditEvent event = buildRequestEvent(
+                    AuditAction.SSO_TOKEN_EXCHANGE_FAILED, "SsoClient",
+                    ssoClientId,
+                    "SSO token exchange failed: " + failureReason,
+                    metadata, httpRequest);
+
+            event.setSso(true);
+            event.setUserId(userId);
+            event.setAuthenticated(false);
+
+            publish(event);
+        } catch (Exception e) {
+            // log.error("SSO audit failed | action=SSO_TOKEN_EXCHANGE_FAILED | client={} |
+            // error={}",
+            // ssoClientId, e.getMessage());
+        }
     }
 
     private void trackActiveUsers(AuditEvent event) {

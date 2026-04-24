@@ -135,43 +135,65 @@ public class JwtUtils {
         .compact();
   }
 
-  // Generate secure signed SSO code
-  public String generateSsoCode(String clientId, String userUuid, String state) {
+  // Generate secure SSO code with PKCE binding
+  public String generateSsoCode(String clientId, String userUuid, String state, String codeChallenge) {
     return Jwts.builder()
         .subject(userUuid)
         .claim("client_id", clientId)
         .claim("state", state)
         .claim("purpose", "sso_code")
+        .claim("code_challenge", codeChallenge)
         .issuedAt(new Date())
-        .expiration(new Date(System.currentTimeMillis() + 5 * 60 * 1000)) // 5 minutes
+        .expiration(new Date(System.currentTimeMillis() + 5 * 60 * 1000L)) // 5 minutes
         .signWith(key())
         .compact();
   }
 
-  // Validate and return Claims if valid for secure signed SSO code
-  public Claims validateSsoCode(String ssoCode) {
+  public Claims validateSsoCodeWithPKCE(String ssoCode, String codeVerifier) throws Exception {
+
+    // Check blacklist first — before any parsing
+    if (tokenBlacklistRepository.isTokenBlacklisted(ssoCode)) {
+      throw new RuntimeException("Blacklisted");
+    }
+
     try {
-      // First: Check blacklist (even before parsing)
-      if (tokenBlacklistRepository.isTokenBlacklisted(ssoCode)) {
-        throw new RuntimeException("Blacklisted");
-      }
-      // Then: Verify JWT signature and parse
       Claims claims = Jwts.parser()
           .verifyWith((SecretKey) key())
           .build()
           .parseSignedClaims(ssoCode)
           .getPayload();
+
       if (!"sso_code".equals(claims.get("purpose"))) {
-        throw new RuntimeException("Invalid Code Purpose");
+        throw new RuntimeException("Invalid token purpose");
       }
+
+      String storedChallenge = claims.get("code_challenge", String.class);
+      if (storedChallenge == null || storedChallenge.isBlank()) {
+        throw new RuntimeException("Invalid token purpose");
+      }
+
+      String computedChallenge = generateCodeChallenge(codeVerifier);
+      if (!storedChallenge.equals(computedChallenge)) {
+        throw new RuntimeException("PKCE verification failed");
+      }
+
       return claims;
+
     } catch (ExpiredJwtException e) {
       throw new RuntimeException("Expired");
-    } catch (RuntimeException e) {
-      throw e;
-    } catch (Exception e) {
+    } catch (JwtException e) {
+      // Covers MalformedJwtException, SignatureException, UnsupportedJwtException
       throw new RuntimeException("Invalid");
     }
+    // ✅ RuntimeException (Blacklisted, PKCE failed) propagates naturally — not
+    // caught
+  }
+
+  // Helper: Generate S256 code_challenge
+  private String generateCodeChallenge(String codeVerifier) throws Exception {
+    java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+    byte[] hash = digest.digest(codeVerifier.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
   }
 
 }

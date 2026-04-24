@@ -7,4 +7,7 @@ import lombok.Setter;
 @Setter
 public class SsoTokenRequest {
     private String code;
+    private String codeVerifier; // Required for PKCE
+    private String clientId; // Required
+    private String clientSecret; // Required for confidential client
 }

@@ -114,6 +114,8 @@ export default function OuterHeader() {
                   <IoIosMan className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                 </Button>
 
+                {/* OAuth2 SSO Login Button */}
+                <OAuthLogin />
                 <ThemeSwitch />
               </div>
             </div>
@@ -239,7 +241,6 @@ export default function OuterHeader() {
                   Login
                 </Button>
               )}
-              <OAuthLogin />
             </div>
           </div>
 

@@ -162,11 +162,9 @@ const Login = () => {
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const isSsoClientPresent = urlParams.has("sso_client_id");
-
       const encrypted = await e(
         JSON.stringify({ username: user, password, otp }),
       );
-
       const res = await axios.post(LOGIN_URL, encrypted, {
         headers: { "Content-Type": "text/plain" },
         withCredentials: true,
@@ -174,14 +172,17 @@ const Login = () => {
           ? {
               sso_client_id: urlParams.get("sso_client_id"),
               sso_redirect_uri: urlParams.get("sso_redirect_uri"),
+              sso_user_consent: urlParams.get("sso_user_consent"),
               state: urlParams.get("state"),
+              code_challenge: urlParams.get("code_challenge"),
+              code_challenge_method: urlParams.get("code_challenge_method"),
             }
           : {},
       });
-
       const response = JSON.parse(await d(res.data));
 
       if (response.ssoRedirectUrl && response.isSsoLogin) {
+        console.log("SSO Login successful - Redirecting to third-party");
         setIsRedirecting(true);
         setTimeout(() => {
           window.location.replace(response.ssoRedirectUrl);
@@ -199,7 +200,6 @@ const Login = () => {
         mobile: response.mobile,
         isDashboardVisible: response.isDashboardVisible,
       });
-
       resetUser("");
       setPassword("");
       toast.success("Login successful");
