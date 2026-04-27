@@ -1702,10 +1702,28 @@ public class JmKhasraDetailService {
         }
     }
 
-    public List<Map<String, Object>> getJamabandiForIntegration(Long districtId, Long tehsilId, Long villageId,
+    public List<Map<String, Object>> getJamabandiForIntegration(
+            Long districtId,
+            Long tehsilId,
+            Long villageId,
             String khasraNo) {
+
         try {
-            return jmKhasraDetailRepository.findJamabandiForIntegration(districtId, tehsilId, villageId, khasraNo);
+            if (khasraNo == null || khasraNo.isBlank()) {
+                return Collections.emptyList();
+            }
+
+            List<String> khasraNoList = Arrays.stream(khasraNo.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .toList();
+
+            return jmKhasraDetailRepository.findJamabandiForIntegration(
+                    districtId,
+                    tehsilId,
+                    villageId,
+                    khasraNoList);
+
         } catch (Exception ex) {
             throw new IllegalStateException(
                     "Failed to fetch Jamabandi data for khasraNo = " + khasraNo, ex);

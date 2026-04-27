@@ -11,9 +11,11 @@ import javax.crypto.SecretKey;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.bisag.JKRevenue.repository.TokenBlacklistRepository;
 import org.bisag.JKRevenue.security.services.UserDetailsImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.GrantedAuthority;
@@ -36,6 +38,9 @@ public class JwtUtils {
 
   @Value("${jkt.app.jwtCookieName}")
   private String jwtCookie;
+
+  @Autowired
+  private TokenBlacklistRepository tokenBlacklistRepository;
 
   public String getJwtFromCookies(HttpServletRequest request) {
     Cookie cookie = WebUtils.getCookie(request, jwtCookie);
@@ -128,6 +133,67 @@ public class JwtUtils {
         .expiration(new Date((new Date()).getTime() + jwtExpirationMs))
         .signWith(key())
         .compact();
+  }
+
+  // Generate secure SSO code with PKCE binding
+  public String generateSsoCode(String clientId, String userUuid, String state, String codeChallenge) {
+    return Jwts.builder()
+        .subject(userUuid)
+        .claim("client_id", clientId)
+        .claim("state", state)
+        .claim("purpose", "sso_code")
+        .claim("code_challenge", codeChallenge)
+        .issuedAt(new Date())
+        .expiration(new Date(System.currentTimeMillis() + 5 * 60 * 1000L)) // 5 minutes
+        .signWith(key())
+        .compact();
+  }
+
+  public Claims validateSsoCodeWithPKCE(String ssoCode, String codeVerifier) throws Exception {
+
+    // Check blacklist first — before any parsing
+    if (tokenBlacklistRepository.isTokenBlacklisted(ssoCode)) {
+      throw new RuntimeException("Blacklisted");
+    }
+
+    try {
+      Claims claims = Jwts.parser()
+          .verifyWith((SecretKey) key())
+          .build()
+          .parseSignedClaims(ssoCode)
+          .getPayload();
+
+      if (!"sso_code".equals(claims.get("purpose"))) {
+        throw new RuntimeException("Invalid token purpose");
+      }
+
+      String storedChallenge = claims.get("code_challenge", String.class);
+      if (storedChallenge == null || storedChallenge.isBlank()) {
+        throw new RuntimeException("Invalid token purpose");
+      }
+
+      String computedChallenge = generateCodeChallenge(codeVerifier);
+      if (!storedChallenge.equals(computedChallenge)) {
+        throw new RuntimeException("PKCE verification failed");
+      }
+
+      return claims;
+
+    } catch (ExpiredJwtException e) {
+      throw new RuntimeException("Expired");
+    } catch (JwtException e) {
+      // Covers MalformedJwtException, SignatureException, UnsupportedJwtException
+      throw new RuntimeException("Invalid");
+    }
+    // ✅ RuntimeException (Blacklisted, PKCE failed) propagates naturally — not
+    // caught
+  }
+
+  // Helper: Generate S256 code_challenge
+  private String generateCodeChallenge(String codeVerifier) throws Exception {
+    java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+    byte[] hash = digest.digest(codeVerifier.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
   }
 
 }

@@ -42,6 +42,9 @@ public class AuditLogs {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "is_sso")
+    private boolean isSso;
+
     @Column(columnDefinition = "TEXT")
     private String metadata;
 

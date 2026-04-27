@@ -953,7 +953,7 @@ export default function BacklogInheritanceMutationForm({
                     //     return { label: name, value: name };
                     // })
                     .map((item: any) => {
-                        console.log("Raw ", item);
+                      //  console.log("Raw ", item);
                         const original = item;
 
                         // remove "kasht" from beginning only
