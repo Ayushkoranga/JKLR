@@ -50,7 +50,10 @@ public class LandType {
     private String khasraId;
 
     @Column(name = "land_types")
-    private String landTypes;
+    private Long landTypes;
+
+    @Column(name = "land_sub_type")
+    private Long landSubType;
 
     @CreatedDate
     @Column(name = "created_date", updatable = false)

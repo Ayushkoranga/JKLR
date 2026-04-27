@@ -25,18 +25,11 @@ import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 import ReactSelect from "react-select";
 
-// ─────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────
 type District     = { distId: number; distNameE: string; distNameU: string };
 type Tehsil       = { tehId: number; tehNameE: string; tehNameU: string };
 type Village      = { villId: number; villNameE: string; villNameU: string };
 type Caste        = { casteid: string; castename: string };
 type SelectOption = { value: string; label: string };
-
-// ─────────────────────────────────────────────
-// Zod schemas
-// ─────────────────────────────────────────────
 
 /* ── Owner ── */
 const ownerSchema = z
@@ -88,10 +81,8 @@ const cultivatorSchema = z
     }
 });
 
-// ─────────────────────────────────────────────
-// Default blank rows
-// ─────────────────────────────────────────────
 const blankOwner = () => ({
+  id: null,
   name: "", caste_id: "", caste_name: "",
   relation: "S/o" as const, other_relation: "",
   parentage: "", address: "",
@@ -99,14 +90,12 @@ const blankOwner = () => ({
 });
 
 const blankCultivator = () => ({
+  id: null,
   cultivator_name: "", caste_id: "", caste_name: "",
   relation: "S/o" as const, other_relation: "",
   parentage: "", address: "", share: "",
 });
 
-// ─────────────────────────────────────────────
-// Component
-// ─────────────────────────────────────────────
 const KhewatModification = () => {
 
   // ── Location dropdowns (unchanged) ──────────
@@ -147,6 +136,10 @@ const KhewatModification = () => {
 
   const [existingOwnerText, setExistingOwnerText] = useState("");
   const [existingCultivatorText, setExistingCultivatorText] = useState("");
+  const [existingKhasraText, setExistingKhasraText] = useState("");
+
+  const [landSubTypeOptions, setLandSubTypeOptions] = useState<SelectOption[]>([]);
+  const [selectedLandSubType, setSelectedLandSubType] = useState<SelectOption | null>(null);
 
   // ── Shared option lists ──────────────────────
   const relationOptions: SelectOption[] = [
@@ -155,16 +148,6 @@ const KhewatModification = () => {
     { value: "W/o",    label: "W/o"    },
     { value: "Others", label: "Others" },
   ];
-  
-
-  // const landTypeOptions: SelectOption[] = [
-  //   { value: "agricultural", label: "Agricultural" },
-  //   { value: "commercial", label: "Commercial" },
-  //   { value: "residential", label: "Residential" },
-  //   { value: "industrial", label: "Industrial" },
-  //   { value: "forest", label: "Forest" },
-  // ];
-
 
   const [landTypeOptions, setLandTypeOptions] = useState<SelectOption[]>([]);
 
@@ -173,9 +156,6 @@ const KhewatModification = () => {
     label: c.castename,
   }));
 
-  // ─────────────────────────────────────────────
-  // APIs — location (unchanged)
-  // ─────────────────────────────────────────────
   const fetchLoggedInUser = async () => {
     const res    = await axiosPrivate.post("/api/v1/get-loggedin-user");
     const result = JSON.parse(await d(res.data));
@@ -253,6 +233,25 @@ const KhewatModification = () => {
     }
   };
 
+  // const handleCancel = () => {
+  //   // reset owners
+  //   setOwners([blankOwner()]);
+
+  //   // reset cultivators
+  //   setCultivators([blankCultivator()]);
+
+  //   // clear errors
+  //   setOwnerErrors({});
+  //   setCultivatorErrors({});
+
+  //   // reset land type
+  //   setLandTypes([]);
+
+  //   // close all accordions
+  //   setOpenAccordions([]);
+  // };
+
+
   const handleCancel = () => {
     // reset owners
     setOwners([blankOwner()]);
@@ -266,9 +265,27 @@ const KhewatModification = () => {
 
     // reset land type
     setLandTypes([]);
+    setSelectedLandSubType(null);
 
-    // close all accordions
+    // ✅ reset dropdowns
+    setSelectedKhewatId("");
+    setSelectedKhataId("");
+    setSelectedKhasraId("");
+
+    // ✅ reset dropdown lists
+    setKhataDropdown([]);
+    setKhasraDropdown([]);
+
+    // ✅ reset existing text displays
+    setExistingOwnerText("");
+    setExistingCultivatorText("");
+    setExistingKhasraText("");
+
+    // ✅ reset accordion states
     setOpenAccordions([]);
+    setIsOwnerEnabled(false);
+    setIsCultivatorEnabled(false);
+    setIsLandEnabled(false);
   };
 
   const fetchLandTypeOptions = async () => {
@@ -277,7 +294,7 @@ const KhewatModification = () => {
       if (res?.status === 200) {
         const data = JSON.parse(await d(res.data));
         const mapped: SelectOption[] = data.map((item: { id: number; landType: string }) => ({
-          value: item.landType.toLowerCase(),
+          value: String(item.id),
           label: item.landType,
         }));
         setLandTypeOptions(mapped);
@@ -287,8 +304,55 @@ const KhewatModification = () => {
     }
   };
 
+  const fetchlandSubTypeOptions = async () => {
+    try {
+      const res = await axiosPrivate.get("/api/v1/get-all-land-status");
+      if (res?.status === 200) {
+        const data = JSON.parse(await d(res.data));
+        console.log(data);
+        const mapped: SelectOption[] = data.map((item: any) => ({
+          value: String(item.id),
+          label: item.landSubTypeName,
+        }));
+        setLandSubTypeOptions(mapped);
+      }
+    } catch (err) {
+      console.error("Failed to fetch land subtype:", err);
+    }
+  };
+
+  const fetchKhasraQuantum = async (khasraId: string) => {
+    const res = await axiosPrivate.post(
+      "/api/v1/get-khasra-quantum",
+      await e({ khasraId })
+    );
+
+    const result = JSON.parse(await d(res.data));
+
+    const kanal = Number(result.area_kanal || 0);
+    const marla = Number(result.area_marla || 0);
+    const sqft = Number(result.area_sqft_marabba || 0);
+
+    let totalSqft =
+      (kanal * 20 * 272) +
+      (marla * 272) +
+      sqft;
+
+
+    const kanalOut = Math.floor(totalSqft / (20 * 272));
+    totalSqft = totalSqft % (20 * 272);
+
+    const marlaOut = Math.floor(totalSqft / 272);
+    const sqftOut = Math.round(totalSqft % 272);
+
+    const quantumStr = `Khasra No. ${result.khasra_no} → ${kanalOut} Kanal ${marlaOut} Marla ${sqftOut} Sqft`;
+
+    setExistingKhasraText(quantumStr);
+  };
+
 
   const mappedOwners = owners.map((o) => ({
+    id: (o as any).id ?? null,
     districtId: Number(selectedDistrict),
     tehsilId: Number(selectedTehsil),
     villageId: Number(selectedVillage),
@@ -298,7 +362,7 @@ const KhewatModification = () => {
     relation: o.relation,
     otherRelation: o.other_relation,
     parentage: o.parentage,
-    casteName: o.caste_name,
+    casteId: Number(o.caste_id),
     address: o.address,
 
     areaKanal: o.area_kanal,
@@ -308,6 +372,7 @@ const KhewatModification = () => {
 
 
   const mappedCultivators = cultivators.map((c) => ({
+    id: (c as any).id ?? null,
     districtId: Number(selectedDistrict),
     tehsilId: Number(selectedTehsil),
     villageId: Number(selectedVillage),
@@ -321,6 +386,7 @@ const KhewatModification = () => {
     parentage: c.parentage,
     address: c.address,
     share: c.share,
+    casteId: c.caste_id,   
   }));
 
   const mappedLandTypes = [
@@ -331,53 +397,10 @@ const KhewatModification = () => {
       khewatId: selectedKhewatId,
       khataId: selectedKhataId,
       khasraId: selectedKhasraId,
-      landTypes: landTypes.map((l) => l.value),
+      landTypes: landTypes.map((l) => Number(l.value)),
+      landSubType: selectedLandSubType ? Number(selectedLandSubType.value) : null,
     },
   ];
-
-  // const handleSave = async () => {
-  //   validateOwnersArray();
-  //   validateCultivatorsArray();
-
-  //   const hasOwnerErrors = Object.keys(ownerErrors).length > 0;
-  //   const hasCultivatorErrors = Object.keys(cultivatorErrors).length > 0;
-
-  //   if (hasOwnerErrors || hasCultivatorErrors) {
-  //     setOpenAccordions(["owner", "cultivator", "land"]);
-  //     alert("Please fix validation errors before saving");
-  //     return;
-  //   }
-
-  //   try {
-  //     const payload = {
-  //       owners: mappedOwners,
-  //       cultivators: mappedCultivators,
-  //       landTypes: mappedLandTypes,
-  //     };
-
-  //     console.log("FINAL DATA", payload);
-
-  //     const encrypted = await e(payload);
-  //     console.log("ENCRYPTED SAVE:", encrypted);
-
-  //     await axiosPrivate.post(
-  //       "/api/khewatModification/saveOwnerCultivatorAndLandType",
-  //       encrypted,
-  //       {
-  //         headers: {
-  //           "Content-Type": "text/plain",
-  //         },
-  //       }
-  //     );
-  //     alert("Data saved successfully");
-
-  //     handleCancel();
-
-  //   } catch (error: any) {
-  //     console.error(error);
-  //     alert("Error saving data");
-  //   }
-  // };
 
   const handleSave = async () => {
     validateOwnersArray();
@@ -423,14 +446,12 @@ const KhewatModification = () => {
     }
   };
 
-  // ─────────────────────────────────────────────
-  // Effects — location (unchanged)
-  // ─────────────────────────────────────────────
   useEffect(() => {
     fetchLoggedInUser();
     fetchDistricts();
     fetchCasteData();
     fetchLandTypeOptions();
+    fetchlandSubTypeOptions();
   }, []);
 
   useEffect(() => {
@@ -449,7 +470,6 @@ const KhewatModification = () => {
       setSelectedKhataId("");
       setSelectedKhasraId("");
 
-      // ✅ reset UI
       setOwners([blankOwner()]);
       setCultivators([blankCultivator()]);
       setLandTypes([]);
@@ -472,7 +492,6 @@ const KhewatModification = () => {
       setSelectedKhataId("");
       setSelectedKhasraId("");
 
-      // ✅ reset dependent UI
       setCultivators([blankCultivator()]);
       setLandTypes([]);
       setExistingCultivatorText("");
@@ -495,8 +514,6 @@ const KhewatModification = () => {
       setOpenAccordions(["owner", "cultivator"]);
 
       setSelectedKhasraId("");
-
-      // ✅ reset land
       setLandTypes([]);
 
     } else {
@@ -510,16 +527,15 @@ const KhewatModification = () => {
     if (selectedKhasraId) {
       setIsLandEnabled(true);
       fetchSavedLandTypes(selectedKhasraId);
+      fetchKhasraQuantum(selectedKhasraId);
       setOpenAccordions(["owner", "cultivator", "land"]);
     } else {
       setIsLandEnabled(false);
       setLandTypes([]);
+      setExistingKhasraText("");
     }
   }, [selectedKhasraId]);
 
-  // ─────────────────────────────────────────────
-  // Keyboard restrictor (shared across all sections)
-  // ─────────────────────────────────────────────
   const restrictInputKeys = (
     e: React.KeyboardEvent<HTMLInputElement>,
     type: "number" | "number-with-character" | "text-with-symbols" | "share" | "name"
@@ -565,9 +581,6 @@ const KhewatModification = () => {
     }
   };
 
-  // ─────────────────────────────────────────────
-  // ── OWNER helpers ────────────────────────────
-  // ─────────────────────────────────────────────
   const validateOwnerFieldLive = (index: number, field: string, value: any) => {
     const candidate = { ...owners[index], [field]: value };
     setOwnerErrors((prev) => { const n = { ...prev }; delete n[`owner_${index}_${field}`]; return n; });
@@ -625,9 +638,6 @@ const KhewatModification = () => {
     validateOwnersArray(next);
   };
 
-  // ─────────────────────────────────────────────
-  // ── CULTIVATOR helpers ───────────────────────
-  // ─────────────────────────────────────────────
   const validateCultivatorFieldLive = (index: number, field: string, value: any) => {
     const candidate = { ...cultivators[index], [field]: value };
     setCultivatorErrors((prev) => { const n = { ...prev }; delete n[`cultivator_${index}_${field}`]; return n; });
@@ -752,17 +762,18 @@ const KhewatModification = () => {
 
         if (data && data.length > 0) {
           const mapped = data.map((o: any) => ({
-            name: o.ownerName,
-            relation: o.relation,
-            other_relation: o.otherRelation || "",
-            parentage: o.parentage,
-            caste_id: casteOptions.find(c => c.label === o.casteName)?.value || "",
-            caste_name: o.casteName,
-            address: o.address,
-            area_kanal: o.areaKanal || 0,
-            area_marla: o.areaMarla || 0,
-            marabba_foot: o.marabbaFoot || 0,
-          }));
+          id: o.id ?? null,
+          name: o.ownerName,
+          relation: o.relation,
+          other_relation: o.otherRelation || "",
+          parentage: o.parentage,
+          caste_id: String(o.casteId || ""),
+          caste_name: caste.find(c => c.casteid === String(o.casteId))?.castename || "",
+          address: o.address,
+          area_kanal: o.areaKanal || 0,
+          area_marla: o.areaMarla || 0,
+          marabba_foot: o.marabbaFoot || 0,
+        }));
 
           setOwners(mapped);
         } else {
@@ -791,12 +802,13 @@ const KhewatModification = () => {
 
         if (data && data.length > 0) {
           const mapped = data.map((c: any) => ({
+            id: c.id ?? null,
             cultivator_name: c.name,
             relation: c.relation,
             other_relation: c.otherRelation || "",
             parentage: c.parentage,
-            caste_id: casteOptions.find(opt => opt.label === c.casteName)?.value || "",
-            caste_name: c.casteName,
+            caste_id: String(c.casteId || ""),
+            caste_name: caste.find(opt => opt.casteid === String(c.casteId))?.castename || "",
             address: c.address,
             share: c.share || "",
           }));
@@ -830,10 +842,13 @@ const KhewatModification = () => {
 
         if (data && data.length > 0) {
           const types = data[0].landTypes || [];
-          const mapped = types.map((t: string) => ({
-            label: t,
-            value: t,
-          }));
+          const mapped = types.map((id: number) => {
+            const option = landTypeOptions.find(
+              (opt) => Number(opt.value) === id
+            );
+
+            return option || { value: String(id), label: String(id) };
+          });
 
           setLandTypes(mapped);
         } else {
@@ -844,6 +859,57 @@ const KhewatModification = () => {
       console.error("Failed to fetch land types:", error);
     }
   };
+
+  // const fetchSavedLandTypes = async (khasraId: string) => {
+  //   try {
+  //     const param = {
+  //       villageId: Number(selectedVillage),
+  //       khewatId: selectedKhewatId,
+  //       khataId: selectedKhataId,
+  //       khasraId: khasraId,
+  //     };
+
+  //     const response = await axiosPrivate.post(
+  //       "/api/khewatModification/getLandTypes",
+  //       await e(param)
+  //     );
+
+  //     if (response?.status === 200) {
+  //       const data = JSON.parse(await d(response.data));
+
+  //       if (data && data.length > 0) {
+
+  //         const types = data[0].landTypes || [];
+  //         const mapped = types.map((id: number) => {
+  //           const option = landTypeOptions.find(
+  //             (opt) => Number(opt.value) === id
+  //           );
+  //           return option || { value: String(id), label: String(id) };
+  //         });
+
+  //         setLandTypes(mapped);
+
+  //         const subTypeId = data[0].landSubType;
+
+  //         if (subTypeId) {
+  //           const selected = landSubTypeOptions.find(
+  //             (opt) => Number(opt.value) === subTypeId
+  //           );
+
+  //           setSelectedLandSubType(selected || null);
+  //         } else {
+  //           setSelectedLandSubType(null);
+  //         }
+
+  //       } else {
+  //         setLandTypes([]);
+  //         setSelectedLandSubType(null);
+  //       }
+  //     }
+  //   } catch (error) {
+  //     console.error("Failed to fetch land types:", error);
+  //   }
+  // };
 
 
   return (
@@ -1014,186 +1080,6 @@ const KhewatModification = () => {
                         }}
                       />
                     </div>
-
-                    {/* {owners.map((owner, index) => (
-                      <Card key={index} className="shadow-sm border border-gray-200">
-                        <CardHeader className="flex flex-row justify-between items-center py-3 px-4">
-                          <CardTitle className="text-blue-700 text-base font-semibold">
-                            Owner {index + 1}
-                          </CardTitle>
-                          <Button
-                            type="button" variant="destructive" size="sm"
-                            onClick={() => removeOwner(index)}
-                            disabled={owners.length === 1}
-                          >
-                            Remove
-                          </Button>
-                        </CardHeader>
-
-                        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4 pb-4">
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Owner Name</Label>
-                            <Input
-                              value={owner.name}
-                              placeholder="Enter owner's name"
-                              onChange={(e) => {
-                                handleOwnerChange(index, "name", e.target.value);
-                                validateOwnerFieldLive(index, "name", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "name")}
-                            />
-                            {ownerErrors[`owner_${index}_name`] && (
-                              <p className="text-red-600 text-sm">{ownerErrors[`owner_${index}_name`]}</p>
-                            )}
-                          </div>
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Relation (S/o, D/o, W/o, Others)</Label>
-                            <ReactSelect
-                              options={relationOptions}
-                              value={relationOptions.find((opt) => opt.value === owner.relation) ?? null}
-                              onChange={(option) => {
-                                const value = option?.value ?? "";
-                                handleOwnerChange(index, "relation", value);
-                                validateOwnerFieldLive(index, "relation", value);
-                              }}
-                              placeholder="Select Relation"
-                              className="w-full text-sm"
-                              classNamePrefix="react-select"
-                              menuPlacement="auto"
-                              isClearable
-                            />
-                            {ownerErrors[`owner_${index}_relation`] && (
-                              <p className="text-red-600 text-sm">{ownerErrors[`owner_${index}_relation`]}</p>
-                            )}
-                          </div>
-                          {owner.relation === "Others" && (
-                            <div className="flex flex-col space-y-1.5">
-                              <Label>Specify Relation</Label>
-                              <Input
-                                value={owner.other_relation}
-                                placeholder="Enter relation type"
-                                onChange={(e) => {
-                                  handleOwnerChange(index, "other_relation", e.target.value);
-                                  validateOwnerFieldLive(index, "other_relation", e.target.value);
-                                }}
-                                onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
-                              />
-                              {ownerErrors[`owner_${index}_other_relation`] && (
-                                <p className="text-red-600 text-sm">{ownerErrors[`owner_${index}_other_relation`]}</p>
-                              )}
-                            </div>
-                          )}
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Parentage</Label>
-                            <Input
-                              value={owner.parentage}
-                              placeholder="Enter parentage"
-                              onChange={(e) => {
-                                handleOwnerChange(index, "parentage", e.target.value);
-                                validateOwnerFieldLive(index, "parentage", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
-                            />
-                            {ownerErrors[`owner_${index}_parentage`] && (
-                              <p className="text-red-600 text-sm">{ownerErrors[`owner_${index}_parentage`]}</p>
-                            )}
-                          </div>
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Caste</Label>
-                            <ReactSelect
-                              options={casteOptions}
-                              value={casteOptions.find((opt) => String(opt.value) === String(owner.caste_id)) ?? null}
-                              onChange={(option) => {
-                                handleOwnerChange(index, "caste_id",   option?.value ?? "");
-                                handleOwnerChange(index, "caste_name", option?.label ?? "");
-                                validateOwnerFieldLive(index, "caste_name", option?.value);
-                              }}
-                              placeholder="Select Caste"
-                              className="w-full text-sm"
-                              classNamePrefix="react-select"
-                              menuPlacement="auto"
-                              isClearable
-                            />
-                            {ownerErrors[`owner_${index}_caste_name`] && (
-                              <p className="text-red-600 text-sm">{ownerErrors[`owner_${index}_caste_name`]}</p>
-                            )}
-                          </div>
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Address</Label>
-                            <Input
-                              value={owner.address}
-                              placeholder="Enter address"
-                              onChange={(e) => {
-                                handleOwnerChange(index, "address", e.target.value);
-                                validateOwnerFieldLive(index, "address", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
-                            />
-                            {ownerErrors[`owner_${index}_address`] && (
-                              <p className="text-red-600 text-sm">{ownerErrors[`owner_${index}_address`]}</p>
-                            )}
-                          </div>
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Area (Kanal)</Label>
-                            <Input
-                              type="number"
-                              min={0}
-                              value={owner.area_kanal}
-                              placeholder="Enter Kanal"
-                              onChange={(e) => {
-                                handleOwnerChange(index, "area_kanal", e.target.value);
-                                validateOwnerFieldLive(index, "area_kanal", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "number")}
-                            />
-                            {ownerErrors[`owner_${index}_area_kanal`] && (
-                              <p className="text-red-600 text-sm">
-                                {ownerErrors[`owner_${index}_area_kanal`]}
-                              </p>
-                            )}
-                          </div>
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Area (Marla)</Label>
-                            <Input
-                              type="number"
-                              min={0}
-                              max={19}
-                              value={owner.area_marla}
-                              placeholder="Enter Marla (0–19)"
-                              onChange={(e) => {
-                                handleOwnerChange(index, "area_marla", e.target.value);
-                                validateOwnerFieldLive(index, "area_marla", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "number")}
-                            />
-                            {ownerErrors[`owner_${index}_area_marla`] && (
-                              <p className="text-red-600 text-sm">
-                                {ownerErrors[`owner_${index}_area_marla`]}
-                              </p>
-                            )}
-                          </div>
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Marraba ft (Sqft)</Label>
-                            <Input
-                              type="number"
-                              min={0}
-                              value={owner.marabba_foot}
-                              placeholder="Enter Sqft"
-                              onChange={(e) => {
-                                handleOwnerChange(index, "marabba_foot", e.target.value);
-                                validateOwnerFieldLive(index, "marabba_foot", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "number")}
-                            />
-                            {ownerErrors[`owner_${index}_marabba_foot`] && (
-                              <p className="text-red-600 text-sm">
-                                {ownerErrors[`owner_${index}_marabba_foot`]}
-                              </p>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))} */}
 
                     {owners.map((owner, index) => (
                       <Card key={index} className="shadow-sm border border-gray-200">
@@ -1379,148 +1265,6 @@ const KhewatModification = () => {
                         }}
                       />
                     </div>
-                    {/* {cultivators.map((cultivator, index) => (
-                      <Card key={index} className="shadow-sm border border-gray-200">
-                        <CardHeader className="flex flex-row justify-between items-center py-3 px-4">
-                          <CardTitle className="text-green-700 text-base font-semibold">
-                            Cultivator {index + 1}
-                          </CardTitle>
-                          <Button
-                            type="button" variant="destructive" size="sm"
-                            onClick={() => removeCultivator(index)}
-                            disabled={cultivators.length === 1}
-                          >
-                            Remove
-                          </Button>
-                        </CardHeader>
-
-                        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4 pb-4">
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Cultivator Name</Label>
-                            <Input
-                              value={cultivator.cultivator_name}
-                              placeholder="Enter cultivator's name"
-                              onChange={(e) => {
-                                handleCultivatorChange(index, "cultivator_name", e.target.value);
-                                validateCultivatorFieldLive(index, "cultivator_name", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "name")}
-                            />
-                            {cultivatorErrors[`cultivator_${index}_cultivator_name`] && (
-                              <p className="text-red-600 text-sm">{cultivatorErrors[`cultivator_${index}_cultivator_name`]}</p>
-                            )}
-                          </div>
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Relation (S/o, D/o, W/o, Others)</Label>
-                            <ReactSelect
-                              options={relationOptions}
-                              value={relationOptions.find((opt) => opt.value === cultivator.relation) ?? null}
-                              onChange={(option) => {
-                                const value = option?.value ?? "";
-                                handleCultivatorChange(index, "relation", value);
-                                validateCultivatorFieldLive(index, "relation", value);
-                              }}
-                              placeholder="Select Relation"
-                              className="w-full text-sm"
-                              classNamePrefix="react-select"
-                              menuPlacement="auto"
-                              isClearable
-                            />
-                            {cultivatorErrors[`cultivator_${index}_relation`] && (
-                              <p className="text-red-600 text-sm">{cultivatorErrors[`cultivator_${index}_relation`]}</p>
-                            )}
-                          </div>
-                          {cultivator.relation === "Others" && (
-                            <div className="flex flex-col space-y-1.5">
-                              <Label>Specify Relation</Label>
-                              <Input
-                                value={cultivator.other_relation}
-                                placeholder="Enter relation type"
-                                onChange={(e) => {
-                                  handleCultivatorChange(index, "other_relation", e.target.value);
-                                  validateCultivatorFieldLive(index, "other_relation", e.target.value);
-                                }}
-                                onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
-                              />
-                              {cultivatorErrors[`cultivator_${index}_other_relation`] && (
-                                <p className="text-red-600 text-sm">{cultivatorErrors[`cultivator_${index}_other_relation`]}</p>
-                              )}
-                            </div>
-                          )}
-
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Parentage</Label>
-                            <Input
-                              value={cultivator.parentage}
-                              placeholder="Enter parentage"
-                              onChange={(e) => {
-                                handleCultivatorChange(index, "parentage", e.target.value);
-                                validateCultivatorFieldLive(index, "parentage", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
-                            />
-                            {cultivatorErrors[`cultivator_${index}_parentage`] && (
-                              <p className="text-red-600 text-sm">{cultivatorErrors[`cultivator_${index}_parentage`]}</p>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Caste</Label>
-                            <ReactSelect
-                              options={casteOptions}
-                              value={casteOptions.find((opt) => String(opt.value) === String(cultivator.caste_id)) ?? null}
-                              onChange={(option) => {
-                                handleCultivatorChange(index, "caste_id",   option?.value ?? "");
-                                handleCultivatorChange(index, "caste_name", option?.label ?? "");
-                                validateCultivatorFieldLive(index, "caste_name", option?.value);
-                              }}
-                              placeholder="Select Caste"
-                              className="w-full text-sm"
-                              classNamePrefix="react-select"
-                              menuPlacement="auto"
-                              menuPortalTarget={document.body}
-                              isClearable
-                            />
-                            {cultivatorErrors[`cultivator_${index}_caste_name`] && (
-                              <p className="text-red-600 text-sm">{cultivatorErrors[`cultivator_${index}_caste_name`]}</p>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Address</Label>
-                            <Input
-                              value={cultivator.address}
-                              placeholder="Enter address"
-                              onChange={(e) => {
-                                handleCultivatorChange(index, "address", e.target.value);
-                                validateCultivatorFieldLive(index, "address", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "text-with-symbols")}
-                            />
-                            {cultivatorErrors[`cultivator_${index}_address`] && (
-                              <p className="text-red-600 text-sm">{cultivatorErrors[`cultivator_${index}_address`]}</p>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col space-y-1.5">
-                            <Label>Share (e.g., 1/1, 1/2)</Label>
-                            <Input
-                              value={cultivator.share}
-                              placeholder="Enter share (e.g., 1/2)"
-                              onChange={(e) => {
-                                handleCultivatorChange(index, "share", e.target.value);
-                                validateCultivatorFieldLive(index, "share", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "share")}
-                            />
-                            {cultivatorErrors[`cultivator_${index}_share`] && (
-                              <p className="text-red-600 text-sm">{cultivatorErrors[`cultivator_${index}_share`]}</p>
-                            )}
-                          </div>
-
-                        </CardContent>
-                      </Card>
-                    ))} */}
 
                     {cultivators.map((cultivator, index) => (
                       <Card key={index} className="shadow-sm border border-gray-200">
@@ -1681,10 +1425,9 @@ const KhewatModification = () => {
                               </p>
                             )}
                           </div>
-
-    </CardContent>
-  </Card>
-))}
+                        </CardContent>
+                      </Card>
+                    ))}
 
                     <Button type="button" onClick={addNewCultivator} className="mt-2">
                       ➕ Add New Cultivator
@@ -1699,32 +1442,59 @@ const KhewatModification = () => {
                 </AccordionTrigger>
 
                 <AccordionContent>
+                  <div className="flex flex-col space-y-1.5">
+                    <Label>Existing Khasra Quantum</Label>
+
+                    <textarea
+                      value={existingKhasraText}
+                      readOnly
+                      placeholder="Khasra quantum will appear here..."
+                      className="w-full min-h-[80px] max-h-[300px] overflow-y-auto resize-none rounded-md border border-input bg-muted px-3 py-2 text-sm"
+                      rows={1}
+                      onInput={(e: any) => {
+                        e.target.style.height = "auto";
+                        e.target.style.height = e.target.scrollHeight + "px";
+                      }}
+                    />
+                  </div>
                   <Card className="shadow-sm border border-gray-200 mt-3">
                     <CardContent className="p-4">
 
-                      <div className="flex flex-col space-y-2">
+                      <div className="flex flex-wrap gap-4">
+                      {/* Land Type */}
+                      <div className="flex flex-col flex-1 min-w-[250px] space-y-2">
                         <Label>Land Type</Label>
-
                         <ReactSelect
                           options={landTypeOptions}
                           value={landTypes}
                           onChange={(selected) => setLandTypes(selected as SelectOption[])}
                           isMulti
                           placeholder="Select Land Type"
-                          className="w-full text-sm"
-                          classNamePrefix="react-select"
-                          menuPlacement="auto"
+                          className="text-sm"
                           menuPortalTarget={document.body}
                           styles={{
                             menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                            menu: (base) => ({
-                              ...base,
-                              maxHeight: "200px",
-                              overflowY: "auto",
-                            }),
                           }}
                         />
                       </div>
+
+                      {/* Land Subtype */}
+                      <div className="flex flex-col flex-1 min-w-[250px] space-y-2">
+                        <Label>Land Subtype</Label>
+                        <ReactSelect
+                          options={landSubTypeOptions}
+                          value={selectedLandSubType}
+                          onChange={(selected) => setSelectedLandSubType(selected as SelectOption)}
+                          placeholder="Select Land Subtype"
+                          className="text-sm"
+                          menuPortalTarget={document.body}
+                          styles={{
+                            menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+                          }}
+                        />
+                      </div>
+
+                    </div>
 
                     </CardContent>
                   </Card>

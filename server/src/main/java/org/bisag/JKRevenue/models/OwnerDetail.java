@@ -56,8 +56,8 @@ public class OwnerDetail {
     @Column(name = "parentage")
     private String parentage;
 
-    @Column(name = "caste_name")
-    private String casteName;
+    @Column(name = "caste_id")
+    private Long casteId;
 
     @Column(name = "address")
     private String address;

@@ -5,6 +5,7 @@ import lombok.Data;
 @Data
 public class CultivatorDetailDto {
 
+    private Long id;
     private String khewatId;
     private String khataId;
     private Long districtId;
@@ -17,7 +18,7 @@ public class CultivatorDetailDto {
     private String parentage;
     private String address;
     private String share;
-    private String casteName;
+    private Long casteId;
 
     
 }

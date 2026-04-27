@@ -643,8 +643,7 @@ public class JmKhewatKhataService {
                 }
             }
             // System.out.println("khewatIds "+khewatIds);
-            List<Map<String, Object>> khataDtls = jmKhewatKhataRepository.getkhatasOfMultipleKhewats(villageID,
-                    khewatIds);
+            List<Map<String, Object>> khataDtls = jmKhewatKhataRepository.getkhatasOfMultipleKhewats(villageID, khewatIds);
             return khataDtls;
         } catch (Exception ex) {
             ex.printStackTrace();

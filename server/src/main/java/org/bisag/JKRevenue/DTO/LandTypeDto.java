@@ -15,6 +15,7 @@ public class LandTypeDto {
     private String khataId;
     private String khasraId;
 
-    private List<String> landTypes;
+    private List<Long> landTypes;
+    private Long landSubType;
 
 }

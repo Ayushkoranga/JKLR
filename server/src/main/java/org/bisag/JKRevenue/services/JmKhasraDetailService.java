@@ -1853,4 +1853,13 @@ public class JmKhasraDetailService {
         }
     }
 
+    public Map<String, Object> getKhasraQuantum(String khasraId) {
+        try {
+            return jmKhasraDetailRepository.findQuantumByKhasraId(khasraId);
+        } catch (Exception ex) {
+            throw new IllegalStateException(
+                "Failed to fetch khasra quantum for khasraId = " + khasraId, ex
+            );
+        }
+    }
 }

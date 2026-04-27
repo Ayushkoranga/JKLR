@@ -65,8 +65,8 @@ public class CultivatorDetail {
     @Column(name = "share")
     private String share;
 
-    @Column(name = "caste_name")
-    private String casteName;
+    @Column(name = "caste_id")
+    private Long casteId;
 
 
     @CreatedDate

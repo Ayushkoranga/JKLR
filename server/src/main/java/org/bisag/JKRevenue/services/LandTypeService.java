@@ -8,6 +8,7 @@ import org.bisag.JKRevenue.models.LandType;
 import org.bisag.JKRevenue.repository.LandTypeRepository;
 import org.springframework.stereotype.Service;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -16,32 +17,63 @@ public class LandTypeService {
 
     private final LandTypeRepository landTypeRepository;
 
+    // public void saveLandTypes(KhewatModificationSaveRequest request) {
+    //     List<LandTypeDto> landDtos = request.getLandTypes();
+
+    //     if (landDtos == null || landDtos.isEmpty()) {
+    //         return;
+    //     }
+
+    //     List<LandType> list = landDtos.stream()
+    //         .flatMap(dto -> dto.getLandTypes().stream().map(type -> {
+
+    //             LandType land = new LandType();
+
+    //             land.setDistrictId(dto.getDistrictId());
+    //             land.setTehsilId(dto.getTehsilId());
+    //             land.setVillageId(dto.getVillageId());
+    //             land.setKhewatId(dto.getKhewatId());
+
+    //             land.setKhataId(dto.getKhataId());
+    //             land.setKhasraId(dto.getKhasraId());
+
+    //             land.setLandTypes(type);
+    //             land.setLandSubType(dto.getLandSubType());
+
+    //             return land;
+
+    //         }))
+    //         .toList();
+
+    //     landTypeRepository.saveAll(list);
+    // }
+
+    @Transactional
     public void saveLandTypes(KhewatModificationSaveRequest request) {
         List<LandTypeDto> landDtos = request.getLandTypes();
+        if (landDtos == null || landDtos.isEmpty()) return;
 
-        if (landDtos == null || landDtos.isEmpty()) {
-            return;
-        }
+        LandTypeDto dto = landDtos.get(0);
 
-        List<LandType> list = landDtos.stream()
-            .flatMap(dto -> dto.getLandTypes().stream().map(type -> {
+        // Delete all existing for this khasra, then re-insert
+        landTypeRepository.deleteByVillageIdAndKhewatIdAndKhataIdAndKhasraId(
+            dto.getVillageId(), dto.getKhewatId(), dto.getKhataId(), dto.getKhasraId()
+        );
 
-                LandType land = new LandType();
+        if (dto.getLandTypes() == null || dto.getLandTypes().isEmpty()) return;
 
-                land.setDistrictId(dto.getDistrictId());
-                land.setTehsilId(dto.getTehsilId());
-                land.setVillageId(dto.getVillageId());
-                land.setKhewatId(dto.getKhewatId());
-
-                land.setKhataId(dto.getKhataId());
-                land.setKhasraId(dto.getKhasraId());
-
-                land.setLandTypes(type);
-
-                return land;
-
-            }))
-            .toList();
+        List<LandType> list = dto.getLandTypes().stream().map(type -> {
+            LandType land = new LandType();
+            land.setDistrictId(dto.getDistrictId());
+            land.setTehsilId(dto.getTehsilId());
+            land.setVillageId(dto.getVillageId());
+            land.setKhewatId(dto.getKhewatId());
+            land.setKhataId(dto.getKhataId());
+            land.setKhasraId(dto.getKhasraId());
+            land.setLandTypes(type);
+            land.setLandSubType(dto.getLandSubType());
+            return land;
+        }).toList();
 
         landTypeRepository.saveAll(list);
     }
@@ -75,6 +107,8 @@ public class LandTypeService {
         dto.setLandTypes(
             list.stream().map(LandType::getLandTypes).toList()
         );
+
+        dto.setLandSubType(first.getLandSubType());
 
         return List.of(dto);
     }
