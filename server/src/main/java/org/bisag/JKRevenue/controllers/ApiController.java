@@ -583,16 +583,20 @@ public class ApiController {
 				String updatingString = mutData.getUpdateString();
 			//	boolean isCultivator = updatingString.equals("Owner_str") ? false : true;
 			//	if (isCultivator) {
-				if (updatingString.equals("Kast_str") || updatingString.equals("Both")) {
-					var khataRes = jmKhewatKhataService.updateKhata(mutData, user);
+				// if (updatingString.equals("Kast_str") || updatingString.equals("Both")) {
+				if (!updatingString.equals("Owner_str")) {
+
+				var khataRes = jmKhewatKhataService.updateKhata(mutData, user);
 					if (!"1".equals(khataRes.get("statusCode"))) {
 						return ResponseEntity.badRequest()
 								.body(Json.serialize("Something went wrong while creating new khewat khata!"));
 					}
 				}
 
-				if (updatingString.equals("Owner_str") || updatingString.equals("Both")) {
-					var khewatRes = jmKhewatDetailService.updateKhewat(mutData, user);
+				// if (updatingString.equals("Owner_str") || updatingString.equals("Both")) {
+				if (!updatingString.equals("Kast_str")) {
+
+				var khewatRes = jmKhewatDetailService.updateKhewat(mutData, user);
 					if (!"1".equals(khewatRes.get("statusCode"))) {
 						return ResponseEntity.badRequest()
 								.body(Json.serialize("Something went wrong while creating new khewat khata!"));
