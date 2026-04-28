@@ -21,4 +21,6 @@ public class OwnerDetailsDto {
     private Integer areaKanal;
     private Integer areaMarla;
     private Integer marabbaFoot;
+    private Long landType;
+    private Long landSubType;
 }

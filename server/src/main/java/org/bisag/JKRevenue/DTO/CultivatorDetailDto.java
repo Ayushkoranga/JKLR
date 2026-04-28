@@ -1,5 +1,7 @@
 package org.bisag.JKRevenue.DTO;
 
+import java.util.List;
+
 import lombok.Data;
 
 @Data
@@ -19,6 +21,14 @@ public class CultivatorDetailDto {
     private String address;
     private String share;
     private Long casteId;
+
+    private Double areaKanal;
+    private Double areaMarla;
+    private Double marabbaFoot;
+
+    
+    private Long landType;
+    private Long landSubType;
 
     
 }

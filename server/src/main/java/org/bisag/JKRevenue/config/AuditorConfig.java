@@ -18,7 +18,6 @@ public class AuditorConfig {
         if (auth == null || !auth.isAuthenticated()) {
             return Optional.of("UNKNOWN");
         }
-
         return Optional.ofNullable(auth.getName());
     };
     }

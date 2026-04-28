@@ -102,6 +102,8 @@ public class OwnerDetailService {
             o.setAreaKanal(dto.getAreaKanal() != null ? BigDecimal.valueOf(dto.getAreaKanal()) : BigDecimal.ZERO);
             o.setAreaMarla(dto.getAreaMarla() != null ? BigDecimal.valueOf(dto.getAreaMarla()) : BigDecimal.ZERO);
             o.setMarabbaFoot(dto.getMarabbaFoot() != null ? BigDecimal.valueOf(dto.getMarabbaFoot()) : BigDecimal.ZERO);
+            o.setLandType(dto.getLandType());
+            o.setLandSubType(dto.getLandSubType());
 
             ownerDetailRepository.save(o);
         }
@@ -133,6 +135,9 @@ public class OwnerDetailService {
             dto.setAreaKanal(o.getAreaKanal() != null ? o.getAreaKanal().intValue() : 0);
             dto.setAreaMarla(o.getAreaMarla() != null ? o.getAreaMarla().intValue() : 0);
             dto.setMarabbaFoot(o.getMarabbaFoot() != null ? o.getMarabbaFoot().intValue() : 0);
+
+            dto.setLandType(o.getLandType());
+            dto.setLandSubType(o.getLandSubType());
 
             return dto;
         }).toList();

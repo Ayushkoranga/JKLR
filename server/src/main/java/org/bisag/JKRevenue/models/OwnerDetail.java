@@ -71,6 +71,12 @@ public class OwnerDetail {
     @Column(name = "marabba_foot", precision = 3, scale = 0)
     private BigDecimal marabbaFoot;
 
+    @Column(name = "land_type")
+    private Long landType;
+
+    @Column(name = "land_subtype")
+    private Long landSubType;
+
     @CreatedDate
     @Column(name = "created_date", updatable = false)
     private LocalDateTime createdDate;

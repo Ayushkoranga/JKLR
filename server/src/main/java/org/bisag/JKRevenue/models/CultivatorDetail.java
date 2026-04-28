@@ -62,11 +62,26 @@ public class CultivatorDetail {
     @Column(name = "address")
     private String address;
 
+    @Column(name = "area_kanal")
+    private BigDecimal areaKanal;
+
+    @Column(name = "area_marla")
+    private BigDecimal areaMarla;
+
+    @Column(name = "marabba_foot")
+    private BigDecimal marabbaFoot;
+
     @Column(name = "share")
     private String share;
 
     @Column(name = "caste_id")
     private Long casteId;
+
+    @Column(name = "land_type")
+    private Long landType;
+
+    @Column(name = "land_subtype")
+    private Long landSubType;
 
 
     @CreatedDate
