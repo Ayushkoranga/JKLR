@@ -57,4 +57,6 @@ public class JkVillage {
     @Column(name = "vill_year", length = 9)
     private String villYear;
 
+    private String status; 
+
 }

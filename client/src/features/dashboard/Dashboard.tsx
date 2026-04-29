@@ -314,6 +314,7 @@ const Dashboard = () => {
 
   const [selectedLanguage, setSelectedLanguage] = useState(""); // chosen language
   const [isVillageFreezed, setIsVillageFreezed] = useState(false)
+  const [isVillageLocked, setIsVillageLocked] = useState(false)
 
   const [selectedData, setSelectedData] = useState({
     district: "",
@@ -386,7 +387,7 @@ const Dashboard = () => {
       );
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-        //   console.log(result)
+          console.log(result)
         setTehsils(result); // assuming response.data is an array
       }
     } catch (error) {
@@ -548,7 +549,16 @@ const Dashboard = () => {
           );
 
           setIsVillageFreezed(JSON.parse(await d(freezedResponse.data)));
-          break;
+
+          const response = await axiosPrivate.post(
+        "/api/v1/is-village-locked",
+        await e({ villageId })
+      );
+
+     // console.log("response "+JSON.parse(await d(response.data)))
+      setIsVillageLocked(JSON.parse(await d(response.data)))
+                break;
+
         }
 
         case "ROLE_DISTRICT_ADMIN":
@@ -764,6 +774,29 @@ const Dashboard = () => {
     }
   };
 
+
+  const handleVillageLocking = async () => {
+   
+    try {
+      const payload = {
+       villageId:selectedVillage
+        //newStatus: "JAMABANDI_REOPENED",
+      };
+
+      console.log("payload ",payload)
+      const response = await axiosPrivate.post("/api/v1/lock-village", await e(payload));
+
+      console.log(response)
+      if (response?.status == 200) {
+        toast.success("Jamabandi status updated");
+       // window.location.reload();
+      }
+
+    } catch (error) {
+      console.error("Enable Editing failed", error);
+      alert("Failed to enable editing. Please try again.");
+    }
+  };
 
   useEffect(() => {
     if (!selectedDistrict && !isMasterAdmin && !isSuperAdmin && !isStateAdmin) return;
@@ -1416,10 +1449,21 @@ const Dashboard = () => {
                               Verify
                             </Button>
                           )}
+
+                          {
+                            <div>
+                              <Button 
+                                className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                              onClick={handleVillageLocking}
+                              >
+                                Lock Village
+                              </Button>
+                            </div>
+                          }
                         </div>
                         {selectedKhewat.id && (
                           <DataTable
-                            columns={jamabandiColumnsWithSelect(chkRole, selectedJamabandiIds)}
+                            columns={jamabandiColumnsWithSelect(chkRole, selectedJamabandiIds,isVillageLocked)}
                             //columns={jamabandiColumnsWithSelect(isTehsildar)}
                             data={jamabandis}
                             pageCount={Math.ceil(total / pageSize)}

@@ -42,10 +42,12 @@ import org.bisag.JKRevenue.services.BacklogMutationService;
 import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.ExportService;
 import org.bisag.JKRevenue.services.JKQaomService;
+import org.bisag.JKRevenue.services.JamabandiCertificationService;
 import org.bisag.JKRevenue.services.JamabandiErrorMasterService;
 import org.bisag.JKRevenue.services.JamabandiSubErrorService;
 import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JkSoilTypService;
+import org.bisag.JKRevenue.services.JkVillageService;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.JmKhewatDetailService;
 import org.bisag.JKRevenue.services.JmKhewatKhataService;
@@ -150,6 +152,12 @@ public class ApiController {
 
 	@Autowired
 	JKQaomService jkQaomService;
+
+	@Autowired 
+	JkVillageService jkVillageService;
+
+	@Autowired
+	JamabandiCertificationService jamabandiCertificationService;
 
 	@PostMapping("/get-all-users")
 	@Auditable(action = AuditAction.READ, entityType = "User")
@@ -1151,6 +1159,66 @@ public class ApiController {
 			String khewatId = jsonData.get("khewatId").asText();
 
 			boolean data = backlogMutationService.getApprovedMutationByKhewatId(khewatId);
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/lock-village")
+	public ResponseEntity<String> lockVillage(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			Long villageId = jsonData.get("villageId").asLong();
+		//	System.out.println("JSON: " + villageId);
+
+			Map<String,Object> data = jkVillageService.lockVillage(villageId);
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/get-locked-villages")
+	public ResponseEntity<String> getLockedVillages(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("JSON: " + jsonData.get("khewatId").asText());
+			Long tehsilId = jsonData.get("tehsilId").asLong();
+
+			List<Map<String,Object>> data = jkVillageService.getLockedVillages(tehsilId);
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/village-action")
+	public ResponseEntity<String> villageLockByTehsildar(@RequestBody String d,Principal p) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// Long villageId = jsonData.get("villageId").asLong();
+		//	System.out.println("JSON: " + villageId);
+
+			Map<String,Object> data = jamabandiCertificationService.villageLocking(jsonData,p);
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+	@PostMapping("/is-village-locked")
+	public ResponseEntity<String> isVillageLocked(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			System.out.println("JSON: " + jsonData);
+			Long villageId = jsonData.get("villageId").asLong();
+
+			boolean data = jkVillageService.isVillageLocked(villageId);
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();

@@ -38,25 +38,25 @@ public class BacklogMutation {
     @Column(name = "new_khewat_id")
     private String newKhewatId;
 
-    @Column(name = "old_khata_no", nullable = false)
+    @Column(name = "old_khata_no", nullable = false,length = 3000)
     private String oldKhataNo;
 
     @Column(name = "old_khata_id", nullable = false)
     private String oldKhataId;
 
-    @Column(name = "new_khata_no")
+    @Column(name = "new_khata_no",length = 3000)
     private String newKhataNo;
 
     @Column(name = "new_khata_id")
     private String newKhataId;
 
-    @Column(name = "old_khasra_no", nullable = false)
+    @Column(name = "old_khasra_no", nullable = false,length = 3000)
     private String oldKhasraNo;
 
     @Column(name = "old_khasra_id", nullable = false)
     private String oldKhasraId;
 
-    @Column(name = "new_khasra_no")
+    @Column(name = "new_khasra_no",length = 3000)
     private String newKhasraNo;
 
     @Column(name = "new_khasra_id")

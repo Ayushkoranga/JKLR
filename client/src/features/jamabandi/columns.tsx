@@ -5,6 +5,7 @@ import { DataTableColumnHeader } from "./data-table-column-header";
 import JamabandiActions from "./jamabandiDetail";
 import HighlightedWords from "./hightlited-word";
 import InsertJamabandi from "../mutation/component/InsertJamabandi";
+import VillageLock from "./VillageLock";
 
 export type Jamabandi = {
   id: string;
@@ -95,73 +96,81 @@ function formatDateTime(value?: string) {
     timeStyle: "short",
   });
 }
+export const jamabandiColumnsWithSelect = (
+  role?: string,
+  selectedJamabandiIds: string[] = [],
+  isVillageLocked?: boolean
+): ColumnDef<Jamabandi>[] => {
 
-  export const jamabandiColumnsWithSelect = (role?: string, selectedJamabandiIds: string[] = []): ColumnDef<Jamabandi>[] => {
-    // if (role !== "ROLE_TEHSILDAR" && role !== "ROLE_NAIB_TEHSILDAR" && role !== "ROLE_DISTRICT_ADMIN" && role !== "ROLE_PATWARI" ) {
-    //   return jamabandiColumns; 
-    // }
+  const baseColumns = jamabandiColumns(isVillageLocked);
 
-    if (role !== "ROLE_TEHSILDAR" && role !== "ROLE_NAIB_TEHSILDAR" && role !== "ROLE_DISTRICT_ADMIN" ) {
-      return jamabandiColumns; 
-    }
+  if (
+    role !== "ROLE_TEHSILDAR" &&
+    role !== "ROLE_NAIB_TEHSILDAR" &&
+    role !== "ROLE_DISTRICT_ADMIN"
+  ) {
+    return baseColumns;
+  }
 
-    return [
-      ...jamabandiColumns.slice(0, 1),  
-      {
-        header: " ",
-        columns: [
-          {
-            header: "Select",
-            columns: [
-              {
-                id: "freeze_select",
-                cell: ({ row }: { row: { original: Jamabandi } }) => {
-                  const { original } = row;
-                  if (original.isKhataTotalRow || original.isKhewatTotalRow) {
-                    return null;
-                  }
+  return [
+    ...baseColumns.slice(0, 1),
+    {
+      header: " ",
+      columns: [
+        {
+          header: "Select",
+          columns: [
+            {
+              id: "freeze_select",
+              cell: ({ row }: { row: { original: Jamabandi } }) => {
+                const { original } = row;
 
-                  let canSelect = false;
-                  if (role === "ROLE_TEHSILDAR") {
-                    // const isApproved = original.status === "JAMABANDI_APPROVED";
-                    const isVerified = original.status === "JAMABANDI_VERIFIED";
-                    canSelect = isVerified;
-                  } else if (role === "ROLE_NAIB_TEHSILDAR") {
-                    const isResubmitted = original.status === "JAMABANDI_RESUBMITTED";
-                    const isEdited = original.status === "JAMABANDI_EDITED";
-                    const isUnderVerification = original.status === "JAMABANDI_UNDER_VERIFICATION";
-                    canSelect = isResubmitted || isEdited || isUnderVerification;
-                  }else if(role === "ROLE_DISTRICT_ADMIN") {
-                    const isApproved = original.status === "JAMABANDI_APPROVED";
-                    // const isVerified = original.status === "JAMABANDI_VERIFIED";
-                    canSelect = isApproved;
-                  } else if (role === "ROLE_PATWARI") {
-                    canSelect = true; 
-                  }
-                  return (
-                    <input
-                      type="checkbox"
-                      data-jamabandi-id={original.id}
-                      className="h-4 w-4 cursor-pointer"
-                      disabled={!canSelect}
-                      checked={selectedJamabandiIds.includes(original.id)}
-                      onChange={() => {}} 
-                    />
-                  );
-                },
-                size: 40,
+                if (original.isKhataTotalRow || original.isKhewatTotalRow) {
+                  return null;
+                }
+
+                let canSelect = false;
+
+                if (role === "ROLE_TEHSILDAR") {
+                  canSelect = original.status === "JAMABANDI_VERIFIED";
+                } else if (role === "ROLE_NAIB_TEHSILDAR") {
+                  canSelect =
+                    original.status === "JAMABANDI_RESUBMITTED" ||
+                    original.status === "JAMABANDI_EDITED" ||
+                    original.status === "JAMABANDI_UNDER_VERIFICATION";
+                } else if (role === "ROLE_DISTRICT_ADMIN") {
+                  canSelect = original.status === "JAMABANDI_APPROVED";
+                }
+
+                // 🔥 Apply village lock condition here
+                if (isVillageLocked) {
+                  canSelect = false;
+                }
+
+                return (
+                  <input
+                    type="checkbox"
+                    data-jamabandi-id={original.id}
+                    className="h-4 w-4 cursor-pointer"
+                    disabled={!canSelect}
+                    checked={selectedJamabandiIds.includes(original.id)}
+                    onChange={() => {}}
+                  />
+                );
               },
-            ],
-          },
-        ],
-      },
-      ...jamabandiColumns.slice(1),
-    ];
-  };
+              size: 40,
+            },
+          ],
+        },
+      ],
+    },
+    ...baseColumns.slice(1),
+  ];
+};
   
 
  
-export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
+export const jamabandiColumns= (isVillageLocked?: boolean): ColumnDef<Jamabandi>[] => [
   // {
   //     accessorKey: "sno",
   //     header: ({ column }) => (
@@ -192,7 +201,11 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
           {
             id: "actions",
             header: () => <div className="font-medium"></div>,
-            cell: ({ row }) => <JamabandiActions record={row.original} />,
+            cell: ({ row }) =>
+               <JamabandiActions
+                record={row.original}
+                isVillageLocked={isVillageLocked}
+              />
           },
         ],
       },
@@ -1877,4 +1890,68 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
     }
   }
  
+];
+
+
+export type LockedVillages = {
+  id: number,
+  villNameE: string,
+  status:string
+ 
+};
+
+export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
+// export const backlogMutationColumns = (onEdit: (record: any) => void) : ColumnDef<BacklogMutation>[] => [
+  
+// {
+//     accessorKey: "id",
+//     header: ({ column }) => (
+//       <DataTableColumnHeader column={column} title="ID" />
+//     ),
+//   },
+  { accessorKey: "id", header: "ID" },
+
+  {
+    id: "actions",
+    header: () => <div className="font-medium">Action</div>,
+    cell: ({ row }) => {
+      const status = row.original.status;
+     // if (mutationNature == "TRANSACTIONAL") {
+       return (
+          <VillageLock
+            villageId={row.original.id.toString()}
+            status={status}
+                     />
+        )
+     
+    }
+
+  },
+
+  { accessorKey: "villNameE", header: "Village Name" },
+
+   {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => {
+      const status = row.original.status;
+      //  console.log(status)
+      if (!status) return "";
+      const rowStatus = status.toUpperCase();
+      switch (rowStatus) {
+        case "READY_FOR_LOCK":
+          return "Locked By Patwari";
+        case "DRAFT":
+          return "Pending For Locking";
+        case "LOCKED":
+          return "Locked By Tehsildar";
+        case "FINALIZED":
+          return "Final Locked By Tehsildar";
+       
+        default:
+          return "";
+      }
+    }
+  }
+  
 ];

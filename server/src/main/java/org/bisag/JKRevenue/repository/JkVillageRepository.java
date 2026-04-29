@@ -1,6 +1,7 @@
 package org.bisag.JKRevenue.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import org.bisag.JKRevenue.models.jamabandi.JkVillage;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,6 +33,27 @@ public interface JkVillageRepository extends JpaRepository<JkVillage,Long> {
         WHERE v.vill_id = :villageId
         """, nativeQuery = true)
    Object[] getVillageSummary(@Param("villageId") Long villageId);
+
+    @Query(value = """
+        SELECT vill_id as id,vill_name_e as "villNameE",status
+        FROM jk_village
+        WHERE teh_id = :tesilId and status not in ('DRAFT')
+        """, nativeQuery = true)
+    List<Map<String,Object>> getLockedVillagesByTehsil(Long tesilId);
+
+    @Query(value="""
+                    SELECT bool_and(status = 'LOCKED') AS all_locked
+                      FROM jk_village where teh_id=:tehsilId;
+                    """,
+                nativeQuery = true)
+    boolean isAllVillagesFinalized(Long tehsilId);
+
+     @Query(value="""
+                    SELECT bool_and(status = 'LOCKED') AS all_locked
+                      FROM jk_village where vill_id=:villageId;
+                    """,
+                nativeQuery = true)
+    boolean isVillageLocked(Long villageId);
 
 
 }

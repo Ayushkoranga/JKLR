@@ -27,6 +27,7 @@ import { QaomAddPage } from "./components/qaom/QaomAddPage";
 import MutationStatusReport from "./features/mutation/page/MutationStatusReport";
 import MutationReport from "./features/reports/MutationReport";
 import AuditLogs from "./features/jamabandi/AuditLogs";
+import JamabandiLocking from "./features/jamabandi/jamabandiLocking";
 import KhewatModification from "./features/khewatAmendment/KhewatModification";
 
 const ROLES = {
@@ -109,6 +110,8 @@ const roleRoutes = [
     { path: "mutation", element: <Mutation /> },
     { path: "mutation/mutation-status-report", element: <MutationStatusReport /> },
     { path: "status-report", element: <StatusReport /> },
+    { path: "village-locking", element: <JamabandiLocking /> },
+
 
     ],
 

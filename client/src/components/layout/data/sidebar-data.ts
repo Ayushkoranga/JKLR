@@ -102,6 +102,7 @@ export function getSidebarData(): SidebarData {
     jamabandiRectification: `${dashboardUrl}/jamabandiRectification`,
     mutationReports: `${dashboardUrl}/mutation-reports`,
     auditLogs: `${dashboardUrl}/audit-logs`,
+    jamabandiLocking:`${dashboardUrl}/village-locking`
     // khewatModification: `${dashboardUrl}/khewatModification`,
   }
 
@@ -298,6 +299,12 @@ export function getSidebarData(): SidebarData {
             icon: IconDatabasePlus,
           }
         ] : []),
+
+         {
+          title: 'Village Locking',
+          url: urls.jamabandiLocking,
+          icon: IconFileAnalytics,
+        },
       ]
       : []),
 

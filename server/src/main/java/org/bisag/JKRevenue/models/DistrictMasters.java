@@ -31,4 +31,6 @@ public class DistrictMasters {
     private String distCode;
 
     private Long divisionId;
+    @Column(name="is_locked",nullable = false)
+    private boolean isLocked=false;
 }

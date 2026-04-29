@@ -20,7 +20,7 @@ public class DistrictMasterService {
             List<DistrictMasters> districts =districtMasterRepository.findAllByOrderByDistNameEAsc();
             return districts;
         } catch (Exception ex) {
-            throw new RuntimeException("Error getting districts");
+            throw new RuntimeException("Error getting districts"+ex);
         }
   }
 

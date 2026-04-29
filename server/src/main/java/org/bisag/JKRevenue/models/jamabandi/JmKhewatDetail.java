@@ -63,7 +63,7 @@ public class JmKhewatDetail {
     @Column(name = "laggan_remark", length = 1000)
     private String lagganRemark;
 
-    @Column(name = "khewat_remark", length = 5000)
+    @Column(name = "khewat_remark", columnDefinition = "text")
     private String khewatRemark;
 
     @Column(name = "create_date")
