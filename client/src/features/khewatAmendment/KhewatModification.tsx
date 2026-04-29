@@ -238,7 +238,14 @@ const KhewatModification = () => {
 
   const [importKhewatId, setImportKhewatId] = useState("");
   const [importMessage, setImportMessage] = useState("");
+  const [importedOwnerKhewats, setImportedOwnerKhewats] = useState<Set<string>>(new Set());
+
+  const [importCultivatorKhewatId, setImportCultivatorKhewatId] = useState("");
+  const [importCultivatorKhataList, setImportCultivatorKhataList] = useState<any[]>([]);
   const [importKhataId, setImportKhataId] = useState("");
+  const [importedPairs, setImportedPairs] = useState<Set<string>>(new Set());
+
+
   const [importKhataMessage, setImportKhataMessage] = useState("");
   const [soilTypeList, setSoilTypeList] = useState<any[]>([]);
   const [selectedSoils, setSelectedSoils] = useState<SelectOption[]>([]);
@@ -338,6 +345,15 @@ const KhewatModification = () => {
     } catch (err) {
       console.error("Failed to fetch caste data:", err);
     }
+  };
+
+  const fetchImportKhata = async (khewatId: string) => {
+    const res = await axiosPrivate.post(
+      "/api/v1/get-khata-by-khewat",
+      await e({ villageId: selectedVillage, khewatId })
+    );
+
+    setImportCultivatorKhataList(JSON.parse(await d(res.data)) || []);
   };
 
   const handleCancel = () => {
@@ -492,7 +508,6 @@ const KhewatModification = () => {
     },
   ];
 
-   
   const handleSave = async () => {
     const ownerErrs: { [key: string]: string } = {};
     owners.forEach((owner, idx) => {
@@ -587,6 +602,10 @@ const KhewatModification = () => {
       fetchKhata(selectedKhewatId);
       fetchKhewatOwnerData(selectedKhewatId);
       fetchSavedOwners(selectedKhewatId);
+
+      setImportedPairs(new Set());
+      setImportedOwnerKhewats(new Set());
+
       setIsOwnerEnabled(true);
       setIsCultivatorEnabled(false);
       setIsLandEnabled(false);
@@ -637,25 +656,74 @@ const KhewatModification = () => {
 
   useEffect(() => {
     if (!importKhewatId) return;
+
     setImportMessage("");
+
     if (importKhewatId === selectedKhewatId) {
       alert("Cannot import from same khewat");
       setImportKhewatId("");
       return;
     }
+
+    if (importedOwnerKhewats.has(importKhewatId)) {
+      setImportMessage("Owners from this khewat already imported");
+      setImportKhewatId("");
+      return;
+    }
+
     fetchSavedOwners(importKhewatId, true);
+    setImportedOwnerKhewats(prev => new Set(prev).add(importKhewatId));
+
   }, [importKhewatId]);
+
+  const getImportKey = (khewatId: string, khataId: string) => {
+    return `${khewatId}_${khataId}`;
+  };
 
   useEffect(() => {
     if (!importKhataId) return;
+
     setImportKhataMessage("");
+
     if (importKhataId === selectedKhataId) {
       alert("Cannot import from same khata");
       setImportKhataId("");
       return;
     }
-    fetchSavedCultivators(importKhataId, true);
+
+    const key = getImportKey(importCultivatorKhewatId, importKhataId);
+
+    // already imported
+    if (importedPairs.has(key)) {
+      setImportKhataMessage("Data already imported from this Khewat & Khata");
+      setImportKhataId("");
+      return;
+    }
+
+    fetchSavedCultivators(importKhataId, true, importCultivatorKhewatId);
+
+    setImportedPairs(prev => new Set(prev).add(key));
   }, [importKhataId]);
+ 
+
+  useEffect(() => {
+    if (!importCultivatorKhewatId) return;
+
+    if (importCultivatorKhewatId === selectedKhewatId) {
+      alert("You are already on this khewat");
+      setImportCultivatorKhewatId("");
+      setImportCultivatorKhataList([]);
+      setImportKhataId("");
+      setImportKhataMessage("");
+
+      return;
+    }
+
+    fetchImportKhata(importCultivatorKhewatId);
+    setImportKhataId("");
+    setImportKhataMessage("");
+
+  }, [importCultivatorKhewatId]);
 
   const restrictInputKeys = (
     e: React.KeyboardEvent<HTMLInputElement>,
@@ -1045,11 +1113,11 @@ const KhewatModification = () => {
     }
   };
 
-  const fetchSavedCultivators = async (khataId: string, isImport = false) => {
+  const fetchSavedCultivators = async (khataId: string, isImport = false,khewatIdOverride?: string) => {
     try {
       const param = {
         villageId: Number(selectedVillage),
-        khewatId: selectedKhewatId,
+        khewatId: khewatIdOverride ?? selectedKhewatId,
         khataId: khataId,
       };
 
@@ -1686,32 +1754,60 @@ const KhewatModification = () => {
                       />
                     </div>
 
-                    <div className="flex flex-col w-[250px]">
-                      <Label>Import Data from Khata</Label>
-                      <Select
-                        value={importKhataId}
-                        onValueChange={setImportKhataId}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select Khata to import" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {khataDropdown.map((k: any) => (
-                            <SelectItem
-                              key={k.khataid ?? k.khataId}
-                              value={String(k.khataid ?? k.khataId)}
-                            >
-                              {k.khatano ?? k.khataNo}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                    <div className="flex gap-3">
+                      {/* Import Khewat */}
+                      <div className="flex flex-col w-[250px]">
+                        <Label>Import Data from Khewat</Label>
+                        <Select
+                          value={importCultivatorKhewatId}
+                          onValueChange={setImportCultivatorKhewatId}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Khewat" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {khewatDropdown.map((k: any) => (
+                              <SelectItem
+                                key={k.khewatid ?? k.khewatID}
+                                value={String(k.khewatid ?? k.khewatID)}
+                              >
+                                {k.khewatno ?? k.khewatNo}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
 
-                      {importKhataMessage && (
-                        <p className="text-sm text-red-600 mt-1">
-                          {importKhataMessage}
-                        </p>
-                      )}
+                      {/* Import Khata */}
+                      <div className="flex flex-col w-[250px]">
+                        <Label>Import Data from Khata</Label>
+                        <Select
+                          value={importKhataId}
+                          onValueChange={setImportKhataId}
+                          disabled={!importCultivatorKhewatId}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Khata to import" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {importCultivatorKhataList.map((k: any) => (
+                              <SelectItem
+                                key={k.khataid ?? k.khataId}
+                                value={String(k.khataid ?? k.khataId)}
+                              >
+                                {k.khatano ?? k.khataNo}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+                        {importKhataMessage && (
+                          <p className="text-sm text-red-600 mt-1">
+                            {importKhataMessage}
+                          </p>
+                        )}
+                      </div>
+
                     </div>
 
                     {cultivators.map((cultivator, index) => (
@@ -1750,7 +1846,6 @@ const KhewatModification = () => {
                             )}
                           </div>
 
-                          {/* Relation */}
                           <div className="flex flex-col min-w-[140px] flex-1">
                             <Label>Relation</Label>
                             <ReactSelect
