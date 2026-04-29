@@ -29,15 +29,13 @@ public class KhewatModificationController {
     @PostMapping("/saveOwnerCultivatorAndLandType")
     public ResponseEntity<String> saveOwnerCultivatorAndLandType(@RequestBody String req) {
         try {
-            // ✅ Decrypt once and map directly to the request object
-            KhewatModificationSaveRequest request = Json.deserialize(KhewatModificationSaveRequest.class, req);
 
+            KhewatModificationSaveRequest request = Json.deserialize(KhewatModificationSaveRequest.class, req);
             ownerDetailService.saveOwners(request);
             cultivatorService.saveCultivators(request);
-            landTypeService.saveLandTypes(request);
+            landTypeService.saveSoilAndMutationTypes(request);
 
             return ResponseEntity.ok(Json.serialize("All data saved successfully"));
-
         } catch (Exception ex) {
             ex.printStackTrace();
             try {
@@ -47,19 +45,6 @@ public class KhewatModificationController {
             }
         }
     }
-
-    // @PostMapping("/getOwners")
-    // public ResponseEntity<?> getOwners(@RequestBody Map<String, Object> req) {
-    //     try {
-    //         Long villageId = Long.valueOf(req.get("villageId").toString());
-    //         String khewatId = req.get("khewatId").toString();
-
-    //         return ResponseEntity.ok(ownerDetailService.getOwners(villageId, khewatId));
-
-    //     } catch (Exception e) {
-    //         return ResponseEntity.badRequest().body(e.getMessage());
-    //     }
-    // }
 
     @PostMapping("/getOwners")
     public ResponseEntity<?> getOwners(@RequestBody String req) {
@@ -80,23 +65,6 @@ public class KhewatModificationController {
             }
         }
     }
-
-    // @PostMapping("/getCultivators")
-    // public ResponseEntity<?> getCultivators(@RequestBody Map<String, Object> req) {
-    //     try {
-    //         Long villageId = Long.valueOf(req.get("villageId").toString());
-    //         String khewatId = req.get("khewatId").toString();
-    //         String khataId = req.get("khataId").toString();
-
-    //         return ResponseEntity.ok(
-    //             cultivatorService.getCultivators(villageId, khewatId, khataId)
-    //         );
-
-    //     } catch (Exception e) {
-    //         return ResponseEntity.badRequest().body(e.getMessage());
-    //     }
-    // }
-
 
     @PostMapping("/getCultivators")
     public ResponseEntity<String> getCultivators(@RequestBody String req) {
@@ -123,23 +91,6 @@ public class KhewatModificationController {
         }
     }
 
-    // @PostMapping("/getLandTypes")
-    // public ResponseEntity<?> getLandTypes(@RequestBody Map<String, Object> req) {
-    //     try {
-    //         Long villageId = Long.valueOf(req.get("villageId").toString());
-    //         String khewatId = req.get("khewatId").toString();
-    //         String khataId = req.get("khataId").toString();
-    //         String khasraId = req.get("khasraId").toString();
-
-    //         return ResponseEntity.ok(
-    //             landTypeService.getLandTypes(villageId, khewatId, khataId, khasraId)
-    //         );
-
-    //     } catch (Exception e) {
-    //         return ResponseEntity.badRequest().body(e.getMessage());
-    //     }
-    // }
-
     @PostMapping("/getLandTypes")
     public ResponseEntity<String> getLandTypes(@RequestBody String req) {
         try {
@@ -165,11 +116,26 @@ public class KhewatModificationController {
         }
     }
 
-    
+    @PostMapping("/get-khasra-soil-mutation-details")
+	public ResponseEntity<String> getKhasraSoilMutationDetails(@RequestBody String d) {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			String khasraId = jsonData.get("khasraId").asText();
 
+			Map<String, Object> data =
+				landTypeService.getKhasraSoilMutationDetails(khasraId);
 
+			return ResponseEntity.ok(Json.serialize(data));
 
-
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			try {
+				return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+			} catch (Exception e) {
+				return ResponseEntity.badRequest().body("Error");
+			}
+		}
+	}
 
 
     

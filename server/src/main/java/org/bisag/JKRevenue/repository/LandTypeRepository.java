@@ -1,8 +1,9 @@
 package org.bisag.JKRevenue.repository;
 
 import java.util.List;
+import java.util.Optional;
 
-import org.bisag.JKRevenue.models.LandType;
+import org.bisag.JKRevenue.models.SoilMutationType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Repository;
@@ -10,9 +11,9 @@ import org.springframework.stereotype.Repository;
 import jakarta.transaction.Transactional;
 
 @Repository
-public interface LandTypeRepository extends JpaRepository<LandType, Long> {
+public interface LandTypeRepository extends JpaRepository<SoilMutationType, Long> {
 
-    List<LandType> findByVillageIdAndKhewatIdAndKhataIdAndKhasraId(
+    Optional<SoilMutationType> findByVillageIdAndKhewatIdAndKhataIdAndKhasraId(
         Long villageId,
         String khewatId,
         String khataId,
@@ -23,5 +24,8 @@ public interface LandTypeRepository extends JpaRepository<LandType, Long> {
     @Transactional
     void deleteByVillageIdAndKhewatIdAndKhataIdAndKhasraId(Long villageId, String khewatId, String khataId,
             String khasraId);
+
+
+    
 
 }

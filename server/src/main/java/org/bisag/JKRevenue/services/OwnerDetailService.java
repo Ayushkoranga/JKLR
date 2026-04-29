@@ -18,57 +18,20 @@ public class OwnerDetailService {
 
     private final OwnerDetailRepository ownerDetailRepository;
 
-    // public String saveOwners(KhewatModificationSaveRequest request) {
-
-    //     List<OwnerDetailsDto> ownerData = request.getOwners();
-
-    //     if (ownerData == null || ownerData.isEmpty()) {
-    //         return "No owners data provided";
-    //     }
-
-    //     List<OwnerDetail> owners = ownerData.stream().map(dto -> {
-    //         OwnerDetail o = new OwnerDetail();
-
-    //         o.setKhewatId(dto.getKhewatId());
-    //         o.setDistrictId(dto.getDistrictId());
-    //         o.setTehsilId(dto.getTehsilId());
-    //         o.setVillageId(dto.getVillageId());
-
-    //         o.setOwnerName(dto.getOwnerName());
-    //         o.setRelation(dto.getRelation());
-    //         o.setOtherRelation(dto.getOtherRelation());
-    //         o.setParentage(dto.getParentage());
-    //         o.setCasteId(dto.getCasteId());
-    //         o.setAddress(dto.getAddress());
-
-    //         o.setAreaKanal(dto.getAreaKanal() != null ? BigDecimal.valueOf(dto.getAreaKanal()) : BigDecimal.ZERO);
-    //         o.setAreaMarla(dto.getAreaMarla() != null ? BigDecimal.valueOf(dto.getAreaMarla()) : BigDecimal.ZERO);
-    //         o.setMarabbaFoot(dto.getMarabbaFoot() != null ? BigDecimal.valueOf(dto.getMarabbaFoot()) : BigDecimal.ZERO);
-
-    //         return o;
-    //     }).toList();
-
-    //     ownerDetailRepository.saveAll(owners);
-
-    //     return "Owners saved successfully";
-    // }
 
     @Transactional
     public String saveOwners(KhewatModificationSaveRequest request) {
         List<OwnerDetailsDto> ownerData = request.getOwners();
         if (ownerData == null) ownerData = List.of();
 
-        // Get first owner to extract khewat/village keys
         String khewatId = ownerData.isEmpty() ? null : ownerData.get(0).getKhewatId();
         Long villageId  = ownerData.isEmpty() ? null : ownerData.get(0).getVillageId();
 
-        // IDs coming from frontend (existing records)
         List<Long> incomingIds = ownerData.stream()
             .filter(dto -> dto.getId() != null)
             .map(OwnerDetailsDto::getId)
             .toList();
 
-        // Delete records not present in incoming list
         if (khewatId != null && villageId != null) {
             List<OwnerDetail> existing = ownerDetailRepository
                 .findByVillageIdAndKhewatId(villageId, khewatId);
@@ -83,7 +46,6 @@ public class OwnerDetailService {
             }
         }
 
-        // Upsert each record
         for (OwnerDetailsDto dto : ownerData) {
             OwnerDetail o = dto.getId() != null
                 ? ownerDetailRepository.findById(dto.getId()).orElse(new OwnerDetail())
@@ -107,7 +69,6 @@ public class OwnerDetailService {
 
             ownerDetailRepository.save(o);
         }
-
         return "Owners saved successfully";
     }
 

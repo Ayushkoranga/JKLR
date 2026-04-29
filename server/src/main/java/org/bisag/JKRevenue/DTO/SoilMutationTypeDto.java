@@ -5,7 +5,7 @@ import java.util.List;
 import lombok.Data;
 
 @Data
-public class LandTypeDto {
+public class SoilMutationTypeDto {
 
     private Long districtId;
     private Long tehsilId;
@@ -15,7 +15,7 @@ public class LandTypeDto {
     private String khataId;
     private String khasraId;
 
-    private List<Long> landTypes;
-    private Long landSubType;
+    private List<SoilDto> soilDetails;
+    private List<MutationDto> mutationDetails;
 
 }

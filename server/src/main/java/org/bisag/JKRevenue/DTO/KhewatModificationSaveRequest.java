@@ -9,6 +9,6 @@ public class KhewatModificationSaveRequest {
 
     private List<OwnerDetailsDto> owners;
     private List<CultivatorDetailDto> cultivators;
-    private List<LandTypeDto> landTypes;
+    private List<SoilMutationTypeDto> landTypes;
     
 }

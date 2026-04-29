@@ -1214,12 +1214,4 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             String khasraNo);
 
 
-    @Query(value = """
-                Select khasra_no, area_kanal, area_marla, area_sqft_marabba
-                from jm_khasra_detail
-                WHERE khasra_id = :khasraId
-            """, nativeQuery = true)
-    Map<String, Object> findQuantumByKhasraId(
-            @Param("khasraId") String khasraId);
-
 }

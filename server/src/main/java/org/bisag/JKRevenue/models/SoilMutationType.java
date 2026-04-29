@@ -2,6 +2,8 @@ package org.bisag.JKRevenue.models;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
@@ -24,8 +26,8 @@ import lombok.NoArgsConstructor;
 @EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name="land_type")
-public class LandType {
+@Table(name="soil_mutation_type")
+public class SoilMutationType {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,11 +51,15 @@ public class LandType {
     @Column(name = "khasra_id")
     private String khasraId;
 
-    @Column(name = "land_types")
-    private Long landTypes;
+      // JSON for Soil
+    @Column(columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
+    private String soilDetails;
 
-    @Column(name = "land_sub_type")
-    private Long landSubType;
+    //  JSON for Mutation
+    @Column(columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
+    private String mutationDetails;
 
     @CreatedDate
     @Column(name = "created_date", updatable = false)

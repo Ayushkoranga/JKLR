@@ -1145,9 +1145,7 @@ public class ApiController {
 	public ResponseEntity<String> getApprovedMutationByKhewatId(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			// System.out.println("JSON: " + jsonData.get("khewatId").asText());
 			String khewatId = jsonData.get("khewatId").asText();
-
 			boolean data = backlogMutationService.getApprovedMutationByKhewatId(khewatId);
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
@@ -1208,22 +1206,5 @@ public class ApiController {
 	}
 
 
-	@PostMapping("/get-khasra-quantum")
-	public ResponseEntity<String> getKhasraQuantum(@RequestBody String d) {
-		try {
-			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			String khasraId = jsonData.get("khasraId").asText();
-			Map<String, Object> data = jmKhasraDetailService.getKhasraQuantum(khasraId);
-			return ResponseEntity.ok(Json.serialize(data));
-
-		}catch (Exception ex) {
-            ex.printStackTrace();
-            try {
-                return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
-            } catch (Exception e) {
-                return ResponseEntity.badRequest().body("Error");
-            }
-        }
-	}
 
 }

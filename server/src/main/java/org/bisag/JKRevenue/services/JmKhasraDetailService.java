@@ -1853,13 +1853,20 @@ public class JmKhasraDetailService {
         }
     }
 
-    public Map<String, Object> getKhasraQuantum(String khasraId) {
-        try {
-            return jmKhasraDetailRepository.findQuantumByKhasraId(khasraId);
-        } catch (Exception ex) {
-            throw new IllegalStateException(
-                "Failed to fetch khasra quantum for khasraId = " + khasraId, ex
-            );
-        }
+    public Map<String, Object> getKhasraSoilMutationDetails(String khasraId) {
+
+        // Soil (with join query)
+        List<Map<String, Object>> soil =
+            jmSoilDetailRepository.getSoilDataByKhasraId(khasraId);
+
+        // Mutation (already joined)
+        List<Map<String, Object>> mutation =
+            jmMutationDetailRepository.getDataByKhasraId(khasraId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("soilDetails", soil);
+        response.put("mutationDetails", mutation);
+
+        return response;
     }
 }

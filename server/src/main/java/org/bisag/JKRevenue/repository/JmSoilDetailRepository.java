@@ -60,6 +60,20 @@ public interface JmSoilDetailRepository extends JpaRepository<JmSoilDetail,Strin
         @Param("soilTypeId") String soilTypeId
     );
 
+    @Query(value = """
+        SELECT 
+            sd.soil_typ_id,
+            st.soil_name_e,
+            sd.area_kanal,
+            sd.area_marla,
+            sd.area_sqft_marabba
+        FROM jm_soil_detail sd
+        LEFT JOIN jk_soil_typ st 
+            ON st.soil_id = sd.soil_typ_id
+        WHERE sd.khasra_id = :khasraId
+    """, nativeQuery = true)
+    List<Map<String, Object>> getSoilDataByKhasraId(@Param("khasraId") String khasraId);
+
 
 
 }

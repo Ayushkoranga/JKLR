@@ -1,15 +1,26 @@
 package org.bisag.JKRevenue.services;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import org.bisag.JKRevenue.DTO.KhewatModificationSaveRequest;
-import org.bisag.JKRevenue.DTO.LandTypeDto;
-import org.bisag.JKRevenue.models.LandType;
+import org.bisag.JKRevenue.DTO.MutationDto;
+import org.bisag.JKRevenue.DTO.SoilDto;
+import org.bisag.JKRevenue.DTO.SoilMutationTypeDto;
+import org.bisag.JKRevenue.models.SoilMutationType;
+import org.bisag.JKRevenue.repository.JmMutationDetailRepository;
+import org.bisag.JKRevenue.repository.JmSoilDetailRepository;
 import org.bisag.JKRevenue.repository.LandTypeRepository;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import com.fasterxml.jackson.core.type.TypeReference;
+
 
 @Service
 @RequiredArgsConstructor
@@ -17,102 +28,95 @@ public class LandTypeService {
 
     private final LandTypeRepository landTypeRepository;
 
-    // public void saveLandTypes(KhewatModificationSaveRequest request) {
-    //     List<LandTypeDto> landDtos = request.getLandTypes();
+    private final JmSoilDetailRepository jmSoilDetailRepository;
 
-    //     if (landDtos == null || landDtos.isEmpty()) {
-    //         return;
-    //     }
-
-    //     List<LandType> list = landDtos.stream()
-    //         .flatMap(dto -> dto.getLandTypes().stream().map(type -> {
-
-    //             LandType land = new LandType();
-
-    //             land.setDistrictId(dto.getDistrictId());
-    //             land.setTehsilId(dto.getTehsilId());
-    //             land.setVillageId(dto.getVillageId());
-    //             land.setKhewatId(dto.getKhewatId());
-
-    //             land.setKhataId(dto.getKhataId());
-    //             land.setKhasraId(dto.getKhasraId());
-
-    //             land.setLandTypes(type);
-    //             land.setLandSubType(dto.getLandSubType());
-
-    //             return land;
-
-    //         }))
-    //         .toList();
-
-    //     landTypeRepository.saveAll(list);
-    // }
+    private final JmMutationDetailRepository jmMutationDetailRepository;
 
     @Transactional
-    public void saveLandTypes(KhewatModificationSaveRequest request) {
-        List<LandTypeDto> landDtos = request.getLandTypes();
-        if (landDtos == null || landDtos.isEmpty()) return;
+    public void saveSoilAndMutationTypes(KhewatModificationSaveRequest request) throws Exception {
 
-        LandTypeDto dto = landDtos.get(0);
+        List<SoilMutationTypeDto> list = request.getLandTypes();
+        if (list == null || list.isEmpty()) return;
 
-        // Delete all existing for this khasra, then re-insert
-        landTypeRepository.deleteByVillageIdAndKhewatIdAndKhataIdAndKhasraId(
-            dto.getVillageId(), dto.getKhewatId(), dto.getKhataId(), dto.getKhasraId()
-        );
+        SoilMutationTypeDto dto = list.get(0);
+        ObjectMapper mapper = new ObjectMapper();
 
-        if (dto.getLandTypes() == null || dto.getLandTypes().isEmpty()) return;
+        String soilJson = mapper.writeValueAsString(dto.getSoilDetails());
+        String mutationJson = mapper.writeValueAsString(dto.getMutationDetails());
 
-        List<LandType> list = dto.getLandTypes().stream().map(type -> {
-            LandType land = new LandType();
-            land.setDistrictId(dto.getDistrictId());
-            land.setTehsilId(dto.getTehsilId());
-            land.setVillageId(dto.getVillageId());
-            land.setKhewatId(dto.getKhewatId());
-            land.setKhataId(dto.getKhataId());
-            land.setKhasraId(dto.getKhasraId());
-            land.setLandTypes(type);
-            land.setLandSubType(dto.getLandSubType());
-            return land;
-        }).toList();
+        SoilMutationType entity = landTypeRepository
+            .findByVillageIdAndKhewatIdAndKhataIdAndKhasraId(
+                dto.getVillageId(),
+                dto.getKhewatId(),
+                dto.getKhataId(),
+                dto.getKhasraId()
+            )
+            .orElse(new SoilMutationType());
 
-        landTypeRepository.saveAll(list);
+        entity.setDistrictId(dto.getDistrictId());
+        entity.setTehsilId(dto.getTehsilId());
+        entity.setVillageId(dto.getVillageId());
+        entity.setKhewatId(dto.getKhewatId());
+        entity.setKhataId(dto.getKhataId());
+        entity.setKhasraId(dto.getKhasraId());
+
+        entity.setSoilDetails(soilJson);
+        entity.setMutationDetails(mutationJson);
+
+        landTypeRepository.save(entity);
     }
 
-    public List<LandTypeDto> getLandTypes(
+    public List<SoilMutationTypeDto> getLandTypes(
             Long villageId,
             String khewatId,
             String khataId,
             String khasraId
-    ) {
+    ) throws Exception {
 
-        List<LandType> list = landTypeRepository
+        Optional<SoilMutationType> optional = landTypeRepository
             .findByVillageIdAndKhewatIdAndKhataIdAndKhasraId(
                 villageId, khewatId, khataId, khasraId
             );
 
-        // group into single DTO
-        if (list.isEmpty()) return List.of();
+        if (optional.isEmpty()) return List.of();
+        SoilMutationType entity = optional.get();
+        ObjectMapper mapper = new ObjectMapper();
+        SoilMutationTypeDto dto = new SoilMutationTypeDto();
 
-        LandTypeDto dto = new LandTypeDto();
+        dto.setDistrictId(entity.getDistrictId());
+        dto.setTehsilId(entity.getTehsilId());
+        dto.setVillageId(entity.getVillageId());
+        dto.setKhewatId(entity.getKhewatId());
+        dto.setKhataId(entity.getKhataId());
+        dto.setKhasraId(entity.getKhasraId());
 
-        LandType first = list.get(0);
+        if (entity.getSoilDetails() != null) {
+            dto.setSoilDetails(
+                mapper.readValue(
+                    entity.getSoilDetails(),
+                    new TypeReference<List<SoilDto>>() {}
+                )
+            );
+        }
 
-        dto.setDistrictId(first.getDistrictId());
-        dto.setTehsilId(first.getTehsilId());
-        dto.setVillageId(first.getVillageId());
-        dto.setKhewatId(first.getKhewatId());
-        dto.setKhataId(first.getKhataId());
-        dto.setKhasraId(first.getKhasraId());
-
-        dto.setLandTypes(
-            list.stream().map(LandType::getLandTypes).toList()
-        );
-
-        dto.setLandSubType(first.getLandSubType());
-
+        if (entity.getMutationDetails() != null) {
+            dto.setMutationDetails(
+                mapper.readValue(
+                    entity.getMutationDetails(),
+                    new TypeReference<List<MutationDto>>() {}
+                )
+            );
+        }
         return List.of(dto);
     }
 
+    public Map<String, Object> getKhasraSoilMutationDetails(String khasraId) {
+        List<Map<String, Object>> soil = jmSoilDetailRepository.getSoilDataByKhasraId(khasraId);
+        List<Map<String, Object>> mutation = jmMutationDetailRepository.getDataByKhasraId(khasraId);
+        Map<String, Object> response = new HashMap<>();
+        response.put("soilDetails", soil);
+        response.put("mutationDetails", mutation);
 
-    
+        return response;
+    }
 }
