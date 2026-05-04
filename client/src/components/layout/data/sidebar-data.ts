@@ -102,7 +102,8 @@ export function getSidebarData(): SidebarData {
     jamabandiRectification: `${dashboardUrl}/jamabandiRectification`,
     mutationReports: `${dashboardUrl}/mutation-reports`,
     auditLogs: `${dashboardUrl}/audit-logs`,
-    jamabandiLocking:`${dashboardUrl}/village-locking`
+    villageLocking:`${dashboardUrl}/village-locking-management`,
+    tehsilLocking:`${dashboardUrl}/tehsil-locking-managment`
     // khewatModification: `${dashboardUrl}/khewatModification`,
   }
 
@@ -282,6 +283,11 @@ export function getSidebarData(): SidebarData {
           url: urls.reports,
           icon: IconFileAnalytics,
         },
+          {
+          title: 'Tehsil Locking Management',
+          url: urls.tehsilLocking,
+          icon: IconFileAnalytics,
+        },
       ]
       : []),
 
@@ -301,8 +307,8 @@ export function getSidebarData(): SidebarData {
         ] : []),
 
          {
-          title: 'Village Locking',
-          url: urls.jamabandiLocking,
+          title: 'Village Locking Management',
+          url: urls.villageLocking,
           icon: IconFileAnalytics,
         },
       ]

@@ -3,6 +3,7 @@ package org.bisag.JKRevenue.repository;
 import java.util.List;
 import java.util.Map;
 
+import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.jamabandi.JkVillage;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -49,11 +50,11 @@ public interface JkVillageRepository extends JpaRepository<JkVillage,Long> {
     boolean isAllVillagesFinalized(Long tehsilId);
 
      @Query(value="""
-                    SELECT bool_and(status = 'LOCKED') AS all_locked
+                    SELECT  * 
                       FROM jk_village where vill_id=:villageId;
                     """,
                 nativeQuery = true)
-    boolean isVillageLocked(Long villageId);
+    VillageMaster isVillageLocked(Long villageId);
 
 
 }

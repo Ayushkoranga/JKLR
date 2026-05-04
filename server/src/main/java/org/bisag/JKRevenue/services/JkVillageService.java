@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.enums.VillageStatus;
 import org.bisag.JKRevenue.models.jamabandi.JkVillage;
 import org.bisag.JKRevenue.repository.JkVillageRepository;
@@ -63,7 +64,7 @@ public class JkVillageService {
         }
   }
 
-  public boolean isVillageLocked(Long villageId) {
+  public VillageMaster isVillageLocked(Long villageId) {
     try {
             return jkVillageRepository.isVillageLocked(villageId);
         } catch (Exception ex) {

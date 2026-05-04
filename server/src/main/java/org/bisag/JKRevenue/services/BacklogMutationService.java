@@ -963,6 +963,20 @@ public class BacklogMutationService {
 
     }
 
+       public boolean isAllMutationApprovedInVillage(Long villageId) {
+        try {
+
+            // System.out.println("khewatId "+khewatId);
+            boolean isAllKhasraApproved = backlogMutationRepository.isAllMutationApprovedInVillage(villageId);
+
+            return isAllKhasraApproved;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Something went wrong: " + ex.getMessage(), ex);
+        }
+
+    }
+
 
     @Transactional
     public Map<String, Object> deleteBacklogMutationById(Long mutationId) {

@@ -1218,12 +1218,28 @@ public class ApiController {
 			System.out.println("JSON: " + jsonData);
 			Long villageId = jsonData.get("villageId").asLong();
 
-			boolean data = jkVillageService.isVillageLocked(villageId);
+			VillageMaster data = jkVillageService.isVillageLocked(villageId);
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}
+
+	@PostMapping("/get-approved-mutation-by-village-id")
+	public ResponseEntity<String> isAllMutationApprovedInVillage(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("JSON: " + jsonData.get("villageId").asText());
+			Long villageId = jsonData.get("villageId").asLong();
+
+			boolean data = backlogMutationService.isAllMutationApprovedInVillage(villageId);
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
 
 }

@@ -314,7 +314,9 @@ const Dashboard = () => {
 
   const [selectedLanguage, setSelectedLanguage] = useState(""); // chosen language
   const [isVillageFreezed, setIsVillageFreezed] = useState(false)
-  const [isVillageLocked, setIsVillageLocked] = useState(false)
+  const [villageStatus, setVillageStatus] = useState("")
+  const [isAllMutApproved, setIsAllMutApproved] = useState(false)
+
 
   const [selectedData, setSelectedData] = useState({
     district: "",
@@ -387,7 +389,7 @@ const Dashboard = () => {
       );
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-          console.log(result)
+        // console.log(result)
         setTehsils(result); // assuming response.data is an array
       }
     } catch (error) {
@@ -504,7 +506,7 @@ const Dashboard = () => {
         .map((v: { villageId: any }) => v.villageId?.toString())
         .filter(Boolean);
 
-     // console.log("assignedVillageIds", assignedVillageIds);
+      // console.log("assignedVillageIds", assignedVillageIds);
 
       fetchDistricts();
 
@@ -550,14 +552,23 @@ const Dashboard = () => {
 
           setIsVillageFreezed(JSON.parse(await d(freezedResponse.data)));
 
-          const response = await axiosPrivate.post(
-        "/api/v1/is-village-locked",
-        await e({ villageId })
-      );
+          const mutLockResponse = await axiosPrivate.post(
+            "/api/v1/get-approved-mutation-by-village-id",
+            await e({ villageId })
+          );
 
-     // console.log("response "+JSON.parse(await d(response.data)))
-      setIsVillageLocked(JSON.parse(await d(response.data)))
-                break;
+          setIsAllMutApproved(JSON.parse(await d(mutLockResponse.data)))
+
+          const response = await axiosPrivate.post(
+            "/api/v1/is-village-locked",
+            await e({ villageId })
+          );
+
+          const status = JSON.parse(await d(response.data)).status;
+
+          // console.log("response ",JSON.parse(await d(response.data)))
+          setVillageStatus(status)
+          break;
 
         }
 
@@ -776,20 +787,23 @@ const Dashboard = () => {
 
 
   const handleVillageLocking = async () => {
-   
+
     try {
       const payload = {
-       villageId:selectedVillage
+        villageId: selectedVillage
         //newStatus: "JAMABANDI_REOPENED",
       };
 
-      console.log("payload ",payload)
+      //  console.log("payload ", payload)
       const response = await axiosPrivate.post("/api/v1/lock-village", await e(payload));
 
-      console.log(response)
+      // console.log(response)
       if (response?.status == 200) {
-        toast.success("Jamabandi status updated");
-       // window.location.reload();
+        toast.success("Village locked for mutation entry");
+        setTimeout(() => {
+          window.location.reload();
+        },1000)
+
       }
 
     } catch (error) {
@@ -1408,7 +1422,7 @@ const Dashboard = () => {
                             </Button>
                           )}
 
-                        {/* Note: Patwari role does not have the "Assign Land" button as per the original code, but the code is left here for reference if needed in the future.*/}
+                          {/* Note: Patwari role does not have the "Assign Land" button as per the original code, but the code is left here for reference if needed in the future.*/}
                           {/* {isPatwari && (
                             <div className="flex items-center gap-2">
                                
@@ -1450,11 +1464,11 @@ const Dashboard = () => {
                             </Button>
                           )}
 
-                          {
+                          {isAllMutApproved && villageStatus == "DRAFT" &&
                             <div>
-                              <Button 
+                              <Button
                                 className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                              onClick={handleVillageLocking}
+                                onClick={handleVillageLocking}
                               >
                                 Lock Village
                               </Button>
@@ -1463,7 +1477,7 @@ const Dashboard = () => {
                         </div>
                         {selectedKhewat.id && (
                           <DataTable
-                            columns={jamabandiColumnsWithSelect(chkRole, selectedJamabandiIds,isVillageLocked)}
+                            columns={jamabandiColumnsWithSelect(chkRole, selectedJamabandiIds, villageStatus)}
                             //columns={jamabandiColumnsWithSelect(isTehsildar)}
                             data={jamabandis}
                             pageCount={Math.ceil(total / pageSize)}

@@ -42,7 +42,7 @@ type Clarifications = {
 }
 type JamabandiActionsProps = {
   record: any;
-  isVillageLocked?: boolean;
+  isVillageLocked?: string;
 };
 
 const JamabandiActions: React.FC<JamabandiActionsProps> = ({
@@ -517,7 +517,7 @@ const JamabandiActions: React.FC<JamabandiActionsProps> = ({
                     <DropdownMenuContent align="end">
                         
                         {
-                        (!isVillageLocked &&
+                        (isVillageLocked!=="LOCKED" &&
                         (
                             (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED", "JAMABANDI_REJECTED", "JAMABANDI_REOPENED"].includes(record.status)) ||
                             (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION"].includes(record.status)) ||

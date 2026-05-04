@@ -5,7 +5,7 @@ import { DataTableColumnHeader } from "./data-table-column-header";
 import JamabandiActions from "./jamabandiDetail";
 import HighlightedWords from "./hightlited-word";
 import InsertJamabandi from "../mutation/component/InsertJamabandi";
-import VillageLock from "./VillageLock";
+import VillageLock from "../hierarchyLocking/VillageLock";
 
 export type Jamabandi = {
   id: string;
@@ -99,7 +99,7 @@ function formatDateTime(value?: string) {
 export const jamabandiColumnsWithSelect = (
   role?: string,
   selectedJamabandiIds: string[] = [],
-  isVillageLocked?: boolean
+  isVillageLocked?: string
 ): ColumnDef<Jamabandi>[] => {
 
   const baseColumns = jamabandiColumns(isVillageLocked);
@@ -143,7 +143,7 @@ export const jamabandiColumnsWithSelect = (
                 }
 
                 // 🔥 Apply village lock condition here
-                if (isVillageLocked) {
+                if (isVillageLocked=="LOCKED") {
                   canSelect = false;
                 }
 
@@ -170,7 +170,7 @@ export const jamabandiColumnsWithSelect = (
   
 
  
-export const jamabandiColumns= (isVillageLocked?: boolean): ColumnDef<Jamabandi>[] => [
+export const jamabandiColumns= (isVillageLocked?: string): ColumnDef<Jamabandi>[] => [
   // {
   //     accessorKey: "sno",
   //     header: ({ column }) => (
@@ -1946,11 +1946,69 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
         case "LOCKED":
           return "Locked By Tehsildar";
         case "FINALIZED":
-          return "Final Locked By Tehsildar";
+          return "Finallized By Tehsildar";
        
         default:
           return "";
       }
+    }
+  }
+  
+];
+
+
+export type LockedTesils = {
+  tehId: number,
+  tehNameE: string,
+  locked:string
+ 
+};
+
+export const lockedTehsilsColumns: ColumnDef<LockedTesils>[] = [
+// export const backlogMutationColumns = (onEdit: (record: any) => void) : ColumnDef<BacklogMutation>[] => [
+  
+// {
+//     accessorKey: "id",
+//     header: ({ column }) => (
+//       <DataTableColumnHeader column={column} title="ID" />
+//     ),
+//   },
+  { accessorKey: "tehId", header: "ID" },
+
+  {
+    id: "actions",
+    header: () => <div className="font-medium">Action</div>,
+    cell: ({ row }) => {
+      const status = row.original.locked;
+     // if (mutationNature == "TRANSACTIONAL") {
+       return (
+          <VillageLock
+            villageId={row.original.tehId.toString()}
+            status={status}
+                     />
+        )
+     
+    }
+
+  },
+
+  { accessorKey: "tehNameE", header: "Village Name" },
+
+   {
+    accessorKey: "isLocked",
+    header: "Status",
+    cell: ({ row }) => {
+      const status = row.original.locked;
+      //  console.log(status)
+      if (status){
+
+        return "Ready For Final Lock"
+      }else{
+
+        return "Finalized"
+
+      };
+  
     }
   }
   

@@ -52,4 +52,14 @@ public interface BacklogMutationRepository extends JpaRepository<BacklogMutation
                   """, nativeQuery = true)
         boolean isAllKhasraApprovedInKhewat(String oldKhewatId);
 
+          @Query(value = """
+            SELECT NOT EXISTS (
+                 SELECT 1
+                 FROM jm_backlog_mutation
+                 WHERE village_id=:villageId
+                AND status IS DISTINCT FROM 'MUTATION_APPROVED'
+                );
+                  """, nativeQuery = true)
+        boolean isAllMutationApprovedInVillage(Long villageId);
+
 }
