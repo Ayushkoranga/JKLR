@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 import jakarta.transaction.Transactional;
 
 @Repository
-public interface LandTypeRepository extends JpaRepository<SoilMutationType, Long> {
+public interface SoilMutationTypeRepository extends JpaRepository<SoilMutationType, Long> {
 
     Optional<SoilMutationType> findByVillageIdAndKhewatIdAndKhataIdAndKhasraId(
         Long villageId,

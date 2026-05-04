@@ -15,15 +15,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "land_category")
-public class LandCategory {
+@Table(name = "land_type")
+public class LandType {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
-    @Column(name = "land_type", length = 250, nullable = false)
-    private String landType;
+    @Column(name = "land_type_name", length = 250, nullable = false)
+    private String landTypeName;
 
 }

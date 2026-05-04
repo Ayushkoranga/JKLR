@@ -75,9 +75,45 @@ public class CultivatorService {
     }
 
 
+    // public List<CultivatorDetailDto> getCultivators(Long villageId, String khewatId, String khataId) {
+
+    //     List<CultivatorDetail> list = cultivatorDetailRepository.findByVillageIdAndKhewatIdAndKhataId(villageId, khewatId, khataId);
+
+    //     return list.stream().map(c -> {
+    //         CultivatorDetailDto dto = new CultivatorDetailDto();
+
+    //         dto.setId(c.getId());
+    //         dto.setVillageId(c.getVillageId());
+    //         dto.setDistrictId(c.getDistrictId());
+    //         dto.setTehsilId(c.getTehsilId());
+    //         dto.setKhewatId(c.getKhewatId());
+    //         dto.setKhataId(c.getKhataId());
+
+    //         dto.setName(c.getName());
+    //         dto.setRelation(c.getRelation());
+    //         dto.setOtherRelation(c.getOtherRelation());
+    //         dto.setParentage(c.getParentage());
+    //         dto.setAddress(c.getAddress());
+    //         dto.setShare(c.getShare());
+    //         dto.setCasteId(c.getCasteId());
+
+    //         dto.setAreaKanal(c.getAreaKanal() != null ? c.getAreaKanal().doubleValue() : 0);
+    //         dto.setAreaMarla(c.getAreaMarla() != null ? c.getAreaMarla().doubleValue() : 0);
+    //         dto.setMarabbaFoot(c.getMarabbaFoot() != null ? c.getMarabbaFoot().doubleValue() : 0);
+    //         dto.setLandType(c.getLandType());
+    //         dto.setLandSubType(c.getLandSubType());
+
+    //         return dto;
+    //     }).toList();
+    // }
+    
+
     public List<CultivatorDetailDto> getCultivators(Long villageId, String khewatId, String khataId) {
 
-        List<CultivatorDetail> list = cultivatorDetailRepository.findByVillageIdAndKhewatIdAndKhataId(villageId, khewatId, khataId);
+        List<CultivatorDetail> list =
+                cultivatorDetailRepository.findByVillageIdAndKhewatIdAndKhataId(
+                        villageId, khewatId, khataId
+                );
 
         return list.stream().map(c -> {
             CultivatorDetailDto dto = new CultivatorDetailDto();
@@ -100,6 +136,7 @@ public class CultivatorService {
             dto.setAreaKanal(c.getAreaKanal() != null ? c.getAreaKanal().doubleValue() : 0);
             dto.setAreaMarla(c.getAreaMarla() != null ? c.getAreaMarla().doubleValue() : 0);
             dto.setMarabbaFoot(c.getMarabbaFoot() != null ? c.getMarabbaFoot().doubleValue() : 0);
+
             dto.setLandType(c.getLandType());
             dto.setLandSubType(c.getLandSubType());
 

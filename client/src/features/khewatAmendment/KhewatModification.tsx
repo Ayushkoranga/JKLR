@@ -24,6 +24,12 @@ import { Label } from "@/components/ui/label";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 import ReactSelect from "react-select";
+import { getLandColumns, getOwnerColumns } from "./khewat-modification-columns";
+import { getCultivatorColumns } from "./khewat-modification-columns";
+import type { CultivatorData, LandData, OwnerData } from "./khewat-modification-columns";
+import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
+import { DataTable } from "../jamabandi/data-table";
+
 
 type District     = { distId: number; distNameE: string; distNameU: string };
 type Tehsil       = { tehId: number; tehNameE: string; tehNameU: string };
@@ -202,6 +208,9 @@ const blankCultivator = () :CultivatorType => ({
 
 const KhewatModification = () => {
 
+  const [parentTab, setParentTab] = useState<"VIEW" | "MODIFY">("VIEW");
+  const [activeTab, setActiveTab] = useState<"OWNER" | "CULTIVATOR" | "LAND">("OWNER");
+
   const [districts,        setDistricts]        = useState<District[]>([]);
   const [selectedDistrict, setSelectedDistrict] = useState("");
   const [tehsils,          setTehsils]          = useState<Tehsil[]>([]);
@@ -255,6 +264,24 @@ const KhewatModification = () => {
 
   const [soilErrors, setSoilErrors] = useState<string[]>([]);
   const [mutationErrors, setMutationErrors] = useState<string[]>([]);
+
+  const [ownerGridData, setOwnerGridData] = useState<OwnerData[]>([]);
+  const [isOwnerLoading, setIsOwnerLoading] = useState(false);
+  const [ownerSorting, setOwnerSorting] = useState<SortingState>([]);
+  const [ownerFilters, setOwnerFilters] = useState<ColumnFiltersState>([]);
+  const [ownerGlobalFilter, setOwnerGlobalFilter] = useState("");
+
+  const [ownerPageIndex, setOwnerPageIndex] = useState(0);
+  const [ownerPageSize, setOwnerPageSize] = useState(10);
+
+  const [ownerTotalRows, setOwnerTotalRows] = useState(0);
+  const [ownerPageCount, setOwnerPageCount] = useState(0);
+
+  const [cultivatorGridData, setCultivatorGridData] = useState<CultivatorData[]>([]);
+  const [isCultivatorLoading, setIsCultivatorLoading] = useState(false);
+
+  const [landGridData, setLandGridData] = useState<LandData[]>([]);
+  const [isLandLoading, setIsLandLoading] = useState(false);
 
   // ── Shared option lists ──────────────────────
   const relationOptions: SelectOption[] = [
@@ -388,9 +415,9 @@ const KhewatModification = () => {
       const res = await axiosPrivate.get("/api/v1/get-all-land-categories");
       if (res?.status === 200) {
         const data = JSON.parse(await d(res.data));
-        const mapped: SelectOption[] = data.map((item: { id: number; landType: string }) => ({
+        const mapped: SelectOption[] = data.map((item: { id: number; landTypeName: string }) => ({
           value: String(item.id),
-          label: item.landType,
+          label: item.landTypeName,
         }));
         setLandTypeOptions(mapped);
       }
@@ -724,6 +751,12 @@ const KhewatModification = () => {
     setImportKhataMessage("");
 
   }, [importCultivatorKhewatId]);
+
+  useEffect(() => {
+    if (parentTab === "VIEW" && activeTab === "OWNER") {
+      fetchOwnerGridData();
+    }
+  }, [parentTab, activeTab, selectedVillage, selectedKhewatId]);
 
   const restrictInputKeys = (
     e: React.KeyboardEvent<HTMLInputElement>,
@@ -1340,6 +1373,223 @@ const KhewatModification = () => {
     );
   };
 
+  const fetchOwnerGridData = async () => {
+    if (!selectedVillage) return;
+
+    try {
+      setIsOwnerLoading(true);
+
+      const payload = {
+        villageId: Number(selectedVillage),
+        khewatId: selectedKhewatId || null,
+      };
+
+      const res = await axiosPrivate.post(
+        "/api/khewatModification/getOwners",
+        await e(payload)
+      );
+
+      if (res?.status === 200) {
+        const data = JSON.parse(await d(res.data));
+
+        const mapped: OwnerData[] = (data || []).map((o: any) => ({
+          ownerId: o.id,
+          ownerName: o.ownerName,
+          relation: o.relation,
+          parentage: o.parentage,
+          casteName:
+            caste.find(c => String(c.casteid) === String(o.casteId))?.castename || "-",
+          address: o.address,
+
+          areaKanal: o.areaKanal ?? 0,
+          areaMarla: o.areaMarla ?? 0,
+          marabbaFoot: o.marabbaFoot ?? 0,
+
+          landType:
+            landTypeOptions.find(opt => Number(opt.value) === o.landType)?.label || "-",
+
+          landSubType:
+            landSubTypeOptions.find(opt => Number(opt.value) === o.landSubType)?.label || "-",
+
+          khewatNo:
+            khewatDropdown.find(k =>
+              String(k.khewatid ?? k.khewatID) === String(o.khewatId)
+            )?.khewatno ?? "-",
+        }));
+
+        setOwnerGridData(mapped);
+      }
+    } catch (err) {
+      console.error("Failed to fetch owner grid:", err);
+    } finally {
+      setIsOwnerLoading(false);
+    }
+  };
+
+  const fetchCultivatorGridData = async () => {
+    if (!selectedVillage) return;
+
+    try {
+      setIsCultivatorLoading(true);
+
+      const payload = {
+        villageId: Number(selectedVillage),
+        khewatId: selectedKhewatId || null,
+        khataId: selectedKhataId || null,
+      };
+
+      const res = await axiosPrivate.post(
+        "/api/khewatModification/getCultivators",
+        await e(payload)
+      );
+
+      if (res?.status === 200) {
+        const data = JSON.parse(await d(res.data));
+
+        const mapped: CultivatorData[] = (data || []).map((c: any) => ({
+          cultivatorId: c.id,
+          cultivatorName: c.name,
+          relation: c.relation,
+          parentage: c.parentage,
+          casteName:
+            caste.find(x => String(x.casteid) === String(c.casteId))?.castename || "-",
+          address: c.address,
+          share: c.share || "-",
+
+          areaKanal: c.areaKanal ?? 0,
+          areaMarla: c.areaMarla ?? 0,
+          marabbaFoot: c.marabbaFoot ?? 0,
+
+          landType:
+            landTypeOptions.find(opt => Number(opt.value) === c.landType)?.label || "-",
+
+          landSubType:
+            landSubTypeOptions.find(opt => Number(opt.value) === c.landSubType)?.label || "-",
+
+          khewatNo:
+            khewatDropdown.find(k =>
+              String(k.khewatid ?? k.khewatID) === String(c.khewatId)
+            )?.khewatno ?? "-",
+
+          khataNo:
+            khataDropdown.find(k =>
+              String(k.khataid ?? k.khataId) === String(c.khataId)
+            )?.khatano ?? "-",
+        }));
+
+        setCultivatorGridData(mapped);
+      }
+    } catch (err) {
+      console.error("Failed to fetch cultivator grid:", err);
+    } finally {
+      setIsCultivatorLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (parentTab === "VIEW" && activeTab === "CULTIVATOR") {
+      fetchCultivatorGridData();
+    }
+  }, [parentTab, activeTab, selectedVillage, selectedKhewatId, selectedKhataId]);
+
+  useEffect(() => {
+    if (
+      parentTab === "VIEW" &&
+      activeTab === "OWNER" &&
+      selectedVillage &&
+      caste.length > 0 &&
+      khewatDropdown.length > 0 &&
+      landTypeOptions.length > 0 &&
+      landSubTypeOptions.length > 0
+    ) {
+      fetchOwnerGridData();
+    }
+  }, [caste, khewatDropdown, landTypeOptions, landSubTypeOptions]);
+
+
+  const fetchLandGridData = async () => {
+    if (!selectedVillage) return;
+
+    try {
+      setIsLandLoading(true);
+
+      const payload = {
+        villageId: Number(selectedVillage),
+        khewatId: selectedKhewatId || null,
+        khataId: selectedKhataId || null,
+        khasraId: selectedKhasraId || null,
+      };
+
+      const res = await axiosPrivate.post(
+        "/api/khewatModification/getLandTypes",
+        await e(payload)
+      );
+
+      if (res?.status === 200) {
+        const data = JSON.parse(await d(res.data));
+
+        const mapped: LandData[] = (data || []).map((l: any) => ({
+          khasraNo:
+            khasraDropdown.find(k => String(k.khasraid) === String(l.khasraId))?.khasrano || "-",
+
+          khewatNo:
+            khewatDropdown.find(k =>
+              String(k.khewatid ?? k.khewatID) === String(l.khewatId)
+            )?.khewatno || "-",
+
+          khataNo:
+            khataDropdown.find(k =>
+              String(k.khataid ?? k.khataId) === String(l.khataId)
+            )?.khatano || "-",
+
+          soilType:
+            l.soilDetails
+              ?.map((s: any) => {
+                const found = soilTypeList.find(
+                  (x: any) => String(x.soilId) === String(s.soil_id)
+                );
+                return found?.soilNameE || s.soil_id;
+              })
+              .join(", ") || "-",
+
+          areaKanal:
+            l.soilDetails?.reduce((sum: number, s: any) => sum + (s.area_kanal || 0), 0) || 0,
+
+          areaMarla:
+            l.soilDetails?.reduce((sum: number, s: any) => sum + (s.area_marla || 0), 0) || 0,
+
+          marabbaFoot:
+            l.soilDetails?.reduce((sum: number, s: any) => sum + (s.marabbaFoot || 0), 0) || 0,
+
+          mutationType:
+            l.mutationDetails
+              ?.map((m: any) => {
+                const found = mutationTypeList.find(
+                  (x: any) => String(x.mut_id) === String(m.mut_type)
+                );
+                return found?.mut_type_e || m.mut_type;
+              })
+              .join(", ") || "-",
+
+          mutationNo:
+            l.mutationDetails?.map((m: any) => m.mut_no).join(", ") || "-",
+        }));
+
+        setLandGridData(mapped);
+      }
+    } catch (err) {
+      console.error("Failed to fetch land grid:", err);
+    } finally {
+      setIsLandLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (parentTab === "VIEW" && activeTab === "LAND") {
+      fetchLandGridData();
+    }
+  }, [parentTab, activeTab, selectedVillage, selectedKhewatId, selectedKhataId, selectedKhasraId]);
+
   return (
     <>
       <DocumentTitle title="Khewat Modification" />
@@ -1463,736 +1713,892 @@ const KhewatModification = () => {
               </div>
             </CardContent>
           </Card>
+
+          <Card className="mt-4 rounded-xl shadow-sm border">
+            <CardContent className="flex gap-3 p-4">
+              <Button
+                className="px-6"
+                variant={parentTab === "VIEW" ? "default" : "outline"}
+                onClick={() => setParentTab("VIEW")}
+              >
+                VIEW RECORDS
+              </Button>
+
+              <Button
+                className="px-6"
+                variant={parentTab === "MODIFY" ? "default" : "outline"}
+                onClick={() => setParentTab("MODIFY")}
+              >
+                CREATE/MODIFY RECORDS
+              </Button>
+            </CardContent>
+          </Card>
+
           <div className="mt-6">
-            <Accordion type="multiple" value={openAccordions} onValueChange={setOpenAccordions} className="w-full rounded-xl border p-4">
-              <AccordionItem value="owner">
-                <AccordionTrigger className="text-base font-semibold" disabled={!isOwnerEnabled}>
-                  <span>Owner Details</span>
-                  <span className="ml-2 text-sm font-normal text-muted-foreground">
-                    ({owners.length} {owners.length === 1 ? "owner" : "owners"})
-                  </span>
-                </AccordionTrigger>
 
-                <AccordionContent>
-                  <div className="space-y-4 pt-2">
-                    <div className="flex flex-col space-y-1.5">
-                      <Label>Existing Owner Details</Label>
+            {parentTab === "VIEW" && (
+              <Card className="mt-4 rounded-xl shadow-sm border">
+                <CardHeader>
+                  <CardTitle className="text-base font-semibold">
+                    View Records
+                  </CardTitle>
+                </CardHeader>
 
-                      <textarea
-                        value={existingOwnerText}
-                        readOnly
-                        placeholder="Existing owner details will appear here..."
-                        className="w-full min-h-[100px] max-h-[400px] overflow-y-auto resize-none rounded-md border border-input bg-muted px-3 py-2 text-sm"
-                        rows={1}
-                        onInput={(e: any) => {
-                          e.target.style.height = "auto";
-                          e.target.style.height = e.target.scrollHeight + "px";
-                        }}
-                      />
-                    </div>
+                <CardContent>
+                  {/* Child Tabs */}
+                  <div className="flex gap-3 mb-4 border-b pb-3">
+                    <Button
+                      variant={activeTab === "OWNER" ? "default" : "outline"}
+                      onClick={() => setActiveTab("OWNER")}
+                    >
+                      OWNER
+                    </Button>
 
-                    <div className="flex flex-col w-[250px]">
-                      <Label>Import Data from Khewat</Label>
-                      <Select
-                        value={importKhewatId}
-                        onValueChange={setImportKhewatId}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select Khewat to import" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {khewatDropdown.map((k: any) => (
-                            <SelectItem
-                              key={k.khewatid ?? k.khewatID}
-                              value={String(k.khewatid ?? k.khewatID)}
-                            >
-                              {k.khewatno ?? k.khewatNo}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {importMessage && (
-                        <p className="text-sm text-red-600 mt-1">
-                          {importMessage}
-                        </p>
-                      )}
-                    </div>
+                    <Button
+                      variant={activeTab === "CULTIVATOR" ? "default" : "outline"}
+                      onClick={() => setActiveTab("CULTIVATOR")}
+                    >
+                      CULTIVATOR
+                    </Button>
 
-                    {owners.map((owner, index) => (
-                      <Card key={index} className="shadow-sm border border-gray-200">
-                        <CardHeader className="flex flex-row justify-between items-center py-3 px-4">
-                          <CardTitle className="text-blue-700 text-base font-semibold">
-                            Owner {index + 1}
-                          </CardTitle>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => removeOwner(index)}
-                            disabled={owners.length === 1}
-                          >
-                            Remove
-                          </Button>
-                        </CardHeader>
-
-                        <CardContent className="flex flex-wrap gap-3 px-4 pb-4 items-end">
-                          {/* Owner Name */}
-                          <div className="flex flex-col min-w-[160px] flex-1">
-                            <Label>Owner Name</Label>
-                            <Input
-                              value={owner.name}
-                              placeholder="Enter owner's name"
-                              onChange={(e) => {
-                                handleOwnerChange(index, "name", e.target.value);
-                                validateOwnerFieldLive(index, "name", e.target.value);
-                              }}
-                            />
-                            {ownerErrors[`owner_${index}_name`] && (
-                              <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_name`]}</p>
-                            )}
-                          </div>
-
-                          {/* Relation */}
-                          <div className="flex flex-col min-w-[140px] flex-1">
-                            <Label>Relation</Label>
-                            <ReactSelect
-                              options={relationOptions}
-                              value={relationOptions.find((opt) => opt.value === owner.relation) ?? null}
-                              onChange={(option) => {
-                                const value = option?.value ?? "";
-                                handleOwnerChange(index, "relation", value);
-                                validateOwnerFieldLive(index, "relation", value);
-                              }}
-                              className="text-sm"
-                              menuPortalTarget={document.body}
-                              isClearable
-                            />
-                            {ownerErrors[`owner_${index}_relation`] && (
-                              <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_relation`]}</p>
-                            )}
-                          </div>
-                          {owner.relation === "Others" && (
-                            <div className="flex flex-col min-w-[140px] flex-1">
-                              <Label>Specify</Label>
-                              <Input
-                                value={owner.other_relation}
-                                onChange={(e) => {
-                                  handleOwnerChange(index, "other_relation", e.target.value);
-                                  validateOwnerFieldLive(index, "other_relation", e.target.value);
-                                }}
-                              />
-                              {ownerErrors[`owner_${index}_other_relation`] && (
-                                <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_other_relation`]}</p>
-                              )}
-                            </div>
-                          )}
-
-                          <div className="flex flex-col min-w-[160px] flex-1">
-                            <Label>Parentage</Label>
-                            <Input
-                              value={owner.parentage}
-                              placeholder="Enter owner's parentage"
-                              onChange={(e) => {
-                                handleOwnerChange(index, "parentage", e.target.value);
-                                validateOwnerFieldLive(index, "parentage", e.target.value);
-                              }}
-                            />
-                            {ownerErrors[`owner_${index}_parentage`] && (
-                              <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_parentage`]}</p>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col min-w-[140px] flex-1">
-                            <Label>Caste</Label>
-                            <ReactSelect
-                              options={casteOptions}
-                              value={casteOptions.find((opt) => String(opt.value) === String(owner.caste_id)) ?? null}
-                              onChange={(option) => {
-                                handleOwnerChange(index, "caste_id", option?.value ?? "");
-                                handleOwnerChange(index, "caste_name", option?.label ?? "");
-                                validateOwnerFieldLive(index, "caste_name", option?.value);
-                              }}
-                              className="text-sm"
-                              menuPortalTarget={document.body}
-                              isClearable
-                            />
-                            {ownerErrors[`owner_${index}_caste_name`] && (
-                              <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_caste_name`]}</p>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col min-w-[200px] flex-1">
-                            <Label>Address</Label>
-                            <Input
-                              value={owner.address}
-                              placeholder="Enter owner's address"
-                              onChange={(e) => {
-                                handleOwnerChange(index, "address", e.target.value);
-                                validateOwnerFieldLive(index, "address", e.target.value);
-                              }}
-                            />
-                            {ownerErrors[`owner_${index}_address`] && (
-                              <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_address`]}</p>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col min-w-[80px]">
-                            <Label>Kanal</Label>
-                            <Input
-                              type="number"
-                              value={owner.area_kanal}
-                              onChange={(e) => {
-                                handleOwnerChange(index, "area_kanal", e.target.value);
-                                validateOwnerFieldLive(index, "area_kanal", e.target.value);
-                              }}
-                            />
-                            {ownerErrors[`owner_${index}_area_kanal`] && (
-                              <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_area_kanal`]}</p>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col min-w-[80px]">
-                            <Label>Marla</Label>
-                            <Input
-                              type="number"
-                              value={owner.area_marla}
-                              onChange={(e) => {
-                                handleOwnerChange(index, "area_marla", e.target.value);
-                                validateOwnerFieldLive(index, "area_marla", e.target.value);
-                              }}
-                            />
-                            {ownerErrors[`owner_${index}_area_marla`] && (
-                              <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_area_marla`]}</p>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col min-w-[90px]">
-                            <Label>Sqft</Label>
-                            <Input
-                              type="number"
-                              value={owner.marabba_foot}
-                              onChange={(e) => {
-                                handleOwnerChange(index, "marabba_foot", e.target.value);
-                                validateOwnerFieldLive(index, "marabba_foot", e.target.value);
-                              }}
-                            />
-                            {ownerErrors[`owner_${index}_marabba_foot`] && (
-                              <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_marabba_foot`]}</p>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col min-w-[160px]">
-                            <Label>Land Type</Label>
-                            <ReactSelect
-                              options={landTypeOptions}
-                              value={owner.land_type}
-                              onChange={(selected) => {
-                                handleOwnerChange(index, "land_type", selected);
-                                validateOwnerFieldLive(index, "land_type", selected);
-                              }}
-                              placeholder="Select"
-                              className="text-sm"
-                              menuPortalTarget={document.body}
-                            />
-                            {ownerErrors[`owner_${index}_land_type`] && (
-                              <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_land_type`]}</p>
-                            )}
-                          </div>
-
-                          {owner.land_type?.value === "1" && (
-                            <div className="flex flex-col min-w-[160px]">
-                              <Label>Land Subtype</Label>
-                              <ReactSelect
-                                options={landSubTypeOptions}
-                                value={owner.land_subtype}
-                                onChange={(selected) => {
-                                  handleOwnerChange(index, "land_subtype", selected);
-                                  validateOwnerFieldLive(index, "land_subtype", selected);
-                                }}
-                                placeholder="Select"
-                                className="text-sm"
-                                menuPortalTarget={document.body}
-                              />
-                              {ownerErrors[`owner_${index}_land_subtype`] && (
-                                <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_land_subtype`]}</p>
-                              )}
-                            </div>
-                          )}
-                        </CardContent>
-                      </Card>
-                    ))}
-
-                    <Button type="button" onClick={addNewOwner} className="mt-2">
-                      ➕ Add New Owner
+                    <Button
+                      variant={activeTab === "LAND" ? "default" : "outline"}
+                      onClick={() => setActiveTab("LAND")}
+                    >
+                      LAND
                     </Button>
                   </div>
-                </AccordionContent>
-              </AccordionItem>
- 
-              <AccordionItem value="cultivator">
-                <AccordionTrigger className="text-base font-semibold" disabled={!isCultivatorEnabled}>
-                  <span>Cultivator Details</span>
-                  <span className="ml-2 text-sm font-normal text-muted-foreground">
-                    ({cultivators.length} {cultivators.length === 1 ? "cultivator" : "cultivators"})
-                  </span>
-                </AccordionTrigger>
 
-                <AccordionContent>
-                  <div className="space-y-4 pt-2">
-                    <div className="flex flex-col space-y-1.5">
-                      <Label>Existing Cultivator Details</Label>
-                      <textarea
-                        value={existingCultivatorText}
-                        readOnly
-                        placeholder="Existing cultivator details will appear here..."
-                        className="w-full min-h-[80px] max-h-[300px] overflow-y-auto resize-none rounded-md border border-input bg-muted px-3 py-2 text-sm"
-                        rows={1}
-                        onInput={(e: any) => {
-                          e.target.style.height = "auto";
-                          e.target.style.height = e.target.scrollHeight + "px";
+                  {/* Content */}
+                  <div className="pt-2">
+                    {activeTab === "OWNER" &&  (
+                      <DataTable
+                        columns={getOwnerColumns()}
+                        data={ownerGridData}
+                        pageCount={ownerPageCount}
+                        totalRows={ownerTotalRows}
+                        state={{
+                          sorting: ownerSorting,
+                          columnFilters: ownerFilters,
+                          globalFilter: ownerGlobalFilter,
+                        }}
+                        isPaginated={true}
+                        isLoading={isOwnerLoading}
+                        onSortingChange={setOwnerSorting}
+                        onColumnFiltersChange={setOwnerFilters}
+                        onGlobalFilterChange={setOwnerGlobalFilter}
+                        manualPagination={true}
+                        manualSorting={false}
+                        manualFiltering={false}
+                        pageIndex={ownerPageIndex}
+                        pageSize={ownerPageSize}
+                        onPaginationChange={({ pageIndex, pageSize }) => {
+                          setOwnerPageIndex(pageIndex);
+                          setOwnerPageSize(pageSize);
+                          fetchOwnerGridData();
                         }}
                       />
-                    </div>
+                    )}
+                    {activeTab === "CULTIVATOR" && (
+                      <DataTable
+                        columns={getCultivatorColumns()}
+                        data={cultivatorGridData}
+                        pageCount={ownerPageCount} 
+                        totalRows={ownerTotalRows}
+                        state={{
+                          sorting: ownerSorting,
+                          columnFilters: ownerFilters,
+                          globalFilter: ownerGlobalFilter,
+                        }}
+                        isPaginated={true}
+                        isLoading={isCultivatorLoading}
+                        onSortingChange={setOwnerSorting}
+                        onColumnFiltersChange={setOwnerFilters}
+                        onGlobalFilterChange={setOwnerGlobalFilter}
+                        manualPagination={true}
+                        manualSorting={false}
+                        manualFiltering={false}
+                        pageIndex={ownerPageIndex}
+                        pageSize={ownerPageSize}
+                        onPaginationChange={({ pageIndex, pageSize }) => {
+                          setOwnerPageIndex(pageIndex);
+                          setOwnerPageSize(pageSize);
+                          fetchCultivatorGridData();
+                        }}
+                      />
+                    )}
+                    {activeTab === "LAND" && (
+                      <DataTable
+                        columns={getLandColumns()}
+                        data={landGridData}
+                        pageCount={ownerPageCount}
+                        totalRows={ownerTotalRows}
+                        state={{
+                          sorting: ownerSorting,
+                          columnFilters: ownerFilters,
+                          globalFilter: ownerGlobalFilter,
+                        }}
+                        isPaginated={true}
+                        isLoading={isLandLoading}
+                        onSortingChange={setOwnerSorting}
+                        onColumnFiltersChange={setOwnerFilters}
+                        onGlobalFilterChange={setOwnerGlobalFilter}
+                        manualPagination={true}
+                        pageIndex={ownerPageIndex}
+                        pageSize={ownerPageSize}
+                        onPaginationChange={({ pageIndex, pageSize }) => {
+                          setOwnerPageIndex(pageIndex);
+                          setOwnerPageSize(pageSize);
+                          fetchLandGridData();
+                        }}
+                      />
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+            {parentTab === "MODIFY" && (
+              <Card className="mt-4 rounded-xl shadow-sm border">
+                <CardHeader>
+                  <CardTitle className="text-base font-semibold">
+                    Create/Modify Records
+                  </CardTitle>
+                </CardHeader>
 
-                    <div className="flex gap-3">
-                      {/* Import Khewat */}
-                      <div className="flex flex-col w-[250px]">
-                        <Label>Import Data from Khewat</Label>
-                        <Select
-                          value={importCultivatorKhewatId}
-                          onValueChange={setImportCultivatorKhewatId}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select Khewat" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {khewatDropdown.map((k: any) => (
-                              <SelectItem
-                                key={k.khewatid ?? k.khewatID}
-                                value={String(k.khewatid ?? k.khewatID)}
-                              >
-                                {k.khewatno ?? k.khewatNo}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                <CardContent>
+                  <Accordion type="multiple" value={openAccordions} onValueChange={setOpenAccordions} className="w-full rounded-xl border p-4">
+                    <AccordionItem value="owner">
+                      <AccordionTrigger className="text-base font-semibold" disabled={!isOwnerEnabled}>
+                        <span>Owner Details</span>
+                        <span className="ml-2 text-sm font-normal text-muted-foreground">
+                          ({owners.length} {owners.length === 1 ? "owner" : "owners"})
+                        </span>
+                      </AccordionTrigger>
 
-                      {/* Import Khata */}
-                      <div className="flex flex-col w-[250px]">
-                        <Label>Import Data from Khata</Label>
-                        <Select
-                          value={importKhataId}
-                          onValueChange={setImportKhataId}
-                          disabled={!importCultivatorKhewatId}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select Khata to import" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {importCultivatorKhataList.map((k: any) => (
-                              <SelectItem
-                                key={k.khataid ?? k.khataId}
-                                value={String(k.khataid ?? k.khataId)}
-                              >
-                                {k.khatano ?? k.khataNo}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                      <AccordionContent>
+                        <div className="space-y-4 pt-2">
+                          <div className="flex flex-col space-y-1.5">
+                            <Label>Existing Owner Details</Label>
 
-                        {importKhataMessage && (
-                          <p className="text-sm text-red-600 mt-1">
-                            {importKhataMessage}
-                          </p>
-                        )}
-                      </div>
+                            <textarea
+                              value={existingOwnerText}
+                              readOnly
+                              placeholder="Existing owner details will appear here..."
+                              className="w-full min-h-[100px] max-h-[400px] overflow-y-auto resize-none rounded-md border border-input bg-muted px-3 py-2 text-sm"
+                              rows={1}
+                              onInput={(e: any) => {
+                                e.target.style.height = "auto";
+                                e.target.style.height = e.target.scrollHeight + "px";
+                              }}
+                            />
+                          </div>
 
-                    </div>
+                          <div className="flex flex-col w-[250px]">
+                            <Label>Import Data from Khewat</Label>
+                            <Select
+                              value={importKhewatId}
+                              onValueChange={setImportKhewatId}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select Khewat to import" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {khewatDropdown.map((k: any) => (
+                                  <SelectItem
+                                    key={k.khewatid ?? k.khewatID}
+                                    value={String(k.khewatid ?? k.khewatID)}
+                                  >
+                                    {k.khewatno ?? k.khewatNo}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            {importMessage && (
+                              <p className="text-sm text-red-600 mt-1">
+                                {importMessage}
+                              </p>
+                            )}
+                          </div>
 
-                    {cultivators.map((cultivator, index) => (
-                      <Card key={index} className="shadow-sm border border-gray-200">
-                        <CardHeader className="flex flex-row justify-between items-center py-3 px-4">
-                          <CardTitle className="text-green-700 text-base font-semibold">
-                            Cultivator {index + 1}
-                          </CardTitle>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => removeCultivator(index)}
-                            disabled={cultivators.length === 1}
-                          >
-                            Remove
+                          {owners.map((owner, index) => (
+                            <Card key={index} className="shadow-sm border border-gray-200">
+                              <CardHeader className="flex flex-row justify-between items-center py-3 px-4">
+                                <CardTitle className="text-blue-700 text-base font-semibold">
+                                  Owner {index + 1}
+                                </CardTitle>
+                                <Button
+                                  type="button"
+                                  variant="destructive"
+                                  size="sm"
+                                  onClick={() => removeOwner(index)}
+                                  disabled={owners.length === 1}
+                                >
+                                  Remove
+                                </Button>
+                              </CardHeader>
+
+                              <CardContent className="flex flex-wrap gap-3 px-4 pb-4 items-end">
+                                {/* Owner Name */}
+                                <div className="flex flex-col min-w-[160px] flex-1">
+                                  <Label>Owner Name</Label>
+                                  <Input
+                                    value={owner.name}
+                                    placeholder="Enter owner's name"
+                                    onChange={(e) => {
+                                      handleOwnerChange(index, "name", e.target.value);
+                                      validateOwnerFieldLive(index, "name", e.target.value);
+                                    }}
+                                  />
+                                  {ownerErrors[`owner_${index}_name`] && (
+                                    <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_name`]}</p>
+                                  )}
+                                </div>
+
+                                {/* Relation */}
+                                <div className="flex flex-col min-w-[140px] flex-1">
+                                  <Label>Relation</Label>
+                                  <ReactSelect
+                                    options={relationOptions}
+                                    value={relationOptions.find((opt) => opt.value === owner.relation) ?? null}
+                                    onChange={(option) => {
+                                      const value = option?.value ?? "";
+                                      handleOwnerChange(index, "relation", value);
+                                      validateOwnerFieldLive(index, "relation", value);
+                                    }}
+                                    className="text-sm"
+                                    menuPortalTarget={document.body}
+                                    isClearable
+                                  />
+                                  {ownerErrors[`owner_${index}_relation`] && (
+                                    <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_relation`]}</p>
+                                  )}
+                                </div>
+                                {owner.relation === "Others" && (
+                                  <div className="flex flex-col min-w-[140px] flex-1">
+                                    <Label>Specify</Label>
+                                    <Input
+                                      value={owner.other_relation}
+                                      onChange={(e) => {
+                                        handleOwnerChange(index, "other_relation", e.target.value);
+                                        validateOwnerFieldLive(index, "other_relation", e.target.value);
+                                      }}
+                                    />
+                                    {ownerErrors[`owner_${index}_other_relation`] && (
+                                      <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_other_relation`]}</p>
+                                    )}
+                                  </div>
+                                )}
+
+                                <div className="flex flex-col min-w-[160px] flex-1">
+                                  <Label>Parentage</Label>
+                                  <Input
+                                    value={owner.parentage}
+                                    placeholder="Enter owner's parentage"
+                                    onChange={(e) => {
+                                      handleOwnerChange(index, "parentage", e.target.value);
+                                      validateOwnerFieldLive(index, "parentage", e.target.value);
+                                    }}
+                                  />
+                                  {ownerErrors[`owner_${index}_parentage`] && (
+                                    <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_parentage`]}</p>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-col min-w-[140px] flex-1">
+                                  <Label>Caste</Label>
+                                  <ReactSelect
+                                    options={casteOptions}
+                                    value={casteOptions.find((opt) => String(opt.value) === String(owner.caste_id)) ?? null}
+                                    onChange={(option) => {
+                                      handleOwnerChange(index, "caste_id", option?.value ?? "");
+                                      handleOwnerChange(index, "caste_name", option?.label ?? "");
+                                      validateOwnerFieldLive(index, "caste_name", option?.value);
+                                    }}
+                                    className="text-sm"
+                                    menuPortalTarget={document.body}
+                                    isClearable
+                                  />
+                                  {ownerErrors[`owner_${index}_caste_name`] && (
+                                    <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_caste_name`]}</p>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-col min-w-[200px] flex-1">
+                                  <Label>Address</Label>
+                                  <Input
+                                    value={owner.address}
+                                    placeholder="Enter owner's address"
+                                    onChange={(e) => {
+                                      handleOwnerChange(index, "address", e.target.value);
+                                      validateOwnerFieldLive(index, "address", e.target.value);
+                                    }}
+                                  />
+                                  {ownerErrors[`owner_${index}_address`] && (
+                                    <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_address`]}</p>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-col min-w-[80px]">
+                                  <Label>Kanal</Label>
+                                  <Input
+                                    type="number"
+                                    value={owner.area_kanal}
+                                    onChange={(e) => {
+                                      handleOwnerChange(index, "area_kanal", e.target.value);
+                                      validateOwnerFieldLive(index, "area_kanal", e.target.value);
+                                    }}
+                                  />
+                                  {ownerErrors[`owner_${index}_area_kanal`] && (
+                                    <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_area_kanal`]}</p>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-col min-w-[80px]">
+                                  <Label>Marla</Label>
+                                  <Input
+                                    type="number"
+                                    value={owner.area_marla}
+                                    onChange={(e) => {
+                                      handleOwnerChange(index, "area_marla", e.target.value);
+                                      validateOwnerFieldLive(index, "area_marla", e.target.value);
+                                    }}
+                                  />
+                                  {ownerErrors[`owner_${index}_area_marla`] && (
+                                    <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_area_marla`]}</p>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-col min-w-[90px]">
+                                  <Label>Sqft</Label>
+                                  <Input
+                                    type="number"
+                                    value={owner.marabba_foot}
+                                    onChange={(e) => {
+                                      handleOwnerChange(index, "marabba_foot", e.target.value);
+                                      validateOwnerFieldLive(index, "marabba_foot", e.target.value);
+                                    }}
+                                  />
+                                  {ownerErrors[`owner_${index}_marabba_foot`] && (
+                                    <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_marabba_foot`]}</p>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-col min-w-[160px]">
+                                  <Label>Land Type</Label>
+                                  <ReactSelect
+                                    options={landTypeOptions}
+                                    value={owner.land_type}
+                                    onChange={(selected) => {
+                                      handleOwnerChange(index, "land_type", selected);
+                                      validateOwnerFieldLive(index, "land_type", selected);
+                                    }}
+                                    placeholder="Select"
+                                    className="text-sm"
+                                    menuPortalTarget={document.body}
+                                  />
+                                  {ownerErrors[`owner_${index}_land_type`] && (
+                                    <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_land_type`]}</p>
+                                  )}
+                                </div>
+
+                                {owner.land_type?.value === "1" && (
+                                  <div className="flex flex-col min-w-[160px]">
+                                    <Label>Land Subtype</Label>
+                                    <ReactSelect
+                                      options={landSubTypeOptions}
+                                      value={owner.land_subtype}
+                                      onChange={(selected) => {
+                                        handleOwnerChange(index, "land_subtype", selected);
+                                        validateOwnerFieldLive(index, "land_subtype", selected);
+                                      }}
+                                      placeholder="Select"
+                                      className="text-sm"
+                                      menuPortalTarget={document.body}
+                                    />
+                                    {ownerErrors[`owner_${index}_land_subtype`] && (
+                                      <p className="text-red-600 text-xs">{ownerErrors[`owner_${index}_land_subtype`]}</p>
+                                    )}
+                                  </div>
+                                )}
+                              </CardContent>
+                            </Card>
+                          ))}
+
+                          <Button type="button" onClick={addNewOwner} className="mt-2">
+                            ➕ Add New Owner
                           </Button>
-                        </CardHeader>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+      
+                    <AccordionItem value="cultivator">
+                      <AccordionTrigger className="text-base font-semibold" disabled={!isCultivatorEnabled}>
+                        <span>Cultivator Details</span>
+                        <span className="ml-2 text-sm font-normal text-muted-foreground">
+                          ({cultivators.length} {cultivators.length === 1 ? "cultivator" : "cultivators"})
+                        </span>
+                      </AccordionTrigger>
 
-                        <CardContent className="flex flex-wrap gap-3 px-4 pb-4 items-end">
-                          <div className="flex flex-col min-w-[160px] flex-1">
-                            <Label>Cultivator Name</Label>
-                            <Input
-                              value={cultivator.cultivator_name}
-                              placeholder="Enter cultivator's name"
-                              onChange={(e) => {
-                                handleCultivatorChange(index, "cultivator_name", e.target.value);
-                                validateCultivatorFieldLive(index, "cultivator_name", e.target.value);
+                      <AccordionContent>
+                        <div className="space-y-4 pt-2">
+                          <div className="flex flex-col space-y-1.5">
+                            <Label>Existing Cultivator Details</Label>
+                            <textarea
+                              value={existingCultivatorText}
+                              readOnly
+                              placeholder="Existing cultivator details will appear here..."
+                              className="w-full min-h-[80px] max-h-[300px] overflow-y-auto resize-none rounded-md border border-input bg-muted px-3 py-2 text-sm"
+                              rows={1}
+                              onInput={(e: any) => {
+                                e.target.style.height = "auto";
+                                e.target.style.height = e.target.scrollHeight + "px";
                               }}
-                              onKeyDown={(e) => restrictInputKeys(e, "name")}
                             />
-                            {cultivatorErrors[`cultivator_${index}_cultivator_name`] && (
-                              <p className="text-red-600 text-xs">
-                                {cultivatorErrors[`cultivator_${index}_cultivator_name`]}
-                              </p>
-                            )}
                           </div>
 
-                          <div className="flex flex-col min-w-[140px] flex-1">
-                            <Label>Relation</Label>
-                            <ReactSelect
-                              options={relationOptions}
-                              value={relationOptions.find((opt) => opt.value === cultivator.relation) ?? null}
-                              onChange={(option) => {
-                                const value = option?.value ?? "";
-                                handleCultivatorChange(index, "relation", value);
-                                validateCultivatorFieldLive(index, "relation", value);
-                              }}
-                              placeholder="Select Relation"
-                              className="text-sm"
-                              menuPortalTarget={document.body}
-                              isClearable
-                            />
-                            {cultivatorErrors[`cultivator_${index}_relation`] && (
-                              <p className="text-red-600 text-xs">
-                                {cultivatorErrors[`cultivator_${index}_relation`]}
-                              </p>
-                            )}
-                          </div>
+                          <div className="flex gap-3">
+                            {/* Import Khewat */}
+                            <div className="flex flex-col w-[250px]">
+                              <Label>Import Data from Khewat</Label>
+                              <Select
+                                value={importCultivatorKhewatId}
+                                onValueChange={setImportCultivatorKhewatId}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select Khewat" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {khewatDropdown.map((k: any) => (
+                                    <SelectItem
+                                      key={k.khewatid ?? k.khewatID}
+                                      value={String(k.khewatid ?? k.khewatID)}
+                                    >
+                                      {k.khewatno ?? k.khewatNo}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
 
-                          {cultivator.relation === "Others" && (
-                            <div className="flex flex-col min-w-[140px] flex-1">
-                              <Label>Specify Relation</Label>
-                              <Input
-                                value={cultivator.other_relation}
-                                placeholder="Enter relation type"
-                                onChange={(e) => {
-                                  handleCultivatorChange(index, "other_relation", e.target.value);
-                                  validateCultivatorFieldLive(index, "other_relation", e.target.value);
-                                }}
-                              />
-                              {cultivatorErrors[`cultivator_${index}_other_relation`] && (
-                                <p className="text-red-600 text-xs">
-                                  {cultivatorErrors[`cultivator_${index}_other_relation`]}
+                            {/* Import Khata */}
+                            <div className="flex flex-col w-[250px]">
+                              <Label>Import Data from Khata</Label>
+                              <Select
+                                value={importKhataId}
+                                onValueChange={setImportKhataId}
+                                disabled={!importCultivatorKhewatId}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select Khata to import" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {importCultivatorKhataList.map((k: any) => (
+                                    <SelectItem
+                                      key={k.khataid ?? k.khataId}
+                                      value={String(k.khataid ?? k.khataId)}
+                                    >
+                                      {k.khatano ?? k.khataNo}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+
+                              {importKhataMessage && (
+                                <p className="text-sm text-red-600 mt-1">
+                                  {importKhataMessage}
                                 </p>
                               )}
                             </div>
-                          )}
 
-                          <div className="flex flex-col min-w-[160px] flex-1">
-                            <Label>Parentage</Label>
-                            <Input
-                              value={cultivator.parentage}
-                              placeholder="Enter parentage"
-                              onChange={(e) => {
-                                handleCultivatorChange(index, "parentage", e.target.value);
-                                validateCultivatorFieldLive(index, "parentage", e.target.value);
-                              }}
-                            />
-                            {cultivatorErrors[`cultivator_${index}_parentage`] && (
-                              <p className="text-red-600 text-xs">
-                                {cultivatorErrors[`cultivator_${index}_parentage`]}
-                              </p>
-                            )}
                           </div>
 
-                          <div className="flex flex-col min-w-[140px] flex-1">
-                            <Label>Caste</Label>
-                            <ReactSelect
-                              options={casteOptions}
-                              value={casteOptions.find((opt) => String(opt.value) === String(cultivator.caste_id)) ?? null}
-                              onChange={(option) => {
-                                handleCultivatorChange(index, "caste_id", option?.value ?? "");
-                                handleCultivatorChange(index, "caste_name", option?.label ?? "");
-                                validateCultivatorFieldLive(index, "caste_name", option?.value);
-                              }}
-                              placeholder="Select Caste"
-                              className="text-sm"
-                              menuPortalTarget={document.body}
-                              isClearable
-                            />
-                            {cultivatorErrors[`cultivator_${index}_caste_name`] && (
-                              <p className="text-red-600 text-xs">
-                                {cultivatorErrors[`cultivator_${index}_caste_name`]}
-                              </p>
-                            )}
-                          </div>
+                          {cultivators.map((cultivator, index) => (
+                            <Card key={index} className="shadow-sm border border-gray-200">
+                              <CardHeader className="flex flex-row justify-between items-center py-3 px-4">
+                                <CardTitle className="text-green-700 text-base font-semibold">
+                                  Cultivator {index + 1}
+                                </CardTitle>
+                                <Button
+                                  type="button"
+                                  variant="destructive"
+                                  size="sm"
+                                  onClick={() => removeCultivator(index)}
+                                  disabled={cultivators.length === 1}
+                                >
+                                  Remove
+                                </Button>
+                              </CardHeader>
 
-                          <div className="flex flex-col min-w-[200px] flex-1">
-                            <Label>Address</Label>
-                            <Input
-                              value={cultivator.address}
-                              placeholder="Enter address"
-                              onChange={(e) => {
-                                handleCultivatorChange(index, "address", e.target.value);
-                                validateCultivatorFieldLive(index, "address", e.target.value);
-                              }}
-                            />
-                            {cultivatorErrors[`cultivator_${index}_address`] && (
-                              <p className="text-red-600 text-xs">
-                                {cultivatorErrors[`cultivator_${index}_address`]}
-                              </p>
-                            )}
-                          </div>
+                              <CardContent className="flex flex-wrap gap-3 px-4 pb-4 items-end">
+                                <div className="flex flex-col min-w-[160px] flex-1">
+                                  <Label>Cultivator Name</Label>
+                                  <Input
+                                    value={cultivator.cultivator_name}
+                                    placeholder="Enter cultivator's name"
+                                    onChange={(e) => {
+                                      handleCultivatorChange(index, "cultivator_name", e.target.value);
+                                      validateCultivatorFieldLive(index, "cultivator_name", e.target.value);
+                                    }}
+                                    onKeyDown={(e) => restrictInputKeys(e, "name")}
+                                  />
+                                  {cultivatorErrors[`cultivator_${index}_cultivator_name`] && (
+                                    <p className="text-red-600 text-xs">
+                                      {cultivatorErrors[`cultivator_${index}_cultivator_name`]}
+                                    </p>
+                                  )}
+                                </div>
 
-                          <div className="flex flex-col w-[80px]">
-                            <Label>Kanal</Label>
-                            <Input
-                              type="number"
-                              value={cultivator.area_kanal}
-                              onChange={(e) => {
-                                handleCultivatorChange(index, "area_kanal", e.target.value);
-                                validateCultivatorFieldLive(index, "area_kanal", e.target.value);
-                              }}
-                            />
-                            {cultivatorErrors[`cultivator_${index}_area_kanal`] && (
-                              <p className="text-red-600 text-xs">{cultivatorErrors[`cultivator_${index}_area_kanal`]}</p>
-                            )}
-                          </div>
+                                <div className="flex flex-col min-w-[140px] flex-1">
+                                  <Label>Relation</Label>
+                                  <ReactSelect
+                                    options={relationOptions}
+                                    value={relationOptions.find((opt) => opt.value === cultivator.relation) ?? null}
+                                    onChange={(option) => {
+                                      const value = option?.value ?? "";
+                                      handleCultivatorChange(index, "relation", value);
+                                      validateCultivatorFieldLive(index, "relation", value);
+                                    }}
+                                    placeholder="Select Relation"
+                                    className="text-sm"
+                                    menuPortalTarget={document.body}
+                                    isClearable
+                                  />
+                                  {cultivatorErrors[`cultivator_${index}_relation`] && (
+                                    <p className="text-red-600 text-xs">
+                                      {cultivatorErrors[`cultivator_${index}_relation`]}
+                                    </p>
+                                  )}
+                                </div>
 
-                          <div className="flex flex-col w-[80px]">
-                            <Label>Marla</Label>
-                            <Input
-                              type="number"
-                              value={cultivator.area_marla}
-                              onChange={(e) => handleCultivatorChange(index, "area_marla", e.target.value)}
-                            />
-                          </div>
+                                {cultivator.relation === "Others" && (
+                                  <div className="flex flex-col min-w-[140px] flex-1">
+                                    <Label>Specify Relation</Label>
+                                    <Input
+                                      value={cultivator.other_relation}
+                                      placeholder="Enter relation type"
+                                      onChange={(e) => {
+                                        handleCultivatorChange(index, "other_relation", e.target.value);
+                                        validateCultivatorFieldLive(index, "other_relation", e.target.value);
+                                      }}
+                                    />
+                                    {cultivatorErrors[`cultivator_${index}_other_relation`] && (
+                                      <p className="text-red-600 text-xs">
+                                        {cultivatorErrors[`cultivator_${index}_other_relation`]}
+                                      </p>
+                                    )}
+                                  </div>
+                                )}
 
-                          <div className="flex flex-col w-[90px]">
-                            <Label>Sqft</Label>
-                            <Input
-                              type="number"
-                              value={cultivator.marabba_foot}
-                              onChange={(e) => handleCultivatorChange(index, "marabba_foot", e.target.value)}
-                            />
-                          </div>
+                                <div className="flex flex-col min-w-[160px] flex-1">
+                                  <Label>Parentage</Label>
+                                  <Input
+                                    value={cultivator.parentage}
+                                    placeholder="Enter parentage"
+                                    onChange={(e) => {
+                                      handleCultivatorChange(index, "parentage", e.target.value);
+                                      validateCultivatorFieldLive(index, "parentage", e.target.value);
+                                    }}
+                                  />
+                                  {cultivatorErrors[`cultivator_${index}_parentage`] && (
+                                    <p className="text-red-600 text-xs">
+                                      {cultivatorErrors[`cultivator_${index}_parentage`]}
+                                    </p>
+                                  )}
+                                </div>
 
-                          <div className="flex flex-col min-w-[80px]">
-                            <Label>Share</Label>
-                            <Input
-                              value={cultivator.share}
-                              placeholder="Enter share (e.g., 1/2)"
-                              onChange={(e) => {
-                                handleCultivatorChange(index, "share", e.target.value);
-                                validateCultivatorFieldLive(index, "share", e.target.value);
-                              }}
-                              onKeyDown={(e) => restrictInputKeys(e, "share")}
-                            />
-                            {cultivatorErrors[`cultivator_${index}_share`] && (
-                              <p className="text-red-600 text-xs">
-                                {cultivatorErrors[`cultivator_${index}_share`]}
-                              </p>
-                            )}
-                          </div>
+                                <div className="flex flex-col min-w-[140px] flex-1">
+                                  <Label>Caste</Label>
+                                  <ReactSelect
+                                    options={casteOptions}
+                                    value={casteOptions.find((opt) => String(opt.value) === String(cultivator.caste_id)) ?? null}
+                                    onChange={(option) => {
+                                      handleCultivatorChange(index, "caste_id", option?.value ?? "");
+                                      handleCultivatorChange(index, "caste_name", option?.label ?? "");
+                                      validateCultivatorFieldLive(index, "caste_name", option?.value);
+                                    }}
+                                    placeholder="Select Caste"
+                                    className="text-sm"
+                                    menuPortalTarget={document.body}
+                                    isClearable
+                                  />
+                                  {cultivatorErrors[`cultivator_${index}_caste_name`] && (
+                                    <p className="text-red-600 text-xs">
+                                      {cultivatorErrors[`cultivator_${index}_caste_name`]}
+                                    </p>
+                                  )}
+                                </div>
 
-                          <div className="flex flex-col min-w-[160px]">
-                            <Label>Land Type</Label>
-                            <ReactSelect
-                              options={landTypeOptions}
-                              value={cultivator.land_type}
-                              onChange={(selected) =>{
-                                handleCultivatorChange(index, "land_type", selected);
-                                validateCultivatorFieldLive(index, "land_type", selected);
-                              }}
-                              placeholder="Select"
-                              className="text-sm"
-                              menuPortalTarget={document.body}
-                            />
-                            {cultivatorErrors[`cultivator_${index}_land_type`] &&
-                            <p className="text-red-600 text-xs">{cultivatorErrors[`cultivator_${index}_land_type`]}</p>}
-                          </div>
+                                <div className="flex flex-col min-w-[200px] flex-1">
+                                  <Label>Address</Label>
+                                  <Input
+                                    value={cultivator.address}
+                                    placeholder="Enter address"
+                                    onChange={(e) => {
+                                      handleCultivatorChange(index, "address", e.target.value);
+                                      validateCultivatorFieldLive(index, "address", e.target.value);
+                                    }}
+                                  />
+                                  {cultivatorErrors[`cultivator_${index}_address`] && (
+                                    <p className="text-red-600 text-xs">
+                                      {cultivatorErrors[`cultivator_${index}_address`]}
+                                    </p>
+                                  )}
+                                </div>
 
-                          {cultivator.land_type?.value === "1" && (
-                            <div className="flex flex-col min-w-[160px]">
-                              <Label>Land Subtype</Label>
-                              <ReactSelect
-                                options={landSubTypeOptions}
-                                value={cultivator.land_subtype}
-                                onChange={(selected) =>{
-                                  handleCultivatorChange(index, "land_subtype", selected);
-                                  validateCultivatorFieldLive(index, "land_subtype", selected);
-                                }}
-                                placeholder="Select"
-                                className="text-sm"
-                                menuPortalTarget={document.body}
-                              />
-                              {cultivatorErrors[`cultivator_${index}_land_subtype`] &&
-                              <p className="text-red-600 text-xs">{cultivatorErrors[`cultivator_${index}_land_subtype`]}</p>}
-                            </div>
-                          )}
-                        </CardContent>
-                      </Card>
-                    ))}
+                                <div className="flex flex-col w-[80px]">
+                                  <Label>Kanal</Label>
+                                  <Input
+                                    type="number"
+                                    value={cultivator.area_kanal}
+                                    onChange={(e) => {
+                                      handleCultivatorChange(index, "area_kanal", e.target.value);
+                                      validateCultivatorFieldLive(index, "area_kanal", e.target.value);
+                                    }}
+                                  />
+                                  {cultivatorErrors[`cultivator_${index}_area_kanal`] && (
+                                    <p className="text-red-600 text-xs">{cultivatorErrors[`cultivator_${index}_area_kanal`]}</p>
+                                  )}
+                                </div>
 
-                    <Button type="button" onClick={addNewCultivator} className="mt-2">
-                      ➕ Add New Cultivator
-                    </Button>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
- 
-              <AccordionItem value="land">
-                  <AccordionTrigger
-                    className="text-base font-semibold"
-                    disabled={!isLandEnabled}
-                  >
-                    Soil Details
-                  </AccordionTrigger>
+                                <div className="flex flex-col w-[80px]">
+                                  <Label>Marla</Label>
+                                  <Input
+                                    type="number"
+                                    value={cultivator.area_marla}
+                                    onChange={(e) => handleCultivatorChange(index, "area_marla", e.target.value)}
+                                  />
+                                </div>
 
-                  <AccordionContent>
-                    <div className="flex flex-col space-y-1.5">
-                      <Label>Existing Khasra Soil and Mutation Type</Label>
-                      <textarea
-                        value={existingKhasraText}
-                        readOnly
-                        placeholder="Khasra quantum will appear here..."
-                        className="w-full min-h-[80px] max-h-[300px] overflow-y-auto resize-none rounded-md border border-input bg-muted px-3 py-2 text-sm"
-                      />
-                    </div>
+                                <div className="flex flex-col w-[90px]">
+                                  <Label>Sqft</Label>
+                                  <Input
+                                    type="number"
+                                    value={cultivator.marabba_foot}
+                                    onChange={(e) => handleCultivatorChange(index, "marabba_foot", e.target.value)}
+                                  />
+                                </div>
 
-                    <Card className="shadow-sm border border-gray-200 mt-3">
-                      <CardContent className="p-4 space-y-6">
-                        <div className="space-y-2">
-                          <Label className="text-sm font-medium">
-                            Soil Type <span className="text-red-500">*</span>
-                          </Label>
-                          {soilErrors.length > 0 && (
-                            <div className="text-red-600 text-sm mb-2">
-                              {soilErrors.map((err, i) => (
-                                <p key={i}>{err}</p>
-                              ))}
-                            </div>
-                          )}
-                          <ReactSelect
-                            isMulti
-                            options={soilTypeList.map((s: any) => ({
-                                value: s.soilId,
-                                label: s.soilNameE,
-                            }))}
-                            value={selectedSoils}
-                            menuPortalTarget={document.body}
-                            onChange={handleSoilMultiSelect}
-                            placeholder="Select soil types"
-                          />
+                                <div className="flex flex-col min-w-[80px]">
+                                  <Label>Share</Label>
+                                  <Input
+                                    value={cultivator.share}
+                                    placeholder="Enter share (e.g., 1/2)"
+                                    onChange={(e) => {
+                                      handleCultivatorChange(index, "share", e.target.value);
+                                      validateCultivatorFieldLive(index, "share", e.target.value);
+                                    }}
+                                    onKeyDown={(e) => restrictInputKeys(e, "share")}
+                                  />
+                                  {cultivatorErrors[`cultivator_${index}_share`] && (
+                                    <p className="text-red-600 text-xs">
+                                      {cultivatorErrors[`cultivator_${index}_share`]}
+                                    </p>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-col min-w-[160px]">
+                                  <Label>Land Type</Label>
+                                  <ReactSelect
+                                    options={landTypeOptions}
+                                    value={cultivator.land_type}
+                                    onChange={(selected) =>{
+                                      handleCultivatorChange(index, "land_type", selected);
+                                      validateCultivatorFieldLive(index, "land_type", selected);
+                                    }}
+                                    placeholder="Select"
+                                    className="text-sm"
+                                    menuPortalTarget={document.body}
+                                  />
+                                  {cultivatorErrors[`cultivator_${index}_land_type`] &&
+                                  <p className="text-red-600 text-xs">{cultivatorErrors[`cultivator_${index}_land_type`]}</p>}
+                                </div>
+
+                                {cultivator.land_type?.value === "1" && (
+                                  <div className="flex flex-col min-w-[160px]">
+                                    <Label>Land Subtype</Label>
+                                    <ReactSelect
+                                      options={landSubTypeOptions}
+                                      value={cultivator.land_subtype}
+                                      onChange={(selected) =>{
+                                        handleCultivatorChange(index, "land_subtype", selected);
+                                        validateCultivatorFieldLive(index, "land_subtype", selected);
+                                      }}
+                                      placeholder="Select"
+                                      className="text-sm"
+                                      menuPortalTarget={document.body}
+                                    />
+                                    {cultivatorErrors[`cultivator_${index}_land_subtype`] &&
+                                    <p className="text-red-600 text-xs">{cultivatorErrors[`cultivator_${index}_land_subtype`]}</p>}
+                                  </div>
+                                )}
+                              </CardContent>
+                            </Card>
+                          ))}
+
+                          <Button type="button" onClick={addNewCultivator} className="mt-2">
+                            ➕ Add New Cultivator
+                          </Button>
                         </div>
-                        {selectedSoils.length > 0 && (
-                          <div className="space-y-4">
-                            {soilAreas.map((soil, index) => (
-                              <div
-                                key={soil.soil_id}
-                                className="rounded-xl border bg-card p-4 shadow-sm"
-                              >
-                                {/* Header */}
-                                <div className="flex justify-between items-center mb-3 border-b pb-2">
-                                  <p className="font-semibold text-sm">
-                                    {index + 1}. {soil.soil_name_e}
-                                  </p>
-                                  <span className="text-xs text-muted-foreground">
-                                    Area Entry
-                                  </span>
-                                </div>
+                      </AccordionContent>
+                    </AccordionItem>
+      
+                    <AccordionItem value="land">
+                        <AccordionTrigger
+                          className="text-base font-semibold"
+                          disabled={!isLandEnabled}
+                        >
+                          Soil Details
+                        </AccordionTrigger>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-
-                                  <Input
-                                    placeholder="Kanal"
-                                    value={soil.area_kanal}
-                                    onChange={(e) =>
-                                      updateSoilArea(soil.soil_id, "area_kanal", e.target.value)
-                                    }
-                                  />
-                                  <Input
-                                    placeholder="Marla"
-                                    value={soil.area_marla}
-                                    onChange={(e) =>
-                                      updateSoilArea(soil.soil_id, "area_marla", e.target.value)
-                                    }
-                                  />
-                                  <Input
-                                    placeholder="Sqft"
-                                    value={soil.marabbaFoot}
-                                    onChange={(e) =>
-                                      updateSoilArea(soil.soil_id, "marabbaFoot", e.target.value)
-                                    }
-                                  />
-                                </div>
-                              </div>
-                            ))}
+                        <AccordionContent>
+                          <div className="flex flex-col space-y-1.5">
+                            <Label>Existing Khasra Soil and Mutation Type</Label>
+                            <textarea
+                              value={existingKhasraText}
+                              readOnly
+                              placeholder="Khasra quantum will appear here..."
+                              className="w-full min-h-[80px] max-h-[300px] overflow-y-auto resize-none rounded-md border border-input bg-muted px-3 py-2 text-sm"
+                            />
                           </div>
-                        )}
 
-                        <div className="space-y-2">
-                          <Label className="text-sm font-medium">
-                            Mutation Type <span className="text-red-500">*</span>
-                          </Label>
-                          {mutationErrors.length > 0 && (
-                            <div className="text-red-600 text-sm mb-2">
-                              {mutationErrors.map((err, i) => (
-                                <p key={i}>{err}</p>
-                              ))}
-                            </div>
-                          )}
-                          <ReactSelect
-                            isMulti
-                            options={mutationTypeList.map((m: any) => ({
-                              value: m.mut_id?.toString(),
-                              label: m.mut_type_e,
-                            }))}
-                            value={selectedMutations.map((m) => ({
-                              value: m.mut_type,
-                              label: m.mut_type_e,
-                            }))}
-                            onChange={handleMutationMultiSelect}
-                            placeholder="Select mutation types"
-                            menuPortalTarget={document.body}
-                          />
-                        </div>
-
-                        {selectedMutations.length > 0 && (
-                          <div className="space-y-4">
-                            {selectedMutations.map((mut, index) => (
-                              <div
-                                key={mut.mut_type}
-                                className="rounded-xl border bg-card p-4 shadow-sm"
-                              >
-                                {/* Header */}
-                                <div className="flex justify-between items-center mb-3 border-b pb-2">
-                                  <p className="font-semibold text-sm">
-                                    {index + 1}. {mut.mut_type_e}
-                                  </p>
-                                  <span className="text-xs text-muted-foreground">
-                                    Mutation Entry
-                                  </span>
-                                </div>
-                                <Input
-                                  placeholder="Enter Mutation Number"
-                                  value={mut.mut_no}
-                                  onChange={(e) =>
-                                    updateMutationNo(mut.mut_type, e.target.value)
-                                  }
+                          <Card className="shadow-sm border border-gray-200 mt-3">
+                            <CardContent className="p-4 space-y-6">
+                              <div className="space-y-2">
+                                <Label className="text-sm font-medium">
+                                  Soil Type <span className="text-red-500">*</span>
+                                </Label>
+                                {soilErrors.length > 0 && (
+                                  <div className="text-red-600 text-sm mb-2">
+                                    {soilErrors.map((err, i) => (
+                                      <p key={i}>{err}</p>
+                                    ))}
+                                  </div>
+                                )}
+                                <ReactSelect
+                                  isMulti
+                                  options={soilTypeList.map((s: any) => ({
+                                      value: s.soilId,
+                                      label: s.soilNameE,
+                                  }))}
+                                  value={selectedSoils}
+                                  menuPortalTarget={document.body}
+                                  onChange={handleSoilMultiSelect}
+                                  placeholder="Select soil types"
                                 />
                               </div>
-                            ))}
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </AccordionContent>
-                </AccordionItem>
-            </Accordion>
-            <div className="flex justify-center gap-4 mt-6">
-              <Button type="button" variant="outline" onClick={handleCancel}> Cancel </Button>
-              <Button type="button" onClick={handleSave}> Save </Button>
-            </div>
+                              {selectedSoils.length > 0 && (
+                                <div className="space-y-4">
+                                  {soilAreas.map((soil, index) => (
+                                    <div
+                                      key={soil.soil_id}
+                                      className="rounded-xl border bg-card p-4 shadow-sm"
+                                    >
+                                      {/* Header */}
+                                      <div className="flex justify-between items-center mb-3 border-b pb-2">
+                                        <p className="font-semibold text-sm">
+                                          {index + 1}. {soil.soil_name_e}
+                                        </p>
+                                        <span className="text-xs text-muted-foreground">
+                                          Area Entry
+                                        </span>
+                                      </div>
+
+                                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+                                        <Input
+                                          placeholder="Kanal"
+                                          value={soil.area_kanal}
+                                          onChange={(e) =>
+                                            updateSoilArea(soil.soil_id, "area_kanal", e.target.value)
+                                          }
+                                        />
+                                        <Input
+                                          placeholder="Marla"
+                                          value={soil.area_marla}
+                                          onChange={(e) =>
+                                            updateSoilArea(soil.soil_id, "area_marla", e.target.value)
+                                          }
+                                        />
+                                        <Input
+                                          placeholder="Sqft"
+                                          value={soil.marabbaFoot}
+                                          onChange={(e) =>
+                                            updateSoilArea(soil.soil_id, "marabbaFoot", e.target.value)
+                                          }
+                                        />
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+
+                              <div className="space-y-2">
+                                <Label className="text-sm font-medium">
+                                  Mutation Type <span className="text-red-500">*</span>
+                                </Label>
+                                {mutationErrors.length > 0 && (
+                                  <div className="text-red-600 text-sm mb-2">
+                                    {mutationErrors.map((err, i) => (
+                                      <p key={i}>{err}</p>
+                                    ))}
+                                  </div>
+                                )}
+                                <ReactSelect
+                                  isMulti
+                                  options={mutationTypeList.map((m: any) => ({
+                                    value: m.mut_id?.toString(),
+                                    label: m.mut_type_e,
+                                  }))}
+                                  value={selectedMutations.map((m) => ({
+                                    value: m.mut_type,
+                                    label: m.mut_type_e,
+                                  }))}
+                                  onChange={handleMutationMultiSelect}
+                                  placeholder="Select mutation types"
+                                  menuPortalTarget={document.body}
+                                />
+                              </div>
+
+                              {selectedMutations.length > 0 && (
+                                <div className="space-y-4">
+                                  {selectedMutations.map((mut, index) => (
+                                    <div
+                                      key={mut.mut_type}
+                                      className="rounded-xl border bg-card p-4 shadow-sm"
+                                    >
+                                      {/* Header */}
+                                      <div className="flex justify-between items-center mb-3 border-b pb-2">
+                                        <p className="font-semibold text-sm">
+                                          {index + 1}. {mut.mut_type_e}
+                                        </p>
+                                        <span className="text-xs text-muted-foreground">
+                                          Mutation Entry
+                                        </span>
+                                      </div>
+                                      <Input
+                                        placeholder="Enter Mutation Number"
+                                        value={mut.mut_no}
+                                        onChange={(e) =>
+                                          updateMutationNo(mut.mut_type, e.target.value)
+                                        }
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </CardContent>
+                          </Card>
+                        </AccordionContent>
+                      </AccordionItem>
+                  </Accordion>
+            
+                  <div className="flex justify-center gap-4 mt-6">
+                    <Button type="button" variant="outline" onClick={handleCancel}> Cancel </Button>
+                    <Button type="button" onClick={handleSave}> Save </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </Main>
       </section>

@@ -17,7 +17,7 @@ import org.bisag.JKRevenue.DTO.VillageOption;
 import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.JamabandiErrorMaster;
-import org.bisag.JKRevenue.models.LandCategory;
+import org.bisag.JKRevenue.models.LandType;
 import org.bisag.JKRevenue.models.LandSubType;
 import org.bisag.JKRevenue.models.Role;
 import org.bisag.JKRevenue.models.TehsilMaster;
@@ -1178,7 +1178,7 @@ public class ApiController {
 	@GetMapping("/get-all-land-categories")
 	public ResponseEntity<String> getAllLandCategories() {
 		try {
-			List<LandCategory> data = landCategoryService.getAllLandCategories();
+			List<LandType> data = landCategoryService.getAllLandCategories();
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
             ex.printStackTrace();

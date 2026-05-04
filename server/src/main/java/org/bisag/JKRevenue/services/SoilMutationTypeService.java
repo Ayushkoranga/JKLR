@@ -12,7 +12,7 @@ import org.bisag.JKRevenue.DTO.SoilMutationTypeDto;
 import org.bisag.JKRevenue.models.SoilMutationType;
 import org.bisag.JKRevenue.repository.JmMutationDetailRepository;
 import org.bisag.JKRevenue.repository.JmSoilDetailRepository;
-import org.bisag.JKRevenue.repository.LandTypeRepository;
+import org.bisag.JKRevenue.repository.SoilMutationTypeRepository;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,9 +24,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 
 @Service
 @RequiredArgsConstructor
-public class LandTypeService {
+public class SoilMutationTypeService {
 
-    private final LandTypeRepository landTypeRepository;
+    private final SoilMutationTypeRepository soilMutationTypeRepository;
 
     private final JmSoilDetailRepository jmSoilDetailRepository;
 
@@ -44,7 +44,7 @@ public class LandTypeService {
         String soilJson = mapper.writeValueAsString(dto.getSoilDetails());
         String mutationJson = mapper.writeValueAsString(dto.getMutationDetails());
 
-        SoilMutationType entity = landTypeRepository
+        SoilMutationType entity = soilMutationTypeRepository
             .findByVillageIdAndKhewatIdAndKhataIdAndKhasraId(
                 dto.getVillageId(),
                 dto.getKhewatId(),
@@ -63,7 +63,7 @@ public class LandTypeService {
         entity.setSoilDetails(soilJson);
         entity.setMutationDetails(mutationJson);
 
-        landTypeRepository.save(entity);
+        soilMutationTypeRepository.save(entity);
     }
 
     public List<SoilMutationTypeDto> getLandTypes(
@@ -73,7 +73,7 @@ public class LandTypeService {
             String khasraId
     ) throws Exception {
 
-        Optional<SoilMutationType> optional = landTypeRepository
+        Optional<SoilMutationType> optional = soilMutationTypeRepository
             .findByVillageIdAndKhewatIdAndKhataIdAndKhasraId(
                 villageId, khewatId, khataId, khasraId
             );

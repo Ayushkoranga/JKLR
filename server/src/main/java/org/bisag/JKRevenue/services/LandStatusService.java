@@ -2,7 +2,7 @@ package org.bisag.JKRevenue.services;
 
 import java.util.List;
 
-import org.bisag.JKRevenue.models.LandCategory;
+import org.bisag.JKRevenue.models.LandType;
 import org.bisag.JKRevenue.models.LandSubType;
 import org.bisag.JKRevenue.repository.LandStatusRepository;
 import org.springframework.stereotype.Service;

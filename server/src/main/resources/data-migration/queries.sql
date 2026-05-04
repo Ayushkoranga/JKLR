@@ -387,3 +387,21 @@ update jm_khewat_detail set status='MUTATION_UNDER_PROCESS' where khewat_id in (
 
 create index idx_khewat_status
 on jm_khewat_detail (status)
+
+
+// Nikhil 04052026 for new owner module
+
+INSERT INTO land_type (land_type_name) VALUES
+('Private land including shamilat sec 5 quantum'),
+('State Land'),
+('Nazool'),
+('Custodian'),
+('Waqf'),
+('Shamilat'),
+('Common Land');
+
+
+INSERT INTO land_sub_type (land_sub_type_name) VALUES
+('Unallocated'),
+('Transferred to Department');
+ 

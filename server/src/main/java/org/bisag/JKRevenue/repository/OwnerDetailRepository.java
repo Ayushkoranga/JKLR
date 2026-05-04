@@ -11,5 +11,7 @@ public interface OwnerDetailRepository extends JpaRepository<OwnerDetail, Long> 
 
     List<OwnerDetail> findByVillageIdAndKhewatId(Long villageId, String khewatId);
 
+    List<OwnerDetail> findByVillageId(Long villageId);
+
 
 }
