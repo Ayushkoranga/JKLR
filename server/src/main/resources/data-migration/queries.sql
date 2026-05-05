@@ -389,11 +389,11 @@ create index idx_khewat_status
 on jm_khewat_detail (status)
 
 
-// Nikhil 04052026 for new owner module
+-- Nikhil 04052026 for new owner module
 
 INSERT INTO land_type (land_type_name) VALUES
-('Private land including shamilat sec 5 quantum'),
 ('State Land'),
+('Private land including shamilat sec 5 quantum'),
 ('Nazool'),
 ('Custodian'),
 ('Waqf'),
@@ -404,4 +404,15 @@ INSERT INTO land_type (land_type_name) VALUES
 INSERT INTO land_sub_type (land_sub_type_name) VALUES
 ('Unallocated'),
 ('Transferred to Department');
- 
+
+
+--Prevent same owner in same khewat twice
+ALTER TABLE owner_mapping
+ADD CONSTRAINT ux_owner_mapping
+UNIQUE (owner_id, village_id, khewat_id);
+
+--Prevent same cultivator in same khata
+ALTER TABLE cultivator_mapping
+ADD CONSTRAINT ux_cultivator_mapping
+UNIQUE (cultivator_id, village_id, khewat_id, khata_id);
+

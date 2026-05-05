@@ -334,6 +334,8 @@ const KhewatModification = () => {
   useEffect(() => { soilTypeListRef.current    = soilTypeList;     }, [soilTypeList]);
   useEffect(() => { mutationTypeListRef.current= mutationTypeList; }, [mutationTypeList]);
 
+  const [deletedOwnerIds, setDeletedOwnerIds] = useState<number[]>([]);
+
   // ─────────────────────────────────────────────────────────────────────────
   // Derived
   // ─────────────────────────────────────────────────────────────────────────
@@ -610,11 +612,13 @@ const KhewatModification = () => {
       );
       if (response?.status === 200) {
         const data = JSON.parse(await d(response.data));
+        console.log("data : "+data);
         if (data && data.length > 0) {
           if (isImport) setImportKhataMessage("");
           const mapped = data.map((c: any) => ({
+            
             id: isImport ? null : (c.id ?? null),
-            cultivator_name: c.name,
+            cultivator_name: c.cultivatorName,
             relation:        c.relation,
             other_relation:  c.otherRelation || "",
             parentage:       c.parentage,
@@ -655,6 +659,7 @@ const KhewatModification = () => {
       );
       if (response?.status === 200) {
         const data = JSON.parse(await d(response.data));
+        
         if (data && data.length > 0) {
           const record = data[0];
           const soil   = record.soilDetails || [];
@@ -775,7 +780,7 @@ const KhewatModification = () => {
         // local khataDropdown state (which only holds khatas for the selected khewat).
         const mapped: CultivatorData[] = (data || []).map((c: any) => ({
           cultivatorId:   c.id,
-          cultivatorName: c.name,
+          cultivatorName: c.cultivatorName,
           relation:       c.relation,
           parentage:      c.parentage,
           casteName:      casteRef.current.find(x => String(x.casteid) === String(c.casteId))?.castename || "-",
@@ -1095,14 +1100,44 @@ const KhewatModification = () => {
     );
   }, []);
 
+  // const removeOwner = useCallback((index: number) => {
+  //   setOwners(prev => {
+  //     if (prev.length === 1) { alert("At least one owner required"); return prev; }
+  //     const next = prev.filter((_, i) => i !== index);
+  //     setOwnerErrors(prevErr =>
+  //       Object.fromEntries(Object.entries(prevErr).filter(([k]) => !k.startsWith("owner_")))
+  //     );
+  //     validateOwnersArray(next);
+  //     return next;
+  //   });
+  // }, [validateOwnersArray]);
+
   const removeOwner = useCallback((index: number) => {
     setOwners(prev => {
-      if (prev.length === 1) { alert("At least one owner required"); return prev; }
+      if (prev.length === 1) {
+        alert("At least one owner required");
+        return prev;
+      }
+
+      const row = prev[index];
+
+      // ✅ Track deleted IDs (ONLY if already saved in DB)
+      if (row.id !== null) {
+        setDeletedOwnerIds(ids => [...ids, row.id!]);
+      }
+
       const next = prev.filter((_, i) => i !== index);
+
+      // ✅ keep your existing error cleanup
       setOwnerErrors(prevErr =>
-        Object.fromEntries(Object.entries(prevErr).filter(([k]) => !k.startsWith("owner_")))
+        Object.fromEntries(
+          Object.entries(prevErr).filter(([k]) => !k.startsWith("owner_"))
+        )
       );
+
+      // ✅ keep validation
       validateOwnersArray(next);
+
       return next;
     });
   }, [validateOwnersArray]);
@@ -1226,6 +1261,7 @@ const KhewatModification = () => {
     setSelectedMutations([]);
     setSoilErrors([]);
     setMutationErrors([]);
+    setDeletedOwnerIds([]);
   }, []);
 
   const handleSave = useCallback(async () => {
@@ -1265,6 +1301,7 @@ const KhewatModification = () => {
         owners:      getMappedOwners(),
         cultivators: getMappedCultivators(),
         landTypes:   getMappedLandTypes(),
+        deletedOwnerIds: deletedOwnerIds
       };
       const encrypted = await e(payload);
       await axiosPrivate.post(
