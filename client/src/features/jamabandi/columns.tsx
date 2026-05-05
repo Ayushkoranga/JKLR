@@ -6,6 +6,7 @@ import JamabandiActions from "./jamabandiDetail";
 import HighlightedWords from "./hightlited-word";
 import InsertJamabandi from "../mutation/component/InsertJamabandi";
 import VillageLock from "../hierarchyLocking/VillageLock";
+import TehsilLock from "../hierarchyLocking/TehsilLock";
 
 export type Jamabandi = {
   id: string;
@@ -99,10 +100,10 @@ function formatDateTime(value?: string) {
 export const jamabandiColumnsWithSelect = (
   role?: string,
   selectedJamabandiIds: string[] = [],
-  isVillageLocked?: string
+  villageStatus?: string
 ): ColumnDef<Jamabandi>[] => {
 
-  const baseColumns = jamabandiColumns(isVillageLocked);
+  const baseColumns = jamabandiColumns(villageStatus);
 
   if (
     role !== "ROLE_TEHSILDAR" &&
@@ -143,7 +144,7 @@ export const jamabandiColumnsWithSelect = (
                 }
 
                 // 🔥 Apply village lock condition here
-                if (isVillageLocked=="LOCKED") {
+                if (villageStatus=="FINALIZED") {
                   canSelect = false;
                 }
 
@@ -170,7 +171,7 @@ export const jamabandiColumnsWithSelect = (
   
 
  
-export const jamabandiColumns= (isVillageLocked?: string): ColumnDef<Jamabandi>[] => [
+export const jamabandiColumns= (villageStatus?: string): ColumnDef<Jamabandi>[] => [
   // {
   //     accessorKey: "sno",
   //     header: ({ column }) => (
@@ -204,7 +205,7 @@ export const jamabandiColumns= (isVillageLocked?: string): ColumnDef<Jamabandi>[
             cell: ({ row }) =>
                <JamabandiActions
                 record={row.original}
-                isVillageLocked={isVillageLocked}
+                villageStatus={villageStatus}
               />
           },
         ],
@@ -1940,13 +1941,13 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
       const rowStatus = status.toUpperCase();
       switch (rowStatus) {
         case "READY_FOR_LOCK":
-          return "Locked By Patwari";
+          return "Lock Request Placed By Patwari";
         case "DRAFT":
           return "Pending For Locking";
         case "LOCKED":
-          return "Locked By Tehsildar";
+          return "Village Locked By Tehsildar";
         case "FINALIZED":
-          return "Finallized By Tehsildar";
+          return "Final Jamabandi";
        
         default:
           return "";
@@ -1982,7 +1983,7 @@ export const lockedTehsilsColumns: ColumnDef<LockedTesils>[] = [
       const status = row.original.locked;
      // if (mutationNature == "TRANSACTIONAL") {
        return (
-          <VillageLock
+          <TehsilLock
             villageId={row.original.tehId.toString()}
             status={status}
                      />

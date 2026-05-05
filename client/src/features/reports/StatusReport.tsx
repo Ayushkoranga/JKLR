@@ -211,6 +211,8 @@ const StatusReport = () => {
     const isPatwari = roles.includes("ROLE_PATWARI");
     const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
     const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
+    const [villageStatus, setVillageStatus] = useState("")
+
 
     const pendingUnfreezed: StatusOption[] = [
         { value: "JAMABANDI_SUBMITTED", label: "Pending" },
@@ -300,7 +302,10 @@ const StatusReport = () => {
 
                     const villageId=assignedVillageIds[0];
                     const response = await axiosPrivate.post("/api/v1/is-village-locked",await e({villageId}));
-                    setIsVillageLocked(JSON.parse(await d(response.data)))
+                      const status = JSON.parse(await d(response.data)).status;
+                    
+                              // console.log("response ",JSON.parse(await d(response.data)))
+                              setVillageStatus(status)
 
                 }
 
@@ -826,7 +831,7 @@ const StatusReport = () => {
                                         </Button>
                                     </div> */}
                                     <DataTable
-                                        columns={jamabandiColumns(isVillageLocked)}
+                                        columns={jamabandiColumns(villageStatus)}
                                         data={data}
                                         pageCount={Math.ceil(total / pageSize)}
                                         totalRows={total}

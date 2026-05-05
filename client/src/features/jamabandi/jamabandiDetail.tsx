@@ -42,12 +42,12 @@ type Clarifications = {
 }
 type JamabandiActionsProps = {
   record: any;
-  isVillageLocked?: string;
+  villageStatus?: string;
 };
 
 const JamabandiActions: React.FC<JamabandiActionsProps> = ({
   record,
-  isVillageLocked,
+  villageStatus,
 }) => {
     //  console.log("record ",record)
 
@@ -517,7 +517,7 @@ const JamabandiActions: React.FC<JamabandiActionsProps> = ({
                     <DropdownMenuContent align="end">
                         
                         {
-                        (isVillageLocked!=="LOCKED" &&
+                        villageStatus!=="FINALIZED" &&
                         (
                             (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED", "JAMABANDI_REJECTED", "JAMABANDI_REOPENED"].includes(record.status)) ||
                             (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION"].includes(record.status)) ||
@@ -527,7 +527,7 @@ const JamabandiActions: React.FC<JamabandiActionsProps> = ({
                                 <DropdownMenuItem onClick={() => handleOpen("Details")}>
                                     View Detail/Edit
                                 </DropdownMenuItem>
-                            ))}
+                            )}
 
                         <DropdownMenuItem onClick={() => handleOpen("History")}>History</DropdownMenuItem>
                     </DropdownMenuContent>

@@ -82,14 +82,14 @@ public class JamabandiCertificationService {
 
             jamabandiCertificationRepository.save(jmCert);
 
-            if(action.equals(String.valueOf(VillageStatus.FINALIZED))){
-              boolean isVillagesFinalized = jkVillageRepository.isAllVillagesFinalized(tehsilId);
-              if(isVillagesFinalized){
-                TehsilMaster jkteh=tehsilMasterRepository.findById(tehsilId).get();
-                jkteh.setLocked(true);
-                tehsilMasterRepository.save(jkteh);
-              }
-            }
+            // if(action.equals(String.valueOf(VillageStatus.FINALIZED))){
+            //   boolean isVillagesFinalized = jkVillageRepository.isAllVillagesFinalized(tehsilId);
+            //   if(isVillagesFinalized){
+            //     TehsilMaster jkteh=tehsilMasterRepository.findById(tehsilId).get();
+            //     jkteh.setLocked(true);
+            //     tehsilMasterRepository.save(jkteh);
+            //   }
+            // }
         }
 
         response.put("statusCode", 1);

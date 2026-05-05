@@ -43,7 +43,7 @@ public interface JkVillageRepository extends JpaRepository<JkVillage,Long> {
     List<Map<String,Object>> getLockedVillagesByTehsil(Long tesilId);
 
     @Query(value="""
-                    SELECT bool_and(status = 'LOCKED') AS all_locked
+                    SELECT bool_and(status = 'FINALIZED') AS all_locked
                       FROM jk_village where teh_id=:tehsilId;
                     """,
                 nativeQuery = true)

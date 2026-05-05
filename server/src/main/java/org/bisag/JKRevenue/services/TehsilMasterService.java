@@ -25,4 +25,14 @@ public class TehsilMasterService {
         }
   }
 
+    public TehsilMaster getTehsilBYTehsilId(Long tehsilId) {
+        try {
+           
+            return tehsilMasterRepository.findById(tehsilId).get();
+        
+        } catch (Exception ex) {
+            throw new RuntimeException("Error getting Tehsil");
+        }
+    }
+
 }

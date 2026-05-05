@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { DataTable } from "../jamabandi/data-table";
 import { lockedVillageColumns, type LockedVillages } from "../jamabandi/columns";
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 const VillageLockData = () => {
   const [tehsilId, setTehsilId] = useState<number>(0);
@@ -15,6 +17,9 @@ const VillageLockData = () => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
+  const [isAllVillageLocked,setIsAllVillageLocked]=useState(false);
+  const [isTehsilLocked,setIsTehsilLocked]=useState(false);
+
   const fetchLoggedInUser = async () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
@@ -44,8 +49,60 @@ const VillageLockData = () => {
       const result = JSON.parse(await d(response.data));
       setLockedVillages(result)
 
+       const lockedResponse = await axiosPrivate.post(
+        "/api/v1/is-all-village-locked-in-tehsil",
+        await e(param)
+      );
+
+      if (lockedResponse?.status !== 200) return;
+      setIsAllVillageLocked(JSON.parse(await d(lockedResponse.data)))
+
+        const tehResponse = await axiosPrivate.post(
+        "/api/v1/get-tehsil-by-tehsil-id",
+        await e(param)
+      );
+
+     
+      const tehLocked=JSON.parse(await d(tehResponse.data)).locked;
+      setIsTehsilLocked(tehLocked);
+
+     //  console.log("allVii ",JSON.parse(await d(lockedResponse.data))," tehLock ",tehLocked)
     } catch (error) {
       console.error("Failed:", error);
+    }
+  };
+
+
+
+    const handleLockTehsil = async (status:string,level:string,isLocked:boolean) => {
+
+    try {
+      const payload = {
+        villageId:"NA",
+        tehsilId: tehsilId,
+        districtId:"NA",
+        status:status,
+        level:level,
+        isLocked:isLocked
+        //newStatus: "JAMABANDI_REOPENED",
+      };
+
+      //  console.log("payload ", payload)
+      const response = await axiosPrivate.post("/api/v1/lock-entity", await e(payload));
+
+      // console.log(response)
+      if (response?.status == 200) {
+        const msg=JSON.parse(await d(response.data)).message;
+        toast.success(msg);
+        setTimeout(() => {
+          window.location.reload();
+        },1000)
+
+      }
+
+    } catch (error) {
+      console.error("Enable Editing failed", error);
+      alert("Failed to enable editing. Please try again.");
     }
   };
 
@@ -58,6 +115,8 @@ const VillageLockData = () => {
       fetchLockedVillages();
     }
   }, [tehsilId]);
+
+
 
   return (
     <section>
@@ -90,6 +149,13 @@ const VillageLockData = () => {
         />
 
       </div>
+      {isAllVillageLocked && !isTehsilLocked &&
+      <div className="flex justify-center">
+        <Button type="button" variant="destructive"  onClick={() => handleLockTehsil("LOCKED", "TEHSIL",true)}>
+          Lock Tehsil
+        </Button>
+      </div>
+}
     </section>
   );
 };

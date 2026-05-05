@@ -4,5 +4,6 @@ public enum VillageStatus {
     DRAFT,
     READY_FOR_LOCK,
     LOCKED,
-    FINALIZED
+    FINALIZED,
+    UNLOCKED
 }

@@ -1166,14 +1166,14 @@ public class ApiController {
 		}
 	}
 
-	@PostMapping("/lock-village")
+	@PostMapping("/lock-entity")
 	public ResponseEntity<String> lockVillage(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			Long villageId = jsonData.get("villageId").asLong();
+			//Long villageId = jsonData.get("villageId").asLong();
 		//	System.out.println("JSON: " + villageId);
 
-			Map<String,Object> data = jkVillageService.lockVillage(villageId);
+			Map<String,Object> data = jkVillageService.lockEntity(jsonData);
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();
@@ -1215,7 +1215,7 @@ public class ApiController {
 	public ResponseEntity<String> isVillageLocked(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			System.out.println("JSON: " + jsonData);
+			// System.out.println("JSON: " + jsonData);
 			Long villageId = jsonData.get("villageId").asLong();
 
 			VillageMaster data = jkVillageService.isVillageLocked(villageId);
@@ -1241,5 +1241,35 @@ public class ApiController {
 		}
 	}
 
+
+		@PostMapping("/is-all-village-locked-in-tehsil")
+	public ResponseEntity<String> isAllVillageLockedinTehsil(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("JSON: " + jsonData);
+			Long tehsilId = jsonData.get("tehsilId").asLong();
+
+			boolean data = jkVillageService.isAllVillageLockedinTehsil(tehsilId);
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
+
+		@PostMapping("/get-tehsil-by-tehsil-id")
+	public ResponseEntity<String> getTehsilBYTehsilId(@RequestBody String d) throws Exception {
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			// System.out.println("JSON: " + jsonData.get("villageId").asText());
+			Long tehsilId = jsonData.get("tehsilId").asLong();
+
+			TehsilMaster data = tehsilMasterService.getTehsilBYTehsilId(tehsilId);
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+		}
+	}
 
 }

@@ -786,16 +786,21 @@ const Dashboard = () => {
   };
 
 
-  const handleVillageLocking = async () => {
+  const handleVillageLocking = async (status:string,level:string,isLocked:boolean) => {
 
     try {
       const payload = {
-        villageId: selectedVillage
+        villageId:selectedVillage,
+        tehsilId: "NA",
+        districtId:"NA",
+        status:status,
+        level:level,
+        isLocked:isLocked
         //newStatus: "JAMABANDI_REOPENED",
       };
 
       //  console.log("payload ", payload)
-      const response = await axiosPrivate.post("/api/v1/lock-village", await e(payload));
+      const response = await axiosPrivate.post("/api/v1/lock-entity", await e(payload));
 
       // console.log(response)
       if (response?.status == 200) {
@@ -1468,7 +1473,7 @@ const Dashboard = () => {
                             <div>
                               <Button
                                 className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                                onClick={handleVillageLocking}
+                                onClick={()=>handleVillageLocking("LOCKED","VILLAGE",true)}
                               >
                                 Lock Village
                               </Button>
