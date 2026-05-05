@@ -502,6 +502,7 @@ const KhewatModification = () => {
       await e({ khasraId })
     );
     const result = JSON.parse(await d(res.data));
+    console.log("Fetched soil & mutation details for khasra", { result });
     const soilText = result.soilDetails
       .map((s: any) => `${s.soil_name_e} → ${s.area_kanal}K ${s.area_marla}M ${s.area_sqft_marabba}Sqft`)
       .join(" | ");
@@ -828,32 +829,44 @@ const KhewatModification = () => {
       if (res?.status === 200) {
         const data = JSON.parse(await d(res.data));
         const mapped: LandData[] = (data || []).map((l: any) => ({
-          khasraNo:     (localKhasraDropdown.find(k => String(k.khasraid) === String(l.khasraId))?.khasrano)
-                        || l.khasraNo || "-",
-          khewatNo:     l.khewatNo ?? (khewatDropdownRef.current.find(
-                          k => String(k.khewatid ?? k.khewatID) === String(l.khewatId)
-                        )?.khewatno || "-"),
-          khataNo:      l.khataNo ?? "-",
-          soilType:     l.soilDetails
-                          ?.map((s: any) => {
-                            const found = soilTypeListRef.current.find(
-                              (x: any) => String(x.soilId) === String(s.soil_id)
-                            );
-                            return found?.soilNameE || s.soil_id;
-                          })
-                          .join(", ") || "-",
-          areaKanal:    l.soilDetails?.reduce((sum: number, s: any) => sum + (s.area_kanal  || 0), 0) || 0,
-          areaMarla:    l.soilDetails?.reduce((sum: number, s: any) => sum + (s.area_marla  || 0), 0) || 0,
-          marabbaFoot:  l.soilDetails?.reduce((sum: number, s: any) => sum + (s.marabbaFoot || 0), 0) || 0,
-          mutationType: l.mutationDetails
-                          ?.map((m: any) => {
-                            const found = mutationTypeListRef.current.find(
-                              (x: any) => String(x.mut_id) === String(m.mut_type)
-                            );
-                            return found?.mut_type_e || m.mut_type;
-                          })
-                          .join(", ") || "-",
-          mutationNo:   l.mutationDetails?.map((m: any) => m.mut_no).join(", ") || "-",
+          // IDs — needed so Edit button can pre-fill the MODIFY form
+          id:       l.id       ?? undefined,
+          khasraId: l.khasraId ?? undefined,
+          khewatId: l.khewatId ?? undefined,
+          khataId:  l.khataId  ?? undefined,
+        
+          // Display labels
+          khasraNo: (localKhasraDropdown.find(
+                      k => String(k.khasraid) === String(l.khasraId)
+                    )?.khasrano) || l.khasraNo || "-",
+        
+          khewatNo: l.khewatNo ?? (khewatDropdownRef.current.find(
+                      k => String(k.khewatid ?? k.khewatID) === String(l.khewatId)
+                    )?.khewatno || "-"),
+        
+          khataNo: l.khataNo ?? allKhatasRef.current.find(
+                    k => String(k.khataId) === String(l.khataId)
+                  )?.khataNo ?? "-",
+        
+          // ── Soil: keep as an array, each entry gets its resolved name ──
+          soilDetails: (l.soilDetails || []).map((s: any) => ({
+            soil_id:     String(s.soil_id),
+            soilName:    soilTypeListRef.current.find(
+                          (x: any) => String(x.soilId) === String(s.soil_id)
+                        )?.soilNameE || String(s.soil_id),
+            area_kanal:  s.area_kanal   ?? 0,
+            area_marla:  s.area_marla   ?? 0,
+            marabbaFoot: s.marabbaFoot  ?? 0,
+          })),
+        
+          // ── Mutation: keep as an array, each entry gets its resolved name ──
+          mutationDetails: (l.mutationDetails || []).map((m: any) => ({
+            mut_type:   String(m.mut_type),
+            mut_type_e: mutationTypeListRef.current.find(
+                          (x: any) => String(x.mut_id) === String(m.mut_type)
+                        )?.mut_type_e || String(m.mut_type),
+            mut_no:     m.mut_no || "-",
+          })),
         }));
         setLandGridData(mapped);
         setOwnerTotalRows(mapped.length);
@@ -865,6 +878,21 @@ const KhewatModification = () => {
       setIsLandLoading(false);
     }
   }, [ownerPageSize]);
+
+  const handleEditLandRecord = useCallback((row: LandData) => {
+    if (!row.khewatId || !row.khataId || !row.khasraId) {
+      alert("Cannot edit: missing ID information on this record");
+      return;
+    }
+    // Setting these triggers the existing useEffect chain:
+    // selectedKhewatId → fetchKhata + fetchSavedOwners
+    // selectedKhataId  → fetchKhasra + fetchSavedCultivators
+    // selectedKhasraId → fetchSavedLandTypes (pre-fills soil & mutation form)
+    setSelectedKhewatId(row.khewatId);
+    setSelectedKhataId(row.khataId);
+    setSelectedKhasraId(row.khasraId);
+    setParentTab("MODIFY");
+  }, []);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Mapped payloads (for save)
@@ -1642,9 +1670,40 @@ const KhewatModification = () => {
                       onClick={() => setActiveTab("LAND")}
                       disabled={!selectedKhataId}
                     >
-                      LAND
+                      SOIL/MUTATION
                     </Button>
                   </div>
+
+                  <div className="grid grid-cols-7 w-full mb-4 text-base font-medium text-center">
+                    <div className="text-gray-700">
+                      Total - <span className="text-gray-900 font-semibold">0</span>
+                    </div>
+
+                    <div className="text-green-600">
+                      Approved - <span className="font-semibold">0</span>
+                    </div>
+
+                    <div className="text-red-600">
+                      Rejected - <span className="font-semibold">0</span>
+                    </div>
+
+                    <div className="text-blue-600">
+                      Verified - <span className="font-semibold">0</span>
+                    </div>
+
+                    <div className="text-yellow-600">
+                      Edited/Submitted - <span className="font-semibold">0</span>
+                    </div>
+
+                    <div className="text-purple-600">
+                      Resubmitted - <span className="font-semibold">0</span>
+                    </div>
+
+                    <div className="text-orange-600">
+                      Sent For Clarification - <span className="font-semibold">0</span>
+                    </div>
+                  </div>
+                  <hr />
 
                   <div className="pt-2">
                     {activeTab === "OWNER" && (
@@ -1696,10 +1755,9 @@ const KhewatModification = () => {
                         }}
                       />
                     )}
-
                     {activeTab === "LAND" && (
                       <DataTable
-                        columns={getLandColumns()}
+                        columns={getLandColumns(handleEditLandRecord)}   // ← pass the callback
                         data={landGridData}
                         pageCount={ownerPageCount}
                         totalRows={ownerTotalRows}
@@ -1717,7 +1775,13 @@ const KhewatModification = () => {
                         onPaginationChange={({ pageIndex, pageSize }) => {
                           setOwnerPageIndex(pageIndex);
                           setOwnerPageSize(pageSize);
-                          fetchLandGridData(selectedVillage, selectedKhewatId, selectedKhataId, selectedKhasraId, khasraDropdown);
+                          fetchLandGridData(
+                            selectedVillage,
+                            selectedKhewatId,
+                            selectedKhataId,
+                            selectedKhasraId,
+                            khasraDropdown
+                          );
                         }}
                       />
                     )}

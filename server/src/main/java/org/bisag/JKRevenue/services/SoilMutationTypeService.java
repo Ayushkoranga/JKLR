@@ -111,8 +111,11 @@ public class SoilMutationTypeService {
     }
 
     public Map<String, Object> getKhasraSoilMutationDetails(String khasraId) {
+        System.out.println("Fetching soil and mutation details for khasraId: " + khasraId);
         List<Map<String, Object>> soil = jmSoilDetailRepository.getSoilDataByKhasraId(khasraId);
         List<Map<String, Object>> mutation = jmMutationDetailRepository.getDataByKhasraId(khasraId);
+        System.out.println("Fetched soil details: " + soil);
+        System.out.println("Fetched mutation details: " + mutation);
         Map<String, Object> response = new HashMap<>();
         response.put("soilDetails", soil);
         response.put("mutationDetails", mutation);

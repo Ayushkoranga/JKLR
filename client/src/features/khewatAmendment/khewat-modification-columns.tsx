@@ -1,6 +1,11 @@
+import { useState } from "react";
 import { type ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "../jamabandi/data-table-column-header";
+import { Button } from "@/components/ui/button";
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Owner
+// ─────────────────────────────────────────────────────────────────────────────
 
 export type OwnerData = {
   ownerId: string;
@@ -9,19 +14,15 @@ export type OwnerData = {
   parentage: string;
   casteName: string;
   address: string;
-
   areaKanal: number;
   areaMarla: number;
   marabbaFoot: number;
-
   landType: string;
   landSubType: string;
-
   khewatNo?: string;
 };
 
 export const getOwnerColumns = (): ColumnDef<OwnerData>[] => [
-
   {
     accessorKey: "khewatNo",
     header: ({ column }) => (
@@ -29,7 +30,6 @@ export const getOwnerColumns = (): ColumnDef<OwnerData>[] => [
     ),
     cell: ({ row }) => row.original.khewatNo || "-",
   },
-
   {
     accessorKey: "ownerName",
     header: ({ column }) => (
@@ -65,7 +65,6 @@ export const getOwnerColumns = (): ColumnDef<OwnerData>[] => [
     ),
     cell: ({ row }) => row.original.address || "-",
   },
-
   {
     header: "Area",
     columns: [
@@ -73,32 +72,25 @@ export const getOwnerColumns = (): ColumnDef<OwnerData>[] => [
         accessorKey: "areaKanal",
         header: "Kanal",
         cell: ({ row }) => (
-          <div className="text-right">
-            {row.original.areaKanal ?? 0}
-          </div>
+          <div className="text-right">{row.original.areaKanal ?? 0}</div>
         ),
       },
       {
         accessorKey: "areaMarla",
         header: "Marla",
         cell: ({ row }) => (
-          <div className="text-right">
-            {row.original.areaMarla ?? 0}
-          </div>
+          <div className="text-right">{row.original.areaMarla ?? 0}</div>
         ),
       },
       {
         accessorKey: "marabbaFoot",
         header: "Sqft",
         cell: ({ row }) => (
-          <div className="text-right">
-            {row.original.marabbaFoot ?? 0}
-          </div>
+          <div className="text-right">{row.original.marabbaFoot ?? 0}</div>
         ),
       },
     ],
   },
-
   {
     accessorKey: "landType",
     header: ({ column }) => (
@@ -115,7 +107,9 @@ export const getOwnerColumns = (): ColumnDef<OwnerData>[] => [
   },
 ];
 
-
+// ─────────────────────────────────────────────────────────────────────────────
+// Cultivator
+// ─────────────────────────────────────────────────────────────────────────────
 
 export type CultivatorData = {
   cultivatorId: string;
@@ -125,18 +119,14 @@ export type CultivatorData = {
   casteName: string;
   address: string;
   share: string;
-
   areaKanal: number;
   areaMarla: number;
   marabbaFoot: number;
-
   landType: string;
   landSubType: string;
-
   khewatNo?: string;
   khataNo?: string;
 };
-
 
 export const getCultivatorColumns = (): ColumnDef<CultivatorData>[] => [
   {
@@ -153,7 +143,6 @@ export const getCultivatorColumns = (): ColumnDef<CultivatorData>[] => [
     ),
     cell: ({ row }) => row.original.khataNo || "-",
   },
-
   {
     accessorKey: "cultivatorName",
     header: ({ column }) => (
@@ -189,8 +178,6 @@ export const getCultivatorColumns = (): ColumnDef<CultivatorData>[] => [
     ),
     cell: ({ row }) => row.original.address || "-",
   },
-
-  // 🔥 IMPORTANT FIELD
   {
     accessorKey: "share",
     header: ({ column }) => (
@@ -198,7 +185,6 @@ export const getCultivatorColumns = (): ColumnDef<CultivatorData>[] => [
     ),
     cell: ({ row }) => row.original.share || "-",
   },
-
   {
     header: "Area",
     columns: [
@@ -225,7 +211,6 @@ export const getCultivatorColumns = (): ColumnDef<CultivatorData>[] => [
       },
     ],
   },
-
   {
     accessorKey: "landType",
     header: ({ column }) => (
@@ -242,67 +227,195 @@ export const getCultivatorColumns = (): ColumnDef<CultivatorData>[] => [
   },
 ];
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Land — updated type with nested arrays instead of flat strings
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type LandSoilDetail = {
+  soil_id: string;
+  soilName: string;
+  area_kanal: number;
+  area_marla: number;
+  marabbaFoot: number;
+};
+
+export type LandMutationDetail = {
+  mut_type: string;
+  mut_type_e: string;
+  mut_no: string;
+};
 
 export type LandData = {
+  // IDs needed for edit pre-fill
+  id?: number;
+  khasraId?: string;
+  khewatId?: string;
+  khataId?: string;
+
+  // Display keys
   khasraNo: string;
   khewatNo: string;
   khataNo: string;
 
-  soilType: string;
-  areaKanal: number;
-  areaMarla: number;
-  marabbaFoot: number;
-
-  mutationType: string;
-  mutationNo: string;
+  // Nested arrays — NOT flat strings anymore
+  soilDetails: LandSoilDetail[];
+  mutationDetails: LandMutationDetail[];
 };
 
-export const getLandColumns = (): ColumnDef<LandData>[] => [
+// ─────────────────────────────────────────────────────────────────────────────
+// ExpandableDetailCell — lives HERE (same file as LandData type & getLandColumns)
+// Self-contained: manages its own open/close state, needs no external state
+// ─────────────────────────────────────────────────────────────────────────────
+
+const ExpandableDetailCell = ({ row }: { row: LandData }) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="min-w-[300px]">
+      <Button
+        size="sm"
+        variant="ghost"
+        className="text-xs h-7 px-2"
+        onClick={() => setOpen((o) => !o)}
+      >
+        {open ? "▲ Hide Details" : "▼ View Details"}
+      </Button>
+
+      {open && (
+        <div className="mt-2 space-y-3 pr-2">
+          {/* ── Soil sub-table ── */}
+          <div>
+            <p className="text-xs font-semibold text-blue-700 mb-1">
+              Soil Details ({row.soilDetails.length})
+            </p>
+            {row.soilDetails.length === 0 ? (
+              <p className="text-xs text-muted-foreground">No soil records</p>
+            ) : (
+              <table className="w-full text-xs border rounded overflow-hidden">
+                <thead className="bg-muted">
+                  <tr>
+                    <th className="px-2 py-1 text-left font-medium">Soil Type</th>
+                    <th className="px-2 py-1 text-right font-medium">Kanal</th>
+                    <th className="px-2 py-1 text-right font-medium">Marla</th>
+                    <th className="px-2 py-1 text-right font-medium">Sqft</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {row.soilDetails.map((s, i) => (
+                    <tr
+                      key={i}
+                      className={
+                        i % 2 === 0
+                          ? "bg-white dark:bg-gray-900"
+                          : "bg-gray-50 dark:bg-gray-800"
+                      }
+                    >
+                      <td className="px-2 py-1 border-t">{s.soilName || "-"}</td>
+                      <td className="px-2 py-1 border-t text-right">{s.area_kanal ?? 0}</td>
+                      <td className="px-2 py-1 border-t text-right">{s.area_marla ?? 0}</td>
+                      <td className="px-2 py-1 border-t text-right">{s.marabbaFoot ?? 0}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+
+          {/* ── Mutation sub-table ── */}
+          <div>
+            <p className="text-xs font-semibold text-green-700 mb-1">
+              Mutation Details ({row.mutationDetails.length})
+            </p>
+            {row.mutationDetails.length === 0 ? (
+              <p className="text-xs text-muted-foreground">No mutation records</p>
+            ) : (
+              <table className="w-full text-xs border rounded overflow-hidden">
+                <thead className="bg-muted">
+                  <tr>
+                    <th className="px-2 py-1 text-left font-medium">Mutation Type</th>
+                    <th className="px-2 py-1 text-left font-medium">Mutation No</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {row.mutationDetails.map((m, i) => (
+                    <tr
+                      key={i}
+                      className={
+                        i % 2 === 0
+                          ? "bg-white dark:bg-gray-900"
+                          : "bg-gray-50 dark:bg-gray-800"
+                      }
+                    >
+                      <td className="px-2 py-1 border-t">{m.mut_type_e || "-"}</td>
+                      <td className="px-2 py-1 border-t">{m.mut_no || "-"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// getLandColumns — onEdit callback passed from parent for the Edit button
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const getLandColumns = (
+  onEdit: (row: LandData) => void
+): ColumnDef<LandData>[] => [
   {
     accessorKey: "khewatNo",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Khewat No" />
     ),
+    cell: ({ row }) => row.original.khewatNo || "-",
   },
   {
     accessorKey: "khataNo",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Khata No" />
     ),
+    cell: ({ row }) => row.original.khataNo || "-",
   },
   {
     accessorKey: "khasraNo",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Khasra No" />
     ),
+    cell: ({ row }) => row.original.khasraNo || "-",
   },
-
   {
-    accessorKey: "soilType",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Soil Type" />
-    ),
-  },
-
-  {
-    header: "Area",
-    columns: [
-      { accessorKey: "areaKanal", header: "Kanal" },
-      { accessorKey: "areaMarla", header: "Marla" },
-      { accessorKey: "marabbaFoot", header: "Sqft" },
-    ],
-  },
-
-  {
-    accessorKey: "mutationType",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation Type" />
+    // Summary counts so user knows what's inside before expanding
+    id: "soilCount",
+    header: "Soil / Mutation",
+    cell: ({ row }) => (
+      <span className="text-xs text-muted-foreground">
+        {row.original.soilDetails.length} soil,{" "}
+        {row.original.mutationDetails.length} mutation
+      </span>
     ),
   },
   {
-    accessorKey: "mutationNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation No" />
-    ),
+    // Expandable detail cell — all expand logic is self-contained inside
+    id: "details",
+    header: "Details",
+    cell: ({ row }) => <ExpandableDetailCell row={row.original} />,
   },
+  // {
+  //   id: "actions",
+  //   header: "Actions",
+  //   cell: ({ row }) => (
+  //     <Button
+  //       size="sm"
+  //       variant="outline"
+  //       onClick={() => onEdit(row.original)}
+  //     >
+  //       Edit
+  //     </Button>
+  //   ),
+  // },
 ];
