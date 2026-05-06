@@ -51,6 +51,12 @@ public class SoilMutationType {
     @Column(name = "khasra_id")
     private String khasraId;
 
+    @Column(name = "ownership_type")
+    private Integer ownershipType;
+
+    @Column(name = "acquisition_type")
+    private Integer acquisitionType;
+
       // JSON for Soil
     @Column(columnDefinition = "jsonb")
     @JdbcTypeCode(SqlTypes.JSON)

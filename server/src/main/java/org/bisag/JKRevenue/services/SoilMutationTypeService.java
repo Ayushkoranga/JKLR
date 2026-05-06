@@ -59,6 +59,8 @@ public class SoilMutationTypeService {
         entity.setKhewatId(dto.getKhewatId());
         entity.setKhataId(dto.getKhataId());
         entity.setKhasraId(dto.getKhasraId());
+        entity.setOwnershipType(dto.getOwnershipType());
+        entity.setAcquisitionType(dto.getAcquisitionType());
 
         entity.setSoilDetails(soilJson);
         entity.setMutationDetails(mutationJson);
@@ -90,6 +92,9 @@ public class SoilMutationTypeService {
         dto.setKhataId(entity.getKhataId());
         dto.setKhasraId(entity.getKhasraId());
 
+        dto.setOwnershipType(entity.getOwnershipType());
+        dto.setAcquisitionType(entity.getAcquisitionType());
+
         if (entity.getSoilDetails() != null) {
             dto.setSoilDetails(
                 mapper.readValue(
@@ -111,11 +116,8 @@ public class SoilMutationTypeService {
     }
 
     public Map<String, Object> getKhasraSoilMutationDetails(String khasraId) {
-        System.out.println("Fetching soil and mutation details for khasraId: " + khasraId);
         List<Map<String, Object>> soil = jmSoilDetailRepository.getSoilDataByKhasraId(khasraId);
         List<Map<String, Object>> mutation = jmMutationDetailRepository.getDataByKhasraId(khasraId);
-        System.out.println("Fetched soil details: " + soil);
-        System.out.println("Fetched mutation details: " + mutation);
         Map<String, Object> response = new HashMap<>();
         response.put("soilDetails", soil);
         response.put("mutationDetails", mutation);

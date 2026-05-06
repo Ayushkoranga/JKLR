@@ -1,26 +1,32 @@
 package org.bisag.JKRevenue.DTO;
 
+import java.math.BigDecimal;
+
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
-public class OwnerDetailsDto {
+@EqualsAndHashCode(callSuper = true)
+public class OwnerDetailsDto extends PersonDetailsDto {
 
-    private Long id;
-    private String khewatId;
+    // khewat_quantum.id
+    private Long quantumId;
+
     private Long districtId;
+
     private Long tehsilId;
+
     private Long villageId;
 
-    private String ownerName;
-    private String relation;
-    private String otherRelation;
-    private String parentage;
-    private Long casteId;
-    private String address;
+    private String khewatId;
 
-    private Integer areaKanal;
-    private Integer areaMarla;
-    private Integer marabbaFoot;
+    private BigDecimal areaKanal;
+
+    private BigDecimal areaMarla;
+
+    private BigDecimal marabbaFoot;
+
     private Long landType;
+
     private Long landSubType;
 }

@@ -3,11 +3,13 @@ package org.bisag.JKRevenue.controllers;
 import java.util.Map;
 
 import org.bisag.JKRevenue.DTO.KhewatModificationSaveRequest;
-import org.bisag.JKRevenue.services.CultivatorService;
+import org.bisag.JKRevenue.services.KhataQuantumService;
+import org.bisag.JKRevenue.services.KhewatQuantumService;
+import org.bisag.JKRevenue.services.OwnershipAcquisitionService;
 import org.bisag.JKRevenue.services.SoilMutationTypeService;
-import org.bisag.JKRevenue.services.OwnerDetailService;
 import org.bisag.JKRevenue.utils.Json;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,19 +22,19 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/khewatModification")
 @RequiredArgsConstructor
-public class KhewatModificationController {
-
-    private final OwnerDetailService ownerDetailService;
-    private final CultivatorService cultivatorService;
+public class KhewatModificationController { 
+    private final KhewatQuantumService khewatQuantumService;
+    private final KhataQuantumService khataQuantumService;
     private final SoilMutationTypeService soilMutationTypeService;
+    private final OwnershipAcquisitionService ownershipAcquisitionService;
 
     @PostMapping("/saveOwnerCultivatorAndLandType")
     public ResponseEntity<String> saveOwnerCultivatorAndLandType(@RequestBody String req) {
         try {
 
             KhewatModificationSaveRequest request = Json.deserialize(KhewatModificationSaveRequest.class, req);
-            ownerDetailService.saveOwners(request);
-            cultivatorService.saveCultivators(request);
+            khewatQuantumService.saveOwners(request);
+            khataQuantumService.saveCultivators(request);
             soilMutationTypeService.saveSoilAndMutationTypes(request);
 
             return ResponseEntity.ok(Json.serialize("All data saved successfully"));
@@ -61,7 +63,7 @@ public class KhewatModificationController {
             }
 
             return ResponseEntity.ok(
-                    Json.serialize(ownerDetailService.getOwners(villageId, khewatId))
+                    Json.serialize(khewatQuantumService.getOwners(villageId, khewatId))
             );
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -73,30 +75,6 @@ public class KhewatModificationController {
         }
     }
 
-    // @PostMapping("/getCultivators")
-    // public ResponseEntity<String> getCultivators(@RequestBody String req) {
-    //     try {
-    //         JsonNode json = Json.deserialize(JsonNode.class, req);
-
-    //         Long villageId = json.get("villageId").asLong();
-    //         String khewatId = json.get("khewatId").asText();
-    //         String khataId = json.get("khataId").asText();
-
-    //         return ResponseEntity.ok(
-    //                 Json.serialize(
-    //                         cultivatorService.getCultivators(villageId, khewatId, khataId)
-    //                 )
-    //         );
-
-    //     } catch (Exception ex) {
-    //         ex.printStackTrace();
-    //         try {
-    //             return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
-    //         } catch (Exception e) {
-    //             return ResponseEntity.badRequest().body("Error");
-    //         }
-    //     }
-    // }
 
     @PostMapping("/getCultivators")
     public ResponseEntity<String> getCultivators(@RequestBody String req) {
@@ -122,7 +100,7 @@ public class KhewatModificationController {
 
             return ResponseEntity.ok(
                     Json.serialize(
-                            cultivatorService.getCultivators(villageId, khewatId, khataId)
+                            khataQuantumService.getCultivators(villageId, khewatId, khataId)
                     )
             );
 
@@ -181,6 +159,50 @@ public class KhewatModificationController {
 			}
 		}
 	}
+
+    @GetMapping("/get-all-ownership-types")
+    public ResponseEntity<String> getAllOwnershipTypes() {
+        try {
+
+            return ResponseEntity.ok(
+                Json.serialize(
+                    ownershipAcquisitionService.getAllOwnershipTypes()
+                )
+            );
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+
+            try {
+                return ResponseEntity.badRequest()
+                        .body(Json.serialize("Internal Server Error"));
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body("Error");
+            }
+        }
+    }
+
+    @GetMapping("/get-all-acquisition-types")
+    public ResponseEntity<String> getAllAcquisitionTypes() {
+        try {
+
+            return ResponseEntity.ok(
+                Json.serialize(
+                    ownershipAcquisitionService.getAllAcquisitionTypes()
+                )
+            );
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+
+            try {
+                return ResponseEntity.badRequest()
+                        .body(Json.serialize("Internal Server Error"));
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body("Error");
+            }
+        }
+    }
 
 
     

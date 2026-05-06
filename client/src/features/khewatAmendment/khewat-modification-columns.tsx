@@ -365,7 +365,7 @@ const ExpandableDetailCell = ({ row }: { row: LandData }) => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const getLandColumns = (
-  onEdit: (row: LandData) => void
+  onEdit?: (row: LandData) => void
 ): ColumnDef<LandData>[] => [
   {
     accessorKey: "khewatNo",

@@ -1,0 +1,67 @@
+package org.bisag.JKRevenue.repository;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.bisag.JKRevenue.models.KhewatQuantum;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface KhewatQuantumRepository extends JpaRepository<KhewatQuantum, Long> {
+
+    Optional<KhewatQuantum>
+    findByOwnerCultivatorIdAndVillageIdAndKhewatId(
+            Long ownerCultivatorId,
+            Long villageId,
+            String khewatId
+    );
+
+    void deleteByIdIn(Iterable<Long> ids);
+
+    List<KhewatQuantum> findByVillageIdAndKhewatId(Long villageId, String khewatId);
+
+
+    @Query(value = """
+        SELECT
+            kq.id AS quantumId,
+
+            ocm.id AS id,
+            ocm.name,
+            ocm.relation,
+            ocm.other_relation AS otherRelation,
+            ocm.parentage,
+            ocm.caste_id AS casteId,
+            ocm.address,
+
+            kq.district_id AS districtId,
+            kq.tehsil_id AS tehsilId,
+            kq.village_id AS villageId,
+            kq.khewat_id AS khewatId,
+
+            kq.area_kanal AS areaKanal,
+            kq.area_marla AS areaMarla,
+            kq.marabba_foot AS marabbaFoot,
+
+            kq.land_type AS landType,
+            kq.land_subtype AS landSubType
+
+        FROM khewat_quantum kq
+
+        LEFT JOIN owner_cultivator_master ocm
+            ON ocm.id = kq.owner_cultivator_id
+
+        WHERE kq.village_id = :villageId
+
+        AND (
+            :khewatId IS NULL
+            OR kq.khewat_id = :khewatId
+        )
+        """, nativeQuery = true)
+    List<Map<String, Object>> getOwners(
+            Long villageId,
+            String khewatId
+    );
+}

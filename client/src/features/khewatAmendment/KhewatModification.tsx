@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import DocumentTitle from "@/components/DocumentTitle";
 import { InnerHeader } from "@/components/layout/structure/InnerHeader";
@@ -42,7 +42,7 @@ type SelectOption = { value: string; label: string };
 
 type CultivatorType = {
   id: number | null;
-  cultivator_name: string;
+  name: string;
   caste_id: string;
   caste_name: string;
   relation: "S/o" | "D/o" | "W/o" | "Others";
@@ -73,6 +73,8 @@ type OwnerType = {
   land_subtype: SelectOption | null;
 };
 
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants moved outside component — never recreated on render
 // ─────────────────────────────────────────────────────────────────────────────
@@ -94,8 +96,7 @@ const blankOwner = (): OwnerType => ({
 });
 
 const blankCultivator = (): CultivatorType => ({
-  id: null,
-  cultivator_name: "", caste_id: "", caste_name: "",
+  id: null, name: "", caste_id: "", caste_name: "",
   relation: "S/o", other_relation: "",
   parentage: "", address: "", share: "",
   area_kanal: 0, area_marla: 0, marabba_foot: 0,
@@ -192,7 +193,7 @@ const ownerSchema = z
 
 const cultivatorSchema = z
   .object({
-    cultivator_name: z
+    name: z
       .string().trim().min(1, "Please enter cultivator name")
       .regex(/^[\p{L}\s]+$/u, "Cultivator name must contain letters only"),
     relation:        z.enum(["S/o", "D/o", "W/o", "Others"]),
@@ -231,6 +232,21 @@ const cultivatorSchema = z
 // ─────────────────────────────────────────────────────────────────────────────
 
 const KhewatModification = () => {
+
+  const ownerColumns = useMemo(
+    () => getOwnerColumns(),
+    []
+  );
+
+  const cultivatorColumns = useMemo(
+    () => getCultivatorColumns(),
+    []
+  );
+
+  const landColumns = useMemo(
+    () => getLandColumns(),
+    []
+  );
 
   const [parentTab, setParentTab] = useState<"VIEW" | "MODIFY">("VIEW");
   const [activeTab, setActiveTab] = useState<"OWNER" | "CULTIVATOR" | "LAND">("OWNER");
@@ -316,6 +332,11 @@ const KhewatModification = () => {
   const [ownerTotalRows,    setOwnerTotalRows]     = useState(0);
   const [ownerPageCount,    setOwnerPageCount]     = useState(0);
 
+  const [ownershipTypeOptions, setOwnershipTypeOptions] = useState<SelectOption[]>([]);
+  const [acquisitionTypeOptions, setAcquisitionTypeOptions] = useState<SelectOption[]>([]);
+  const [selectedOwnershipType, setSelectedOwnershipType] = useState<SelectOption | null>(null);
+  const [selectedAcquisitionType, setSelectedAcquisitionType] = useState<SelectOption | null>(null);
+
   // ── Refs to hold stable lookup data for grid mapping without closure staleness ──
   // We store the latest value in refs so grid-fetch callbacks always read fresh data
   // without needing to be listed as useEffect dependencies.
@@ -334,16 +355,23 @@ const KhewatModification = () => {
   useEffect(() => { soilTypeListRef.current    = soilTypeList;     }, [soilTypeList]);
   useEffect(() => { mutationTypeListRef.current= mutationTypeList; }, [mutationTypeList]);
 
-  const [deletedOwnerIds, setDeletedOwnerIds] = useState<number[]>([]);
-
   // ─────────────────────────────────────────────────────────────────────────
   // Derived
   // ─────────────────────────────────────────────────────────────────────────
 
-  const casteOptions: SelectOption[] = caste.map((c) => ({
-    value: c.casteid,
-    label: c.castename,
-  }));
+  // const casteOptions: SelectOption[] = caste.map((c) => ({
+  //   value: c.casteid,
+  //   label: c.castename,
+  // }));
+
+  const casteOptions = useMemo(
+    () =>
+      caste.map((c) => ({
+        value: c.casteid,
+        label: c.castename,
+      })),
+    [caste]
+  );
 
   // ─────────────────────────────────────────────────────────────────────────
   // API helpers — wrapped in useCallback so they are stable references
@@ -498,13 +526,50 @@ const KhewatModification = () => {
     }
   }, []);
 
+  const fetchOwnershipTypeOptions = useCallback(async () => {
+    try {
+      const res = await axiosPrivate.get("/api/khewatModification/get-all-ownership-types");
+
+      if (res?.status === 200) {
+        const data = JSON.parse(await d(res.data));
+
+        const mapped: SelectOption[] = data.map((item: any) => ({
+          value: String(item.id),
+          label: item.ownershipTypeName,
+        }));
+
+        setOwnershipTypeOptions(mapped);
+      }
+    } catch (err) {
+      console.error("Failed to fetch ownership type options:", err);
+    }
+  }, []);
+
+  const fetchAcquisitionTypeOptions = useCallback(async () => {
+    try {
+      const res = await axiosPrivate.get("/api/khewatModification/get-all-acquisition-types");
+
+      if (res?.status === 200) {
+        const data = JSON.parse(await d(res.data));
+
+        const mapped: SelectOption[] = data.map((item: any) => ({
+          value: String(item.id),
+          label: item.acquisitionTypeName,
+        }));
+
+        setAcquisitionTypeOptions(mapped);
+      }
+    } catch (err) {
+      console.error("Failed to fetch acquisition type options:", err);
+    }
+  }, []);
+
   const fetchKhasraSoilAndMutationTypeDetails = useCallback(async (khasraId: string) => {
     const res = await axiosPrivate.post(
       "/api/khewatModification/get-khasra-soil-mutation-details",
       await e({ khasraId })
     );
     const result = JSON.parse(await d(res.data));
-    console.log("Fetched soil & mutation details for khasra", { result });
     const soilText = result.soilDetails
       .map((s: any) => `${s.soil_name_e} → ${s.area_kanal}K ${s.area_marla}M ${s.area_sqft_marabba}Sqft`)
       .join(" | ");
@@ -570,8 +635,8 @@ const KhewatModification = () => {
         if (data && data.length > 0) {
           if (isImport) setImportMessage("");
           const mapped = data.map((o: any) => ({
-            id: isImport ? null : (o.id ?? null),
-            name: o.ownerName,
+            id: isImport ? null : (o.quantumId ?? null),
+            name: o.name,
             relation: o.relation,
             other_relation: o.otherRelation || "",
             parentage: o.parentage,
@@ -612,13 +677,12 @@ const KhewatModification = () => {
       );
       if (response?.status === 200) {
         const data = JSON.parse(await d(response.data));
-        console.log("data : "+data);
         if (data && data.length > 0) {
           if (isImport) setImportKhataMessage("");
           const mapped = data.map((c: any) => ({
             
-            id: isImport ? null : (c.id ?? null),
-            cultivator_name: c.cultivatorName,
+            id: isImport ? null : (c.quantumId  ?? null),
+            name:            c.name,
             relation:        c.relation,
             other_relation:  c.otherRelation || "",
             parentage:       c.parentage,
@@ -662,6 +726,18 @@ const KhewatModification = () => {
         
         if (data && data.length > 0) {
           const record = data[0];
+          console.log("record", record);
+          setSelectedOwnershipType(
+            ownershipTypeOptions.find(
+              (opt) => Number(opt.value) === Number(record.ownershipType)
+            ) || null
+          );
+
+          setSelectedAcquisitionType(
+            acquisitionTypeOptions.find(
+              (opt) => Number(opt.value) === Number(record.acquisitionType)
+            ) || null
+          );
           const soil   = record.soilDetails || [];
           const mappedSoilOptions = soil.map((s: any) => {
             const found = soilTypeListRef.current.find(
@@ -692,6 +768,8 @@ const KhewatModification = () => {
           setSelectedSoils([]);
           setSoilAreas([]);
           setSelectedMutations([]);
+          setSelectedOwnershipType(null);
+          setSelectedAcquisitionType(null);
         }
       }
     } catch (error) {
@@ -728,8 +806,8 @@ const KhewatModification = () => {
       if (res?.status === 200) {
         const data = JSON.parse(await d(res.data));
         const mapped: OwnerData[] = (data || []).map((o: any) => ({
-          ownerId:     o.id,
-          ownerName:   o.ownerName,
+          ownerId:     o.quantumId,
+          ownerName:   o.name,
           relation:    o.relation,
           parentage:   o.parentage,
           casteName:   casteRef.current.find(c => String(c.casteid) === String(o.casteId))?.castename || "-",
@@ -779,8 +857,8 @@ const KhewatModification = () => {
         // until the backend is updated. This is the correct fix — do NOT rely on the
         // local khataDropdown state (which only holds khatas for the selected khewat).
         const mapped: CultivatorData[] = (data || []).map((c: any) => ({
-          cultivatorId:   c.id,
-          cultivatorName: c.cultivatorName,
+          cultivatorId:   c.quantumId,
+          cultivatorName: c.name,
           relation:       c.relation,
           parentage:      c.parentage,
           casteName:      casteRef.current.find(x => String(x.casteid) === String(c.casteId))?.castename || "-",
@@ -884,21 +962,6 @@ const KhewatModification = () => {
     }
   }, [ownerPageSize]);
 
-  const handleEditLandRecord = useCallback((row: LandData) => {
-    if (!row.khewatId || !row.khataId || !row.khasraId) {
-      alert("Cannot edit: missing ID information on this record");
-      return;
-    }
-    // Setting these triggers the existing useEffect chain:
-    // selectedKhewatId → fetchKhata + fetchSavedOwners
-    // selectedKhataId  → fetchKhasra + fetchSavedCultivators
-    // selectedKhasraId → fetchSavedLandTypes (pre-fills soil & mutation form)
-    setSelectedKhewatId(row.khewatId);
-    setSelectedKhataId(row.khataId);
-    setSelectedKhasraId(row.khasraId);
-    setParentTab("MODIFY");
-  }, []);
-
   // ─────────────────────────────────────────────────────────────────────────
   // Mapped payloads (for save)
   // ─────────────────────────────────────────────────────────────────────────
@@ -910,7 +973,7 @@ const KhewatModification = () => {
       tehsilId:    Number(selectedTehsil),
       villageId:   Number(selectedVillage),
       khewatId:    selectedKhewatId,
-      ownerName:   o.name,
+      name:        o.name,
       relation:    o.relation,
       otherRelation: o.other_relation,
       parentage:   o.parentage,
@@ -931,7 +994,7 @@ const KhewatModification = () => {
       villageId:    Number(selectedVillage),
       khewatId:     selectedKhewatId,
       khataId:      selectedKhataId,
-      name:         c.cultivator_name,
+      name:         c.name,
       relation:     c.relation,
       otherRelation:c.other_relation,
       parentage:    c.parentage,
@@ -962,6 +1025,13 @@ const KhewatModification = () => {
       mut_type: m.mut_type,
       mut_no:   m.mut_no,
     })),
+    ownershipType: selectedOwnershipType
+      ? Number(selectedOwnershipType.value)
+      : null,
+
+    acquisitionType: selectedAcquisitionType
+      ? Number(selectedAcquisitionType.value)
+      : null,
   }]);
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -969,30 +1039,66 @@ const KhewatModification = () => {
   // ─────────────────────────────────────────────────────────────────────────
 
   // FIX: use functional state update so we always read the latest owners array
-  const validateOwnerFieldLive = useCallback((index: number, field: string, value: any) => {
-    setOwners(currentOwners => {
-      const candidate = { ...currentOwners[index], [field]: value };
-      const res = ownerSchema.safeParse(candidate);
+  // const validateOwnerFieldLive = useCallback((index: number, field: string, value: any) => {
+  //   setOwners(currentOwners => {
+  //     const candidate = { ...currentOwners[index], [field]: value };
+  //     const res = ownerSchema.safeParse(candidate);
+  //     if (!res.success) {
+  //       const errs: { [k: string]: string } = {};
+  //       res.error.errors.forEach((issue) => {
+  //         errs[`owner_${index}_${String(issue.path[0] ?? "")}`] = issue.message;
+  //       });
+  //       setOwnerErrors(prev => {
+  //         const next = { ...prev };
+  //         delete next[`owner_${index}_${field}`];
+  //         return { ...next, ...errs };
+  //       });
+  //     } else {
+  //       setOwnerErrors(prev => {
+  //         const next = { ...prev };
+  //         delete next[`owner_${index}_${field}`];
+  //         return next;
+  //       });
+  //     }
+  //     return currentOwners; // no state change here — side-effect only
+  //   });
+  // }, []);
+
+  const validateOwnerFieldLive = (
+    index: number,
+    field: string,
+    value: any
+  ) => {
+
+    const candidate = {
+      ...owners[index],
+      [field]: value,
+    };
+
+    const res = ownerSchema.safeParse(candidate);
+
+    setOwnerErrors((prev) => {
+
+      const next = { ...prev };
+
+      // remove ALL previous errors of this owner row
+      Object.keys(next).forEach((key) => {
+        if (key.startsWith(`owner_${index}_`)) {
+          delete next[key];
+        }
+      });
+
+      // add fresh errors only
       if (!res.success) {
-        const errs: { [k: string]: string } = {};
         res.error.errors.forEach((issue) => {
-          errs[`owner_${index}_${String(issue.path[0] ?? "")}`] = issue.message;
-        });
-        setOwnerErrors(prev => {
-          const next = { ...prev };
-          delete next[`owner_${index}_${field}`];
-          return { ...next, ...errs };
-        });
-      } else {
-        setOwnerErrors(prev => {
-          const next = { ...prev };
-          delete next[`owner_${index}_${field}`];
-          return next;
+          next[`owner_${index}_${String(issue.path[0] ?? "")}`] =
+            issue.message;
         });
       }
-      return currentOwners; // no state change here — side-effect only
+
+      return next;
     });
-  }, []);
+  };
 
   const validateOwnersArray = useCallback((list?: OwnerType[]) => {
     const arr = list ?? owners;
@@ -1011,30 +1117,66 @@ const KhewatModification = () => {
   }, [owners]);
 
   // FIX: same pattern for cultivator
-  const validateCultivatorFieldLive = useCallback((index: number, field: string, value: any) => {
-    setCultivators(currentCultivators => {
-      const candidate = { ...currentCultivators[index], [field]: value };
-      const res = cultivatorSchema.safeParse(candidate);
+  // const validateCultivatorFieldLive = useCallback((index: number, field: string, value: any) => {
+  //   setCultivators(currentCultivators => {
+  //     const candidate = { ...currentCultivators[index], [field]: value };
+  //     const res = cultivatorSchema.safeParse(candidate);
+  //     if (!res.success) {
+  //       const errs: { [k: string]: string } = {};
+  //       res.error.errors.forEach((issue) => {
+  //         errs[`cultivator_${index}_${String(issue.path[0] ?? "")}`] = issue.message;
+  //       });
+  //       setCultivatorErrors(prev => {
+  //         const next = { ...prev };
+  //         delete next[`cultivator_${index}_${field}`];
+  //         return { ...next, ...errs };
+  //       });
+  //     } else {
+  //       setCultivatorErrors(prev => {
+  //         const next = { ...prev };
+  //         delete next[`cultivator_${index}_${field}`];
+  //         return next;
+  //       });
+  //     }
+  //     return currentCultivators;
+  //   });
+  // }, []);
+
+  const validateCultivatorFieldLive = (
+    index: number,
+    field: string,
+    value: any
+  ) => {
+
+    const candidate = {
+      ...cultivators[index],
+      [field]: value,
+    };
+
+    const res = cultivatorSchema.safeParse(candidate);
+
+    setCultivatorErrors((prev) => {
+
+      const next = { ...prev };
+
+      // remove ALL previous row errors
+      Object.keys(next).forEach((key) => {
+        if (key.startsWith(`cultivator_${index}_`)) {
+          delete next[key];
+        }
+      });
+
+      // add fresh validation errors
       if (!res.success) {
-        const errs: { [k: string]: string } = {};
         res.error.errors.forEach((issue) => {
-          errs[`cultivator_${index}_${String(issue.path[0] ?? "")}`] = issue.message;
-        });
-        setCultivatorErrors(prev => {
-          const next = { ...prev };
-          delete next[`cultivator_${index}_${field}`];
-          return { ...next, ...errs };
-        });
-      } else {
-        setCultivatorErrors(prev => {
-          const next = { ...prev };
-          delete next[`cultivator_${index}_${field}`];
-          return next;
+          next[`cultivator_${index}_${String(issue.path[0] ?? "")}`] =
+            issue.message;
         });
       }
-      return currentCultivators;
+
+      return next;
     });
-  }, []);
+  };
 
   const validateCultivatorsArray = useCallback((list?: CultivatorType[]) => {
     const arr = list ?? cultivators;
@@ -1100,44 +1242,14 @@ const KhewatModification = () => {
     );
   }, []);
 
-  // const removeOwner = useCallback((index: number) => {
-  //   setOwners(prev => {
-  //     if (prev.length === 1) { alert("At least one owner required"); return prev; }
-  //     const next = prev.filter((_, i) => i !== index);
-  //     setOwnerErrors(prevErr =>
-  //       Object.fromEntries(Object.entries(prevErr).filter(([k]) => !k.startsWith("owner_")))
-  //     );
-  //     validateOwnersArray(next);
-  //     return next;
-  //   });
-  // }, [validateOwnersArray]);
-
   const removeOwner = useCallback((index: number) => {
     setOwners(prev => {
-      if (prev.length === 1) {
-        alert("At least one owner required");
-        return prev;
-      }
-
-      const row = prev[index];
-
-      // ✅ Track deleted IDs (ONLY if already saved in DB)
-      if (row.id !== null) {
-        setDeletedOwnerIds(ids => [...ids, row.id!]);
-      }
-
+      if (prev.length === 1) { alert("At least one owner required"); return prev; }
       const next = prev.filter((_, i) => i !== index);
-
-      // ✅ keep your existing error cleanup
       setOwnerErrors(prevErr =>
-        Object.fromEntries(
-          Object.entries(prevErr).filter(([k]) => !k.startsWith("owner_"))
-        )
+        Object.fromEntries(Object.entries(prevErr).filter(([k]) => !k.startsWith("owner_")))
       );
-
-      // ✅ keep validation
       validateOwnersArray(next);
-
       return next;
     });
   }, [validateOwnersArray]);
@@ -1261,64 +1373,182 @@ const KhewatModification = () => {
     setSelectedMutations([]);
     setSoilErrors([]);
     setMutationErrors([]);
-    setDeletedOwnerIds([]);
+
+    setSelectedOwnershipType(null);
+    setSelectedAcquisitionType(null);
   }, []);
 
-  const handleSave = useCallback(async () => {
+  // const handleSave = useCallback(async () => {
+  //   const ownerErrs: { [key: string]: string } = {};
+  //   owners.forEach((owner, idx) => {
+  //     const res = ownerSchema.safeParse(owner);
+  //     if (!res.success)
+  //       res.error.errors.forEach((issue) => {
+  //         ownerErrs[`owner_${idx}_${String(issue.path[0] ?? "")}`] = issue.message;
+  //       });
+  //   });
+
+  //   const cultivatorErrs: { [key: string]: string } = {};
+  //   cultivators.forEach((cultivator, idx) => {
+  //     const res = cultivatorSchema.safeParse(cultivator);
+  //     if (!res.success)
+  //       res.error.errors.forEach((issue) => {
+  //         cultivatorErrs[`cultivator_${idx}_${String(issue.path[0] ?? "")}`] = issue.message;
+  //       });
+  //   });
+
+  //   setOwnerErrors(ownerErrs);
+  //   setCultivatorErrors(cultivatorErrs);
+
+  //   if (Object.keys(ownerErrs).length > 0 || Object.keys(cultivatorErrs).length > 0) {
+  //     setOpenAccordions(["owner", "cultivator", "land"]);
+  //     alert("Please fix validation errors before saving");
+  //     return;
+  //   }
+  //   if (!validateSoilAndMutation()) {
+  //     setOpenAccordions(["owner", "cultivator", "land"]);
+  //     alert("Please fix soil & mutation errors");
+  //     return;
+  //   }
+  //   try {
+  //     console.log("selectedOwnershipType", selectedOwnershipType);
+  //     console.log("selectedAcquisitionType", selectedAcquisitionType);
+  //     console.log("land type payload", getMappedLandTypes());
+  //     const payload = {
+  //       owners:      getMappedOwners(),
+  //       cultivators: getMappedCultivators(),
+  //       landTypes:   getMappedLandTypes(),
+  //     };
+  //     const encrypted = await e(payload);
+  //     await axiosPrivate.post(
+  //       "/api/khewatModification/saveOwnerCultivatorAndLandType",
+  //       encrypted,
+  //       {
+  //         headers: { "Content-Type": "text/plain;charset=UTF-8", "Accept": "application/json" },
+  //         transformRequest: [(data) => data],
+  //       }
+  //     );
+  //     alert("Data saved successfully");
+  //     handleCancel();
+  //   } catch (error: any) {
+  //     console.error(error);
+  //     alert("Error saving data");
+  //   }
+  // }, [owners, cultivators, validateSoilAndMutation, handleCancel]);
+
+  const handleSave = async () => {
+
     const ownerErrs: { [key: string]: string } = {};
+
     owners.forEach((owner, idx) => {
+
       const res = ownerSchema.safeParse(owner);
-      if (!res.success)
+
+      if (!res.success) {
+
         res.error.errors.forEach((issue) => {
-          ownerErrs[`owner_${idx}_${String(issue.path[0] ?? "")}`] = issue.message;
+
+          ownerErrs[
+            `owner_${idx}_${String(issue.path[0] ?? "")}`
+          ] = issue.message;
+
         });
+      }
     });
 
     const cultivatorErrs: { [key: string]: string } = {};
+
     cultivators.forEach((cultivator, idx) => {
+
       const res = cultivatorSchema.safeParse(cultivator);
-      if (!res.success)
+
+      if (!res.success) {
+
         res.error.errors.forEach((issue) => {
-          cultivatorErrs[`cultivator_${idx}_${String(issue.path[0] ?? "")}`] = issue.message;
+
+          cultivatorErrs[
+            `cultivator_${idx}_${String(issue.path[0] ?? "")}`
+          ] = issue.message;
+
         });
+      }
     });
 
     setOwnerErrors(ownerErrs);
     setCultivatorErrors(cultivatorErrs);
 
-    if (Object.keys(ownerErrs).length > 0 || Object.keys(cultivatorErrs).length > 0) {
+    if (
+      Object.keys(ownerErrs).length > 0 ||
+      Object.keys(cultivatorErrs).length > 0
+    ) {
+
       setOpenAccordions(["owner", "cultivator", "land"]);
+
       alert("Please fix validation errors before saving");
+
       return;
     }
+
     if (!validateSoilAndMutation()) {
+
       setOpenAccordions(["owner", "cultivator", "land"]);
+
       alert("Please fix soil & mutation errors");
+
       return;
     }
+
     try {
+
+      console.log("selectedOwnershipType", selectedOwnershipType);
+
+      console.log("selectedAcquisitionType", selectedAcquisitionType);
+
+      console.log("land type payload", getMappedLandTypes());
+
       const payload = {
-        owners:      getMappedOwners(),
+
+        owners: getMappedOwners(),
+
         cultivators: getMappedCultivators(),
-        landTypes:   getMappedLandTypes(),
-        deletedOwnerIds: deletedOwnerIds
+
+        landTypes: getMappedLandTypes(),
       };
+
       const encrypted = await e(payload);
+
       await axiosPrivate.post(
         "/api/khewatModification/saveOwnerCultivatorAndLandType",
         encrypted,
         {
-          headers: { "Content-Type": "text/plain;charset=UTF-8", "Accept": "application/json" },
+          headers: {
+            "Content-Type": "text/plain;charset=UTF-8",
+            Accept: "application/json",
+          },
+
           transformRequest: [(data) => data],
         }
       );
+
       alert("Data saved successfully");
+
       handleCancel();
+
     } catch (error: any) {
+
       console.error(error);
+
       alert("Error saving data");
     }
-  }, [owners, cultivators, validateSoilAndMutation, handleCancel]);
+  };
+
+  useEffect(() => {
+    console.log("selectedOwnershipType changed", selectedOwnershipType);
+  }, [selectedOwnershipType]);
+
+  useEffect(() => {
+    console.log("selectedAcquisitionType changed", selectedAcquisitionType);
+  }, [selectedAcquisitionType]);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Effects
@@ -1331,8 +1561,10 @@ const KhewatModification = () => {
     fetchCasteData();
     fetchLandTypeOptions();
     fetchLandSubTypeOptions();
-    fetchSoilTypes();       // FIX: only here — not repeated on khasra select
-    fetchMutationTypes();   // FIX: only here — not repeated on khasra select
+    fetchSoilTypes();
+    fetchMutationTypes();
+    fetchOwnershipTypeOptions();
+    fetchAcquisitionTypeOptions();
   }, []);
 
   useEffect(() => {
@@ -1411,24 +1643,24 @@ const KhewatModification = () => {
   }, [selectedKhasraId]);
 
   // Import owners
-  useEffect(() => {
-    if (!importKhewatId) return;
-    setImportMessage("");
-    if (importKhewatId === selectedKhewatId) {
-      alert("Cannot import from same khewat");
-      setImportKhewatId("");
-      return;
-    }
-    if (importedOwnerKhewats.has(importKhewatId)) {
-      setImportMessage("Owners from this khewat already imported");
-      setImportKhewatId("");
-      return;
-    }
-    fetchSavedOwners(selectedVillage, importKhewatId, true);
-    setImportedOwnerKhewats(prev => new Set(prev).add(importKhewatId));
-    // FIX: reset select after import so same value can be re-triggered if needed
-    setImportKhewatId("");
-  }, [importKhewatId]);
+  // useEffect(() => {
+  //   if (!importKhewatId) return;
+  //   setImportMessage("");
+  //   if (importKhewatId === selectedKhewatId) {
+  //     alert("Cannot import from same khewat");
+  //     setImportKhewatId("");
+  //     return;
+  //   }
+  //   if (importedOwnerKhewats.has(importKhewatId)) {
+  //     setImportMessage("Owners from this khewat already imported");
+  //     setImportKhewatId("");
+  //     return;
+  //   }
+  //   fetchSavedOwners(selectedVillage, importKhewatId, true);
+  //   setImportedOwnerKhewats(prev => new Set(prev).add(importKhewatId));
+  //   // FIX: reset select after import so same value can be re-triggered if needed
+  //   setImportKhewatId("");
+  // }, [importKhewatId]);
 
   // Import cultivator khewat selection
   useEffect(() => {
@@ -1448,73 +1680,47 @@ const KhewatModification = () => {
   }, [importCultivatorKhewatId]);
 
   // Import cultivator khata selection
-  useEffect(() => {
-    if (!importKhataId) return;
-    setImportKhataMessage("");
-    if (importKhataId === selectedKhataId) {
-      alert("Cannot import from same khata");
-      setImportKhataId("");
-      return;
-    }
-    const key = `${importCultivatorKhewatId}_${importKhataId}`;
-    if (importedPairs.has(key)) {
-      setImportKhataMessage("Data already imported from this Khewat & Khata");
-      setImportKhataId("");
-      return;
-    }
-    // FIX: pass all IDs explicitly
-    fetchSavedCultivators(selectedVillage, importCultivatorKhewatId, importKhataId, true);
-    setImportedPairs(prev => new Set(prev).add(key));
-    // FIX: reset after import
-    setImportKhataId("");
-  }, [importKhataId]);
+  // useEffect(() => {
+  //   if (!importKhataId) return;
+  //   setImportKhataMessage("");
+  //   if (importKhataId === selectedKhataId) {
+  //     alert("Cannot import from same khata");
+  //     setImportKhataId("");
+  //     return;
+  //   }
+  //   const key = `${importCultivatorKhewatId}_${importKhataId}`;
+  //   if (importedPairs.has(key)) {
+  //     setImportKhataMessage("Data already imported from this Khewat & Khata");
+  //     setImportKhataId("");
+  //     return;
+  //   }
+  //   // FIX: pass all IDs explicitly
+  //   fetchSavedCultivators(selectedVillage, importCultivatorKhewatId, importKhataId, true);
+  //   setImportedPairs(prev => new Set(prev).add(key));
+  //   // FIX: reset after import
+  //   setImportKhataId("");
+  // }, [importKhataId]);
 
   // VIEW tab — owner grid
-  // FIX: single consolidated effect. Removed the secondary effect that fired
-  //      on lookup data changes (causing race conditions & duplicate calls).
-  // useEffect(() => {
-  //   if (parentTab === "VIEW" && activeTab === "OWNER" && selectedVillage) {
-  //     fetchOwnerGridData(selectedVillage, selectedKhewatId);
-  //   }
-  // }, [parentTab, activeTab, selectedVillage, selectedKhewatId]);
-
   useEffect(() => {
-    if (parentTab === "VIEW" && activeTab === "OWNER" && selectedVillage && caste.length > 0) {
+    if (parentTab === "VIEW" && activeTab === "OWNER" && selectedVillage) {
       fetchOwnerGridData(selectedVillage, selectedKhewatId);
     }
-  }, [parentTab, activeTab, selectedVillage, selectedKhewatId, caste, khewatDropdown]);
+  }, [parentTab, activeTab, selectedVillage, selectedKhewatId]);
 
   // VIEW tab — cultivator grid
-  // useEffect(() => {
-  //   if (parentTab === "VIEW" && activeTab === "CULTIVATOR" && selectedVillage) {
-  //     fetchCultivatorGridData(selectedVillage, selectedKhewatId, selectedKhataId);
-  //   }
-  // }, [parentTab, activeTab, selectedVillage, selectedKhewatId, selectedKhataId]);
-
   useEffect(() => {
-    if (parentTab === "VIEW" && activeTab === "CULTIVATOR" && selectedVillage && caste.length > 0) {
-      // If a khewat is selected, ensure its khatas are in allKhatasRef before fetching grid
-      const run = async () => {
-        if (selectedKhewatId) await fetchKhata(selectedVillage, selectedKhewatId);
-        fetchCultivatorGridData(selectedVillage, selectedKhewatId, selectedKhataId);
-      };
-      run();
+    if (parentTab === "VIEW" && activeTab === "CULTIVATOR" && selectedVillage) {
+      fetchCultivatorGridData(selectedVillage, selectedKhewatId, selectedKhataId);
     }
-  }, [parentTab, activeTab, selectedVillage, selectedKhewatId, selectedKhataId, caste, khewatDropdown]);
+  }, [parentTab, activeTab, selectedVillage, selectedKhewatId, selectedKhataId]);
 
   // VIEW tab — land grid
-  // useEffect(() => {
-  //   if (parentTab === "VIEW" && activeTab === "LAND" && selectedVillage) {
-  //     fetchLandGridData(selectedVillage, selectedKhewatId, selectedKhataId, selectedKhasraId, khasraDropdown);
-  //   }
-  // }, [parentTab, activeTab, selectedVillage, selectedKhewatId, selectedKhataId, selectedKhasraId]);
-
-  
   useEffect(() => {
-    if (parentTab === "VIEW" && activeTab === "LAND" && selectedVillage && soilTypeList.length > 0) {
+    if (parentTab === "VIEW" && activeTab === "LAND" && selectedVillage) {
       fetchLandGridData(selectedVillage, selectedKhewatId, selectedKhataId, selectedKhasraId, khasraDropdown);
     }
-  }, [parentTab, activeTab, selectedVillage, selectedKhewatId, selectedKhataId, selectedKhasraId, soilTypeList, mutationTypeList]);
+  }, [parentTab, activeTab, selectedVillage, selectedKhewatId, selectedKhataId, selectedKhasraId]);
 
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -1745,7 +1951,7 @@ const KhewatModification = () => {
                   <div className="pt-2">
                     {activeTab === "OWNER" && (
                       <DataTable
-                        columns={getOwnerColumns()}
+                        columns={ownerColumns}
                         data={ownerGridData}
                         pageCount={ownerPageCount}
                         totalRows={ownerTotalRows}
@@ -1770,7 +1976,7 @@ const KhewatModification = () => {
 
                     {activeTab === "CULTIVATOR" && (
                       <DataTable
-                        columns={getCultivatorColumns()}
+                        columns={cultivatorColumns}
                         data={cultivatorGridData}
                         pageCount={ownerPageCount}
                         totalRows={ownerTotalRows}
@@ -1794,7 +2000,7 @@ const KhewatModification = () => {
                     )}
                     {activeTab === "LAND" && (
                       <DataTable
-                        columns={getLandColumns(handleEditLandRecord)}   // ← pass the callback
+                        columns={landColumns}
                         data={landGridData}
                         pageCount={ownerPageCount}
                         totalRows={ownerTotalRows}
@@ -1919,6 +2125,8 @@ const KhewatModification = () => {
                                     placeholder="Enter owner's name"
                                     onChange={(e) => {
                                       handleOwnerChange(index, "name", e.target.value);
+                                    }}
+                                    onBlur={(e) => {
                                       validateOwnerFieldLive(index, "name", e.target.value);
                                     }}
                                   />
@@ -1954,6 +2162,8 @@ const KhewatModification = () => {
                                       value={owner.other_relation}
                                       onChange={(e) => {
                                         handleOwnerChange(index, "other_relation", e.target.value);
+                                      }}
+                                      onBlur={(e) => {
                                         validateOwnerFieldLive(index, "other_relation", e.target.value);
                                       }}
                                     />
@@ -1971,6 +2181,8 @@ const KhewatModification = () => {
                                     placeholder="Enter owner's parentage"
                                     onChange={(e) => {
                                       handleOwnerChange(index, "parentage", e.target.value);
+                                    }}
+                                    onBlur={(e) => {
                                       validateOwnerFieldLive(index, "parentage", e.target.value);
                                     }}
                                   />
@@ -2007,6 +2219,8 @@ const KhewatModification = () => {
                                     placeholder="Enter owner's address"
                                     onChange={(e) => {
                                       handleOwnerChange(index, "address", e.target.value);
+                                    }}
+                                    onBlur={(e) => {
                                       validateOwnerFieldLive(index, "address", e.target.value);
                                     }}
                                   />
@@ -2020,9 +2234,11 @@ const KhewatModification = () => {
                                   <Label>Kanal</Label>
                                   <Input
                                     type="number"
-                                    value={owner.area_kanal}
+                                    value={owner.area_kanal} 
                                     onChange={(e) => {
                                       handleOwnerChange(index, "area_kanal", e.target.value);
+                                    }}
+                                    onBlur={(e) => {
                                       validateOwnerFieldLive(index, "area_kanal", e.target.value);
                                     }}
                                   />
@@ -2038,7 +2254,9 @@ const KhewatModification = () => {
                                     type="number"
                                     value={owner.area_marla}
                                     onChange={(e) => {
-                                      handleOwnerChange(index, "area_marla", e.target.value);
+                                      handleOwnerChange(index, "area_marla", e.target.value); 
+                                    }}
+                                    onBlur={(e) => {
                                       validateOwnerFieldLive(index, "area_marla", e.target.value);
                                     }}
                                   />
@@ -2055,6 +2273,8 @@ const KhewatModification = () => {
                                     value={owner.marabba_foot}
                                     onChange={(e) => {
                                       handleOwnerChange(index, "marabba_foot", e.target.value);
+                                    }}
+                                    onBlur={(e) => {
                                       validateOwnerFieldLive(index, "marabba_foot", e.target.value);
                                     }}
                                   />
@@ -2214,17 +2434,19 @@ const KhewatModification = () => {
                                 <div className="flex flex-col min-w-[160px] flex-1">
                                   <Label>Cultivator Name</Label>
                                   <Input
-                                    value={cultivator.cultivator_name}
+                                    value={cultivator.name}
                                     placeholder="Enter cultivator's name"
                                     onChange={(e) => {
-                                      handleCultivatorChange(index, "cultivator_name", e.target.value);
-                                      validateCultivatorFieldLive(index, "cultivator_name", e.target.value);
+                                      handleCultivatorChange(index, "name", e.target.value);
+                                    }}
+                                    onBlur={(e) => {
+                                      validateCultivatorFieldLive(index, "name", e.target.value);
                                     }}
                                     onKeyDown={(e) => restrictInputKeys(e, "name")}
                                   />
-                                  {cultivatorErrors[`cultivator_${index}_cultivator_name`] && (
+                                  {cultivatorErrors[`cultivator_${index}_name`] && (
                                     <p className="text-red-600 text-xs">
-                                      {cultivatorErrors[`cultivator_${index}_cultivator_name`]}
+                                      {cultivatorErrors[`cultivator_${index}_name`]}
                                     </p>
                                   )}
                                 </div>
@@ -2276,9 +2498,11 @@ const KhewatModification = () => {
                                   <Label>Parentage</Label>
                                   <Input
                                     value={cultivator.parentage}
-                                    placeholder="Enter parentage"
+                                    placeholder="Enter parentage" 
                                     onChange={(e) => {
                                       handleCultivatorChange(index, "parentage", e.target.value);
+                                    }}
+                                    onBlur={(e) => {
                                       validateCultivatorFieldLive(index, "parentage", e.target.value);
                                     }}
                                   />
@@ -2320,6 +2544,8 @@ const KhewatModification = () => {
                                     placeholder="Enter address"
                                     onChange={(e) => {
                                       handleCultivatorChange(index, "address", e.target.value);
+                                    }}
+                                    onBlur={(e) => {
                                       validateCultivatorFieldLive(index, "address", e.target.value);
                                     }}
                                   />
@@ -2338,6 +2564,8 @@ const KhewatModification = () => {
                                     value={cultivator.area_kanal}
                                     onChange={(e) => {
                                       handleCultivatorChange(index, "area_kanal", e.target.value);
+                                    }}
+                                    onBlur={(e) => {
                                       validateCultivatorFieldLive(index, "area_kanal", e.target.value);
                                     }}
                                   />
@@ -2353,6 +2581,9 @@ const KhewatModification = () => {
                                     type="number"
                                     value={cultivator.area_marla}
                                     onChange={(e) => handleCultivatorChange(index, "area_marla", e.target.value)}
+                                    onBlur={(e) => {
+                                      validateCultivatorFieldLive(index, "area_marla", e.target.value);
+                                    }}
                                   />
                                 </div>
 
@@ -2363,6 +2594,9 @@ const KhewatModification = () => {
                                     type="number"
                                     value={cultivator.marabba_foot}
                                     onChange={(e) => handleCultivatorChange(index, "marabba_foot", e.target.value)}
+                                    onBlur={(e) => {
+                                      validateCultivatorFieldLive(index, "marabba_foot", e.target.value);
+                                    }}
                                   />
                                 </div>
 
@@ -2457,6 +2691,43 @@ const KhewatModification = () => {
 
                         <Card className="shadow-sm border border-gray-200 mt-3">
                           <CardContent className="p-4 space-y-6">
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {/* Ownership Type */}
+                              <div className="space-y-2">
+                                <Label className="text-sm font-medium">
+                                  Ownership Type
+                                </Label>
+
+                                <ReactSelect
+                                  options={ownershipTypeOptions}
+                                  value={selectedOwnershipType}
+                                  onChange={(selected) =>
+                                    setSelectedOwnershipType(selected as SelectOption | null)
+                                  }
+                                  placeholder="Select ownership type"
+                                  menuPortalTarget={document.body}
+                                />
+                              </div>
+
+                              {/* Acquisition Type */}
+                              <div className="space-y-2">
+                                <Label className="text-sm font-medium">
+                                  Acquisition Type
+                                </Label>
+
+                                <ReactSelect
+                                  options={acquisitionTypeOptions}
+                                  value={selectedAcquisitionType}
+                                  onChange={(selected) =>
+                                    setSelectedAcquisitionType(selected as SelectOption | null)
+                                  }
+                                  placeholder="Select acquisition type"
+                                  menuPortalTarget={document.body}
+                                />
+                              </div>
+
+                            </div>
                             {/* Soil multi-select */}
                             <div className="space-y-2">
                               <Label className="text-sm font-medium">

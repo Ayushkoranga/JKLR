@@ -3,7 +3,7 @@ package org.bisag.JKRevenue.repository;
 import java.util.Collection;
 import java.util.List;
 
-import org.bisag.JKRevenue.DTO.CultivatorDetailDto;
+import org.bisag.JKRevenue.DTO.CultivatorDetailsDto;
 import org.bisag.JKRevenue.models.LandParcelDetail;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

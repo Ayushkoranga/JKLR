@@ -15,6 +15,9 @@ public class SoilMutationTypeDto {
     private String khataId;
     private String khasraId;
 
+    private Integer ownershipType;
+    private Integer acquisitionType;
+
     private List<SoilDto> soilDetails;
     private List<MutationDto> mutationDetails;
 

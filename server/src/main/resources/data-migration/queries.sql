@@ -406,13 +406,14 @@ INSERT INTO land_sub_type (land_sub_type_name) VALUES
 ('Transferred to Department');
 
 
---Prevent same owner in same khewat twice
-ALTER TABLE owner_mapping
-ADD CONSTRAINT ux_owner_mapping
-UNIQUE (owner_id, village_id, khewat_id);
+INSERT INTO acquisition_type (acquisition_type_name) VALUES
+('Inheritance'),
+('Sale'),
+('Not Found'),
+('Others')
 
---Prevent same cultivator in same khata
-ALTER TABLE cultivator_mapping
-ADD CONSTRAINT ux_cultivator_mapping
-UNIQUE (cultivator_id, village_id, khewat_id, khata_id);
 
+
+INSERT INTO ownership_type (ownership_type_name) VALUES
+('Single'),
+('Joint')
