@@ -45,7 +45,7 @@ const VillageLock = ({ villageId, status }: Props) => {
 
     // console.log(payload)
     const response = await axiosPrivate.post(
-      "/api/v1/village-action",
+      "/api/v1/lock-action",
       await e(payload)
     );
 
@@ -65,10 +65,10 @@ const VillageLock = ({ villageId, status }: Props) => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        {['READY_FOR_LOCK', 'LOCKED'].includes(status) &&
+        {['READY_FOR_LOCK', 'LOCKED'].includes(status)  &&
 
           <Button variant={status === "READY_FOR_LOCK" ? "default" : "destructive"}>
-            {status === "READY_FOR_LOCK" ? "Lock" : (status == "LOCKED" ? "Final Lock" : "Unlock")}
+            {status === "READY_FOR_LOCK" ? "Lock Village" : "Unlock Village"}
           </Button>
         }
       </DialogTrigger>

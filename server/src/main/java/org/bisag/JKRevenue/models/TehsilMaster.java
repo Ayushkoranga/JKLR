@@ -31,4 +31,7 @@ public class TehsilMaster {
   @Column(name="is_locked")
   private boolean isLocked;
 
+  @Column(name="status")
+  private String status;
+
 }

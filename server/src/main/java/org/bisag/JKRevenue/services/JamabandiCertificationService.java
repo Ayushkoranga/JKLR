@@ -34,7 +34,74 @@ public class JamabandiCertificationService {
     @Autowired
     TehsilMasterRepository tehsilMasterRepository;
 
-   public Map<String, Object> villageLocking(JsonNode jsonData, Principal p) {
+//    public Map<String, Object> villageLocking(JsonNode jsonData, Principal p) {
+
+//     Map<String, Object> response = new HashMap<>();
+
+//     try {
+//         System.out.println(jsonData);
+
+//         Map<String, Object> user = userRepository.findFromRegsitrations(p.getName());
+
+//         Long villageId = jsonData.path("villageId").asLong();
+//         Long tehsilId = jsonData.path("tehsilId").asLong();
+//         String action = jsonData.path("action").asText(); 
+
+//         JkVillage jkVillage = jkVillageRepository.findById(villageId)
+//                 .orElseThrow(() -> new RuntimeException("Village not found"));
+
+//         VillageStatus status = VillageStatus.valueOf(action);
+
+//         // 🔥 UPDATE STATUS DYNAMICALLY
+//         jkVillage.setStatus(status.name());
+//         JkVillage savedVillage = jkVillageRepository.save(jkVillage);
+
+//         // 🔥 COMMON ESIGN
+//         String eSign = "updatedBy: " + user.get("name")
+//                 + ", email: " + user.get("email")
+//                 + ", mobile: " + user.get("mobile")
+//                 + ", role: " + user.get("role_code")
+//                 + ", updatedDate: " + Calendar.getInstance().getTime()
+//                 + ", village: " + user.get("village")
+//                 + ", tehsil: " + user.get("tehsil");
+
+//         // 🔥 DECLARATIONS (works for both LOCK + FINAL)
+//         JsonNode declarationsNode = jsonData.path("declarations");
+
+//         Long userId=Long.parseLong(user.get("id").toString());
+//         if (savedVillage != null) {
+
+//             JamabandiCertification jmCert = new JamabandiCertification();
+
+//             jmCert.setCertificate(declarationsNode.toString());
+//             jmCert.setCertifiedBy(userId);
+//             jmCert.setCreatedAt(Calendar.getInstance().getTime());
+//             jmCert.setEsign(eSign);
+//             jmCert.setVillageId(villageId);
+//             jmCert.setType(status.name());
+
+//             jamabandiCertificationRepository.save(jmCert);
+//         }
+
+//         response.put("statusCode", 1);
+//         response.put("message",
+//                 status == VillageStatus.LOCKED
+//                         ? "Village locked successfully"
+//                         : "Village finalized successfully"
+//         );
+//         response.put("villageId", villageId);
+//         response.put("status", status.name());
+
+//     } catch (Exception ex) {
+//         response.put("status", "ERROR");
+//         response.put("statusCode", 0);
+//         response.put("message", ex.getMessage());
+//     }
+
+//     return response;
+// }
+    
+public Map<String, Object> locking(JsonNode jsonData, Principal p) {
 
     Map<String, Object> response = new HashMap<>();
 
@@ -42,20 +109,22 @@ public class JamabandiCertificationService {
         System.out.println(jsonData);
 
         Map<String, Object> user = userRepository.findFromRegsitrations(p.getName());
+        Long userId = Long.parseLong(user.get("id").toString());
 
-        Long villageId = jsonData.path("villageId").asLong();
-        String action = jsonData.path("action").asText(); // 🔥 NEW
+        Long villageId = jsonData.has("villageId") && !jsonData.path("villageId").isNull()
+                ? jsonData.path("villageId").asLong() : null;
+        Long tehsilId = jsonData.has("tehsilId") && !jsonData.path("tehsilId").isNull()
+                ? jsonData.path("tehsilId").asLong() : null;
 
-        JkVillage jkVillage = jkVillageRepository.findById(villageId)
-                .orElseThrow(() -> new RuntimeException("Village not found"));
-
+        String action = jsonData.path("action").asText();
         VillageStatus status = VillageStatus.valueOf(action);
 
-        // 🔥 UPDATE STATUS DYNAMICALLY
-        jkVillage.setStatus(status.name());
-        JkVillage savedVillage = jkVillageRepository.save(jkVillage);
+        // Validate at least one entity is provided
+        if (villageId == null && tehsilId == null) {
+            throw new RuntimeException("Either villageId or tehsilId must be provided");
+        }
 
-        // 🔥 COMMON ESIGN
+        // Common eSign
         String eSign = "updatedBy: " + user.get("name")
                 + ", email: " + user.get("email")
                 + ", mobile: " + user.get("mobile")
@@ -64,41 +133,52 @@ public class JamabandiCertificationService {
                 + ", village: " + user.get("village")
                 + ", tehsil: " + user.get("tehsil");
 
-        // 🔥 DECLARATIONS (works for both LOCK + FINAL)
-        JsonNode declarationsNode = jsonData.path("declarations");
+       
 
-        Long userId=Long.parseLong(user.get("id").toString());
-        Long tehsilId=Long.parseLong(user.get("tehsil_id").toString());
-        if (savedVillage != null) {
+        JamabandiCertification jmCert = new JamabandiCertification();
+        jmCert.setCertifiedBy(userId);
+        jmCert.setCreatedAt(Calendar.getInstance().getTime());
+        jmCert.setEsign(eSign);
+        jmCert.setType(status.name());
 
-            JamabandiCertification jmCert = new JamabandiCertification();
+        String entityLabel;
 
-            jmCert.setCertificate(declarationsNode.toString());
-            jmCert.setCertifiedBy(userId);
-            jmCert.setCreatedAt(Calendar.getInstance().getTime());
-            jmCert.setEsign(eSign);
+        if (villageId != null) {
+
+            JsonNode declarationsNode = jsonData.path("declarations");
+            JkVillage jkVillage = jkVillageRepository.findById(villageId)
+                    .orElseThrow(() -> new RuntimeException("Village not found"));
+
+            jkVillage.setStatus(status.name());
+            jkVillageRepository.save(jkVillage);
+
             jmCert.setVillageId(villageId);
-            jmCert.setType(status.name());
+            jmCert.setCertificate(declarationsNode.toString());
+            entityLabel = "Village";
 
-            jamabandiCertificationRepository.save(jmCert);
+        } else {
+            TehsilMaster jkTehsil = tehsilMasterRepository.findById(tehsilId)
+                    .orElseThrow(() -> new RuntimeException("Tehsil not found"));
 
-            // if(action.equals(String.valueOf(VillageStatus.FINALIZED))){
-            //   boolean isVillagesFinalized = jkVillageRepository.isAllVillagesFinalized(tehsilId);
-            //   if(isVillagesFinalized){
-            //     TehsilMaster jkteh=tehsilMasterRepository.findById(tehsilId).get();
-            //     jkteh.setLocked(true);
-            //     tehsilMasterRepository.save(jkteh);
-            //   }
-            // }
+            jkTehsil.setLocked(false);
+            jkTehsil.setStatus(status.name());
+            tehsilMasterRepository.save(jkTehsil);
+
+            jmCert.setCertificate("NA");
+            jmCert.setTehsilId(tehsilId);
+            entityLabel = "Tehsil";
         }
+
+        jamabandiCertificationRepository.save(jmCert);
 
         response.put("statusCode", 1);
         response.put("message",
                 status == VillageStatus.LOCKED
-                        ? "Village locked successfully"
-                        : "Village finalized successfully"
+                        ? entityLabel + " locked successfully"
+                        : entityLabel + " finalized successfully"
         );
         response.put("villageId", villageId);
+        response.put("tehsilId", tehsilId);
         response.put("status", status.name());
 
     } catch (Exception ex) {
@@ -109,5 +189,4 @@ public class JamabandiCertificationService {
 
     return response;
 }
-    
 }

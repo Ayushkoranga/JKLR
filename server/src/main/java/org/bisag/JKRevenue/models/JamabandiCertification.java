@@ -36,4 +36,7 @@ public class JamabandiCertification {
     @Column(name = "created_at")
     private Date createdAt;
 
+    @Column(name = "tehsil_id")
+    private Long tehsilId;
+
 }

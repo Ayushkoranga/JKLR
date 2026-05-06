@@ -13,34 +13,17 @@ import { d, e } from "@/components/utils/crypto";
 import { toast } from "sonner";
 
 type Props = {
-  villageId: string;
-  status: string;
+  tehsilId: string;
+  isLocked: string;
 };
 
-const TehsilLock = ({ villageId, status }: Props) => {
-  const [checks, setChecks] = useState({
-    draftJamabandi: false,
-    backlogMutationsValid: false,
-    landExtentMatches: false,
-    mutationsSinceLastJamabandi: false,
-  });
-  const allChecked = Object.values(checks).every(Boolean);
+const TehsilLock = ({ tehsilId, isLocked }: Props) => {
 
-  const [finalChecks, setFinalChecks] = useState({
-    verifiedEntirety: false,
-    noContradiction: false,
-    allErrorsRectified: false,
-  });
-
-  const allFinalChecked = Object.values(finalChecks).every(Boolean);
-
-  const handleVillageAction = async () => {
-    const isLock = status === "READY_FOR_LOCK";
+  const handleVillageAction = async (action:string) => {
 
     const payload = {
-      villageId,
-      action: isLock ? "LOCKED" : "FINALIZED",
-      declarations: isLock ? checks : finalChecks,
+      tehsilId,
+      action: action
     };
 
     // console.log(payload)
@@ -65,10 +48,10 @@ const TehsilLock = ({ villageId, status }: Props) => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        {status &&
+        {isLocked &&
 
-          <Button variant={status  ? "default" : "destructive"}>
-            {status  ? "Lock"  : "Unlock"}
+          <Button variant={isLocked  ? "default" : "destructive"}>
+            {isLocked  ? "Lock"  : "Unlock"}
           </Button>
         }
       </DialogTrigger>
@@ -76,7 +59,7 @@ const TehsilLock = ({ villageId, status }: Props) => {
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {status 
+            {isLocked 
               ? "Lock Tehsil"
                 : "Unlock Tehsil"}
           </DialogTitle>
@@ -97,16 +80,16 @@ const TehsilLock = ({ villageId, status }: Props) => {
           <Button
             className="w-full mt-4"
             onClick={() => {
-              if (status) {
+              if (isLocked) {
                 handleVillageAction();
               } else {
                 handleVillageAction();
               }
             }}
           >
-            {status
+            {isLocked
               ? "Confirm Lock"
-              : status === "LOCKED"
+              : isLocked === "LOCKED"
                 ? "Final Submit"
                 : "Confirm"}
           </Button>

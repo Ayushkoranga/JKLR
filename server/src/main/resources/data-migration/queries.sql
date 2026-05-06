@@ -389,6 +389,7 @@ create index idx_khewat_status
 on jm_khewat_detail (status)
 
 --04/05/2026 jamabandi lock module
-update jk_district set is_locked=false
-update jk_tehsil set is_locked=false
-update jk_village set status='DRAFT'
+update jk_district set is_locked=false;
+update jk_tehsil set is_locked=false;
+update jk_village set status='DRAFT';
+update jk_tehsil set status='DRAFT';

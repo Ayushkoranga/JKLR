@@ -17,17 +17,21 @@ const VillageLockData = () => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
-  const [isAllVillageLocked,setIsAllVillageLocked]=useState(false);
-  const [isTehsilLocked,setIsTehsilLocked]=useState(false);
+  const [isAllVillageLocked, setIsAllVillageLocked] = useState(false);
+  const [isTehsilLocked, setIsTehsilLocked] = useState(false);
+  const [districtId, setDistrictId] = useState<number>(0);
 
   const fetchLoggedInUser = async () => {
     try {
       const response = await axiosPrivate.post("/api/v1/get-loggedin-user");
       if (response?.status !== 200) return;
 
-      const result = JSON.parse(await d(response.data));
 
+      const result = JSON.parse(await d(response.data));
+      console.log("response  ", result)
       const { tehsilId: apiTehsilId } = result;
+
+      const { districtId } = result;
 
       setTehsilId(Number(apiTehsilId));
     } catch (error) {
@@ -49,7 +53,7 @@ const VillageLockData = () => {
       const result = JSON.parse(await d(response.data));
       setLockedVillages(result)
 
-       const lockedResponse = await axiosPrivate.post(
+      const lockedResponse = await axiosPrivate.post(
         "/api/v1/is-all-village-locked-in-tehsil",
         await e(param)
       );
@@ -57,16 +61,28 @@ const VillageLockData = () => {
       if (lockedResponse?.status !== 200) return;
       setIsAllVillageLocked(JSON.parse(await d(lockedResponse.data)))
 
-        const tehResponse = await axiosPrivate.post(
+      const tehResponse = await axiosPrivate.post(
         "/api/v1/get-tehsil-by-tehsil-id",
         await e(param)
       );
 
-     
-      const tehLocked=JSON.parse(await d(tehResponse.data)).locked;
+
+      const tehLocked = JSON.parse(await d(tehResponse.data)).locked;
       setIsTehsilLocked(tehLocked);
 
-     //  console.log("allVii ",JSON.parse(await d(lockedResponse.data))," tehLock ",tehLocked)
+      const param2 = {
+        districtId:
+      };
+      const distResponse = await axiosPrivate.post(
+        "/api/v1/get-district-by-district-id",
+        await e(param)
+      );
+
+
+      const distLocked = JSON.parse(await d(distResponse.data)).locked;
+      setIsDistrictLocked(distLocked);
+
+      //  console.log("allVii ",JSON.parse(await d(lockedResponse.data))," tehLock ",tehLocked)
     } catch (error) {
       console.error("Failed:", error);
     }
@@ -74,16 +90,16 @@ const VillageLockData = () => {
 
 
 
-    const handleLockTehsil = async (status:string,level:string,isLocked:boolean) => {
+  const handleLockTehsil = async (status: string, level: string, isLocked: boolean) => {
 
     try {
       const payload = {
-        villageId:"NA",
+        villageId: "NA",
         tehsilId: tehsilId,
-        districtId:"NA",
-        status:status,
-        level:level,
-        isLocked:isLocked
+        districtId: "NA",
+        status: status,
+        level: level,
+        isLocked: isLocked
         //newStatus: "JAMABANDI_REOPENED",
       };
 
@@ -92,11 +108,11 @@ const VillageLockData = () => {
 
       // console.log(response)
       if (response?.status == 200) {
-        const msg=JSON.parse(await d(response.data)).message;
+        const msg = JSON.parse(await d(response.data)).message;
         toast.success(msg);
         setTimeout(() => {
           window.location.reload();
-        },1000)
+        }, 1000)
 
       }
 
@@ -150,12 +166,12 @@ const VillageLockData = () => {
 
       </div>
       {isAllVillageLocked && !isTehsilLocked &&
-      <div className="flex justify-center">
-        <Button type="button" variant="destructive"  onClick={() => handleLockTehsil("LOCKED", "TEHSIL",true)}>
-          Lock Tehsil
-        </Button>
-      </div>
-}
+        <div className="flex justify-center">
+          <Button type="button" variant="destructive" onClick={() => handleLockTehsil("LOCKED", "TEHSIL", true)}>
+            Lock Tehsil
+          </Button>
+        </div>
+      }
     </section>
   );
 };

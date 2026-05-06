@@ -1,6 +1,7 @@
 package org.bisag.JKRevenue.services;
 
 import java.util.List;
+import java.util.Map;
 
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.TehsilMaster;
@@ -29,6 +30,26 @@ public class TehsilMasterService {
         try {
            
             return tehsilMasterRepository.findById(tehsilId).get();
+        
+        } catch (Exception ex) {
+            throw new RuntimeException("Error getting Tehsil");
+        }
+    }
+
+    public List<Map<String,Object>> getAllTehsilByDistrictId(Long districtId) {
+        try {
+           
+            return tehsilMasterRepository.getTehsilsByDistrictId(districtId);
+        
+        } catch (Exception ex) {
+            throw new RuntimeException("Error getting Tehsil");
+        }
+    }
+
+    public boolean isAllTehsilsLockedInDistrict(Long districtId) {
+         try {
+           
+            return tehsilMasterRepository.isAllTehsilsLockedInDistrict(districtId);
         
         } catch (Exception ex) {
             throw new RuntimeException("Error getting Tehsil");

@@ -1959,9 +1959,10 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
 
 
 export type LockedTesils = {
-  tehId: number,
-  tehNameE: string,
-  locked:string
+  id: number,
+  teh_name_e: string,
+  is_locked:boolean,
+  status:string
  
 };
 
@@ -1974,41 +1975,39 @@ export const lockedTehsilsColumns: ColumnDef<LockedTesils>[] = [
 //       <DataTableColumnHeader column={column} title="ID" />
 //     ),
 //   },
-  { accessorKey: "tehId", header: "ID" },
+  { accessorKey: "id", header: "ID" },
 
-  {
-    id: "actions",
-    header: () => <div className="font-medium">Action</div>,
-    cell: ({ row }) => {
-      const status = row.original.locked;
-     // if (mutationNature == "TRANSACTIONAL") {
-       return (
-          <TehsilLock
-            villageId={row.original.tehId.toString()}
-            status={status}
-                     />
-        )
+  // {
+  //   id: "actions",
+  //   header: () => <div className="font-medium">Action</div>,
+  //   cell: ({ row }) => {
+  //     const isLocked = row.original.is_locked;
+  //    // if (mutationNature == "TRANSACTIONAL") {
+  //      return (
+  //         <TehsilLock
+  //           tehsilId={row.original.id.toString()}
+  //           isLocked={isLocked}
+  //                    />
+  //       )
      
-    }
+  //   }
 
-  },
+  // },
 
-  { accessorKey: "tehNameE", header: "Village Name" },
+  { accessorKey: "teh_name_e", header: "Tehsil Name" },
 
    {
-    accessorKey: "isLocked",
+    accessorKey: "is_locked",
     header: "Status",
     cell: ({ row }) => {
-      const status = row.original.locked;
-      //  console.log(status)
-      if (status){
-
-        return "Ready For Final Lock"
-      }else{
-
-        return "Finalized"
-
-      };
+      const isLocked = row.original.is_locked;
+      //  console.log(isLocked)
+    
+   if(isLocked){
+    return "Locked"
+   }else{
+    return "Unlocked"
+   }
   
     }
   }

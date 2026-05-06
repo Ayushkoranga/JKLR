@@ -24,4 +24,14 @@ public class DistrictMasterService {
         }
   }
 
+
+  public DistrictMasters getDistrictByDistrictId(Long districtId) {
+   try {
+           return districtMasterRepository.findById(districtId).get();
+           
+        } catch (Exception ex) {
+            throw new RuntimeException("Error getting districts"+ex);
+        }
+  }
+
 }
