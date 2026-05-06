@@ -39,4 +39,6 @@ public class JamabandiCertification {
     @Column(name = "tehsil_id")
     private Long tehsilId;
 
+    @Column(name = "district_id")
+    private Long districtId;
 }

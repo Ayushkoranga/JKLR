@@ -1,6 +1,7 @@
 package org.bisag.JKRevenue.services;
 
 import java.security.Principal;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
@@ -125,13 +126,15 @@ public Map<String, Object> locking(JsonNode jsonData, Principal p) {
         }
 
         // Common eSign
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
         String eSign = "updatedBy: " + user.get("name")
-                + ", email: " + user.get("email")
-                + ", mobile: " + user.get("mobile")
-                + ", role: " + user.get("role_code")
-                + ", updatedDate: " + Calendar.getInstance().getTime()
-                + ", village: " + user.get("village")
-                + ", tehsil: " + user.get("tehsil");
+        + ", email: " + user.get("email")
+        + ", mobile: " + user.get("mobile")
+        + ", role: " + user.get("role_code")
+        + ", updatedDate: " + sdf.format(Calendar.getInstance().getTime())
+        + ", village: " + user.get("village")
+        + ", tehsil: " + user.get("tehsil");
 
        
 

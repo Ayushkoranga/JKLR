@@ -1,17 +1,23 @@
 package org.bisag.JKRevenue.services;
 
+import java.security.Principal;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.bisag.JKRevenue.models.DistrictMasters;
+import org.bisag.JKRevenue.models.JamabandiCertification;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.enums.VillageStatus;
 import org.bisag.JKRevenue.models.jamabandi.JkVillage;
 import org.bisag.JKRevenue.repository.DistrictMasterRepository;
+import org.bisag.JKRevenue.repository.JamabandiCertificationRepository;
 import org.bisag.JKRevenue.repository.JkVillageRepository;
 import org.bisag.JKRevenue.repository.TehsilMasterRepository;
+import org.bisag.JKRevenue.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +36,12 @@ public class JkVillageService {
 
  @Autowired
  DistrictMasterRepository jkDistrictRepository;
+
+  @Autowired 
+ UserRepository userRepository;
+
+  @Autowired
+JamabandiCertificationRepository jamabandiCertificationRepository;
 
         public List<Long> getVillageListByTehsil(Long tehsilId) {
         try {
@@ -69,7 +81,7 @@ public class JkVillageService {
 //     return response;
 // }
 
-public Map<String, Object> lockEntity(JsonNode jsonData) {
+public Map<String, Object> lockEntity(JsonNode jsonData,Principal p) {
     Map<String, Object> response = new HashMap<>();
 
     String level=jsonData.path("level").asText();
@@ -78,6 +90,10 @@ public Map<String, Object> lockEntity(JsonNode jsonData) {
     Long districtId=jsonData.path("districtId").asLong();
     String status=jsonData.path("status").asText();
     boolean isLocked=jsonData.path("isLocked").asBoolean();
+
+    Map<String, Object> user = userRepository.findFromRegsitrations(p.getName());
+    Long userId = Long.parseLong(user.get("id").toString());
+    JamabandiCertification jmCert = new JamabandiCertification();
 
     try {
         switch (level) {
@@ -90,6 +106,7 @@ public Map<String, Object> lockEntity(JsonNode jsonData) {
                 village.setStatus(status);
                 jkVillageRepository.save(village);
 
+                jmCert.setVillageId(villageId);
                 response.put("message", "Lock Request Sent To Tehsildar");
                 response.put("villageId", villageId);
             }
@@ -101,6 +118,7 @@ public Map<String, Object> lockEntity(JsonNode jsonData) {
                 tehsil.setLocked(isLocked);;
                 jkTehsilRepository.save(tehsil);
 
+                jmCert.setTehsilId(tehsilId);
                 response.put("message", "Tehsil "+ status +" successfully");
                 response.put("tehsilId", tehsilId);
             }
@@ -112,10 +130,30 @@ public Map<String, Object> lockEntity(JsonNode jsonData) {
                 district.setLocked(isLocked);;
                 jkDistrictRepository.save(district);
 
+                jmCert.setDistrictId(districtId);
                 response.put("message", "District "+ status +" successfully");
                 response.put("districtId", districtId);
             }
         }
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
+        String eSign = "updatedBy: " + user.get("name")
+        + ", email: " + user.get("email")
+        + ", mobile: " + user.get("mobile")
+        + ", role: " + user.get("role_code")
+        + ", updatedDate: " + sdf.format(Calendar.getInstance().getTime())
+        + ", village: " + user.get("village")
+        + ", tehsil: " + user.get("tehsil");
+
+        jmCert.setCertifiedBy(userId);
+        jmCert.setCreatedAt(Calendar.getInstance().getTime());
+        jmCert.setEsign(eSign);
+        jmCert.setType(status);
+        jmCert.setCertificate("NA");
+
+        jamabandiCertificationRepository.save(jmCert);
+
 
         response.put("statusCode", 1);
 

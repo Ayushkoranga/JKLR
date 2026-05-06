@@ -70,17 +70,17 @@ const VillageLockData = () => {
       const tehLocked = JSON.parse(await d(tehResponse.data)).locked;
       setIsTehsilLocked(tehLocked);
 
-      const param2 = {
-        districtId:
-      };
-      const distResponse = await axiosPrivate.post(
-        "/api/v1/get-district-by-district-id",
-        await e(param)
-      );
+      // const param2 = {
+      //   districtId:
+      // };
+      // const distResponse = await axiosPrivate.post(
+      //   "/api/v1/get-district-by-district-id",
+      //   await e(param)
+      // );
 
 
-      const distLocked = JSON.parse(await d(distResponse.data)).locked;
-      setIsDistrictLocked(distLocked);
+      // const distLocked = JSON.parse(await d(distResponse.data)).locked;
+      // setIsDistrictLocked(distLocked);
 
       //  console.log("allVii ",JSON.parse(await d(lockedResponse.data))," tehLock ",tehLocked)
     } catch (error) {

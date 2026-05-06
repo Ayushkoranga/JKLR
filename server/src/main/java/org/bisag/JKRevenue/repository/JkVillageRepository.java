@@ -36,9 +36,22 @@ public interface JkVillageRepository extends JpaRepository<JkVillage,Long> {
    Object[] getVillageSummary(@Param("villageId") Long villageId);
 
     @Query(value = """
-        SELECT vill_id as id,vill_name_e as "villNameE",status
-        FROM jk_village
-        WHERE teh_id = :tesilId and status not in ('DRAFT')
+        SELECT 
+    jv.vill_id AS id,
+    jv.vill_name_e AS "villNameE",
+    jv.status,
+    split_part(split_part(jc.esign, 'updatedBy: ', 2), ',', 1) AS updatedBy,
+    split_part(split_part(jc.esign, 'updatedDate: ', 2), ',', 1) AS updatedDate,
+	  split_part(split_part(jc.esign, 'village: ', 2), ',', 1) AS village
+FROM jk_village jv
+LEFT JOIN jamabandi_certification jc 
+    ON jv.vill_id = jc.Village_id
+    AND jc.created_at = (
+        SELECT MAX(jc2.created_at)
+        FROM jamabandi_certification jc2
+        WHERE jc2.Village_id = jv.vill_id
+    )
+WHERE jv.teh_id = :tesilId;
         """, nativeQuery = true)
     List<Map<String,Object>> getLockedVillagesByTehsil(Long tesilId);
 

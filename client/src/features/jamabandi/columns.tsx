@@ -1897,8 +1897,11 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
 export type LockedVillages = {
   id: number,
   villNameE: string,
-  status:string
- 
+  status:string,
+  updatedby:string,
+  updateddate:string,
+  village:string
+
 };
 
 export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
@@ -1953,6 +1956,27 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
           return "";
       }
     }
+  },
+  {
+    id: "actionTaken",
+    header: "Action Taken By",
+    cell: ({ row }: any) => {
+      const data = row.original;
+  
+      return (
+        <div className="space-y-1 text-sm leading-tight">
+          {data.updatedby && (
+            <div>
+              {data.updatedby},{" "}
+              <span className="italic">{data.village}</span>,{" "}
+              <span className="text-muted-foreground">
+                {data.updateddate}
+              </span>
+            </div>
+          )}
+        </div>
+      );
+    },
   }
   
 ];
@@ -1962,8 +1986,7 @@ export type LockedTesils = {
   id: number,
   teh_name_e: string,
   is_locked:boolean,
-  status:string
- 
+  status:string 
 };
 
 export const lockedTehsilsColumns: ColumnDef<LockedTesils>[] = [

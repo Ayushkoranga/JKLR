@@ -1172,13 +1172,13 @@ public class ApiController {
 	}
 
 	@PostMapping("/lock-entity")
-	public ResponseEntity<String> lockVillage(@RequestBody String d) throws Exception {
+	public ResponseEntity<String> lockVillage(@RequestBody String d,Principal p) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			// Long villageId = jsonData.get("villageId").asLong();
 			// System.out.println("JSON: " + villageId);
 
-			Map<String, Object> data = jkVillageService.lockEntity(jsonData);
+			Map<String, Object> data = jkVillageService.lockEntity(jsonData,p);
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();
