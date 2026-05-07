@@ -42,7 +42,9 @@ public interface JkVillageRepository extends JpaRepository<JkVillage,Long> {
     jv.status,
     split_part(split_part(jc.esign, 'updatedBy: ', 2), ',', 1) AS updatedBy,
     split_part(split_part(jc.esign, 'updatedDate: ', 2), ',', 1) AS updatedDate,
-	  split_part(split_part(jc.esign, 'village: ', 2), ',', 1) AS village
+	split_part(split_part(jc.esign, 'village: ', 2), ',', 1) AS village,
+    split_part(split_part(jc.esign, 'tehsil: ', 2), ',', 1) AS tehsil
+
 FROM jk_village jv
 LEFT JOIN jamabandi_certification jc 
     ON jv.vill_id = jc.Village_id

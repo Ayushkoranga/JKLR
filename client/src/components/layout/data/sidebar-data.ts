@@ -284,7 +284,7 @@ export function getSidebarData(): SidebarData {
           icon: IconFileAnalytics,
         },
           {
-          title: 'Tehsil Locking Management',
+          title: 'Tehsil/Village Locking Management',
           url: urls.tehsilLocking,
           icon: IconFileAnalytics,
         },

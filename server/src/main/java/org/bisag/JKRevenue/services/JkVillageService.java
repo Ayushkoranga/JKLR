@@ -144,7 +144,8 @@ public Map<String, Object> lockEntity(JsonNode jsonData,Principal p) {
         + ", role: " + user.get("role_code")
         + ", updatedDate: " + sdf.format(Calendar.getInstance().getTime())
         + ", village: " + user.get("village")
-        + ", tehsil: " + user.get("tehsil");
+        + ", tehsil: " + user.get("tehsil")
+        + ", district: " + user.get("district");
 
         jmCert.setCertifiedBy(userId);
         jmCert.setCreatedAt(Calendar.getInstance().getTime());

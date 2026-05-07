@@ -28,7 +28,7 @@ const VillageLockData = () => {
 
 
       const result = JSON.parse(await d(response.data));
-      console.log("response  ", result)
+    //  console.log("response  ", result)
       const { tehsilId: apiTehsilId } = result;
 
       const { districtId } = result;

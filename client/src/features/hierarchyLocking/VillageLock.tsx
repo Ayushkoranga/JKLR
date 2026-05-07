@@ -68,7 +68,8 @@ const VillageLock = ({ villageId, status }: Props) => {
         {['READY_FOR_LOCK', 'LOCKED'].includes(status)  &&
 
           <Button variant={status === "READY_FOR_LOCK" ? "default" : "destructive"}>
-            {status === "READY_FOR_LOCK" ? "Lock Village" : "Unlock Village"}
+             {status === "READY_FOR_LOCK" ? "Lock" : (status == "LOCKED" ? "Final Lock" : "Unlock")}
+            {/* {status === "READY_FOR_LOCK" ? "Lock Village" : "Unlock Village"} */}
           </Button>
         }
       </DialogTrigger>

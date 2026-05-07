@@ -804,7 +804,8 @@ const Dashboard = () => {
 
       // console.log(response)
       if (response?.status == 200) {
-        toast.success("Village locked for mutation entry");
+         const result = JSON.parse(await d(response.data));
+        toast.success(result.message);
         setTimeout(() => {
           window.location.reload();
         },1000)
@@ -1469,7 +1470,7 @@ const Dashboard = () => {
                             </Button>
                           )}
 
-                          {isAllMutApproved && villageStatus == "DRAFT" &&
+                          {isAllMutApproved && villageStatus == "DRAFT" && isVillageFreezed &&
                             <div>
                               <Button
                                 

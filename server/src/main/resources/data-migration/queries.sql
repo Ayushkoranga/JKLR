@@ -393,3 +393,21 @@ update jk_district set is_locked=false;
 update jk_tehsil set is_locked=false;
 update jk_village set status='DRAFT';
 update jk_tehsil set status='DRAFT';
+
+
+CREATE OR REPLACE VIEW public.vw_jk_district_tehsil_village
+ AS
+ SELECT jkd.dist_id,
+    jkd.dist_name_e,
+	jkd.is_locked as dist_is_locked,
+    jkt.teh_id,
+    jkt.teh_name_e,
+	jkt.is_locked as teh_is_locked,
+    jkv.vill_id,
+    jkv.vill_name_e,
+    jkv.vill_name_u,
+	jkv.status as village_status
+	
+   FROM jk_district jkd
+     JOIN jk_tehsil jkt ON jkd.dist_id = jkt.dist_id
+     JOIN jk_village jkv ON jkt.teh_id::numeric = jkv.teh_id;
