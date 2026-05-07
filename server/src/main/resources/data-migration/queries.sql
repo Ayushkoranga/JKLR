@@ -394,7 +394,7 @@ update jk_tehsil set is_locked=false;
 update jk_village set status='DRAFT';
 update jk_tehsil set status='DRAFT';
 
-
+drop view vw_jk_district_tehsil_village
 CREATE OR REPLACE VIEW public.vw_jk_district_tehsil_village
  AS
  SELECT jkd.dist_id,

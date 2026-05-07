@@ -1470,7 +1470,7 @@ const Dashboard = () => {
                             </Button>
                           )}
 
-                          {isAllMutApproved && villageStatus == "DRAFT" && isVillageFreezed &&
+                          {isAllMutApproved &&  ["DRAFT","UNLOCKED"].includes(villageStatus) && isVillageFreezed &&
                             <div>
                               <Button
                                 

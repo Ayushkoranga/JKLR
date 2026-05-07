@@ -710,8 +710,8 @@ public class ApiController {
 			// json.get("filter").get("village").asLong());
 			return ResponseEntity.ok(Json.serialize(res));
 		} catch (Exception ex) {
-			ex.printStackTrace();
-			// System.out.println(ex);
+			// ex.printStackTrace();
+			System.out.println(ex);
 			return ResponseEntity.badRequest().body(Json.serialize("Error getting data"));
 		}
 	}
@@ -1191,9 +1191,9 @@ public class ApiController {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			// System.out.println("JSON: " + jsonData.get("khewatId").asText());
-			Long tehsilId = jsonData.get("tehsilId").asLong();
+			// Long tehsilId = jsonData.get("tehsilId").asLong();
 
-			List<Map<String, Object>> data = jkVillageService.getLockedVillages(tehsilId);
+			Map<String,Object> data = jkVillageService.getLockedVillages(jsonData);
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();

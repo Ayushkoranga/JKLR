@@ -75,6 +75,8 @@ const roleRoutes = [
       { path: "audit-logs", element: <AuditLogs /> },
       // { path: "qaom", element: <QaomAddPage /> },
       // { path: "khewat", element: <KhewatRectification /> },
+      // { path: "district-locking-management", element: <VillageLockData /> },
+
     ]
   },
   {
@@ -101,7 +103,7 @@ const roleRoutes = [
       { path: "mutation", element: <Mutation /> },
       { path: "mutation/mutation-status-report", element: <MutationStatusReport /> },
       { path: "status-report", element: <StatusReport /> },
-      { path: "tehsil-locking-managment", element: <TehsilLockData /> },
+      { path: "tehsil-locking-managment", element: <VillageLockData /> },
 
     ],
   },

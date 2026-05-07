@@ -14,21 +14,23 @@ import { toast } from "sonner";
 
 type Props = {
   tehsilId: string;
-  isLocked: string;
+  villageStatus: string;
 };
 
-const TehsilLock = ({ tehsilId, isLocked }: Props) => {
+const TehsilLock = ({ tehsilId, villageStatus }: Props) => {
 
-  const handleVillageAction = async (action:string) => {
+  const handleVillageAction = async () => {
+    const isLock = status === "READY_FOR_LOCK";
 
     const payload = {
-      tehsilId,
-      action: action
+      villageId,
+      action: isLock ? "LOCKED" : "FINALIZED",
+      declarations: isLock ? checks : finalChecks,
     };
 
     // console.log(payload)
     const response = await axiosPrivate.post(
-      "/api/v1/village-action",
+      "/api/v1/lock-action",
       await e(payload)
     );
 
@@ -48,10 +50,10 @@ const TehsilLock = ({ tehsilId, isLocked }: Props) => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        {isLocked &&
+        {villageStatus=="LOCKED" &&
 
-          <Button variant={isLocked  ? "default" : "destructive"}>
-            {isLocked  ? "Lock"  : "Unlock"}
+          <Button variant="default">
+            Unlock Village
           </Button>
         }
       </DialogTrigger>
@@ -59,7 +61,7 @@ const TehsilLock = ({ tehsilId, isLocked }: Props) => {
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {isLocked 
+            {villageStatus 
               ? "Lock Tehsil"
                 : "Unlock Tehsil"}
           </DialogTitle>
@@ -80,16 +82,16 @@ const TehsilLock = ({ tehsilId, isLocked }: Props) => {
           <Button
             className="w-full mt-4"
             onClick={() => {
-              if (isLocked) {
+              if (villageStatus) {
                 handleVillageAction();
               } else {
                 handleVillageAction();
               }
             }}
           >
-            {isLocked
+            {villageStatus
               ? "Confirm Lock"
-              : isLocked === "LOCKED"
+              : villageStatus === "LOCKED"
                 ? "Final Submit"
                 : "Confirm"}
           </Button>

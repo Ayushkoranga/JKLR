@@ -1891,15 +1891,28 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
 ];
 
 
+// export type LockedVillages = {
+//   id: number,
+//   villNameE: string,
+//   status: string,
+//   updatedby: string,
+//   updateddate: string,
+//   village: string,
+//   tehsil:string
+
+// };
+
 export type LockedVillages = {
   id: number,
-  villNameE: string,
-  status: string,
+  teh_name_e: string,
+  vill_name_e:string,
+  dist_is_locked: boolean,
+  teh_is_locked: boolean,
+  village_status: string,
   updatedby: string,
   updateddate: string,
   village: string,
   tehsil:string
-
 };
 
 export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
@@ -1917,7 +1930,7 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
     id: "actions",
     header: () => <div className="font-medium">Action</div>,
     cell: ({ row }) => {
-      const status = row.original.status;
+      const status = row.original.village_status;
       // if (mutationNature == "TRANSACTIONAL") {
       return (
         <VillageLock
@@ -1930,13 +1943,15 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
 
   },
 
-  { accessorKey: "villNameE", header: "Village Name" },
+  { accessorKey: "teh_name_e", header: "Tehsil Name" },
+
+  { accessorKey: "vill_name_e", header: "Village Name" },
 
   {
-    accessorKey: "status",
+    accessorKey: "village_status",
     header: "Status",
     cell: ({ row }) => {
-      const status = row.original.status;
+      const status = row.original.village_status;
       //  console.log(status)
       if (!status) return "";
       const rowStatus = status.toUpperCase();
@@ -1949,6 +1964,9 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
           return "Village Locked By Tehsildar";
         case "FINALIZED":
           return "Final Jamabandi";
+
+          case "UNLOCKED":
+            return "Village Unlocked By ACR";
 
         default:
           return "";
@@ -2045,7 +2063,7 @@ export const lockedTehsilsColumns: ColumnDef<LockedTesils>[] = [
       return (
         <TehsilLock
             tehsilId={row.original.id.toString()}
-            isLocked={status}
+            villageStatus={status}
                      />
       )
 

@@ -136,7 +136,8 @@ public class JamabandiCertificationService {
                     + ", role: " + user.get("role_code")
                     + ", updatedDate: " + sdf.format(Calendar.getInstance().getTime())
                     + ", village: " + user.get("village")
-                    + ", tehsil: " + user.get("tehsil");
+                    + ", tehsil: " + user.get("tehsil")
+                    + ", district: " + user.get("district");
 
             JamabandiCertification jmCert = new JamabandiCertification();
             jmCert.setCertifiedBy(userId);
@@ -149,6 +150,11 @@ public class JamabandiCertificationService {
             if (villageId != null) {
 
                 JsonNode declarationsNode = jsonData.path("declarations");
+                String dec="NA";
+                if(!declarationsNode.asText().equals("NA")){
+                    dec= declarationsNode.toString();
+                }
+
                 JkVillage jkVillage = jkVillageRepository.findById(villageId)
                         .orElseThrow(() -> new RuntimeException("Village not found"));
 
@@ -156,7 +162,7 @@ public class JamabandiCertificationService {
                 jkVillageRepository.save(jkVillage);
 
                 jmCert.setVillageId(villageId);
-                jmCert.setCertificate(declarationsNode.toString());
+                jmCert.setCertificate(dec);
 
                 // System.out.println("tehId    "+Long.parseLong(user.get("tehsil_id").toString()));
                 // boolean isAllVillagesFinalized = jkVillageRepository.isAllVillagesFinalized(Long.parseLong(user.get("tehsil_id").toString()));
