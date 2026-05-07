@@ -90,9 +90,9 @@ public class KhewatQuantumService {
 
 
     public List<OwnerDetailsDto> getOwners(
-        Long villageId,
-        String khewatId
-    ) {
+                Long villageId,
+                String khewatId
+        ) {
 
         List<Map<String, Object>> list =
                 khewatQuantumRepository.getOwners(
@@ -102,113 +102,137 @@ public class KhewatQuantumService {
 
         return list.stream().map(row -> {
 
-            OwnerDetailsDto dto = new OwnerDetailsDto();
+                OwnerDetailsDto dto = new OwnerDetailsDto();
 
-            dto.setQuantumId(
-                    row.get("quantumId") != null
-                            ? ((Number) row.get("quantumId")).longValue()
-                            : null
-            );
+                dto.setQuantumId(
+                        row.get("quantumId") != null
+                                ? ((Number) row.get("quantumId")).longValue()
+                                : null
+                );
 
-            dto.setId(
-                    row.get("id") != null
-                            ? ((Number) row.get("id")).longValue()
-                            : null
-            );
+                dto.setId(
+                        row.get("id") != null
+                                ? ((Number) row.get("id")).longValue()
+                                : null
+                );
 
-            dto.setName(
-                    row.get("name") != null
-                            ? row.get("name").toString()
-                            : null
-            );
+                dto.setName(
+                        row.get("name") != null
+                                ? row.get("name").toString()
+                                : null
+                );
 
-            dto.setRelation(
-                    row.get("relation") != null
-                            ? row.get("relation").toString()
-                            : null
-            );
+                dto.setRelation(
+                        row.get("relation") != null
+                                ? row.get("relation").toString()
+                                : null
+                );
 
-            dto.setOtherRelation(
-                    row.get("otherRelation") != null
-                            ? row.get("otherRelation").toString()
-                            : null
-            );
+                dto.setOtherRelation(
+                        row.get("otherRelation") != null
+                                ? row.get("otherRelation").toString()
+                                : null
+                );
 
-            dto.setParentage(
-                    row.get("parentage") != null
-                            ? row.get("parentage").toString()
-                            : null
-            );
+                dto.setParentage(
+                        row.get("parentage") != null
+                                ? row.get("parentage").toString()
+                                : null
+                );
 
-            dto.setCasteId(
-                    row.get("casteId") != null
-                            ? ((Number) row.get("casteId")).longValue()
-                            : null
-            );
+                dto.setCasteId(
+                        row.get("casteId") != null
+                                ? ((Number) row.get("casteId")).longValue()
+                                : null
+                );
 
-            dto.setAddress(
-                    row.get("address") != null
-                            ? row.get("address").toString()
-                            : null
-            );
+                dto.setCasteName(
+                        row.get("casteName") != null
+                                ? row.get("casteName").toString()
+                                : null
+                );
 
-            dto.setDistrictId(
-                    row.get("districtId") != null
-                            ? ((Number) row.get("districtId")).longValue()
-                            : null
-            );
+                dto.setAddress(
+                        row.get("address") != null
+                                ? row.get("address").toString()
+                                : null
+                );
 
-            dto.setTehsilId(
-                    row.get("tehsilId") != null
-                            ? ((Number) row.get("tehsilId")).longValue()
-                            : null
-            );
+                dto.setDistrictId(
+                        row.get("districtId") != null
+                                ? ((Number) row.get("districtId")).longValue()
+                                : null
+                );
 
-            dto.setVillageId(
-                    row.get("villageId") != null
-                            ? ((Number) row.get("villageId")).longValue()
-                            : null
-            );
+                dto.setTehsilId(
+                        row.get("tehsilId") != null
+                                ? ((Number) row.get("tehsilId")).longValue()
+                                : null
+                );
 
-            dto.setKhewatId(
-                    row.get("khewatId") != null
-                            ? row.get("khewatId").toString()
-                            : null
-            );
+                dto.setVillageId(
+                        row.get("villageId") != null
+                                ? ((Number) row.get("villageId")).longValue()
+                                : null
+                );
 
-            dto.setAreaKanal(
-                    row.get("areaKanal") != null
-                            ? new BigDecimal(row.get("areaKanal").toString())
-                            : null
-            );
+                dto.setKhewatId(
+                        row.get("khewatId") != null
+                                ? row.get("khewatId").toString()
+                                : null
+                );
 
-            dto.setAreaMarla(
-                    row.get("areaMarla") != null
-                            ? new BigDecimal(row.get("areaMarla").toString())
-                            : null
-            );
+                dto.setKhewatNo(
+                        row.get("khewatNo") != null
+                                ? row.get("khewatNo").toString()
+                                : null
+                );
 
-            dto.setMarabbaFoot(
-                    row.get("marabbaFoot") != null
-                            ? new BigDecimal(row.get("marabbaFoot").toString())
-                            : null
-            );
+                dto.setAreaKanal(
+                        row.get("areaKanal") != null
+                                ? new BigDecimal(row.get("areaKanal").toString())
+                                : null
+                );
 
-            dto.setLandType(
-                    row.get("landType") != null
-                            ? ((Number) row.get("landType")).longValue()
-                            : null
-            );
+                dto.setAreaMarla(
+                        row.get("areaMarla") != null
+                                ? new BigDecimal(row.get("areaMarla").toString())
+                                : null
+                );
 
-            dto.setLandSubType(
-                    row.get("landSubType") != null
-                            ? ((Number) row.get("landSubType")).longValue()
-                            : null
-            );
+                dto.setMarabbaFoot(
+                        row.get("marabbaFoot") != null
+                                ? new BigDecimal(row.get("marabbaFoot").toString())
+                                : null
+                );
 
-            return dto;
+                dto.setLandType(
+                        row.get("landType") != null
+                                ? ((Number) row.get("landType")).longValue()
+                                : null
+                );
+
+                dto.setLandTypeName(
+                        row.get("landTypeName") != null
+                                ? row.get("landTypeName").toString()
+                                : null
+                );
+
+                dto.setLandSubType(
+                        row.get("landSubType") != null
+                                ? ((Number) row.get("landSubType")).longValue()
+                                : null
+                );
+
+                dto.setLandSubTypeName(
+                        row.get("landSubTypeName") != null
+                                ? row.get("landSubTypeName").toString()
+                                : null
+                );
+
+                return dto;
 
         }).toList();
-    }
+        }
     
 }

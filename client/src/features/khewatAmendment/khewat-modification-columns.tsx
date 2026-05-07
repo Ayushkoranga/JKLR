@@ -419,3 +419,179 @@ export const getLandColumns = (
   //   ),
   // },
 ];
+
+
+export type AgristackData = {
+  khasraNo: string;
+  surveyNumber: string;
+  farmlandPlotId: string;
+  landVillageCode: string;
+  villageName: string;
+  acquisitionType: string;
+  acquisitionTypeName: string;
+  ownershipType: string;
+  ownershipTypeName: string;
+  khataNumber: string;
+  mainOwnerNumber: string;
+  ownerNumber: string;
+  ownerNameII: string;
+  identifierNameRawII: string;
+  ownerExtent: string;
+  totalPlotArea: string;
+};
+
+export const getAgristackColumns = (): ColumnDef<AgristackData>[] => [
+  {
+    accessorKey: "farmlandPlotId",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Farmland Plot Id"
+      />
+    ),
+    cell: ({ row }) => row.original.farmlandPlotId || "-",
+  },
+
+  {
+    accessorKey: "landVillageCode",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Land Village Code"
+      />
+    ),
+    cell: ({ row }) => row.original.landVillageCode || "-",
+  },
+
+  {
+    accessorKey: "mainOwnerNumber",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Main Owner Number"
+      />
+    ),
+    cell: ({ row }) => row.original.mainOwnerNumber || "-",
+  },
+
+  {
+    accessorKey: "ownerExtent",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Owner Extent"
+      />
+    ),
+    cell: ({ row }) => row.original.ownerExtent || "-",
+  },
+
+  {
+    accessorKey: "ownerNumber",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Owner Number"
+      />
+    ),
+    cell: ({ row }) => row.original.ownerNumber || "-",
+  },
+
+  {
+    accessorKey: "surveyNumber",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Survey Number"
+      />
+    ),
+    cell: ({ row }) => row.original.surveyNumber || "-",
+  },
+
+  {
+    accessorKey: "totalPlotArea",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Total Plot Area"
+      />
+    ),
+    cell: ({ row }) => row.original.totalPlotArea || "-",
+  },
+
+  {
+    accessorKey: "ownershipType",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Ownership Type"
+      />
+    ),
+    cell: ({ row }) => row.original.ownershipType || "-",
+  },
+
+  // {
+  //   accessorKey: "landUnitType",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader
+  //       column={column}
+  //       title="Land Unit Type"
+  //     />
+  //   ),
+  //   cell: ({ row }) => row.original.landUnitType || "-",
+  // },
+
+  {
+    accessorKey: "ownerNameII",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Owner Name II"
+      />
+    ),
+    cell: ({ row }) => row.original.ownerNameII || "-",
+  },
+
+  {
+    accessorKey: "identifierNameRawII",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Identifier Name Raw II"
+      />
+    ),
+    cell: ({ row }) => row.original.identifierNameRawII || "-",
+  },
+
+  {
+    accessorKey: "khataNumber",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Khata Number"
+      />
+    ),
+    cell: ({ row }) => row.original.khataNumber || "-",
+  },
+
+  // {
+  //   accessorKey: "acquisitionDate",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader
+  //       column={column}
+  //       title="Acquisition Date"
+  //     />
+  //   ),
+  //   cell: ({ row }) => row.original.acquisitionDate || "-",
+  // },
+
+  {
+    accessorKey: "acquisitionType",
+    header: ({ column }) => (
+      <DataTableColumnHeader
+        column={column}
+        title="Acquisition Type"
+      />
+    ),
+    cell: ({ row }) => row.original.acquisitionType || "-",
+  },
+];

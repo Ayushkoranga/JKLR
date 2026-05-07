@@ -204,6 +204,51 @@ public class KhewatModificationController {
         }
     }
 
+    @PostMapping("/getAgristackData")
+    public ResponseEntity<String> getAgristackData(@RequestBody String req) {
+        try {
+            JsonNode json = Json.deserialize(JsonNode.class, req);
+            Long villageId =
+                    json.has("villageId") &&
+                    !json.get("villageId").isNull()
+                            ? json.get("villageId").asLong()
+                            : null;
+            String khewatId =
+                    json.has("khewatId") &&
+                    !json.get("khewatId").isNull()
+                            ? json.get("khewatId").asText()
+                            : null;
+            String khataId =
+                    json.has("khataId") &&
+                    !json.get("khataId").isNull()
+                            ? json.get("khataId").asText()
+                            : null;
+            String khasraId =
+                    json.has("khasraId") &&
+                    !json.get("khasraId").isNull()
+                            ? json.get("khasraId").asText()
+                            : null;
+            return ResponseEntity.ok(
+                    Json.serialize(
+                            soilMutationTypeService.getAgristackData(
+                                    villageId,
+                                    khewatId,
+                                    khataId,
+                                    khasraId
+                            )
+                    )
+            );
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            try {
+                return ResponseEntity.badRequest()
+                        .body(Json.serialize("Internal Server Error"));
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body("Error");
+            }
+        }
+    }
+
 
     
 }

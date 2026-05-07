@@ -24,9 +24,9 @@ import { Label } from "@/components/ui/label";
 import { axiosPrivate } from "@/axios/axios";
 import { d, e } from "@/components/utils/crypto";
 import ReactSelect from "react-select";
-import { getLandColumns, getOwnerColumns } from "./khewat-modification-columns";
+import { getAgristackColumns, getLandColumns, getOwnerColumns } from "./khewat-modification-columns";
 import { getCultivatorColumns } from "./khewat-modification-columns";
-import type { CultivatorData, LandData, OwnerData } from "./khewat-modification-columns";
+import type { AgristackData, CultivatorData, LandData, OwnerData } from "./khewat-modification-columns";
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
 import { DataTable } from "../jamabandi/data-table";
 
@@ -248,8 +248,13 @@ const KhewatModification = () => {
     []
   );
 
+  const agristackColumns = useMemo(
+    () => getAgristackColumns(),
+    []
+  );
+
   const [parentTab, setParentTab] = useState<"VIEW" | "MODIFY">("VIEW");
-  const [activeTab, setActiveTab] = useState<"OWNER" | "CULTIVATOR" | "LAND">("OWNER");
+  const [activeTab, setActiveTab] = useState<"OWNER" | "CULTIVATOR" | "LAND" | "AGRISTACK">("OWNER");
 
   // Location dropdowns
   const [districts,        setDistricts]        = useState<District[]>([]);
@@ -285,6 +290,7 @@ const KhewatModification = () => {
   const [isOwnerEnabled,      setIsOwnerEnabled]      = useState(false);
   const [isCultivatorEnabled, setIsCultivatorEnabled] = useState(false);
   const [isLandEnabled,       setIsLandEnabled]       = useState(false);
+  const [isAgristackLoading, setIsAgristackLoading]   = useState(false);
 
   // Existing record display texts
   const [existingOwnerText,      setExistingOwnerText]      = useState("");
@@ -294,13 +300,11 @@ const KhewatModification = () => {
   // Import owners
   const [importKhewatId,       setImportKhewatId]       = useState("");
   const [importMessage,        setImportMessage]         = useState("");
-  const [importedOwnerKhewats, setImportedOwnerKhewats] = useState<Set<string>>(new Set());
 
   // Import cultivators
   const [importCultivatorKhewatId,   setImportCultivatorKhewatId]   = useState("");
   const [importCultivatorKhataList,  setImportCultivatorKhataList]  = useState<any[]>([]);
   const [importKhataId,              setImportKhataId]               = useState("");
-  const [importedPairs,              setImportedPairs]               = useState<Set<string>>(new Set());
   const [importKhataMessage,         setImportKhataMessage]          = useState("");
 
   // Soil & mutation
@@ -323,6 +327,8 @@ const KhewatModification = () => {
   const [landGridData,       setLandGridData]       = useState<LandData[]>([]);
   const [isLandLoading,      setIsLandLoading]      = useState(false);
 
+  const [agristackGridData, setAgristackGridData] = useState<AgristackData[]>([]);
+
   // Shared table state (all three grids share sorting/filter UI for simplicity)
   const [ownerSorting,      setOwnerSorting]      = useState<SortingState>([]);
   const [ownerFilters,      setOwnerFilters]       = useState<ColumnFiltersState>([]);
@@ -336,6 +342,9 @@ const KhewatModification = () => {
   const [acquisitionTypeOptions, setAcquisitionTypeOptions] = useState<SelectOption[]>([]);
   const [selectedOwnershipType, setSelectedOwnershipType] = useState<SelectOption | null>(null);
   const [selectedAcquisitionType, setSelectedAcquisitionType] = useState<SelectOption | null>(null);
+
+  const [savedOwnershipType, setSavedOwnershipType] = useState<number | null>(null);
+  const [savedAcquisitionType, setSavedAcquisitionType] = useState<number | null>(null);
 
   // ── Refs to hold stable lookup data for grid mapping without closure staleness ──
   // We store the latest value in refs so grid-fetch callbacks always read fresh data
@@ -649,7 +658,25 @@ const KhewatModification = () => {
             land_type:    landTypeRef.current.find(opt => Number(opt.value) === o.landType) || null,
             land_subtype: landSubTypeRef.current.find(opt => Number(opt.value) === o.landSubType) || null,
           }));
-          setOwners(prev => isImport ? [...prev, ...mapped] : mapped);
+          setOwners(prev => {
+            if (!isImport) return mapped;
+
+            const newOnes = mapped.filter(
+              (incoming: OwnerType) =>
+                !prev.some(
+                  (existing) =>
+                    existing.name.trim().toLowerCase() === incoming.name.trim().toLowerCase() &&
+                    existing.parentage.trim().toLowerCase() === incoming.parentage.trim().toLowerCase()
+                )
+            );
+
+            if (newOnes.length === 0) {
+              setImportMessage("All owners from this khewat are already in the list");
+              return prev; // nothing changes
+            }
+
+            return [...prev, ...newOnes];
+          });
         } else {
           if (isImport) {
             setImportMessage("No owners found in selected khewat");
@@ -696,7 +723,25 @@ const KhewatModification = () => {
             land_type:       landTypeRef.current.find(opt => Number(opt.value) === c.landType) || null,
             land_subtype:    landSubTypeRef.current.find(opt => Number(opt.value) === c.landSubType) || null,
           }));
-          setCultivators(prev => isImport ? [...prev, ...mapped] : mapped);
+          setCultivators(prev => {
+            if (!isImport) return mapped;
+
+            const newOnes = mapped.filter(
+              (incoming: CultivatorType) =>
+                !prev.some(
+                  (existing) =>
+                    existing.name.trim().toLowerCase() === incoming.name.trim().toLowerCase() &&
+                    existing.parentage.trim().toLowerCase() === incoming.parentage.trim().toLowerCase()
+                )
+            );
+
+            if (newOnes.length === 0) {
+              setImportKhataMessage("All cultivators from this khata are already in the list");
+              return prev;
+            }
+
+            return [...prev, ...newOnes];
+          });
         } else {
           if (isImport) {
             setImportKhataMessage("No cultivators found in selected khata");
@@ -727,17 +772,8 @@ const KhewatModification = () => {
         if (data && data.length > 0) {
           const record = data[0];
           console.log("record", record);
-          setSelectedOwnershipType(
-            ownershipTypeOptions.find(
-              (opt) => Number(opt.value) === Number(record.ownershipType)
-            ) || null
-          );
-
-          setSelectedAcquisitionType(
-            acquisitionTypeOptions.find(
-              (opt) => Number(opt.value) === Number(record.acquisitionType)
-            ) || null
-          );
+          setSavedOwnershipType(record.ownershipType || null);
+          setSavedAcquisitionType(record.acquisitionType || null);
           const soil   = record.soilDetails || [];
           const mappedSoilOptions = soil.map((s: any) => {
             const found = soilTypeListRef.current.find(
@@ -805,22 +841,20 @@ const KhewatModification = () => {
       );
       if (res?.status === 200) {
         const data = JSON.parse(await d(res.data));
+        console.log("Owner grid raw data:", data);
         const mapped: OwnerData[] = (data || []).map((o: any) => ({
           ownerId:     o.quantumId,
           ownerName:   o.name,
           relation:    o.relation,
           parentage:   o.parentage,
-          casteName:   casteRef.current.find(c => String(c.casteid) === String(o.casteId))?.castename || "-",
+          casteName:   o.casteName || "-",
           address:     o.address,
           areaKanal:   o.areaKanal   ?? 0,
           areaMarla:   o.areaMarla   ?? 0,
           marabbaFoot: o.marabbaFoot ?? 0,
-          landType:    landTypeRef.current.find(opt => Number(opt.value) === o.landType)?.label    || "-",
-          landSubType: landSubTypeRef.current.find(opt => Number(opt.value) === o.landSubType)?.label || "-",
-          // Khewat no: look up from the ref (always fresh)
-          khewatNo:    khewatDropdownRef.current.find(
-            k => String(k.khewatid ?? k.khewatID) === String(o.khewatId)
-          )?.khewatno ?? "-",
+          landType: o.landTypeName || "-",
+          landSubType: o.landSubTypeName || "-",
+          khewatNo: o.khewatNo || "-",
         }));
         setOwnerGridData(mapped);
         setOwnerTotalRows(mapped.length);
@@ -960,6 +994,109 @@ const KhewatModification = () => {
     } finally {
       setIsLandLoading(false);
     }
+  }, [ownerPageSize]);
+
+  const fetchAgristackGridData = useCallback(async (
+    villageId: string,
+    khewatId: string,
+    khataId: string,
+    khasraId: string
+  ) => {
+
+    if (!villageId) return;
+
+    try {
+
+      setIsAgristackLoading(true);
+
+      const res = await axiosPrivate.post(
+        "/api/khewatModification/getAgristackData",
+        await e({
+          villageId: Number(villageId),
+          khewatId: khewatId || null,
+          khataId: khataId || null,
+          khasraId: khasraId || null,
+        })
+      );
+
+      if (res?.status === 200) {
+
+        const data = JSON.parse(await d(res.data));
+
+        console.log("Agristack raw data", data);
+
+        const mapped: AgristackData[] = (data || []).map((a: any) => ({
+
+          khasraNo:
+            a.khasra_no ?? "-",
+
+          surveyNumber:
+            a.survey_no ?? "-",
+
+          farmlandPlotId:
+            a.farm_plot_id ?? "-",
+
+          landVillageCode:
+            String(a.land_village_code ?? "-"),
+
+          villageName:
+            a.vill_name_e ?? "-",
+
+          acquisitionType:
+            a.acquisition_type_name ?? "-",
+
+          acquisitionTypeName:
+            a.acquisition_type_name ?? "-",
+
+          ownershipType:
+            a.ownership_type_name ?? "-",
+
+          ownershipTypeName:
+            a.ownership_type_name ?? "-",
+
+          khataNumber:
+            a.khata_no ?? "-",
+
+          mainOwnerNumber:
+            String(a.main_owner_number ?? "-"),
+
+          ownerNumber:
+            String(a.owner_number ?? "-"),
+
+          ownerNameII:
+            a.owner_name ?? "-",
+
+          identifierNameRawII:
+            a.identifier_name_raw_ii ?? "-",
+
+          ownerExtent:
+            a.owner_extent ?? "-",
+
+          totalPlotArea:
+            a.total_plot_area ?? "-",
+        }));
+
+        setAgristackGridData(mapped);
+
+        setOwnerTotalRows(mapped.length);
+
+        setOwnerPageCount(
+          Math.ceil(mapped.length / ownerPageSize)
+        );
+      }
+
+    } catch (err) {
+
+      console.error(
+        "Failed to fetch agristack grid:",
+        err
+      );
+
+    } finally {
+
+      setIsAgristackLoading(false);
+    }
+
   }, [ownerPageSize]);
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -1361,11 +1498,9 @@ const KhewatModification = () => {
     // import state
     setImportKhewatId("");
     setImportMessage("");
-    setImportedOwnerKhewats(new Set());
     setImportCultivatorKhewatId("");
     setImportCultivatorKhataList([]);
     setImportKhataId("");
-    setImportedPairs(new Set());
     setImportKhataMessage("");
     // soil & mutation
     setSelectedSoils([]);
@@ -1439,15 +1574,10 @@ const KhewatModification = () => {
   const handleSave = async () => {
 
     const ownerErrs: { [key: string]: string } = {};
-
     owners.forEach((owner, idx) => {
-
       const res = ownerSchema.safeParse(owner);
-
       if (!res.success) {
-
         res.error.errors.forEach((issue) => {
-
           ownerErrs[
             `owner_${idx}_${String(issue.path[0] ?? "")}`
           ] = issue.message;
@@ -1457,66 +1587,45 @@ const KhewatModification = () => {
     });
 
     const cultivatorErrs: { [key: string]: string } = {};
-
     cultivators.forEach((cultivator, idx) => {
-
       const res = cultivatorSchema.safeParse(cultivator);
-
       if (!res.success) {
-
         res.error.errors.forEach((issue) => {
-
           cultivatorErrs[
             `cultivator_${idx}_${String(issue.path[0] ?? "")}`
           ] = issue.message;
-
         });
       }
     });
-
     setOwnerErrors(ownerErrs);
     setCultivatorErrors(cultivatorErrs);
-
     if (
       Object.keys(ownerErrs).length > 0 ||
       Object.keys(cultivatorErrs).length > 0
     ) {
-
       setOpenAccordions(["owner", "cultivator", "land"]);
-
       alert("Please fix validation errors before saving");
-
       return;
     }
 
     if (!validateSoilAndMutation()) {
-
       setOpenAccordions(["owner", "cultivator", "land"]);
-
       alert("Please fix soil & mutation errors");
-
       return;
     }
 
     try {
-
       console.log("selectedOwnershipType", selectedOwnershipType);
-
       console.log("selectedAcquisitionType", selectedAcquisitionType);
-
       console.log("land type payload", getMappedLandTypes());
 
       const payload = {
-
         owners: getMappedOwners(),
-
         cultivators: getMappedCultivators(),
-
         landTypes: getMappedLandTypes(),
       };
 
       const encrypted = await e(payload);
-
       await axiosPrivate.post(
         "/api/khewatModification/saveOwnerCultivatorAndLandType",
         encrypted,
@@ -1525,30 +1634,16 @@ const KhewatModification = () => {
             "Content-Type": "text/plain;charset=UTF-8",
             Accept: "application/json",
           },
-
           transformRequest: [(data) => data],
         }
       );
-
       alert("Data saved successfully");
-
       handleCancel();
-
     } catch (error: any) {
-
       console.error(error);
-
       alert("Error saving data");
     }
   };
-
-  useEffect(() => {
-    console.log("selectedOwnershipType changed", selectedOwnershipType);
-  }, [selectedOwnershipType]);
-
-  useEffect(() => {
-    console.log("selectedAcquisitionType changed", selectedAcquisitionType);
-  }, [selectedAcquisitionType]);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Effects
@@ -1600,8 +1695,6 @@ const KhewatModification = () => {
     fetchKhewatOwnerData(selectedVillage, selectedKhewatId);
     fetchSavedOwners(selectedVillage, selectedKhewatId);
 
-    setImportedPairs(new Set());
-    setImportedOwnerKhewats(new Set());
     setIsOwnerEnabled(true);
     setIsCultivatorEnabled(false);
     setIsLandEnabled(false);
@@ -1642,25 +1735,91 @@ const KhewatModification = () => {
     setOpenAccordions(["owner", "cultivator", "land"]);
   }, [selectedKhasraId]);
 
+  useEffect(() => {
+
+    if (
+      activeTab !== "AGRISTACK" ||
+      !selectedVillage ||
+      !selectedKhasraId
+    ) {
+      return;
+    }
+
+    fetchAgristackGridData(
+      selectedVillage,
+      selectedKhewatId,
+      selectedKhataId,
+      selectedKhasraId
+    );
+  }, [
+    activeTab,
+    selectedVillage,
+    selectedKhewatId,
+    selectedKhataId,
+    selectedKhasraId,
+    fetchAgristackGridData
+  ]);
+
+  useEffect(() => {
+    if (
+      savedOwnershipType &&
+      ownershipTypeOptions.length > 0
+    ) {
+      const found = ownershipTypeOptions.find(
+        (opt) => Number(opt.value) === Number(savedOwnershipType)
+      );
+      setSelectedOwnershipType(found || null);
+    }
+  }, [savedOwnershipType, ownershipTypeOptions]);
+
+  useEffect(() => {
+    if (
+      savedAcquisitionType &&
+      acquisitionTypeOptions.length > 0
+    ) {
+      const found = acquisitionTypeOptions.find(
+        (opt) => Number(opt.value) === Number(savedAcquisitionType)
+      );
+      setSelectedAcquisitionType(found || null);
+    }
+  }, [savedAcquisitionType, acquisitionTypeOptions]);
+
   // Import owners
   // useEffect(() => {
   //   if (!importKhewatId) return;
   //   setImportMessage("");
+
   //   if (importKhewatId === selectedKhewatId) {
   //     alert("Cannot import from same khewat");
   //     setImportKhewatId("");
   //     return;
   //   }
+
   //   if (importedOwnerKhewats.has(importKhewatId)) {
   //     setImportMessage("Owners from this khewat already imported");
   //     setImportKhewatId("");
   //     return;
   //   }
+
   //   fetchSavedOwners(selectedVillage, importKhewatId, true);
-  //   setImportedOwnerKhewats(prev => new Set(prev).add(importKhewatId));
-  //   // FIX: reset select after import so same value can be re-triggered if needed
+  //   //setImportedOwnerKhewats(prev => new Set(prev).add(importKhewatId));
   //   setImportKhewatId("");
   // }, [importKhewatId]);
+
+  useEffect(() => {
+    if (!importKhewatId) return;
+    setImportMessage("");
+
+    if (importKhewatId === selectedKhewatId) {
+      alert("Cannot import from same khewat");
+      setImportKhewatId("");
+      return;
+    }
+
+    fetchSavedOwners(selectedVillage, importKhewatId, true);
+    setImportKhewatId("");
+  }, [importKhewatId]);
+  
 
   // Import cultivator khewat selection
   useEffect(() => {
@@ -1700,6 +1859,20 @@ const KhewatModification = () => {
   //   // FIX: reset after import
   //   setImportKhataId("");
   // }, [importKhataId]);
+
+  useEffect(() => {
+    if (!importKhataId) return;
+    setImportKhataMessage("");
+
+    if (importKhataId === selectedKhataId && importCultivatorKhewatId === selectedKhewatId) {
+      alert("Cannot import from same khata");
+      setImportKhataId("");
+      return;
+    }
+
+    fetchSavedCultivators(selectedVillage, importCultivatorKhewatId, importKhataId, true);
+    setImportKhataId("");
+  }, [importKhataId]);
 
   // VIEW tab — owner grid
   useEffect(() => {
@@ -1915,38 +2088,16 @@ const KhewatModification = () => {
                     >
                       SOIL/MUTATION
                     </Button>
+
+                    <Button
+                      variant={activeTab === "AGRISTACK" ? "default" : "outline"}
+                      onClick={() => setActiveTab("AGRISTACK")}
+                      disabled={!selectedKhasraId}
+                    >
+                      AGRISTACK
+                    </Button>
+
                   </div>
-
-                  <div className="grid grid-cols-7 w-full mb-4 text-base font-medium text-center">
-                    <div className="text-gray-700">
-                      Total - <span className="text-gray-900 font-semibold">0</span>
-                    </div>
-
-                    <div className="text-green-600">
-                      Approved - <span className="font-semibold">0</span>
-                    </div>
-
-                    <div className="text-red-600">
-                      Rejected - <span className="font-semibold">0</span>
-                    </div>
-
-                    <div className="text-blue-600">
-                      Verified - <span className="font-semibold">0</span>
-                    </div>
-
-                    <div className="text-yellow-600">
-                      Edited/Submitted - <span className="font-semibold">0</span>
-                    </div>
-
-                    <div className="text-purple-600">
-                      Resubmitted - <span className="font-semibold">0</span>
-                    </div>
-
-                    <div className="text-orange-600">
-                      Sent For Clarification - <span className="font-semibold">0</span>
-                    </div>
-                  </div>
-                  <hr />
 
                   <div className="pt-2">
                     {activeTab === "OWNER" && (
@@ -2025,6 +2176,33 @@ const KhewatModification = () => {
                             selectedKhasraId,
                             khasraDropdown
                           );
+                        }}
+                      />
+                    )}
+                    {activeTab === "AGRISTACK" && (
+                      <DataTable
+                        columns={agristackColumns}
+                        data={agristackGridData}
+                        pageCount={ownerPageCount}
+                        totalRows={ownerTotalRows}
+                        state={{
+                          sorting: ownerSorting,
+                          columnFilters: ownerFilters,
+                          globalFilter: ownerGlobalFilter,
+                        }}
+                        isPaginated={true}
+                        isLoading={isAgristackLoading}
+                        onSortingChange={setOwnerSorting}
+                        onColumnFiltersChange={setOwnerFilters}
+                        onGlobalFilterChange={setOwnerGlobalFilter}
+                        manualPagination={true}
+                        manualSorting={false}
+                        manualFiltering={false}
+                        pageIndex={ownerPageIndex}
+                        pageSize={ownerPageSize}
+                        onPaginationChange={({ pageIndex, pageSize }) => {
+                          setOwnerPageIndex(pageIndex);
+                          setOwnerPageSize(pageSize);
                         }}
                       />
                     )}
