@@ -135,7 +135,8 @@ public Map<String, Object> lockEntity(JsonNode jsonData,Principal p) {
                 DistrictMasters district = jkDistrictRepository.findById(districtId)
                         .orElseThrow(() -> new RuntimeException("District not found"));
 
-                district.setLocked(isLocked);;
+                // district.setLocked(isLocked);
+                district.setLockedStatus(1);
                 jkDistrictRepository.save(district);
 
                 jmCert.setDistrictId(districtId);

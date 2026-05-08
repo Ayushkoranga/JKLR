@@ -33,4 +33,7 @@ public class DistrictMasters {
     private Long divisionId;
     @Column(name="is_locked")
     private boolean isLocked;
+
+     @Column(name="locked_status")
+    private Integer lockedStatus;
 }

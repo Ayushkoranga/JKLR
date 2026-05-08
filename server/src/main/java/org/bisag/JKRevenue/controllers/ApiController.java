@@ -1320,4 +1320,18 @@ public class ApiController {
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}
+
+	@PostMapping("/get-district-list")
+	public ResponseEntity<String> getDsitrictList(@RequestBody String d) throws Exception {
+		// console.log("hello");
+		try {
+			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+			Map<String,Object> districts = districtMasterService.getDsitrictList(jsonData);
+			return ResponseEntity.ok(Json.serialize(districts));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error getting states"));
+		}
+	}
+	
 }

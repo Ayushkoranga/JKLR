@@ -13,22 +13,22 @@ import { d, e } from "@/components/utils/crypto";
 import { toast } from "sonner";
 
 type Props = {
-  tehsilId: string;
-  villageStatus: string;
+  districtId: string;
+  distLockedStatus: number;
 };
 
-const TehsilLock = ({ tehsilId, villageStatus }: Props) => {
+const TehsilLock = ({ districtId, distLockedStatus }: Props) => {
 
   const handleVillageAction = async () => {
-    const isLock = status === "READY_FOR_LOCK";
+    const isLock = distLockedStatus;
 
     const payload = {
-      villageId,
-      action: isLock ? "LOCKED" : "FINALIZED",
-      declarations: isLock ? checks : finalChecks,
+      districtId,
+      action:  "UNLOCKED",
+      declarations: "NA",
     };
 
-    // console.log(payload)
+    console.log(payload)
     const response = await axiosPrivate.post(
       "/api/v1/lock-action",
       await e(payload)
@@ -50,10 +50,10 @@ const TehsilLock = ({ tehsilId, villageStatus }: Props) => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        {villageStatus=="LOCKED" &&
+        {distLockedStatus==1 &&
 
-          <Button variant="default">
-            Unlock Village
+          <Button variant="destructive">
+            Unlock District
           </Button>
         }
       </DialogTrigger>
@@ -61,9 +61,9 @@ const TehsilLock = ({ tehsilId, villageStatus }: Props) => {
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {villageStatus 
-              ? "Lock Tehsil"
-                : "Unlock Tehsil"}
+            {distLockedStatus==1 
+              ? "Unlock District"
+                : ""}
           </DialogTitle>
         </DialogHeader>
 
@@ -72,7 +72,7 @@ const TehsilLock = ({ tehsilId, villageStatus }: Props) => {
               <div className="flex items-start space-x-2">
            
                 <label className="text-sm leading-snug">
-                  The Jamabandi has been verified in entirety, and entries have been rectified in line with standing orders and grievance redressal camps.
+                 Are you sure you want to Unlock district?
                 </label>
               </div>
             </>
@@ -80,20 +80,17 @@ const TehsilLock = ({ tehsilId, villageStatus }: Props) => {
 
           {/* 🔘 BUTTON */}
           <Button
+          variant="destructive"
             className="w-full mt-4"
             onClick={() => {
-              if (villageStatus) {
+            
                 handleVillageAction();
-              } else {
-                handleVillageAction();
-              }
+             
             }}
           >
-            {villageStatus
-              ? "Confirm Lock"
-              : villageStatus === "LOCKED"
-                ? "Final Submit"
-                : "Confirm"}
+            {distLockedStatus==1
+              ? "Unlock"
+              : ""}
           </Button>
         </div>
       </DialogContent>

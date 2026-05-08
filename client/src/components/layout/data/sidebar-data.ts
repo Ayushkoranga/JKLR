@@ -103,7 +103,8 @@ export function getSidebarData(): SidebarData {
     mutationReports: `${dashboardUrl}/mutation-reports`,
     auditLogs: `${dashboardUrl}/audit-logs`,
     villageLocking:`${dashboardUrl}/village-locking-management`,
-    tehsilLocking:`${dashboardUrl}/tehsil-locking-managment`
+    tehsilLocking:`${dashboardUrl}/tehsil-locking-managment`,
+    districtLocking:`${dashboardUrl}/district-locking-management`
     // khewatModification: `${dashboardUrl}/khewatModification`,
   }
 
@@ -211,6 +212,12 @@ export function getSidebarData(): SidebarData {
          {
         title: 'Change Logs',
         url: urls.auditLogs,
+        icon: IconClipboardList,
+      },
+
+       {
+        title: 'District/tehsil/village Unlock Management',
+        url: urls.districtLocking,
         icon: IconClipboardList,
       },
 

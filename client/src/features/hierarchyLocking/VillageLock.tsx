@@ -17,9 +17,10 @@ import type { AuthType } from "@/context/AuthProvider";
 type Props = {
   villageId: string;
   status: string;
+  distLockedStatus:number;
 };
 
-const VillageLock = ({ villageId, status }: Props) => {
+const VillageLock = ({ villageId, status,distLockedStatus }: Props) => {
 
   const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
@@ -52,7 +53,9 @@ const VillageLock = ({ villageId, status }: Props) => {
       status="FINALIZED";
     }else if(status=="LOCKED" && isDistrictAdmin){
       status="UNLOCKED";
-    }else{
+    }else if(status=="FINALIZED" && distLockedStatus==2){
+      status="UNLOCKED"
+    }else {
       status="LOCKED"
     }
     // const isLock = status === "LOCKED";
@@ -84,8 +87,7 @@ const VillageLock = ({ villageId, status }: Props) => {
 
   return (
     <Dialog>
-    {(["READY_FOR_LOCK", "LOCKED"].includes(status) &&
-      isTehsildar) ? (
+    {(["READY_FOR_LOCK", "LOCKED"].includes(status) && isTehsildar) ? (
       <DialogTrigger asChild>
         <Button
           type="button"
@@ -100,8 +102,7 @@ const VillageLock = ({ villageId, status }: Props) => {
             : "Final Lock"}
         </Button>
       </DialogTrigger>
-    ) : status === "LOCKED" &&
-      isDistrictAdmin ? (
+    ) : ((status === "LOCKED" && isDistrictAdmin) || (status === "FINALIZED" && distLockedStatus==2)) ? (
       <DialogTrigger asChild>
         <Button
           type="button"
@@ -110,7 +111,18 @@ const VillageLock = ({ villageId, status }: Props) => {
           Unlock Village
         </Button>
       </DialogTrigger>
-    ) : null}
+    ) :status === "FINALIZED" &&
+      isSuperAdmin ? (
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant="destructive"
+        >
+          Unlock Village
+        </Button>
+      </DialogTrigger>
+      ):null
+    }
   
     <DialogContent className="max-w-lg">
       <DialogHeader>
@@ -250,7 +262,7 @@ const VillageLock = ({ villageId, status }: Props) => {
           </>
         )}
 
-{status === "LOCKED" &&  isDistrictAdmin &&(
+            {((status === "LOCKED" &&  isDistrictAdmin) || (status === "FINALIZED" &&  distLockedStatus==2)) &&(
           <>
             <div className="flex items-start space-x-2">
              
@@ -266,7 +278,7 @@ const VillageLock = ({ villageId, status }: Props) => {
           disabled={
             status === "READY_FOR_LOCK"
               ? !allChecked
-              : status === "LOCKED" && isTehsildar
+              : (status === "LOCKED" && isTehsildar)
               ? !allFinalChecked
               : false
           }
@@ -276,7 +288,9 @@ const VillageLock = ({ villageId, status }: Props) => {
             ? "Confirm Lock"
             : status === "LOCKED" && isTehsildar
             ? "Final Submit"
-            : "Confirm"}
+            : status === "FINALIZED" && isSuperAdmin
+             ? "Unlock" 
+             :"Confirm"}
         </Button>
       </div>
     </DialogContent>

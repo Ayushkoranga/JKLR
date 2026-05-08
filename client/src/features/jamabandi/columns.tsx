@@ -1904,9 +1904,10 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
 
 export type LockedVillages = {
   id: number,
+  dist_name_e:string,
   teh_name_e: string,
   vill_name_e:string,
-  dist_is_locked: boolean,
+  locked_status: number,
   teh_is_locked: boolean,
   village_status: string,
   updatedby: string,
@@ -1931,11 +1932,14 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
     header: () => <div className="font-medium">Action</div>,
     cell: ({ row }) => {
       const status = row.original.village_status;
+      const distStatus = row.original.locked_status;
+      // console.log(distStatus)
       // if (mutationNature == "TRANSACTIONAL") {
       return (
         <VillageLock
           villageId={row.original.id.toString()}
           status={status}
+          distLockedStatus={distStatus}
         />
       )
 
@@ -1943,6 +1947,7 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
 
   },
 
+  { accessorKey: "dist_name_e", header: "District Name" },
   { accessorKey: "teh_name_e", header: "Tehsil Name" },
 
   { accessorKey: "vill_name_e", header: "Village Name" },
@@ -2014,19 +2019,18 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
 ];
 
 
-export type LockedTesils = {
+export type LockedDistrict = {
   id: number,
-  teh_name_e: string,
-  dist_is_locked: boolean,
-  teh_is_locked: boolean,
-  village_status: string,
+  dist_name_e:string,
+  locked_status: number,
   updatedby: string,
   updateddate: string,
   village: string,
-  tehsil:string
+  tehsil:string,
+  district:string
 };
 
-export const lockedTehsilsColumns: ColumnDef<LockedTesils>[] = [
+export const lockedDistrictColumns: ColumnDef<LockedDistrict>[] = [
   // export const backlogMutationColumns = (onEdit: (record: any) => void) : ColumnDef<BacklogMutation>[] => [
 
   // {
@@ -2058,12 +2062,12 @@ export const lockedTehsilsColumns: ColumnDef<LockedTesils>[] = [
     id: "actions",
     header: () => <div className="font-medium">Action</div>,
     cell: ({ row }) => {
-      const status = row.original.village_status;
+      const distLocked = row.original.locked_status;
       // if (mutationNature == "TRANSACTIONAL") {
       return (
         <TehsilLock
-            tehsilId={row.original.id.toString()}
-            villageStatus={status}
+            districtId={row.original.id.toString()}
+            distLockedStatus={distLocked}
                      />
       )
 
@@ -2071,45 +2075,19 @@ export const lockedTehsilsColumns: ColumnDef<LockedTesils>[] = [
 
   },
 
-  { accessorKey: "teh_name_e", header: "Tehsil Name" },
-  { accessorKey: "vill_name_e", header: "Village Name" },
+  { accessorKey: "dist_name_e", header: "District Name" },
 
-  // {
-  //   accessorKey: "is_locked",
-  //   header: "Status",
-  //   cell: ({ row }) => {
-  //     const isLocked = row.original.is_locked;
-  //     //  console.log(isLocked)
-
-  //     if (isLocked) {
-  //       return "Locked"
-  //     } else {
-  //       return "Unlocked"
-  //     }
-
-  //   }
-  // },
   {
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
-      const status = row.original.village_status;
+      const isDistLocked = row.original.dist_is_locked;
       //  console.log(status)
-      if (!status) return "";
-      const rowStatus = status.toUpperCase();
-      switch (rowStatus) {
-        case "READY_FOR_LOCK":
-          return "Lock Request Placed By Patwari";
-        case "DRAFT":
-          return "Pending For Locking";
-        case "LOCKED":
-          return "Village Locked By Tehsildar";
-        case "FINALIZED":
-          return "Final Jamabandi";
-
-        default:
-          return "";
-      }
+     if(isDistLocked){
+      return "LOCKED"
+     }else{
+      return "UNLOCKED"
+     }
     }
   },
 

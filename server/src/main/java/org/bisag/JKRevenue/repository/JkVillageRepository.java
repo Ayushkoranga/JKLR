@@ -60,12 +60,13 @@ public interface JkVillageRepository extends JpaRepository<JkVillage,Long> {
 @Query(value="""
         select
         jt.vill_id as id,
+        jt.dist_name_e,
         jt.teh_name_e,
-         jt.vill_name_e,
+        jt.vill_name_e,
         jt.teh_is_locked,
-          jt.dist_is_locked,
         jt.village_status,
       jc.esign,
+      jt.locked_status,
          split_part(split_part(jc.esign, 'updatedBy: ', 2), ',', 1) AS updatedBy,
          split_part(split_part(jc.esign, 'updatedDate: ', 2), ',', 1) AS updatedDate,
         split_part(split_part(jc.esign, 'village: ', 2), ',', 1) AS village,

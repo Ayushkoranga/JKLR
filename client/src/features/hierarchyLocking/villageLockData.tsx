@@ -101,7 +101,7 @@ const VillageLockData = () => {
   const [isInitialized, setIsInitialized] = useState(false); // ✅ FIX
 
   const [isAllTehsilsLocked,setIsAllTehsilsLocked]=useState(false);
-  const[isDistrictLocked,setIsDistrictLocked]=useState(false)
+  const[isDistrictLocked,setIsDistrictLocked]=useState(Number(0))
 
   async function getVillageList({
     pageIndex,
@@ -176,6 +176,7 @@ const VillageLockData = () => {
 
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
+// console.log("result  ",result)
         setDistricts(result);
       }
     } catch (error) {
@@ -282,6 +283,8 @@ const VillageLockData = () => {
         }));
 
         await fetchTehsil(districtId);
+
+// const district = districts.find(d => d.distId === districtId);
       } else if (
         result.roles[0].name === "ROLE_PATWARI"
       ) {
@@ -490,7 +493,7 @@ const VillageLockData = () => {
 
     const fetchTehsilLockedStatus = async () => {
 
-      console.log("asdsdsds",selectedDistrict)
+     // console.log("asdsdsds",selectedDistrict)
       const param = {
         districtId: Number(selectedDistrict),
       };
@@ -510,7 +513,8 @@ const VillageLockData = () => {
         );
   
        
-        const distLocked=JSON.parse(await d(distResponse.data)).locked;
+        const distLocked=JSON.parse(await d(distResponse.data)).lockedStatus;
+        console.log("distLocked  ",distLocked)
         setIsDistrictLocked(distLocked);
       } catch (err) {
         console.error(err);
@@ -558,10 +562,17 @@ const VillageLockData = () => {
             <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight">
-                  Tehsil/Village Lock Management
+                   Lock/Unlock Management
                 </h2>
               </div>
-
+{/* 
+{isDistrictAdmin &&
+               <div>
+                <h2 className="text-2xl font-bold tracking-tight text-destructive">
+                   District Is Locked
+                </h2>
+              </div>
+} */}
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <ReactSelect
                   options={districts.map((dist) => ({
@@ -766,8 +777,7 @@ const VillageLockData = () => {
               />
             </div>
 
-            {isAllVillageLocked && isTehsildar &&
-        !isTehsilLocked && (
+            {isAllVillageLocked && isTehsildar && !isTehsilLocked && (
           <div className="mt-4 flex justify-center">
             <Button
               type="button"
@@ -785,8 +795,7 @@ const VillageLockData = () => {
           </div>
         )}
 
-{isAllTehsilsLocked && isDistrictAdmin &&
-        !isDistrictLocked && (
+       {isAllTehsilsLocked && isDistrictAdmin && isDistrictLocked!==1 && (
           <div className="mt-4 flex justify-center">
             <Button
               type="button"
@@ -803,6 +812,7 @@ const VillageLockData = () => {
             </Button>
           </div>
         )}
+        
           </Main>
         </CardContent>
       </Card>

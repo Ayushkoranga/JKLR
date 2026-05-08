@@ -75,7 +75,7 @@ const roleRoutes = [
       { path: "audit-logs", element: <AuditLogs /> },
       // { path: "qaom", element: <QaomAddPage /> },
       // { path: "khewat", element: <KhewatRectification /> },
-      // { path: "district-locking-management", element: <VillageLockData /> },
+      { path: "district-locking-management", element: <TehsilLockData /> },
 
     ]
   },

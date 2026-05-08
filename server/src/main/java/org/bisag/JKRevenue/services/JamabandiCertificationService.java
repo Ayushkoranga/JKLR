@@ -1,16 +1,19 @@
 package org.bisag.JKRevenue.services;
 
+import java.math.BigDecimal;
 import java.security.Principal;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.JamabandiCertification;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.VillageStatus;
 import org.bisag.JKRevenue.models.jamabandi.JkVillage;
+import org.bisag.JKRevenue.repository.DistrictMasterRepository;
 import org.bisag.JKRevenue.repository.JamabandiCertificationRepository;
 import org.bisag.JKRevenue.repository.JkVillageRepository;
 import org.bisag.JKRevenue.repository.TehsilMasterRepository;
@@ -34,6 +37,9 @@ public class JamabandiCertificationService {
 
     @Autowired
     TehsilMasterRepository tehsilMasterRepository;
+
+    @Autowired
+    DistrictMasterRepository districtMasterRepository;
 
     // public Map<String, Object> villageLocking(JsonNode jsonData, Principal p) {
 
@@ -118,12 +124,15 @@ public class JamabandiCertificationService {
             Long tehsilId = jsonData.has("tehsilId") && !jsonData.path("tehsilId").isNull()
                     ? jsonData.path("tehsilId").asLong()
                     : null;
+            Long districtId = jsonData.has("districtId") && !jsonData.path("districtId").isNull()
+                    ? jsonData.path("districtId").asLong()
+                    : null;        
 
             String action = jsonData.path("action").asText();
             VillageStatus status = VillageStatus.valueOf(action);
 
             // Validate at least one entity is provided
-            if (villageId == null && tehsilId == null) {
+            if (villageId == null && tehsilId == null &&  districtId == null) {
                 throw new RuntimeException("Either villageId or tehsilId must be provided");
             }
 
@@ -161,6 +170,14 @@ public class JamabandiCertificationService {
                 jkVillage.setStatus(status.name());
                 jkVillageRepository.save(jkVillage);
 
+                 BigDecimal tehIdDecimal = (BigDecimal) jkVillage.getTehId();
+
+                 Long tehId = tehIdDecimal.longValue();
+                 TehsilMaster jkTehsil = tehsilMasterRepository.findById(tehId).orElseThrow(() -> new RuntimeException("Tehsil not found"));
+
+                jkTehsil.setLocked(false);
+                tehsilMasterRepository.save(jkTehsil);
+
                 jmCert.setVillageId(villageId);
                 jmCert.setCertificate(dec);
 
@@ -172,12 +189,10 @@ public class JamabandiCertificationService {
                 //     tehMas.setLocked(true);
                 //     tehsilMasterRepository.save(tehMas);
                 // }
-                
                 entityLabel = "Village";
 
-            } else {
-                TehsilMaster jkTehsil = tehsilMasterRepository.findById(tehsilId)
-                        .orElseThrow(() -> new RuntimeException("Tehsil not found"));
+            } else  if (tehsilId != null) {
+                TehsilMaster jkTehsil = tehsilMasterRepository.findById(tehsilId).orElseThrow(() -> new RuntimeException("Tehsil not found"));
 
                 jkTehsil.setLocked(false);
                 jkTehsil.setStatus(status.name());
@@ -187,15 +202,27 @@ public class JamabandiCertificationService {
                 jmCert.setTehsilId(tehsilId);
 
                 entityLabel = "Tehsil";
+            }else{
+
+                if(action.equals("UNLOCKED")){ 
+                DistrictMasters distMast=districtMasterRepository.findById(districtId).orElseThrow(() -> new RuntimeException("Tehsil not found"));
+                distMast.setLockedStatus(2);;
+                districtMasterRepository.save(distMast);
+                 jmCert.setCertificate("NA");
+                jmCert.setDistrictId(districtId);
+                }
+
+                entityLabel = "District";
             }
 
             jamabandiCertificationRepository.save(jmCert);
 
             response.put("statusCode", 1);
-            response.put("message",
-                    status == VillageStatus.LOCKED
-                            ? entityLabel + " locked successfully"
-                            : entityLabel + " finalized successfully");
+            // response.put("message",
+            //         status == VillageStatus.LOCKED
+            //                 ? entityLabel + " locked successfully"
+            //                 : entityLabel + " finalized successfully");
+             response.put("message",entityLabel +" "+ status +" successfully");
             response.put("villageId", villageId);
             response.put("tehsilId", tehsilId);
             response.put("status", status.name());
