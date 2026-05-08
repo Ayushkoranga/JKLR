@@ -75,7 +75,6 @@ public class KhewatModificationController {
         }
     }
 
-
     @PostMapping("/getCultivators")
     public ResponseEntity<String> getCultivators(@RequestBody String req) {
         try {
@@ -182,27 +181,27 @@ public class KhewatModificationController {
         }
     }
 
-    @GetMapping("/get-all-acquisition-types")
-    public ResponseEntity<String> getAllAcquisitionTypes() {
-        try {
+    // @GetMapping("/get-all-acquisition-types")
+    // public ResponseEntity<String> getAllAcquisitionTypes() {
+    //     try {
 
-            return ResponseEntity.ok(
-                Json.serialize(
-                    ownershipAcquisitionService.getAllAcquisitionTypes()
-                )
-            );
+    //         return ResponseEntity.ok(
+    //             Json.serialize(
+    //                 ownershipAcquisitionService.getAllAcquisitionTypes()
+    //             )
+    //         );
 
-        } catch (Exception ex) {
-            ex.printStackTrace();
+    //     } catch (Exception ex) {
+    //         ex.printStackTrace();
 
-            try {
-                return ResponseEntity.badRequest()
-                        .body(Json.serialize("Internal Server Error"));
-            } catch (Exception e) {
-                return ResponseEntity.badRequest().body("Error");
-            }
-        }
-    }
+    //         try {
+    //             return ResponseEntity.badRequest()
+    //                     .body(Json.serialize("Internal Server Error"));
+    //         } catch (Exception e) {
+    //             return ResponseEntity.badRequest().body("Error");
+    //         }
+    //     }
+    // }
 
     @PostMapping("/getAgristackData")
     public ResponseEntity<String> getAgristackData(@RequestBody String req) {

@@ -339,16 +339,9 @@ const KhewatModification = () => {
   const [ownerPageCount,    setOwnerPageCount]     = useState(0);
 
   const [ownershipTypeOptions, setOwnershipTypeOptions] = useState<SelectOption[]>([]);
-  const [acquisitionTypeOptions, setAcquisitionTypeOptions] = useState<SelectOption[]>([]);
   const [selectedOwnershipType, setSelectedOwnershipType] = useState<SelectOption | null>(null);
-  const [selectedAcquisitionType, setSelectedAcquisitionType] = useState<SelectOption | null>(null);
-
   const [savedOwnershipType, setSavedOwnershipType] = useState<number | null>(null);
-  const [savedAcquisitionType, setSavedAcquisitionType] = useState<number | null>(null);
 
-  // ── Refs to hold stable lookup data for grid mapping without closure staleness ──
-  // We store the latest value in refs so grid-fetch callbacks always read fresh data
-  // without needing to be listed as useEffect dependencies.
   const casteRef           = useRef<Caste[]>([]);
   const landTypeRef        = useRef<SelectOption[]>([]);
   const landSubTypeRef     = useRef<SelectOption[]>([]);
@@ -367,11 +360,6 @@ const KhewatModification = () => {
   // ─────────────────────────────────────────────────────────────────────────
   // Derived
   // ─────────────────────────────────────────────────────────────────────────
-
-  // const casteOptions: SelectOption[] = caste.map((c) => ({
-  //   value: c.casteid,
-  //   label: c.castename,
-  // }));
 
   const casteOptions = useMemo(
     () =>
@@ -427,14 +415,6 @@ const KhewatModification = () => {
   }, []);
 
   const allKhatasRef = useRef<{ khataId: string; khataNo: string; khewatId: string }[]>([]);
-
-  // const fetchKhata = useCallback(async (villageId: string, khewatId: string) => {
-  //   const res = await axiosPrivate.post(
-  //     "/api/v1/get-khata-by-khewat",
-  //     await e({ villageId, khewatId })
-  //   );
-  //   setKhataDropdown(JSON.parse(await d(res.data)) || []);
-  // }, []);
 
   const fetchKhata = useCallback(async (villageId: string, khewatId: string) => {
     const res = await axiosPrivate.post(
@@ -551,25 +531,6 @@ const KhewatModification = () => {
       }
     } catch (err) {
       console.error("Failed to fetch ownership type options:", err);
-    }
-  }, []);
-
-  const fetchAcquisitionTypeOptions = useCallback(async () => {
-    try {
-      const res = await axiosPrivate.get("/api/khewatModification/get-all-acquisition-types");
-
-      if (res?.status === 200) {
-        const data = JSON.parse(await d(res.data));
-
-        const mapped: SelectOption[] = data.map((item: any) => ({
-          value: String(item.id),
-          label: item.acquisitionTypeName,
-        }));
-
-        setAcquisitionTypeOptions(mapped);
-      }
-    } catch (err) {
-      console.error("Failed to fetch acquisition type options:", err);
     }
   }, []);
 
@@ -771,9 +732,7 @@ const KhewatModification = () => {
         
         if (data && data.length > 0) {
           const record = data[0];
-          console.log("record", record);
           setSavedOwnershipType(record.ownershipType || null);
-          setSavedAcquisitionType(record.acquisitionType || null);
           const soil   = record.soilDetails || [];
           const mappedSoilOptions = soil.map((s: any) => {
             const found = soilTypeListRef.current.find(
@@ -805,7 +764,6 @@ const KhewatModification = () => {
           setSoilAreas([]);
           setSelectedMutations([]);
           setSelectedOwnershipType(null);
-          setSelectedAcquisitionType(null);
         }
       }
     } catch (error) {
@@ -841,7 +799,6 @@ const KhewatModification = () => {
       );
       if (res?.status === 200) {
         const data = JSON.parse(await d(res.data));
-        console.log("Owner grid raw data:", data);
         const mapped: OwnerData[] = (data || []).map((o: any) => ({
           ownerId:     o.quantumId,
           ownerName:   o.name,
@@ -945,46 +902,109 @@ const KhewatModification = () => {
       );
       if (res?.status === 200) {
         const data = JSON.parse(await d(res.data));
-        const mapped: LandData[] = (data || []).map((l: any) => ({
-          // IDs — needed so Edit button can pre-fill the MODIFY form
-          id:       l.id       ?? undefined,
-          khasraId: l.khasraId ?? undefined,
-          khewatId: l.khewatId ?? undefined,
-          khataId:  l.khataId  ?? undefined,
+        // const mapped: LandData[] = (data || []).map((l: any) => ({
+        //   // IDs — needed so Edit button can pre-fill the MODIFY form
+        //   id:       l.id       ?? undefined,
+        //   khasraId: l.khasraId ?? undefined,
+        //   khewatId: l.khewatId ?? undefined,
+        //   khataId:  l.khataId  ?? undefined,
         
-          // Display labels
-          khasraNo: (localKhasraDropdown.find(
-                      k => String(k.khasraid) === String(l.khasraId)
-                    )?.khasrano) || l.khasraNo || "-",
+        //   // Display labels
+        //   khasraNo: (localKhasraDropdown.find(
+        //               k => String(k.khasraid) === String(l.khasraId)
+        //             )?.khasrano) || l.khasraNo || "-",
         
-          khewatNo: l.khewatNo ?? (khewatDropdownRef.current.find(
-                      k => String(k.khewatid ?? k.khewatID) === String(l.khewatId)
-                    )?.khewatno || "-"),
+        //   khewatNo: l.khewatNo ?? (khewatDropdownRef.current.find(
+        //               k => String(k.khewatid ?? k.khewatID) === String(l.khewatId)
+        //             )?.khewatno || "-"),
         
-          khataNo: l.khataNo ?? allKhatasRef.current.find(
-                    k => String(k.khataId) === String(l.khataId)
-                  )?.khataNo ?? "-",
+        //   khataNo: l.khataNo ?? allKhatasRef.current.find(
+        //             k => String(k.khataId) === String(l.khataId)
+        //           )?.khataNo ?? "-",
         
-          // ── Soil: keep as an array, each entry gets its resolved name ──
-          soilDetails: (l.soilDetails || []).map((s: any) => ({
-            soil_id:     String(s.soil_id),
-            soilName:    soilTypeListRef.current.find(
-                          (x: any) => String(x.soilId) === String(s.soil_id)
-                        )?.soilNameE || String(s.soil_id),
-            area_kanal:  s.area_kanal   ?? 0,
-            area_marla:  s.area_marla   ?? 0,
-            marabbaFoot: s.marabbaFoot  ?? 0,
-          })),
+        //   // ── Soil: keep as an array, each entry gets its resolved name ──
+        //   soilDetails: (l.soilDetails || []).map((s: any) => ({
+        //     soil_id:     String(s.soil_id),
+        //     soilName:    soilTypeListRef.current.find(
+        //                   (x: any) => String(x.soilId) === String(s.soil_id)
+        //                 )?.soilNameE || String(s.soil_id),
+        //     area_kanal:  s.area_kanal   ?? 0,
+        //     area_marla:  s.area_marla   ?? 0,
+        //     marabbaFoot: s.marabbaFoot  ?? 0,
+        //   })),
         
-          // ── Mutation: keep as an array, each entry gets its resolved name ──
-          mutationDetails: (l.mutationDetails || []).map((m: any) => ({
-            mut_type:   String(m.mut_type),
-            mut_type_e: mutationTypeListRef.current.find(
-                          (x: any) => String(x.mut_id) === String(m.mut_type)
-                        )?.mut_type_e || String(m.mut_type),
-            mut_no:     m.mut_no || "-",
-          })),
-        }));
+        //   // ── Mutation: keep as an array, each entry gets its resolved name ──
+        //   mutationDetails: (l.mutationDetails || []).map((m: any) => ({
+        //     mut_type:   String(m.mut_type),
+        //     mut_type_e: mutationTypeListRef.current.find(
+        //                   (x: any) => String(x.mut_id) === String(m.mut_type)
+        //                 )?.mut_type_e || String(m.mut_type),
+        //     mut_no:     m.mut_no || "-",
+        //   })),
+        // }));
+        const mapped: LandData[] = [];
+          (data || []).forEach((l: any) => {
+            const commonData = {
+              id: l.id ?? undefined,
+              khasraId: l.khasraId ?? undefined,
+              khewatId: l.khewatId ?? undefined,
+              khataId: l.khataId ?? undefined,
+              khasraNo:
+                (localKhasraDropdown.find(
+                  k => String(k.khasraid) === String(l.khasraId)
+                )?.khasrano) || l.khasraNo || "-",
+              khewatNo:
+                l.khewatNo ??
+                (khewatDropdownRef.current.find(
+                  k => String(k.khewatid ?? k.khewatID) === String(l.khewatId)
+                )?.khewatno || "-"),
+              khataNo:
+                l.khataNo ??
+                allKhatasRef.current.find(
+                  k => String(k.khataId) === String(l.khataId)
+                )?.khataNo ?? "-",
+            };
+
+            // Soil rows
+            (l.soilDetails || []).forEach((s: any) => {
+              mapped.push({
+                ...commonData,
+                recordType: "Soil",
+                soilName:
+                  soilTypeListRef.current.find(
+                    (x: any) => String(x.soilId) === String(s.soil_id)
+                  )?.soilNameE || String(s.soil_id),
+                areaKanal: s.area_kanal ?? 0,
+                areaMarla: s.area_marla ?? 0,
+                marabbaFoot: s.marabbaFoot ?? 0,
+                mutationType: "-",
+                mutationNo: "-",
+              });
+            });
+
+            // Mutation rows
+            (l.mutationDetails || []).forEach((m: any) => {
+
+              mapped.push({
+                ...commonData,
+
+                recordType: "Mutation",
+
+                soilName: "-",
+
+                areaKanal: 0,
+                areaMarla: 0,
+                marabbaFoot: 0,
+
+                mutationType:
+                  mutationTypeListRef.current.find(
+                    (x: any) => String(x.mut_id) === String(m.mut_type)
+                  )?.mut_type_e || String(m.mut_type),
+
+                mutationNo: m.mut_no || "-",
+              });
+            });
+          });
         setLandGridData(mapped);
         setOwnerTotalRows(mapped.length);
         setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));
@@ -1020,11 +1040,7 @@ const KhewatModification = () => {
       );
 
       if (res?.status === 200) {
-
         const data = JSON.parse(await d(res.data));
-
-        console.log("Agristack raw data", data);
-
         const mapped: AgristackData[] = (data || []).map((a: any) => ({
 
           khasraNo:
@@ -1075,11 +1091,9 @@ const KhewatModification = () => {
           totalPlotArea:
             a.total_plot_area ?? "-",
         }));
-
+        console.log("Agristack mapped data", mapped);
         setAgristackGridData(mapped);
-
         setOwnerTotalRows(mapped.length);
-
         setOwnerPageCount(
           Math.ceil(mapped.length / ownerPageSize)
         );
@@ -1165,41 +1179,11 @@ const KhewatModification = () => {
     ownershipType: selectedOwnershipType
       ? Number(selectedOwnershipType.value)
       : null,
-
-    acquisitionType: selectedAcquisitionType
-      ? Number(selectedAcquisitionType.value)
-      : null,
   }]);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Validation
   // ─────────────────────────────────────────────────────────────────────────
-
-  // FIX: use functional state update so we always read the latest owners array
-  // const validateOwnerFieldLive = useCallback((index: number, field: string, value: any) => {
-  //   setOwners(currentOwners => {
-  //     const candidate = { ...currentOwners[index], [field]: value };
-  //     const res = ownerSchema.safeParse(candidate);
-  //     if (!res.success) {
-  //       const errs: { [k: string]: string } = {};
-  //       res.error.errors.forEach((issue) => {
-  //         errs[`owner_${index}_${String(issue.path[0] ?? "")}`] = issue.message;
-  //       });
-  //       setOwnerErrors(prev => {
-  //         const next = { ...prev };
-  //         delete next[`owner_${index}_${field}`];
-  //         return { ...next, ...errs };
-  //       });
-  //     } else {
-  //       setOwnerErrors(prev => {
-  //         const next = { ...prev };
-  //         delete next[`owner_${index}_${field}`];
-  //         return next;
-  //       });
-  //     }
-  //     return currentOwners; // no state change here — side-effect only
-  //   });
-  // }, []);
 
   const validateOwnerFieldLive = (
     index: number,
@@ -1510,69 +1494,9 @@ const KhewatModification = () => {
     setMutationErrors([]);
 
     setSelectedOwnershipType(null);
-    setSelectedAcquisitionType(null);
   }, []);
 
-  // const handleSave = useCallback(async () => {
-  //   const ownerErrs: { [key: string]: string } = {};
-  //   owners.forEach((owner, idx) => {
-  //     const res = ownerSchema.safeParse(owner);
-  //     if (!res.success)
-  //       res.error.errors.forEach((issue) => {
-  //         ownerErrs[`owner_${idx}_${String(issue.path[0] ?? "")}`] = issue.message;
-  //       });
-  //   });
-
-  //   const cultivatorErrs: { [key: string]: string } = {};
-  //   cultivators.forEach((cultivator, idx) => {
-  //     const res = cultivatorSchema.safeParse(cultivator);
-  //     if (!res.success)
-  //       res.error.errors.forEach((issue) => {
-  //         cultivatorErrs[`cultivator_${idx}_${String(issue.path[0] ?? "")}`] = issue.message;
-  //       });
-  //   });
-
-  //   setOwnerErrors(ownerErrs);
-  //   setCultivatorErrors(cultivatorErrs);
-
-  //   if (Object.keys(ownerErrs).length > 0 || Object.keys(cultivatorErrs).length > 0) {
-  //     setOpenAccordions(["owner", "cultivator", "land"]);
-  //     alert("Please fix validation errors before saving");
-  //     return;
-  //   }
-  //   if (!validateSoilAndMutation()) {
-  //     setOpenAccordions(["owner", "cultivator", "land"]);
-  //     alert("Please fix soil & mutation errors");
-  //     return;
-  //   }
-  //   try {
-  //     console.log("selectedOwnershipType", selectedOwnershipType);
-  //     console.log("selectedAcquisitionType", selectedAcquisitionType);
-  //     console.log("land type payload", getMappedLandTypes());
-  //     const payload = {
-  //       owners:      getMappedOwners(),
-  //       cultivators: getMappedCultivators(),
-  //       landTypes:   getMappedLandTypes(),
-  //     };
-  //     const encrypted = await e(payload);
-  //     await axiosPrivate.post(
-  //       "/api/khewatModification/saveOwnerCultivatorAndLandType",
-  //       encrypted,
-  //       {
-  //         headers: { "Content-Type": "text/plain;charset=UTF-8", "Accept": "application/json" },
-  //         transformRequest: [(data) => data],
-  //       }
-  //     );
-  //     alert("Data saved successfully");
-  //     handleCancel();
-  //   } catch (error: any) {
-  //     console.error(error);
-  //     alert("Error saving data");
-  //   }
-  // }, [owners, cultivators, validateSoilAndMutation, handleCancel]);
-
   const handleSave = async () => {
-
     const ownerErrs: { [key: string]: string } = {};
     owners.forEach((owner, idx) => {
       const res = ownerSchema.safeParse(owner);
@@ -1616,9 +1540,7 @@ const KhewatModification = () => {
 
     try {
       console.log("selectedOwnershipType", selectedOwnershipType);
-      console.log("selectedAcquisitionType", selectedAcquisitionType);
       console.log("land type payload", getMappedLandTypes());
-
       const payload = {
         owners: getMappedOwners(),
         cultivators: getMappedCultivators(),
@@ -1659,7 +1581,6 @@ const KhewatModification = () => {
     fetchSoilTypes();
     fetchMutationTypes();
     fetchOwnershipTypeOptions();
-    fetchAcquisitionTypeOptions();
   }, []);
 
   useEffect(() => {
@@ -1771,40 +1692,6 @@ const KhewatModification = () => {
       setSelectedOwnershipType(found || null);
     }
   }, [savedOwnershipType, ownershipTypeOptions]);
-
-  useEffect(() => {
-    if (
-      savedAcquisitionType &&
-      acquisitionTypeOptions.length > 0
-    ) {
-      const found = acquisitionTypeOptions.find(
-        (opt) => Number(opt.value) === Number(savedAcquisitionType)
-      );
-      setSelectedAcquisitionType(found || null);
-    }
-  }, [savedAcquisitionType, acquisitionTypeOptions]);
-
-  // Import owners
-  // useEffect(() => {
-  //   if (!importKhewatId) return;
-  //   setImportMessage("");
-
-  //   if (importKhewatId === selectedKhewatId) {
-  //     alert("Cannot import from same khewat");
-  //     setImportKhewatId("");
-  //     return;
-  //   }
-
-  //   if (importedOwnerKhewats.has(importKhewatId)) {
-  //     setImportMessage("Owners from this khewat already imported");
-  //     setImportKhewatId("");
-  //     return;
-  //   }
-
-  //   fetchSavedOwners(selectedVillage, importKhewatId, true);
-  //   //setImportedOwnerKhewats(prev => new Set(prev).add(importKhewatId));
-  //   setImportKhewatId("");
-  // }, [importKhewatId]);
 
   useEffect(() => {
     if (!importKhewatId) return;
@@ -2086,7 +1973,7 @@ const KhewatModification = () => {
                       onClick={() => setActiveTab("LAND")}
                       disabled={!selectedKhataId}
                     >
-                      SOIL/MUTATION
+                      KHASRA
                     </Button>
 
                     <Button
@@ -2876,7 +2763,6 @@ const KhewatModification = () => {
                                 <Label className="text-sm font-medium">
                                   Ownership Type
                                 </Label>
-
                                 <ReactSelect
                                   options={ownershipTypeOptions}
                                   value={selectedOwnershipType}
@@ -2887,24 +2773,7 @@ const KhewatModification = () => {
                                   menuPortalTarget={document.body}
                                 />
                               </div>
-
-                              {/* Acquisition Type */}
-                              <div className="space-y-2">
-                                <Label className="text-sm font-medium">
-                                  Acquisition Type
-                                </Label>
-
-                                <ReactSelect
-                                  options={acquisitionTypeOptions}
-                                  value={selectedAcquisitionType}
-                                  onChange={(selected) =>
-                                    setSelectedAcquisitionType(selected as SelectOption | null)
-                                  }
-                                  placeholder="Select acquisition type"
-                                  menuPortalTarget={document.body}
-                                />
-                              </div>
-
+                              
                             </div>
                             {/* Soil multi-select */}
                             <div className="space-y-2">

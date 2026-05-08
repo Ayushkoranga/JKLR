@@ -3,7 +3,6 @@ package org.bisag.JKRevenue.services;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.bisag.JKRevenue.DTO.KhewatModificationSaveRequest;
 import org.bisag.JKRevenue.DTO.MutationDto;
@@ -236,19 +235,10 @@ public class SoilMutationTypeService {
         return List.of(dto);
     }
 
-    public List<Map<String, Object>> getAgristackData(
-            Long villageId,
-            String khewatId,
-            String khataId,
-            String khasraId
-    ) {
-
-        return soilTypeRepository.getAgristackData(
-                villageId,
-                khewatId,
-                khataId,
-                khasraId
-        );
+    public List<Map<String, Object>> getAgristackData(Long villageId, String khewatId, String khataId, String khasraId ) {
+        System.out.println("Fetching agristack data for villageId: " + villageId + ", khewatId: " + khewatId + ", khataId: " + khataId + ", khasraId: " + khasraId);
+       // System.out.println("Fetching agristack data for villageId: " + soilTypeRepository.getAgristackData( villageId, khewatId, khataId, khasraId));    
+        return soilTypeRepository.getAgristackData( villageId, khewatId, khataId, khasraId);
     }
 
     public Map<String, Object> getKhasraSoilMutationDetails(String khasraId) {

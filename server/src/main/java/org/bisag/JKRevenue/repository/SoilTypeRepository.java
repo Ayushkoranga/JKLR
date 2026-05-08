@@ -34,8 +34,10 @@ public interface SoilTypeRepository extends JpaRepository<SoilType, Long> {
             khasra.farm_id AS farm_plot_id,
             khasra.village_id AS land_village_code,
             village.vill_name_e,
-            khasra.acquisition_type AS acquisition_type,
-            at.acquisition_type_name,
+            --khasra.acquisition_type AS acquisition_type,
+            --at.acquisition_type_name,
+            --mut.acquisition_type AS acquisition_type,
+            mut.acquisition_type AS acquisition_type_name,
             khasra.ownership_type AS ownership_type,
             ot.ownership_type_name,
             khata.khata_no AS khata_no,
@@ -72,7 +74,9 @@ public interface SoilTypeRepository extends JpaRepository<SoilType, Long> {
         LEFT JOIN khewat_quantum kq ON kq.khewat_id = khasra.khewat_id
         LEFT JOIN owner_cultivator_master ocm ON ocm.id = kq.owner_cultivator_id
         LEFT JOIN ownership_type ot ON ot.id = khasra.ownership_type
-        LEFT JOIN acquisition_type at ON at.id = khasra.acquisition_type
+        --LEFT JOIN acquisition_type at ON at.id = khasra.acquisition_type
+        LEFT JOIN mutation_type mt ON mt.khasra_id = khasra.khasra_id
+		LEFT JOIN jk_mutation mut ON mut.mut_id = mt.mutation_type_id
         LEFT JOIN jk_village village ON village.vill_id = khasra.village_id
         WHERE (:villageId IS NULL OR khasra.village_id = :villageId)
         AND (:khewatId IS NULL OR khasra.khewat_id = :khewatId)

@@ -75,7 +75,7 @@ public class JkMutation {
     @Column(name = "buyers")
     private String buyers;
 
-    @Column(name = "acquition_type", length = 50)
-    private String acquitionType;
+    @Column(name = "acquisition_type", length = 50)
+    private String acquisitionType;
 
 }
