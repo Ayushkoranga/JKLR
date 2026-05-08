@@ -89,4 +89,36 @@ public interface SoilTypeRepository extends JpaRepository<SoilType, Long> {
             @Param("khataId") String khataId,
             @Param("khasraId") String khasraId
     );
+
+
+    @Query(value = """
+        SELECT
+            khewat.khewat_no,
+            khata.khata_no,
+            khasra.khasra_no,
+            jst.soil_name_e,
+            st.area_kanal,
+            st.area_marla,
+            st.marabba_foot,
+            mut.mut_type_e,
+            mt.mutation_no
+        FROM soil_type st
+        LEFT JOIN jk_soil_typ jst ON jst.soil_id = st.soil_type_id
+        LEFT JOIN jm_khewat_detail khewat ON khewat.khewat_id = st.khewat_id
+        LEFT JOIN jm_khewat_khata khata ON khata.kh_khata_id = st.khata_id
+        LEFT JOIN jm_khasra_detail khasra ON khasra.khasra_id = st.khasra_id
+        LEFT JOIN mutation_type mt ON mt.khasra_id = st.khasra_id
+        LEFT JOIN jk_mutation mut ON mut.mut_id = mt.mutation_type_id
+        WHERE (:villageId IS NULL OR st.village_id = :villageId)
+        AND (:khewatId IS NULL OR st.khewat_id = :khewatId)
+        AND (:khataId IS NULL OR st.khata_id = :khataId)
+        AND (:khasraId IS NULL OR st.khasra_id = :khasraId)
+        ORDER BY jst.soil_name_e, mut.mut_type_e
+        """, nativeQuery = true)
+    List<Map<String, Object>> getSoilMutationCrossJoin(
+        @Param("villageId") Long villageId,
+        @Param("khewatId") String khewatId,
+        @Param("khataId") String khataId,
+        @Param("khasraId") String khasraId
+    );
 }

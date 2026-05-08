@@ -881,18 +881,150 @@ const KhewatModification = () => {
     }
   }, [ownerPageSize]);
 
+  // const fetchLandGridData = useCallback(async (
+  //   villageId: string,
+  //   khewatId: string,
+  //   khataId: string,
+  //   khasraId: string,
+  //   localKhasraDropdown: any[]
+  // ) => {
+  //   if (!villageId) return;
+  //   try {
+  //     setIsLandLoading(true);
+  //     const res = await axiosPrivate.post(
+  //       "/api/khewatModification/getLandTypes",
+  //       await e({
+  //         villageId: Number(villageId),
+  //         khewatId:  khewatId  || null,
+  //         khataId:   khataId   || null,
+  //         khasraId:  khasraId  || null,
+  //       })
+  //     );
+  //     if (res?.status === 200) {
+  //       const data = JSON.parse(await d(res.data));
+  //       // const mapped: LandData[] = (data || []).map((l: any) => ({
+  //       //   // IDs — needed so Edit button can pre-fill the MODIFY form
+  //       //   id:       l.id       ?? undefined,
+  //       //   khasraId: l.khasraId ?? undefined,
+  //       //   khewatId: l.khewatId ?? undefined,
+  //       //   khataId:  l.khataId  ?? undefined,
+        
+  //       //   // Display labels
+  //       //   khasraNo: (localKhasraDropdown.find(
+  //       //               k => String(k.khasraid) === String(l.khasraId)
+  //       //             )?.khasrano) || l.khasraNo || "-",
+        
+  //       //   khewatNo: l.khewatNo ?? (khewatDropdownRef.current.find(
+  //       //               k => String(k.khewatid ?? k.khewatID) === String(l.khewatId)
+  //       //             )?.khewatno || "-"),
+        
+  //       //   khataNo: l.khataNo ?? allKhatasRef.current.find(
+  //       //             k => String(k.khataId) === String(l.khataId)
+  //       //           )?.khataNo ?? "-",
+        
+  //       //   // ── Soil: keep as an array, each entry gets its resolved name ──
+  //       //   soilDetails: (l.soilDetails || []).map((s: any) => ({
+  //       //     soil_id:     String(s.soil_id),
+  //       //     soilName:    soilTypeListRef.current.find(
+  //       //                   (x: any) => String(x.soilId) === String(s.soil_id)
+  //       //                 )?.soilNameE || String(s.soil_id),
+  //       //     area_kanal:  s.area_kanal   ?? 0,
+  //       //     area_marla:  s.area_marla   ?? 0,
+  //       //     marabbaFoot: s.marabbaFoot  ?? 0,
+  //       //   })),
+        
+  //       //   // ── Mutation: keep as an array, each entry gets its resolved name ──
+  //       //   mutationDetails: (l.mutationDetails || []).map((m: any) => ({
+  //       //     mut_type:   String(m.mut_type),
+  //       //     mut_type_e: mutationTypeListRef.current.find(
+  //       //                   (x: any) => String(x.mut_id) === String(m.mut_type)
+  //       //                 )?.mut_type_e || String(m.mut_type),
+  //       //     mut_no:     m.mut_no || "-",
+  //       //   })),
+  //       // }));
+  //       const mapped: LandData[] = [];
+  //         (data || []).forEach((l: any) => {
+  //           const commonData = {
+  //             id: l.id ?? undefined,
+  //             khasraId: l.khasraId ?? undefined,
+  //             khewatId: l.khewatId ?? undefined,
+  //             khataId: l.khataId ?? undefined,
+  //             khasraNo:
+  //               (localKhasraDropdown.find(
+  //                 k => String(k.khasraid) === String(l.khasraId)
+  //               )?.khasrano) || l.khasraNo || "-",
+  //             khewatNo:
+  //               l.khewatNo ??
+  //               (khewatDropdownRef.current.find(
+  //                 k => String(k.khewatid ?? k.khewatID) === String(l.khewatId)
+  //               )?.khewatno || "-"),
+  //             khataNo:
+  //               l.khataNo ??
+  //               allKhatasRef.current.find(
+  //                 k => String(k.khataId) === String(l.khataId)
+  //               )?.khataNo ?? "-",
+  //           };
+
+  //           // Soil rows
+  //           (l.soilDetails || []).forEach((s: any) => {
+  //             mapped.push({
+  //               ...commonData,
+  //               recordType: "Soil",
+  //               soilName:
+  //                 soilTypeListRef.current.find(
+  //                   (x: any) => String(x.soilId) === String(s.soil_id)
+  //                 )?.soilNameE || String(s.soil_id),
+  //               areaKanal: s.area_kanal ?? 0,
+  //               areaMarla: s.area_marla ?? 0,
+  //               marabbaFoot: s.marabbaFoot ?? 0,
+  //               mutationType: "-",
+  //               mutationNo: "-",
+  //             });
+  //           });
+
+  //           // Mutation rows
+  //           (l.mutationDetails || []).forEach((m: any) => {
+
+  //             mapped.push({
+  //               ...commonData,
+  //               recordType: "Mutation",
+  //               soilName: "-",
+  //               areaKanal: 0,
+  //               areaMarla: 0,
+  //               marabbaFoot: 0,
+
+  //               mutationType:
+  //                 mutationTypeListRef.current.find(
+  //                   (x: any) => String(x.mut_id) === String(m.mut_type)
+  //                 )?.mut_type_e || String(m.mut_type),
+
+  //               mutationNo: m.mut_no || "-",
+  //             });
+  //           });
+  //         });
+  //       setLandGridData(mapped);
+  //       setOwnerTotalRows(mapped.length);
+  //       setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));
+  //     }
+  //   } catch (err) {
+  //     console.error("Failed to fetch land grid:", err);
+  //   } finally {
+  //     setIsLandLoading(false);
+  //   }
+  // }, [ownerPageSize]);
+
   const fetchLandGridData = useCallback(async (
     villageId: string,
     khewatId: string,
     khataId: string,
     khasraId: string,
-    localKhasraDropdown: any[]
+    _localKhasraDropdown: any[]   // no longer needed but keep signature compatible
   ) => {
     if (!villageId) return;
     try {
       setIsLandLoading(true);
       const res = await axiosPrivate.post(
-        "/api/khewatModification/getLandTypes",
+        "/api/khewatModification/getLandTypesFlat",   // ← new endpoint
         await e({
           villageId: Number(villageId),
           khewatId:  khewatId  || null,
@@ -902,109 +1034,17 @@ const KhewatModification = () => {
       );
       if (res?.status === 200) {
         const data = JSON.parse(await d(res.data));
-        // const mapped: LandData[] = (data || []).map((l: any) => ({
-        //   // IDs — needed so Edit button can pre-fill the MODIFY form
-        //   id:       l.id       ?? undefined,
-        //   khasraId: l.khasraId ?? undefined,
-        //   khewatId: l.khewatId ?? undefined,
-        //   khataId:  l.khataId  ?? undefined,
-        
-        //   // Display labels
-        //   khasraNo: (localKhasraDropdown.find(
-        //               k => String(k.khasraid) === String(l.khasraId)
-        //             )?.khasrano) || l.khasraNo || "-",
-        
-        //   khewatNo: l.khewatNo ?? (khewatDropdownRef.current.find(
-        //               k => String(k.khewatid ?? k.khewatID) === String(l.khewatId)
-        //             )?.khewatno || "-"),
-        
-        //   khataNo: l.khataNo ?? allKhatasRef.current.find(
-        //             k => String(k.khataId) === String(l.khataId)
-        //           )?.khataNo ?? "-",
-        
-        //   // ── Soil: keep as an array, each entry gets its resolved name ──
-        //   soilDetails: (l.soilDetails || []).map((s: any) => ({
-        //     soil_id:     String(s.soil_id),
-        //     soilName:    soilTypeListRef.current.find(
-        //                   (x: any) => String(x.soilId) === String(s.soil_id)
-        //                 )?.soilNameE || String(s.soil_id),
-        //     area_kanal:  s.area_kanal   ?? 0,
-        //     area_marla:  s.area_marla   ?? 0,
-        //     marabbaFoot: s.marabbaFoot  ?? 0,
-        //   })),
-        
-        //   // ── Mutation: keep as an array, each entry gets its resolved name ──
-        //   mutationDetails: (l.mutationDetails || []).map((m: any) => ({
-        //     mut_type:   String(m.mut_type),
-        //     mut_type_e: mutationTypeListRef.current.find(
-        //                   (x: any) => String(x.mut_id) === String(m.mut_type)
-        //                 )?.mut_type_e || String(m.mut_type),
-        //     mut_no:     m.mut_no || "-",
-        //   })),
-        // }));
-        const mapped: LandData[] = [];
-          (data || []).forEach((l: any) => {
-            const commonData = {
-              id: l.id ?? undefined,
-              khasraId: l.khasraId ?? undefined,
-              khewatId: l.khewatId ?? undefined,
-              khataId: l.khataId ?? undefined,
-              khasraNo:
-                (localKhasraDropdown.find(
-                  k => String(k.khasraid) === String(l.khasraId)
-                )?.khasrano) || l.khasraNo || "-",
-              khewatNo:
-                l.khewatNo ??
-                (khewatDropdownRef.current.find(
-                  k => String(k.khewatid ?? k.khewatID) === String(l.khewatId)
-                )?.khewatno || "-"),
-              khataNo:
-                l.khataNo ??
-                allKhatasRef.current.find(
-                  k => String(k.khataId) === String(l.khataId)
-                )?.khataNo ?? "-",
-            };
-
-            // Soil rows
-            (l.soilDetails || []).forEach((s: any) => {
-              mapped.push({
-                ...commonData,
-                recordType: "Soil",
-                soilName:
-                  soilTypeListRef.current.find(
-                    (x: any) => String(x.soilId) === String(s.soil_id)
-                  )?.soilNameE || String(s.soil_id),
-                areaKanal: s.area_kanal ?? 0,
-                areaMarla: s.area_marla ?? 0,
-                marabbaFoot: s.marabbaFoot ?? 0,
-                mutationType: "-",
-                mutationNo: "-",
-              });
-            });
-
-            // Mutation rows
-            (l.mutationDetails || []).forEach((m: any) => {
-
-              mapped.push({
-                ...commonData,
-
-                recordType: "Mutation",
-
-                soilName: "-",
-
-                areaKanal: 0,
-                areaMarla: 0,
-                marabbaFoot: 0,
-
-                mutationType:
-                  mutationTypeListRef.current.find(
-                    (x: any) => String(x.mut_id) === String(m.mut_type)
-                  )?.mut_type_e || String(m.mut_type),
-
-                mutationNo: m.mut_no || "-",
-              });
-            });
-          });
+        const mapped: LandData[] = (data || []).map((row: any) => ({
+          khewatNo:     row.khewatNo     ?? "-",
+          khataNo:      row.khataNo      ?? "-",
+          khasraNo:     row.khasraNo     ?? "-",
+          soilName:     row.soilName     ?? "-",
+          mutationType: row.mutationType ?? "-",
+          areaKanal:    row.areaKanal    ?? 0,
+          areaMarla:    row.areaMarla    ?? 0,
+          marabbaFoot:  row.marabbaFoot  ?? 0,
+          mutationNo:   row.mutationNo   ?? "-",
+        }));
         setLandGridData(mapped);
         setOwnerTotalRows(mapped.length);
         setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));

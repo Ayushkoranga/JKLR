@@ -262,27 +262,17 @@ export const getCultivatorColumns = (): ColumnDef<CultivatorData>[] => [
 //   mutationDetails: LandMutationDetail[];
 // };
 
-export type LandData = {
-  id?: number;
-  khasraId?: string;
-  khewatId?: string;
-  khataId?: string;
-
+ export type LandData = {
   khewatNo: string;
   khataNo: string;
   khasraNo: string;
-
-  recordType: string;
-
-  soilName?: string;
-  areaKanal?: number;
-  areaMarla?: number;
-  marabbaFoot?: number;
-
-  mutationType?: string;
-  mutationNo?: string;
+  soilName: string;
+  mutationType: string;
+  areaKanal: number;
+  areaMarla: number;
+  marabbaFoot: number;
+  mutationNo: string;
 };
-
 // ─────────────────────────────────────────────────────────────────────────────
 // ExpandableDetailCell — lives HERE (same file as LandData type & getLandColumns)
 // Self-contained: manages its own open/close state, needs no external state
@@ -445,63 +435,52 @@ export type LandData = {
 export const getLandColumns = (): ColumnDef<LandData>[] => [
   {
     accessorKey: "khewatNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khewat No" />
-    ),
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Khewat" />,
+    cell: ({ row }) => row.original.khewatNo || "-",
   },
   {
     accessorKey: "khataNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khata No" />
-    ),
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Khata" />,
+    cell: ({ row }) => row.original.khataNo || "-",
   },
   {
     accessorKey: "khasraNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khasra No" />
-    ),
-  },
-  {
-    accessorKey: "recordType",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Type" />
-    ),
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Khasra" />,
+    cell: ({ row }) => row.original.khasraNo || "-",
   },
   {
     accessorKey: "soilName",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Soil / Mutation Name" />
-    ),
-    cell: ({ row }) =>
-      row.original.soilName ||
-      row.original.mutationType ||
-      "-",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Soil" />,
+    cell: ({ row }) => row.original.soilName || "-",
   },
   {
     accessorKey: "areaKanal",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Kanal" />
-    ),
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Kanal" />,
+    cell: ({ row }) => <div className="text-right">{row.original.areaKanal ?? 0}</div>,
   },
   {
     accessorKey: "areaMarla",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Marla" />
-    ),
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Marla" />,
+    cell: ({ row }) => <div className="text-right">{row.original.areaMarla ?? 0}</div>,
   },
   {
     accessorKey: "marabbaFoot",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Sqft" />
-    ),
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Sqft" />,
+    cell: ({ row }) => <div className="text-right">{row.original.marabbaFoot ?? 0}</div>,
+  },
+  {
+    accessorKey: "mutationType",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Mutation" />,
+    cell: ({ row }) => row.original.mutationType || "-",
   },
   {
     accessorKey: "mutationNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation No" />
-    ),
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Mutation No" />,
+    cell: ({ row }) => row.original.mutationNo || "-",
   },
 ];
+
+
 
 export type AgristackData = {
   khasraNo: string;

@@ -7,6 +7,7 @@ import java.util.Map;
 import org.bisag.JKRevenue.DTO.KhewatModificationSaveRequest;
 import org.bisag.JKRevenue.DTO.MutationDto;
 import org.bisag.JKRevenue.DTO.SoilDto;
+import org.bisag.JKRevenue.DTO.SoilMutationFlatRowDto;
 import org.bisag.JKRevenue.DTO.SoilMutationTypeDto;
 import org.bisag.JKRevenue.models.MutationType;
 import org.bisag.JKRevenue.models.SoilType;
@@ -250,4 +251,33 @@ public class SoilMutationTypeService {
 
         return response;
     }
+
+
+    public List<SoilMutationFlatRowDto> getLandTypesFlat(
+                Long villageId,
+                String khewatId,
+                String khataId,
+                String khasraId
+        ) {
+        List<Map<String, Object>> rows = soilTypeRepository.getSoilMutationCrossJoin(
+                villageId, khewatId, khataId, khasraId
+        );
+
+        return rows.stream().map(row -> {
+                SoilMutationFlatRowDto dto = new SoilMutationFlatRowDto();
+                dto.setKhewatNo(row.get("khewat_no") != null ? row.get("khewat_no").toString() : "-");
+                dto.setKhataNo(row.get("khata_no") != null ? row.get("khata_no").toString() : "-");
+                dto.setKhasraNo(row.get("khasra_no") != null ? row.get("khasra_no").toString() : "-");
+                dto.setSoilName(row.get("soil_name_e") != null ? row.get("soil_name_e").toString() : "-");
+                dto.setAreaKanal(row.get("area_kanal") != null
+                        ? ((Number) row.get("area_kanal")).intValue() : 0);
+                dto.setAreaMarla(row.get("area_marla") != null
+                        ? ((Number) row.get("area_marla")).doubleValue() : 0.0);
+                dto.setMarabbaFoot(row.get("marabba_foot") != null
+                        ? ((Number) row.get("marabba_foot")).intValue() : 0);
+                dto.setMutationType(row.get("mut_type_e") != null ? row.get("mut_type_e").toString() : "-");
+                dto.setMutationNo(row.get("mutation_no") != null ? row.get("mutation_no").toString() : "-");
+                return dto;
+        }).collect(java.util.stream.Collectors.toList());
+        }
 }

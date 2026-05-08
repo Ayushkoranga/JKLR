@@ -138,6 +138,30 @@ public class KhewatModificationController {
         }
     }
 
+    @PostMapping("/getLandTypesFlat")
+    public ResponseEntity<String> getLandTypesFlat(@RequestBody String req) {
+        try {
+            JsonNode json = Json.deserialize(JsonNode.class, req);
+            Long villageId = json.get("villageId").asLong();
+            String khewatId = json.get("khewatId").asText();
+            String khataId = json.get("khataId").asText();
+            String khasraId = json.get("khasraId").asText();
+
+            return ResponseEntity.ok(
+                Json.serialize(
+                    soilMutationTypeService.getLandTypesFlat(villageId, khewatId, khataId, khasraId)
+                )
+            );
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            try {
+                return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body("Error");
+            }
+        }
+    }
+
     @PostMapping("/get-khasra-soil-mutation-details")
 	public ResponseEntity<String> getKhasraSoilMutationDetails(@RequestBody String d) {
 		try {
@@ -247,6 +271,8 @@ public class KhewatModificationController {
             }
         }
     }
+
+
 
 
     
