@@ -394,8 +394,7 @@ update jk_tehsil set is_locked=false;
 update jk_village set status='DRAFT';
 update jk_tehsil set status='DRAFT';
 update jk_district set status='DRAFT'
--- alter table jk_district
--- alter column status type character varying(255);
+
 
 CREATE OR REPLACE VIEW public.vw_jk_district_tehsil_village
  AS
@@ -413,3 +412,32 @@ CREATE OR REPLACE VIEW public.vw_jk_district_tehsil_village
    FROM jk_district jkd
      JOIN jk_tehsil jkt ON jkd.dist_id = jkt.dist_id
      JOIN jk_village jkv ON jkt.teh_id::numeric = jkv.teh_id;
+
+-- Nikhil 04052026 for new owner module
+
+INSERT INTO land_type (land_type_name) VALUES
+('State Land'),
+('Private land including shamilat sec 5 quantum'),
+('Nazool'),
+('Custodian'),
+('Waqf'),
+('Shamilat'),
+('Common Land');
+
+
+INSERT INTO land_sub_type (land_sub_type_name) VALUES
+('Unallocated'),
+('Transferred to Department');
+
+
+INSERT INTO acquisition_type (acquisition_type_name) VALUES
+('Inheritance'),
+('Sale'),
+('Not Found'),
+('Others')
+
+
+
+INSERT INTO ownership_type (ownership_type_name) VALUES
+('Single'),
+('Joint')

@@ -94,4 +94,10 @@ public class JmKhasraDetail {
 
     @Column(name = "land_type")
     private String landType;
+
+    @Column(name = "ownership_type")
+    private Integer ownershipType;
+
+    @Column(name = "acquisition_type")
+    private Integer acquisitionType;
 }

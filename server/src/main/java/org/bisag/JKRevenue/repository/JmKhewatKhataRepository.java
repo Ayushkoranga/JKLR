@@ -218,4 +218,19 @@ WHERE village_id=:villageId
             """, nativeQuery = true)
     List<Map<String, Object>> getkhatasOfMultipleKhewats(long villageID, List<String> khewatIds);
 
+
+    @Query(value = """
+            SELECT kast_str
+            FROM jm_khewat_khata
+            WHERE village_id = :villageId
+            AND khewat_id = :khewatId
+            AND kh_khata_id = :khataId
+            AND COALESCE(sft_delete,1) = 1
+        """, nativeQuery = true)
+    List<Map<String, Object>> getKastByAllIds(
+        @Param("villageId") Long villageId,
+        @Param("khewatId") String khewatId,
+        @Param("khataId") String khataId
+    );
+
 }

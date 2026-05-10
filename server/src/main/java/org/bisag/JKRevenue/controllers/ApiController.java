@@ -14,22 +14,17 @@ import java.util.UUID;
 
 import org.bisag.JKRevenue.DTO.VillageMultiSelectRequest;
 import org.bisag.JKRevenue.DTO.VillageOption;
-import org.bisag.JKRevenue.DTO.ExportRequest;
-import org.bisag.JKRevenue.DTO.JamabandiSummaryDto;
 import org.bisag.JKRevenue.audit.Auditable;
 import org.bisag.JKRevenue.models.DistrictMasters;
 import org.bisag.JKRevenue.models.JamabandiErrorMaster;
-import org.bisag.JKRevenue.models.JamabandiSubError;
+import org.bisag.JKRevenue.models.LandType;
+import org.bisag.JKRevenue.models.LandSubType;
 import org.bisag.JKRevenue.models.Role;
-import org.bisag.JKRevenue.audit.Auditable;
-import org.bisag.JKRevenue.models.DistrictMasters;
-import org.bisag.JKRevenue.models.JamabandiErrorMaster;
 import org.bisag.JKRevenue.models.TehsilMaster;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.VillageMaster;
 import org.bisag.JKRevenue.models.enums.AuditAction;
 import org.bisag.JKRevenue.models.enums.ERole;
-import org.bisag.JKRevenue.models.enums.ExportType;
 import org.bisag.JKRevenue.models.jamabandi.JKQaom;
 import org.bisag.JKRevenue.models.jamabandi.JkSoilTyp;
 import org.bisag.JKRevenue.models.jamabandi.JmKhasraDetail;
@@ -53,6 +48,8 @@ import org.bisag.JKRevenue.services.JmKhewatDetailService;
 import org.bisag.JKRevenue.services.JmKhewatKhataService;
 import org.bisag.JKRevenue.services.JmMutationDetailService;
 import org.bisag.JKRevenue.services.JmSoilDetailService;
+import org.bisag.JKRevenue.services.LandCategoryService;
+import org.bisag.JKRevenue.services.LandStatusService;
 import org.bisag.JKRevenue.services.NotificationService;
 import org.bisag.JKRevenue.services.TehsilMasterService;
 import org.bisag.JKRevenue.services.UserService;
@@ -78,7 +75,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -158,6 +154,12 @@ public class ApiController {
 
 	@Autowired
 	JamabandiCertificationService jamabandiCertificationService;
+
+	@Autowired
+	LandCategoryService landCategoryService;
+
+	@Autowired
+	LandStatusService landStatusService;
 
 	@PostMapping("/get-all-users")
 	@Auditable(action = AuditAction.READ, entityType = "User")
@@ -761,7 +763,7 @@ public class ApiController {
 	public ResponseEntity<String> getKhasra(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			// System.out.println("JSON: " + jsonData);
+			 //System.out.println("JSON: " + jsonData);
 			List<Map<String, Object>> khata = jmKhasraDetailService
 					.getKhasraByKhataByVillage(jsonData.get("villageId").asLong(), jsonData.get("khataId").asText());
 			return ResponseEntity.ok(Json.serialize(khata));
@@ -1160,9 +1162,7 @@ public class ApiController {
 	public ResponseEntity<String> getApprovedMutationByKhewatId(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
-			// System.out.println("JSON: " + jsonData.get("khewatId").asText());
 			String khewatId = jsonData.get("khewatId").asText();
-
 			boolean data = backlogMutationService.getApprovedMutationByKhewatId(khewatId);
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
@@ -1335,4 +1335,57 @@ public class ApiController {
 		}
 	}
 	
+
+	@PostMapping("/get-kast-by-khata")
+	public ResponseEntity<String> getKastByKhata(@RequestBody String d) throws Exception {
+		try {
+			JsonNode json = Json.deserialize(JsonNode.class, d);
+
+			Long villageId = json.get("villageId").asLong();
+			String khewatId = json.get("khewatId").asText();
+			String khataId = json.get("khataId").asText();
+
+			List<Map<String, Object>> data =
+				jmKhewatKhataService.getKastStrByKhata(villageId, khewatId, khataId);
+
+			return ResponseEntity.ok(Json.serialize(data));
+
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			return ResponseEntity.badRequest().body(Json.serialize("Error fetching kast_str"));
+		}
+	}
+
+	@GetMapping("/get-all-land-categories")
+	public ResponseEntity<String> getAllLandCategories() {
+		try {
+			List<LandType> data = landCategoryService.getAllLandCategories();
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+            ex.printStackTrace();
+            try {
+                return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body("Error");
+            }
+        }
+	}
+
+	@GetMapping("/get-all-land-status")
+	public ResponseEntity<String> getAllLandStatus() {
+		try {
+			List<LandSubType> data = landStatusService.getAllLandStatus();
+			return ResponseEntity.ok(Json.serialize(data));
+		} catch (Exception ex) {
+            ex.printStackTrace();
+            try {
+                return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body("Error");
+            }
+        }
+	}
+
+
+
 }

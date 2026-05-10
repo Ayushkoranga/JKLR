@@ -13,10 +13,10 @@ public interface JmMutationDetailRepository extends JpaRepository<JmMutationDeta
     List<JmMutationDetail> findByKhasraId(String khasraId);
 
     @Query(value = """          
-select jmm.mut_no,jmm.mut_type,jmm.mutdtl_id,jkm.mut_type_e from jk_mutation jkm
-inner join jm_mutation_detail jmm 
-on jkm.mut_id=jmm.mut_type
-where khasra_id=:khasraId
+            select jmm.mut_no,jmm.mut_type,jmm.mutdtl_id,jkm.mut_type_e from jk_mutation jkm
+            inner join jm_mutation_detail jmm 
+            on jkm.mut_id=jmm.mut_type
+            where khasra_id=:khasraId
             """,
             nativeQuery = true)
     List<Map<String, Object>> getDataByKhasraId(String khasraId);

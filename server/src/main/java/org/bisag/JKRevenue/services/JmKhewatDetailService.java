@@ -76,7 +76,6 @@ public class JmKhewatDetailService {
 
     public List<Map<String, Object>> getKhewatdataByKhewatId(Long villageId, JsonNode khewatNode) {
         try {
-            // System.out.println("lang : " + lang);
             String convertTo = "ur_in";
             boolean transrev = true;
 
@@ -86,11 +85,9 @@ public class JmKhewatDetailService {
                     khewatIds.add(node.asText());
                 }
             }
-            // System.out.println("khewatIds: " + khewatIds);
             List<Map<String, Object>> khataDtls = jmKhewatDetailRepository.getKhewatDataByKhewatId(villageId,
                     khewatIds);
 
-            // System.out.println("khataDtls "+khataDtls);
             List<Map<String, Object>> modified = new ArrayList<>();
             modified = transliterationUtil.processTransliteration(khataDtls, convertTo, transrev);
             return modified;
