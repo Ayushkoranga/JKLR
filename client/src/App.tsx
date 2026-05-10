@@ -29,6 +29,7 @@ import MutationReport from "./features/reports/MutationReport";
 import AuditLogs from "./features/jamabandi/AuditLogs";
 import KhewatModification from "./features/khewatAmendment/KhewatModification";
 import VillageLockData from "./features/hierarchyLocking/villageLockData";
+import DistrictLockData from "./features/hierarchyLocking/DistrictLockData";
 import TehsilLockData from "./features/hierarchyLocking/TehsilLockData";
 
 const ROLES = {
@@ -75,7 +76,7 @@ const roleRoutes = [
       { path: "audit-logs", element: <AuditLogs /> },
       // { path: "qaom", element: <QaomAddPage /> },
       // { path: "khewat", element: <KhewatRectification /> },
-      { path: "district-locking-management", element: <TehsilLockData /> },
+      { path: "district-locking-management", element: <DistrictLockData /> },
 
     ]
   },
@@ -103,7 +104,7 @@ const roleRoutes = [
       { path: "mutation", element: <Mutation /> },
       { path: "mutation/mutation-status-report", element: <MutationStatusReport /> },
       { path: "status-report", element: <StatusReport /> },
-      { path: "tehsil-locking-managment", element: <VillageLockData /> },
+      { path: "tehsil-locking-managment", element: <TehsilLockData /> },
 
     ],
   },

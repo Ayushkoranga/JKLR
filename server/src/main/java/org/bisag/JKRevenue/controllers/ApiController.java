@@ -1275,15 +1275,16 @@ public class ApiController {
 			return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
 		}
 	}
+	
 
 	@PostMapping("/get-All-tehsils-by-district-id")
 	public ResponseEntity<String> getAllTehsilByDistrictId(@RequestBody String d) throws Exception {
 		try {
 			JsonNode jsonData = Json.deserialize(JsonNode.class, d);
 			// System.out.println("JSON: " + jsonData.get("villageId").asText());
-			Long districtId = jsonData.get("districtId").asLong();
+		//	Long districtId = jsonData.get("districtId").asLong();
 
-			List<Map<String, Object>> data = tehsilMasterService.getAllTehsilByDistrictId(districtId);
+			Map<String, Object> data = tehsilMasterService.getAllTehsilByDistrictId(jsonData);
 			return ResponseEntity.ok(Json.serialize(data));
 		} catch (Exception ex) {
 			ex.printStackTrace();

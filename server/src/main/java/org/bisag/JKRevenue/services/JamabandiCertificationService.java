@@ -113,7 +113,7 @@ public class JamabandiCertificationService {
         Map<String, Object> response = new HashMap<>();
 
         try {
-            System.out.println(jsonData);
+            // System.out.println(jsonData);
 
             Map<String, Object> user = userRepository.findFromRegsitrations(p.getName());
             Long userId = Long.parseLong(user.get("id").toString());
@@ -170,31 +170,23 @@ public class JamabandiCertificationService {
                 jkVillage.setStatus(status.name());
                 jkVillageRepository.save(jkVillage);
 
-                 BigDecimal tehIdDecimal = (BigDecimal) jkVillage.getTehId();
+                //  BigDecimal tehIdDecimal = (BigDecimal) jkVillage.getTehId();
 
-                 Long tehId = tehIdDecimal.longValue();
-                 TehsilMaster jkTehsil = tehsilMasterRepository.findById(tehId).orElseThrow(() -> new RuntimeException("Tehsil not found"));
+                //  Long tehId = tehIdDecimal.longValue();
+                //  TehsilMaster jkTehsil = tehsilMasterRepository.findById(tehId).orElseThrow(() -> new RuntimeException("Tehsil not found"));
 
-                jkTehsil.setLocked(false);
-                tehsilMasterRepository.save(jkTehsil);
+                // jkTehsil.setLocked(false);
+                // tehsilMasterRepository.save(jkTehsil);
 
                 jmCert.setVillageId(villageId);
                 jmCert.setCertificate(dec);
 
-                // System.out.println("tehId    "+Long.parseLong(user.get("tehsil_id").toString()));
-                // boolean isAllVillagesFinalized = jkVillageRepository.isAllVillagesFinalized(Long.parseLong(user.get("tehsil_id").toString()));
-
-                // if (isAllVillagesFinalized) {
-                //     TehsilMaster tehMas = tehsilMasterRepository.findById(Long.parseLong(user.get("tehsil_id").toString())).get();
-                //     tehMas.setLocked(true);
-                //     tehsilMasterRepository.save(tehMas);
-                // }
                 entityLabel = "Village";
 
             } else  if (tehsilId != null) {
                 TehsilMaster jkTehsil = tehsilMasterRepository.findById(tehsilId).orElseThrow(() -> new RuntimeException("Tehsil not found"));
 
-                jkTehsil.setLocked(false);
+              //  jkTehsil.setLocked(false);
                 jkTehsil.setStatus(status.name());
                 tehsilMasterRepository.save(jkTehsil);
 
@@ -206,7 +198,7 @@ public class JamabandiCertificationService {
 
                 if(action.equals("UNLOCKED")){ 
                 DistrictMasters distMast=districtMasterRepository.findById(districtId).orElseThrow(() -> new RuntimeException("Tehsil not found"));
-                distMast.setLockedStatus(2);;
+                distMast.setStatus(status.name());;
                 districtMasterRepository.save(distMast);
                  jmCert.setCertificate("NA");
                 jmCert.setDistrictId(districtId);

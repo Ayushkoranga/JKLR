@@ -393,16 +393,18 @@ update jk_district set is_locked=false;
 update jk_tehsil set is_locked=false;
 update jk_village set status='DRAFT';
 update jk_tehsil set status='DRAFT';
+update jk_district set status='DRAFT'
+-- alter table jk_district
+-- alter column status type character varying(255);
 
-drop view vw_jk_district_tehsil_village
 CREATE OR REPLACE VIEW public.vw_jk_district_tehsil_village
  AS
  SELECT jkd.dist_id,
     jkd.dist_name_e,
-	jkd.is_locked as dist_is_locked,
+	jkd.status as district_status,
     jkt.teh_id,
     jkt.teh_name_e,
-	jkt.is_locked as teh_is_locked,
+	jkt.status as tehsil_status,
     jkv.vill_id,
     jkv.vill_name_e,
     jkv.vill_name_u,

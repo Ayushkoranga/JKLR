@@ -15,7 +15,7 @@ import useAuth from "@/hooks/useAuth";
 import type { AuthType } from "@/context/AuthProvider";
 import { Main } from "@/components/layout/main";
 import { Card, CardContent } from "@/components/ui/card";
-import { lockedDistrictColumns, type LockedDistrict } from "../jamabandi/columns";
+import { lockedTehsilColumns, type LockedTehsil } from "../jamabandi/columns";
 
 type District = {
   distId: number;
@@ -36,8 +36,8 @@ type Village = {
 };
 
 const TehsilLockData = () => {
-  const [lockedDistrict, setLockedDistrict] = useState<
-    LockedDistrict[]
+  const [lockedTehsil, setLockedTehsil] = useState<
+  LockedTehsil[]
   >([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -99,9 +99,9 @@ const TehsilLockData = () => {
   const [isInitialized, setIsInitialized] = useState(false); // ✅ FIX
 
   const [isAllTehsilsLocked,setIsAllTehsilsLocked]=useState(false);
-  const[isDistrictLocked,setIsDistrictLocked]=useState(false)
+  const[districtStatus,setDistrictStatus]=useState("")
 
-  async function getVillageList({
+  async function getTehsilList({
     pageIndex,
     pageSize,
     search,
@@ -119,7 +119,7 @@ const TehsilLockData = () => {
     districtId?: number | null;
     tehsilId?: number | null;
     villageId?: number | null;
-  }): Promise<{ data: LockedDistrict[]; total: number }> {
+  }): Promise<{ data: LockedTehsil[]; total: number }> {
     try {
       const payload = {
         page: pageIndex,
@@ -136,7 +136,7 @@ const TehsilLockData = () => {
       };
 
       const response = await axiosPrivate.post(
-        "/api/v1/get-district-list",
+        "/api/v1/get-All-tehsils-by-district-id",
         await e(payload)
       );
 
@@ -331,7 +331,7 @@ const TehsilLockData = () => {
         isLocked,
       };
 
-      console.log(payload)
+    //   console.log(payload)
       const response = await axiosPrivate.post(
         "/api/v1/lock-entity",
         await e(payload)
@@ -374,7 +374,7 @@ const TehsilLockData = () => {
         ? "DESC"
         : "ASC";
 
-    const res = await getVillageList({
+    const res = await getTehsilList({
       pageIndex,
       pageSize,
       search: globalFilter,
@@ -391,58 +391,19 @@ const TehsilLockData = () => {
         : null,
     });
 
-    console.log("response ",res)
-    setLockedDistrict(res.data);
+   // console.log("responseeeeee   ",res)
+    setLockedTehsil(res.data);
     setTotal(res.total);
 
     setIsLoading(false);
   };
 
   useEffect(() => {
-    if (!selectedTehsils || selectedTehsils === "0") return;
-  
-    const fetchVillageLockedStatus = async () => {
-      const param = {
-        tehsilId: Number(selectedTehsils),
-      };
-  
-      try {
-        const lockedResponse = await axiosPrivate.post(
-          "/api/v1/is-all-village-locked-in-tehsil",
-          await e(param)
-        );
-  
-        if (lockedResponse?.status === 200) {
-          setIsAllVillageLocked(
-            JSON.parse(await d(lockedResponse.data))
-          );
-        }
-  
-        const tehResponse = await axiosPrivate.post(
-          "/api/v1/get-tehsil-by-tehsil-id",
-          await e(param)
-        );
-  
-        if (tehResponse?.status === 200) {
-          const tehLocked = JSON.parse(await d(tehResponse.data)).locked;
-          setIsTehsilLocked(tehLocked);
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    
-    if(isTehsildar)
-    fetchVillageLockedStatus();
-  }, [selectedTehsils]);
-
-
-  useEffect(() => {
     if (!selectedDistrict || selectedDistrict === "0") return;
 
     const fetchTehsilLockedStatus = async () => {
 
-      console.log("asdsdsds",selectedDistrict)
+    //  console.log("asdsdsds",selectedDistrict)
       const param = {
         districtId: Number(selectedDistrict),
       };
@@ -462,8 +423,8 @@ const TehsilLockData = () => {
         );
   
        
-        const distLocked=JSON.parse(await d(distResponse.data)).locked;
-        setIsDistrictLocked(distLocked);
+        const distLocked=JSON.parse(await d(distResponse.data)).status;
+        setDistrictStatus(distLocked);
       } catch (err) {
         console.error(err);
       }
@@ -503,7 +464,7 @@ const TehsilLockData = () => {
             <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight">
-                  Unlock District
+                  Lock/Unlock Tehsil
                 </h2>
               </div>
 
@@ -564,7 +525,7 @@ const TehsilLockData = () => {
                   classNamePrefix="react-select"
                 />
 
-                {/* <ReactSelect
+                <ReactSelect
                   options={tehsils.map((teh) => ({
                     value: teh.tehId,
                     label: `${teh.tehNameE} / ${teh.tehNameU}`,
@@ -617,7 +578,7 @@ const TehsilLockData = () => {
                   classNamePrefix="react-select"
                 />
 
-                <ReactSelect
+                {/* <ReactSelect
                   options={villages.map((vill) => ({
                     value: vill.villId,
                     label: `${vill.villNameE} / ${vill.villNameU}`,
@@ -680,8 +641,8 @@ const TehsilLockData = () => {
 
             <div className="-mx-4 flex-1 overflow-auto px-4 py-1">
               <DataTable
-                columns={lockedDistrictColumns}
-                data={lockedDistrict}
+                columns={lockedTehsilColumns}
+                data={lockedTehsil}
                 pageCount={Math.ceil(total / pageSize)}
                 totalRows={total}
                 isLoading={isLoading}
@@ -711,27 +672,7 @@ const TehsilLockData = () => {
               />
             </div>
 
-            {isAllVillageLocked && isTehsildar &&
-        !isTehsilLocked && (
-          <div className="mt-4 flex justify-center">
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() =>
-                handleLockTehsil(
-                  "LOCKED",
-                  "TEHSIL",
-                  true
-                )
-              }
-            >
-              Lock Tehsil
-            </Button>
-          </div>
-        )}
-
-{isAllTehsilsLocked && isDistrictAdmin &&
-        !isDistrictLocked && (
+{isAllTehsilsLocked && isDistrictAdmin && districtStatus!=="LOCKED" && (
           <div className="mt-4 flex justify-center">
             <Button
               type="button"

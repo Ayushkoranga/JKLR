@@ -28,9 +28,7 @@ public class TehsilMaster {
   private String tehNameH;
   private String tehCode;
   private Long distId;
-  @Column(name="is_locked")
-  private boolean isLocked;
-
+  
   @Column(name="status")
   private String status;
 

@@ -18,7 +18,7 @@ public interface DistrictMasterRepository extends JpaRepository<DistrictMasters,
                  select
        distinct(jt.dist_id) as id,
         jt.dist_name_e,
-        jt.locked_status,
+        jt.district_status,
         jc.esign,
         split_part(split_part(jc.esign, 'updatedBy: ', 2), ',', 1) AS updatedBy,
         split_part(split_part(jc.esign, 'updatedDate: ', 2), ',', 1) AS updatedDate,

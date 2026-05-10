@@ -69,25 +69,6 @@ JamabandiCertificationRepository jamabandiCertificationRepository;
         }
     }
 
-//   public Map<String, Object> lockVillage(Long villageId) {
-//     Map<String, Object> response = new HashMap<>();
-//     try {
-//         JkVillage jkVillage = jkVillageRepository.findById(villageId).orElseThrow(() -> new RuntimeException("Village not found"));
-
-//         jkVillage.setStatus(String.valueOf(VillageStatus.READY_FOR_LOCK));
-//         jkVillageRepository.save(jkVillage);
-
-//         response.put("statusCode", 1);
-//         response.put("message", "Village locked successfully");
-//         response.put("villageId", villageId);
-
-//     } catch (Exception ex) {
-//         response.put("status", "ERROR");
-//         response.put("statusCode", 0);
-//         response.put("message", ex.getMessage());
-//     }
-//     return response;
-// }
 
 public Map<String, Object> lockEntity(JsonNode jsonData,Principal p) {
     Map<String, Object> response = new HashMap<>();
@@ -97,7 +78,7 @@ public Map<String, Object> lockEntity(JsonNode jsonData,Principal p) {
     Long tehsilId=jsonData.path("tehsilId").asLong();
     Long districtId=jsonData.path("districtId").asLong();
     String status=jsonData.path("status").asText();
-    boolean isLocked=jsonData.path("isLocked").asBoolean();
+    // boolean isLocked=jsonData.path("isLocked").asBoolean();
 
     Map<String, Object> user = userRepository.findFromRegsitrations(p.getName());
     Long userId = Long.parseLong(user.get("id").toString());
@@ -120,10 +101,9 @@ public Map<String, Object> lockEntity(JsonNode jsonData,Principal p) {
             }
 
             case "TEHSIL" -> {
-                TehsilMaster tehsil = jkTehsilRepository.findById(tehsilId)
-                        .orElseThrow(() -> new RuntimeException("Tehsil not found"));
+                TehsilMaster tehsil = jkTehsilRepository.findById(tehsilId).orElseThrow(() -> new RuntimeException("Tehsil not found"));
 
-                tehsil.setLocked(isLocked);;
+                tehsil.setStatus(status);
                 jkTehsilRepository.save(tehsil);
 
                 jmCert.setTehsilId(tehsilId);
@@ -136,7 +116,7 @@ public Map<String, Object> lockEntity(JsonNode jsonData,Principal p) {
                         .orElseThrow(() -> new RuntimeException("District not found"));
 
                 // district.setLocked(isLocked);
-                district.setLockedStatus(1);
+                district.setStatus(status);
                 jkDistrictRepository.save(district);
 
                 jmCert.setDistrictId(districtId);
@@ -178,43 +158,24 @@ public Map<String, Object> lockEntity(JsonNode jsonData,Principal p) {
   public Map<String,Object> getLockedVillages(JsonNode json) {
     try {
 
-        System.out.println("jsonData  "+json);
+        // System.out.println("jsonData  "+json);
         Map<String, Object> response = new HashMap<>();
 
          int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
-          
-                    //   Set<Role> roles = user.getRoles();
-
-                     //   ERole userRole = roles.stream().findFirst().orElse(null).getName();
 
            //  System.out.println("json "+json);
              Long requestedDistrictId = json.get("selectedData").has("district") ? json.path("selectedData").path("district").asLong() : 0;
              Long requestedTehsilId = json.get("selectedData").has("tehsil") ? json.path("selectedData").path("tehsil").asLong() : 0;
-             Long requestedVillageId = json.get("selectedData").has("village") ? json.path("selectedData").path("village").asLong() : 0;
-  
-
-            //   System.out.println("villages: " + villages);
-            //   System.out.println("userRole: " + userRole);
-            // //   System.out.println("requestedVillageId: " + requestedVillageId);
-            //   System.out.println("requestedTehsilId: " + requestedTehsilId);
-            //   System.out.println("requestedDistrictId:"+requestedDistrictId);
-
-            // System.out.println("villId "+villId+" requestedDistrictId "+requestedDistrictId+" tehsil "+tehsil);
-
-         
+             Long requestedVillageId = json.get("selectedData").has("village") ? json.path("selectedData").path("village").asLong() : 0;         
 
             String sortDirection = json.get("sortDirection").asText();
             String sortField = json.get("sortField").asText();
             PageRequest pageable = PageRequest.of(page, size,
                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
-          // System.out.println("requestedDistrictId "+requestedDistrictId+" requestedTehsilId "+requestedTehsilId+" villages "+villages+"statusesSize "+statusesSize);
-
-            // Page<BacklogMutationDto> result =
-            // jmMutationBacklogRepository.findAllBacklogMutation(search, villId,pageable);
             Page<Map<String, Object>> result = jkVillageRepository.getLockedVillagesByTehsil(
                     search,
                     requestedDistrictId,
@@ -243,7 +204,6 @@ public Map<String, Object> lockEntity(JsonNode jsonData,Principal p) {
 
   public boolean isAllVillageLockedinTehsil(Long tehsilId) {
      try {
-        System.out.println("tehsilId    "+tehsilId);
             return jkVillageRepository.isAllVillagesFinalized(tehsilId);
         } catch (Exception ex) {
             throw new RuntimeException("getting error", ex);

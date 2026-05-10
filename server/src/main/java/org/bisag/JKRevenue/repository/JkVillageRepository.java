@@ -63,12 +63,11 @@ public interface JkVillageRepository extends JpaRepository<JkVillage,Long> {
         jt.dist_name_e,
         jt.teh_name_e,
         jt.vill_name_e,
-        jt.teh_is_locked,
+        jt.tehsil_status,
         jt.village_status,
-      jc.esign,
-      jt.locked_status,
-         split_part(split_part(jc.esign, 'updatedBy: ', 2), ',', 1) AS updatedBy,
-         split_part(split_part(jc.esign, 'updatedDate: ', 2), ',', 1) AS updatedDate,
+        jt.district_status,
+        split_part(split_part(jc.esign, 'updatedBy: ', 2), ',', 1) AS updatedBy,
+        split_part(split_part(jc.esign, 'updatedDate: ', 2), ',', 1) AS updatedDate,
         split_part(split_part(jc.esign, 'village: ', 2), ',', 1) AS village,
         split_part(split_part(jc.esign, 'tehsil: ', 2), ',', 1) AS tehsil
         from vw_jk_district_tehsil_village jt

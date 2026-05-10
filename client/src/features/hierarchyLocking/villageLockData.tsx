@@ -57,8 +57,8 @@ const VillageLockData = () => {
   const [isAllVillageLocked, setIsAllVillageLocked] =
     useState(false);
 
-  const [isTehsilLocked, setIsTehsilLocked] =
-    useState(false);
+  const [tehsilStatus, setTehsilStatus] =
+    useState("");
 
   const [districts, setDistricts] = useState<District[]>(
     []
@@ -382,7 +382,7 @@ const VillageLockData = () => {
         isLocked,
       };
 
-      console.log(payload)
+      // console.log(payload)
       const response = await axiosPrivate.post(
         "/api/v1/lock-entity",
         await e(payload)
@@ -442,7 +442,7 @@ const VillageLockData = () => {
         : null,
     });
 
-    console.log("response ",res)
+    // console.log("response ",res)
     setLockedVillages(res.data);
     setTotal(res.total);
 
@@ -475,8 +475,8 @@ const VillageLockData = () => {
         );
   
         if (tehResponse?.status === 200) {
-          const tehLocked = JSON.parse(await d(tehResponse.data)).locked;
-          setIsTehsilLocked(tehLocked);
+          const tehLockedStatus = JSON.parse(await d(tehResponse.data)).status;
+          setTehsilStatus(tehLockedStatus);
         }
       } catch (err) {
         console.error(err);
@@ -514,7 +514,6 @@ const VillageLockData = () => {
   
        
         const distLocked=JSON.parse(await d(distResponse.data)).lockedStatus;
-        console.log("distLocked  ",distLocked)
         setIsDistrictLocked(distLocked);
       } catch (err) {
         console.error(err);
@@ -777,7 +776,7 @@ const VillageLockData = () => {
               />
             </div>
 
-            {isAllVillageLocked && isTehsildar && !isTehsilLocked && (
+            {isAllVillageLocked && isTehsildar && tehsilStatus!=="LOCKED" && (
           <div className="mt-4 flex justify-center">
             <Button
               type="button"
@@ -793,26 +792,7 @@ const VillageLockData = () => {
               Lock Tehsil
             </Button>
           </div>
-        )}
-
-       {isAllTehsilsLocked && isDistrictAdmin && isDistrictLocked!==1 && (
-          <div className="mt-4 flex justify-center">
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() =>
-                handleLockTehsil(
-                  "LOCKED",
-                  "DISTRICT",
-                  true
-                )
-              }
-            >
-              Lock District
-            </Button>
-          </div>
-        )}
-        
+        )}        
           </Main>
         </CardContent>
       </Card>

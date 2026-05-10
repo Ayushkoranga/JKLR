@@ -7,6 +7,7 @@ import HighlightedWords from "./hightlited-word";
 import InsertJamabandi from "../mutation/component/InsertJamabandi";
 import VillageLock from "../hierarchyLocking/VillageLock";
 import TehsilLock from "../hierarchyLocking/TehsilLock";
+import DistrictLock from "../hierarchyLocking/DistrictLock";
 
 export type Jamabandi = {
   id: string;
@@ -1907,8 +1908,7 @@ export type LockedVillages = {
   dist_name_e:string,
   teh_name_e: string,
   vill_name_e:string,
-  locked_status: number,
-  teh_is_locked: boolean,
+  tehsil_status: string,
   village_status: string,
   updatedby: string,
   updateddate: string,
@@ -1932,14 +1932,14 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
     header: () => <div className="font-medium">Action</div>,
     cell: ({ row }) => {
       const status = row.original.village_status;
-      const distStatus = row.original.locked_status;
+      const tehsilStatus = row.original.tehsil_status;
       // console.log(distStatus)
       // if (mutationNature == "TRANSACTIONAL") {
       return (
         <VillageLock
           villageId={row.original.id.toString()}
           status={status}
-          distLockedStatus={distStatus}
+          tehsilStatus={tehsilStatus}
         />
       )
 
@@ -1962,16 +1962,16 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
       const rowStatus = status.toUpperCase();
       switch (rowStatus) {
         case "READY_FOR_LOCK":
-          return "Lock Request Placed By Patwari";
+          return "Village Lock Request Placed.";
         case "DRAFT":
           return "Pending For Locking";
         case "LOCKED":
-          return "Village Locked By Tehsildar";
+          return "Village Locked";
         case "FINALIZED":
           return "Final Jamabandi";
 
           case "UNLOCKED":
-            return "Village Unlocked By ACR";
+            return "Village Unlocked";
 
         default:
           return "";
@@ -2019,10 +2019,102 @@ export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
 ];
 
 
+export type LockedTehsil = {
+  id: number,
+  teh_name_e:string,
+  tehsil_status: string,
+  district_status: string,
+  updatedby: string,
+  updateddate: string,
+  village: string,
+  tehsil:string,
+  district:string
+};
+
+export const lockedTehsilColumns: ColumnDef<LockedTehsil>[] = [
+
+  { accessorKey: "id", header: "ID" },
+
+   {
+    id: "actions",
+    header: () => <div className="font-medium">Action</div>,
+    cell: ({ row }) => {
+      const tehStatus = row.original.tehsil_status;
+      const distStatus = row.original.district_status;
+      return (
+        <TehsilLock
+            tehsilId={row.original.id.toString()}
+            tehsilStatus={tehStatus}
+            districtStatus={distStatus}
+                     />
+      )
+
+    }
+
+  },
+
+  // { accessorKey: "dist_name_e", header: "District Name" },
+
+    { accessorKey: "teh_name_e", header: "Tehsil Name" },
+
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => {
+      const tehsilStatus = row.original.tehsil_status;
+      //  console.log(status)
+     if(tehsilStatus=="LOCKED"){
+      return "LOCKED"
+     }else{
+      return "UNLOCKED"
+     }
+    }
+  },
+
+  {
+  id: "actionTaken",
+  header: "Action Taken By",
+  cell: ({ row }: any) => {
+    const data = row.original;
+
+    const locations = [
+      data.tehsil !== "NA" ? data.tehsil : null,
+      data.district !== "NA" ? data.district : null,
+    ].filter(Boolean);
+
+    return (
+      <div className="space-y-1 text-sm leading-tight">
+        {data.updatedby && (
+          <div>
+            {data.updatedby}
+            
+            {locations.length > 0 && (
+              <>
+                {", "}
+                <span className="italic">
+                  {locations.join(", ")}
+                </span>
+              </>
+            )}
+
+            {", "}
+            <span className="text-muted-foreground">
+              {data.updateddate}
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  },
+}
+
+];
+
+
 export type LockedDistrict = {
   id: number,
   dist_name_e:string,
-  locked_status: number,
+  district_status: string,
   updatedby: string,
   updateddate: string,
   village: string,
@@ -2031,43 +2123,20 @@ export type LockedDistrict = {
 };
 
 export const lockedDistrictColumns: ColumnDef<LockedDistrict>[] = [
-  // export const backlogMutationColumns = (onEdit: (record: any) => void) : ColumnDef<BacklogMutation>[] => [
-
-  // {
-  //     accessorKey: "id",
-  //     header: ({ column }) => (
-  //       <DataTableColumnHeader column={column} title="ID" />
-  //     ),
-  //   },
+ 
   { accessorKey: "id", header: "ID" },
 
-  // {
-  //   id: "actions",
-  //   header: () => <div className="font-medium">Action</div>,
-  //   cell: ({ row }) => {
-  //     const isLocked = row.original.is_locked;
-  //    // if (mutationNature == "TRANSACTIONAL") {
-  //      return (
-  //         <TehsilLock
-  //           tehsilId={row.original.id.toString()}
-  //           isLocked={isLocked}
-  //                    />
-  //       )
-
-  //   }
-
-  // },
 
    {
     id: "actions",
     header: () => <div className="font-medium">Action</div>,
     cell: ({ row }) => {
-      const distLocked = row.original.locked_status;
+      const distStatus = row.original.district_status;
       // if (mutationNature == "TRANSACTIONAL") {
       return (
-        <TehsilLock
+        <DistrictLock
             districtId={row.original.id.toString()}
-            distLockedStatus={distLocked}
+            districtStatus={distStatus}
                      />
       )
 
@@ -2081,9 +2150,9 @@ export const lockedDistrictColumns: ColumnDef<LockedDistrict>[] = [
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
-      const isDistLocked = row.original.dist_is_locked;
+      const distStatus = row.original.district_status;
       //  console.log(status)
-     if(isDistLocked){
+     if(distStatus=="LOCKED"){
       return "LOCKED"
      }else{
       return "UNLOCKED"
