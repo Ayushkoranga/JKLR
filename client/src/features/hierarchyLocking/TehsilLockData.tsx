@@ -464,7 +464,7 @@ const TehsilLockData = () => {
             <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight">
-                  Lock/Unlock Tehsil
+                Lock/Unlock Management
                 </h2>
               </div>
 

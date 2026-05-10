@@ -216,7 +216,7 @@ export function getSidebarData(): SidebarData {
       },
 
        {
-        title: 'District/tehsil/village Unlock Management',
+        title: 'District Unlock Management',
         url: urls.districtLocking,
         icon: IconClipboardList,
       },
@@ -291,7 +291,7 @@ export function getSidebarData(): SidebarData {
           icon: IconFileAnalytics,
         },
           {
-          title: 'Tehsil/Village Locking Management',
+          title: 'District/Tehsil Lock/Unlock Management',
           url: urls.tehsilLocking,
           icon: IconFileAnalytics,
         },
@@ -314,7 +314,7 @@ export function getSidebarData(): SidebarData {
         ] : []),
 
          {
-          title: 'Village Locking Management',
+          title: 'Village Lock/Unlock Management',
           url: urls.villageLocking,
           icon: IconFileAnalytics,
         },

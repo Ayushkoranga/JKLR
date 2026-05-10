@@ -304,51 +304,6 @@ const TehsilLockData = () => {
 
   };
 
-  const handleLockDistrict = async (
-    status: string,
-    level: string,
-    isLocked: boolean
-  ) => {
-    try {
-
-      const district_id =isDistrictAdmin ? Number(selectedDistrict) : "NA" ;
-      const payload = {
-        villageId: "NA",
-        tehsilId: "NA",
-        districtId: district_id,
-        status,
-        level,
-        isLocked,
-      };
-
-      const response = await axiosPrivate.post(
-        "/api/v1/lock-entity",
-        await e(payload)
-      );
-
-      if (response?.status === 200) {
-        const msg = JSON.parse(
-          await d(response.data)
-        ).message;
-
-        toast.success(msg);
-
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
-      }
-    } catch (error) {
-      console.error(
-        "Enable Editing failed",
-        error
-      );
-
-      toast.error(
-        "Failed to enable editing. Please try again."
-      );
-    }
-  };
-
   const fetchData = async () => {
 
     if (!isInitialized) return;
@@ -415,7 +370,7 @@ const TehsilLockData = () => {
             <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight">
-                  Unlock District
+                Lock/Unlock Management
                 </h2>
               </div>
 
