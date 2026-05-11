@@ -349,6 +349,11 @@ const KhewatModification = () => {
   const soilTypeListRef    = useRef<any[]>([]);
   const mutationTypeListRef= useRef<any[]>([]);
 
+  const allOwnerDataRef      = useRef<OwnerData[]>([]);
+  const allCultivatorDataRef = useRef<CultivatorData[]>([]);
+  const allLandDataRef       = useRef<LandData[]>([]);
+  const allAgristackDataRef  = useRef<AgristackData[]>([]);
+
   // Keep refs in sync with state
   useEffect(() => { casteRef.current           = caste;            }, [caste]);
   useEffect(() => { landTypeRef.current        = landTypeOptions;  }, [landTypeOptions]);
@@ -813,9 +818,15 @@ const KhewatModification = () => {
           landSubType: o.landSubTypeName || "-",
           khewatNo: o.khewatNo || "-",
         }));
-        setOwnerGridData(mapped);
+
+        allOwnerDataRef.current = mapped;
         setOwnerTotalRows(mapped.length);
         setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));
+        setOwnerGridData(mapped.slice(0, ownerPageSize));   
+
+        // setOwnerGridData(mapped);
+        // setOwnerTotalRows(mapped.length);
+        // setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));
       }
     } catch (err) {
       console.error("Failed to fetch owner grid:", err);
@@ -2044,10 +2055,17 @@ const KhewatModification = () => {
                         manualFiltering={false}
                         pageIndex={ownerPageIndex}
                         pageSize={ownerPageSize}
+                        // onPaginationChange={({ pageIndex, pageSize }) => {
+                        //   setOwnerPageIndex(pageIndex);
+                        //   setOwnerPageSize(pageSize);
+                        //   fetchOwnerGridData(selectedVillage, selectedKhewatId);
+                        // }}
                         onPaginationChange={({ pageIndex, pageSize }) => {
                           setOwnerPageIndex(pageIndex);
                           setOwnerPageSize(pageSize);
-                          fetchOwnerGridData(selectedVillage, selectedKhewatId);
+                          const start = pageIndex * pageSize;
+                          setOwnerGridData(allOwnerDataRef.current.slice(start, start + pageSize));
+                          setOwnerPageCount(Math.ceil(allOwnerDataRef.current.length / pageSize));
                         }}
                       />
                     )}
