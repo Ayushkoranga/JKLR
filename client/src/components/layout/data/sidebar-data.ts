@@ -19,7 +19,6 @@ import { type SidebarData } from '../types'
 import useAuth from '@/hooks/useAuth'
 import type { AuthType } from '@/context/AuthProvider'
 import { IconFileAnalytics } from '@tabler/icons-react'
-import { report } from 'process'
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -104,8 +103,8 @@ export function getSidebarData(): SidebarData {
     auditLogs: `${dashboardUrl}/audit-logs`,
     villageLocking:`${dashboardUrl}/village-locking-management`,
     tehsilLocking:`${dashboardUrl}/tehsil-locking-managment`,
-    districtLocking:`${dashboardUrl}/district-locking-management`
-    // khewatModification: `${dashboardUrl}/khewatModification`,
+    districtLocking:`${dashboardUrl}/district-locking-management`,
+    khewatModification: `${dashboardUrl}/khewatModification`,
   }
 
 
@@ -352,11 +351,11 @@ export function getSidebarData(): SidebarData {
           url: urls.jamabandiRectification,
           icon: IconFileDiff,
         },
-        // {
-        //   title: 'Khewat Modification',
-        //   url: urls.khewatModification,
-        //   icon: IconFileDiff,
-        // },
+        {
+          title: 'Khewat Modification',
+          url: urls.khewatModification,
+          icon: IconFileDiff,
+        },
       ]
       : []),
   ]
