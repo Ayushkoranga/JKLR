@@ -635,6 +635,7 @@ export default function BacklogMutationForm({
         share = shareMatch[0].replace(/\s+/g, "");
         const idx = shareMatch.index ?? 0;
         name = p.substring(0, idx).trim();
+        //  name = p.trim();
         suffix = p.substring(idx + share.length).trim();
 
         // Extract area info if present in parentheses
@@ -850,6 +851,13 @@ export default function BacklogMutationForm({
       const n = Number(value);
       if (n > 271) value = "271";
     }
+
+     if (
+      (field === "area_marla" || field === "marabba_foot" || field === "area_kanal") &&
+      value === ""
+    ) {
+      value = 0;
+    }
     // used for editCultivators currently and also earlier owner fields possibly
     setEditCultivators((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
   };
@@ -940,11 +948,9 @@ export default function BacklogMutationForm({
   const handleDeleteMutation = async () => {
     try {
         setIsSubmitted(true);
-        const res = await axiosPrivate.delete(
-            "/api/v1/delete-backlog-mutation-by-mutation-id",
-            {
-                data: await e({ mutationId: mutationId }),
-            }
+        const res = await axiosPrivate.post(
+            "/api/v1/delete-backlog-mutation-by-mutation-id",await e({ mutationId: mutationId }),
+            
         );
         if (res?.status === 200) {
             const result = JSON.parse(await d(res.data));
@@ -1835,11 +1841,11 @@ export default function BacklogMutationForm({
 
   // Instead of single selected soil, now store an array
   const [selectedSoilTypes, setSelectedSoilTypes] = useState<
-    { id: string; name: string }[]
+    { id: string; name: string,soilDetId:string }[]
   >([]);
 
   const [newSoilAreas, setNewSoilAreas] = useState<
-    { soilId: string; soilName: string; kanal: string; marla: string, marabbaFoot: string }[]
+    { soilId: string; soilName: string; kanal: string; marla: string, marabbaFoot: string,soilDetId:string }[]
   >([]);
 
 
@@ -1850,7 +1856,7 @@ export default function BacklogMutationForm({
       return;
     }
 
-    const selected = options.map((o: any) => ({ id: o.value, name: o.label }));
+    const selected = options.map((o: any) => ({ id: o.value, name: o.label ,soilDetId:o.soilDetId}));
     setSelectedSoilTypes(selected);
 
     setNewSoilAreas((prev) => {
@@ -1864,7 +1870,8 @@ export default function BacklogMutationForm({
             soilName: s.name,
             kanal: "0",
             marla: "0",
-            marabbaFoot: "0"
+            marabbaFoot: "0",
+            soilDetId:s.soilDetId
           });
         }
       });
@@ -3318,11 +3325,13 @@ export default function BacklogMutationForm({
               options={soilType.map((sl) => ({
                 value: sl.soil_id,
                 label: sl.soil_name_e,
+                soilDetId:sl.soildetid
               }))}
 
               value={selectedSoilTypes.map((s) => ({
                 value: s.id,
                 label: s.name,
+                soilDetId:s.soilDetId
               }))}
 
               //onChange={handleMultiSoilSelect}
@@ -3457,7 +3466,7 @@ export default function BacklogMutationForm({
               </div>
             }
             {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
-              <div>
+              <div className="flex gap-3">
                 <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
                   Verify
                 </Button>
@@ -3486,7 +3495,7 @@ export default function BacklogMutationForm({
                   )}
 
                   {(mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED") && (
-                    <div>
+                    <div className="flex gap-3">
                       <Button
                         type="submit"
                         value="MUTATION_RESUBMITTED"
@@ -3494,6 +3503,14 @@ export default function BacklogMutationForm({
                       >
                         Resubmit
                       </Button>
+                  
+                        <Button
+                            type="button"               
+                            variant="destructive"
+                            onClick={handleDeleteMutation}  
+                        >
+                            Delete
+                        </Button>
                     </div>
                   )}
 
@@ -3510,8 +3527,6 @@ export default function BacklogMutationForm({
                   )} */}
                 </>
               )}
-
-
           </div>
           {/* } */}
         </fieldset>

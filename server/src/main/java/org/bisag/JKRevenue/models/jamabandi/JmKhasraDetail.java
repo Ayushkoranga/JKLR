@@ -30,10 +30,10 @@ public class JmKhasraDetail {
     @Column(name = "kh_khata_id", length = 15)
     private String khKhataId;
 
-    @Column(name = "khasra_no", length = 250)
+    @Column(name = "khasra_no", length = 3000)
     private String khasraNo;
 
-    @Column(name = "old_khasra_no", length = 500)
+    @Column(name = "old_khasra_no", length = 3000)
     private String oldKhasraNo;
 
     @Column(name = "khet_name", length = 100)
@@ -71,7 +71,7 @@ public class JmKhasraDetail {
 
     private String status;
 
-    @Column(name = "khasra_remark", length = 5000)
+    @Column(name = "khasra_remark", columnDefinition = "text")
     private String khasraRemark;
 
     @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")

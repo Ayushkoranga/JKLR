@@ -55,7 +55,7 @@ public interface JmSoilDetailRepository extends JpaRepository<JmSoilDetail,Strin
     @Query(value = """
         select * from jm_soil_detail where soil_typ_id=:soilTypeId and khasra_id=:khasraId
     """, nativeQuery = true)
-    JmSoilDetail getSoilByKhasraAndSoilTypeId(
+    List<JmSoilDetail> getSoilByKhasraAndSoilTypeId(
         @Param("khasraId") String khasraId,
         @Param("soilTypeId") String soilTypeId
     );

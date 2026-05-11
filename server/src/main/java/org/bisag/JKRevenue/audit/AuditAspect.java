@@ -6,8 +6,13 @@ import java.util.List;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.bisag.JKRevenue.models.enums.AuditAction;
 import org.bisag.JKRevenue.services.AuditService;
+import org.bisag.JKRevenue.utils.Json;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+
+import com.fasterxml.jackson.databind.JsonNode;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -104,25 +109,48 @@ public class AuditAspect {
 
     @Around("@annotation(auditable)")
     public Object audit(ProceedingJoinPoint pjp, Auditable auditable) throws Throwable {
-
-        Object result = pjp.proceed();
-
-        String userAgent = request.getHeader("User-Agent");
-
-        AuditEvent event = AuditEvent.builder()
-                .action(auditable.action())
-                .entityType(auditable.entityType())
-                .httpMethod(request.getMethod())
-                .endpoint(request.getRequestURI())
-                .browser(getBrowserType(userAgent))
-                .os(getPlatform(userAgent))
-                .device(getDeviceType(userAgent))
-                .ipAddress(getClientIp(request))
-                .userAgent(userAgent)
-                .timestamp(Instant.now())
-                .build();
-
-        auditService.publish(event);
+        Object result = null;
+        String failureReason = null;
+        String description = null;
+        String metadata = null;
+        boolean isSso = false;
+        try {
+            result = pjp.proceed();
+            if (result instanceof ResponseEntity<?> responseEntity) {
+                if (responseEntity.getBody().toString().startsWith("AAA")) {
+                    JsonNode body = Json.deserializeForClient(JsonNode.class,
+                            responseEntity.getBody().toString());
+                    if (body != null && body.has("isSsoLogin") && body.get("isSsoLogin").asBoolean()) {
+                        String ssoClientId = request.getParameter("sso_client_id");
+                        description = "SSO Login via client: " + ssoClientId;
+                        metadata = "{\"ssoClientId\":\"" + ssoClientId + "\",\"ssoFlow\":true}";
+                        isSso = true;
+                    }
+                }
+            }
+        } catch (Throwable ex) {
+            failureReason = ex.getMessage();
+            throw ex;
+        } finally {
+            String userAgent = request.getHeader("User-Agent");
+            AuditEvent event = AuditEvent.builder()
+                    .action(failureReason != null ? AuditAction.LOGIN_FAILED : auditable.action())
+                    .entityType(auditable.entityType())
+                    .httpMethod(request.getMethod())
+                    .endpoint(request.getRequestURI())
+                    .browser(getBrowserType(userAgent))
+                    .os(getPlatform(userAgent))
+                    .device(getDeviceType(userAgent))
+                    .ipAddress(getClientIp(request))
+                    .userAgent(userAgent)
+                    .timestamp(Instant.now())
+                    .description(failureReason != null ? failureReason : description)
+                    .isSso(isSso)
+                    .metadata(metadata)
+                    .build();
+            auditService.publish(event);
+        }
         return result;
     }
+
 }

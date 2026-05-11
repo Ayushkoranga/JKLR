@@ -953,7 +953,7 @@ export default function BacklogInheritanceMutationForm({
                     //     return { label: name, value: name };
                     // })
                     .map((item: any) => {
-                        console.log("Raw ", item);
+                      //  console.log("Raw ", item);
                         const original = item;
 
                         // remove "kasht" from beginning only
@@ -1350,11 +1350,8 @@ export default function BacklogInheritanceMutationForm({
     const handleDeleteMutation = async () => {
         try {
             setIsSubmitted(true);
-            const res = await axiosPrivate.delete(
-                "/api/v1/delete-backlog-mutation-by-mutation-id",
-                {
-                    data: await e({ mutationId: mutationRecord?.id }),
-                }
+            const res = await axiosPrivate.post(
+                "/api/v1/delete-backlog-mutation-by-mutation-id",await e({ mutationId: mutationRecord?.id }),
             );
             if (res?.status === 200) {
                 const result = JSON.parse(await d(res.data));
@@ -1977,7 +1974,7 @@ export default function BacklogInheritanceMutationForm({
                         </div>
                     }
                     {isNaibTehsildar && (mutationStatus == "MUTATION_SUBMITTED" || mutationStatus == "MUTATION_RESUBMITTED") &&
-                        <div>
+                        <div className="flex gap-3">
                             <Button type="submit" variant="outline" name="but_val" value={"MUTATION_VERIFIED"}>
                                 Verify
                             </Button>
@@ -2006,13 +2003,21 @@ export default function BacklogInheritanceMutationForm({
                                 )}
 
                                 {(mutationStatus === "MUTATION_CLARIFICATION_REQUIRED" || mutationStatus === "MUTATION_REJECTED") && (
-                                    <div>
+                                    <div className="flex gap-3">
                                         <Button
                                             type="submit"
                                             value={"MUTATION_RESUBMITTED"}
                                             name="but_val"
                                         >
                                             Resubmit
+                                        </Button>
+
+                                         <Button
+                                            type="button"               
+                                            variant="destructive"
+                                            onClick={handleDeleteMutation}  
+                                        >
+                                            Delete
                                         </Button>
                                     </div>
                                 )}

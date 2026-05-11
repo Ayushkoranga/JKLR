@@ -1176,7 +1176,7 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
 
                      WHERE khasra.sft_delete = 1
                      AND khasra.village_id = :villageId
-                     AND khasra.khasra_no = :khasraNo
+                     AND khasra.khasra_no IN (:khasraNo)
 
 
                      GROUP BY
@@ -1211,7 +1211,8 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             Long districtId,
             Long tehsilId,
             Long villageId,
-            String khasraNo);
+            List<String> khasraNo);
+
 
 
 }

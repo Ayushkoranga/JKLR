@@ -1,12 +1,14 @@
 package org.bisag.JKRevenue.repository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.bisag.JKRevenue.DTO.UserDto;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.models.enums.ERole;
+import org.bisag.JKRevenue.models.jamabandi.JkVillage;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -124,6 +126,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("districtId") Long districtId,
             @Param("tehsilId") Long tehsilId,
             @Param("roleName") ERole roleName);
+
+    Optional<JkVillage> getUserdataByUsername(String name);
+
+    @Query(value="""
+            select * from registrations where username=:username
+            """,
+        nativeQuery = true)
+    Map<String, Object> findFromRegsitrations(String username);
 
     // For role based check - Patwari & Girdawar
     // @Query("""

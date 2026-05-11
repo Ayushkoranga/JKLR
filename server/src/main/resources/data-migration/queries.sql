@@ -429,3 +429,70 @@ WHERE mut_id in('M000000076', 'M000000077','M000000078');
 UPDATE jk_mutation
 SET acquisition_type = 'Others'
 WHERE mut_id not in('M000000076', 'M000000077','M000000078','M000000119');
+
+--04/05/2026 jamabandi lock module
+update jk_district set is_locked=false;
+update jk_tehsil set is_locked=false;
+update jk_village set status='DRAFT';
+update jk_tehsil set status='DRAFT';
+update jk_district set status='DRAFT'
+
+
+CREATE OR REPLACE VIEW public.vw_jk_district_tehsil_village
+ AS
+ SELECT jkd.dist_id,
+    jkd.dist_name_e,
+	jkd.status as district_status,
+    jkt.teh_id,
+    jkt.teh_name_e,
+	jkt.status as tehsil_status,
+    jkv.vill_id,
+    jkv.vill_name_e,
+    jkv.vill_name_u,
+	jkv.status as village_status
+	
+   FROM jk_district jkd
+     JOIN jk_tehsil jkt ON jkd.dist_id = jkt.dist_id
+     JOIN jk_village jkv ON jkt.teh_id::numeric = jkv.teh_id;
+
+-- Nikhil 04052026 for new owner module
+
+INSERT INTO land_type (land_type_name) VALUES
+('State Land'),
+('Private land including shamilat sec 5 quantum'),
+('Nazool'),
+('Custodian'),
+('Waqf'),
+('Shamilat'),
+('Common Land');
+
+
+INSERT INTO land_sub_type (land_sub_type_name) VALUES
+('Unallocated'),
+('Transferred to Department');
+
+
+INSERT INTO acquisition_type (acquisition_type_name) VALUES
+('Inheritance'),
+('Sale'),
+('Not Found'),
+('Others')
+
+
+
+INSERT INTO ownership_type (ownership_type_name) VALUES
+('Single'),
+('Joint')
+
+
+UPDATE jk_mutation
+SET aquisition_type = 'Inheritance'
+WHERE mut_id = 'M000000119';
+
+UPDATE jk_mutation
+SET acquisition_type = 'Sale'
+WHERE mut_id in('M000000076', 'M000000077','M000000078');
+
+UPDATE jk_mutation
+SET acquisition_type = 'Others'
+WHERE mut_id not in('M000000076', 'M000000077','M000000078','M000000119');

@@ -68,10 +68,20 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
                       """, nativeQuery = true)
     List<Map<String, Object>> getKhataByKhataId(Long villageId, String khataId);
 
-    @Query(value = """
-            SELECT MAX(NULLIF(split_part(khata_no, '/', 1), '')::numeric) AS max_khata
-            FROM jm_khewat_khata
-            WHERE village_id =:villageId
+    // @Query(value = """
+    //         SELECT MAX(NULLIF(split_part(khata_no, '/', 1), '')::numeric) AS max_khata
+    //         FROM jm_khewat_khata
+    //         WHERE village_id =:villageId
+    //                       """, nativeQuery = true)
+      @Query(value = """
+           SELECT MAX(
+  NULLIF(
+    regexp_replace(split_part(khata_no, '/', 1), '[^0-9]', '', 'g'),
+    ''
+  )::numeric
+) AS max_khata
+FROM jm_khewat_khata
+WHERE village_id=:villageId
                           """, nativeQuery = true)
     Long getMaxKhata(long villageId);
 

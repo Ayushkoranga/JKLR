@@ -168,7 +168,7 @@ const KhewatRectification = () => {
   const [isMapKhataLoading, setIsMapKhataLoading] = useState(false);
   const [isKhataMappingSaving, setIsKhataMappingSaving] = useState(false);
 
-
+  const [villageStatus, setVillageStatus] = useState("");
 
   useEffect(() => {
     setShowAddKhewatCard(false);
@@ -272,9 +272,20 @@ const KhewatRectification = () => {
         // VillageID from assigned villages table - SKY - 01/02/2026
         const assignedVillageIds = result.assignedVillages.map((v: any) => v.villageId?.toString());
 
+        const villageId = assignedVillageIds[0];
         setSelectedDistrict(districtId);
         setSelectedTehsil(tehsilId);
-        setSelectedVillage(assignedVillageIds[0]);
+        setSelectedVillage(villageId);
+
+        const villResponse = await axiosPrivate.post(
+          "/api/v1/is-village-locked",
+          await e({ villageId })
+        );
+
+        const status = JSON.parse(await d(villResponse.data)).status;
+
+        // console.log("response ",JSON.parse(await d(response.data)))
+        setVillageStatus(status)
 
       }
     } catch (error) {
@@ -1588,7 +1599,7 @@ const KhewatRectification = () => {
                 )}
            */}
                 {/* Map Khata Button (ONLY for ADD KHASRA) */}
-                {activeTab === "ADD KHASRA" && (
+                {activeTab === "ADD KHASRA" && villageStatus!=="FINALIZED" && (
                   <Button
                     variant="outline"
                     className="rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
@@ -1599,14 +1610,16 @@ const KhewatRectification = () => {
                   </Button>
                 )}
 
-                <Button
-                  className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                  onClick={actionButtonConfig[activeTab].onClick}
-                  disabled={actionButtonConfig[activeTab].disabled}
-                >
-                  <IconPlus size={18} />
-                  {actionButtonConfig[activeTab].label}
-                </Button>
+                {villageStatus !== "FINALIZED" &&
+                  <Button
+                    className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                    onClick={actionButtonConfig[activeTab].onClick}
+                    disabled={actionButtonConfig[activeTab].disabled}
+                  >
+                    <IconPlus size={18} />
+                    {actionButtonConfig[activeTab].label}
+                  </Button>
+                }
               </div>
             </CardContent>
           </Card>

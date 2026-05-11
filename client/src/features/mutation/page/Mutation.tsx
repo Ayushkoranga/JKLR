@@ -185,6 +185,7 @@ const Mutation = () => {
     const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
     const isStateAdmin = roles.includes("ROLE_STATE_ADMIN");
 
+    const [villageStatus, setVillageStatus] = useState("")
 
     const [counts, setCounts] = useState({
         total_count: 0,
@@ -319,20 +320,32 @@ const Mutation = () => {
                 else if (result.roles[0].name == "ROLE_PATWARI") {
 
 
+                    const villageId = assignedVillageIds[0];
+
                     setSelectedData((prev) => ({
                         ...prev,
-                        village: assignedVillageIds[0],
+                        village: villageId,
                     }));
                     setSelectedDistrict(districtId);
                     setSelectedTehsils(tehsilId);
-                    setSelectedVillages(assignedVillageIds[0]);
+                    setSelectedVillages(villageId);
 
                     fetchTehsil(districtId);
                     fetchVillages(tehsilId);
                     // fetchKhewatByVillage(villId)
 
+                    const response = await axiosPrivate.post(
+                        "/api/v1/is-village-locked",
+                        await e({ villageId })
+                    );
+
+                    const status = JSON.parse(await d(response.data)).status;
+
+                    // console.log("response ",JSON.parse(await d(response.data)))
+                    setVillageStatus(status)
+
                 }
-            
+
             }
         } catch (error) {
             console.error("Failed to fetch User:", error);
@@ -348,7 +361,7 @@ const Mutation = () => {
                 villageId: selectedVillage,
             };
 
-           // console.log(param)
+            // console.log(param)
             const response = await axiosPrivate.post("/api/v1/get-mutation-count", await e(param));
             if (response?.status === 200) {
                 const result = JSON.parse(await d(response.data));
@@ -389,17 +402,17 @@ const Mutation = () => {
     useEffect(() => {
         fetchLoggedInUser();
 
-         if ((!selectedDistrict && !selectedVillage)) return;
+        if ((!selectedDistrict && !selectedVillage)) return;
         fetchMutationData();
-      //  fetchMutationData();
+        //  fetchMutationData();
 
     }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedDistrict, selectedTehsils, selectedVillage]);
 
-useEffect(() => {
-    if (isMasterAdmin || isSuperAdmin || isStateAdmin) {
-        fetchMutationData();
-    }
-}, [pageIndex, pageSize, sorting, filters, globalFilter,selectedDistrict, selectedTehsils, selectedVillage]);
+    useEffect(() => {
+        if (isMasterAdmin || isSuperAdmin || isStateAdmin) {
+            fetchMutationData();
+        }
+    }, [pageIndex, pageSize, sorting, filters, globalFilter, selectedDistrict, selectedTehsils, selectedVillage]);
 
     return (
         <section>
@@ -732,7 +745,7 @@ useEffect(() => {
                                                 />
 
 
-                                                {isPatwari && selectedVillage && (
+                                                {isPatwari && selectedVillage && villageStatus!=="LOCKED" && villageStatus!=="FINALIZED" && (
                                                     <Dialog open={openInheritanceDialog} onOpenChange={setOpenInheritanceDialog}>
                                                         <DialogTrigger asChild>
                                                             <Button variant="default">Inheritance Mutation</Button>
@@ -758,7 +771,7 @@ useEffect(() => {
                                                 )}
 
                                                 {/* Add Mutation button + dialog */}
-                                                {isPatwari && selectedVillage && (
+                                                {isPatwari && selectedVillage && villageStatus!=="LOCKED" && villageStatus!=="FINALIZED" && (
                                                     <Dialog open={openDialog} onOpenChange={setOpenDialog}>
                                                         <DialogTrigger asChild>
                                                             <Button variant="default">Transactional Mutation</Button>

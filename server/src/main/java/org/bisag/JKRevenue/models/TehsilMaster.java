@@ -28,5 +28,8 @@ public class TehsilMaster {
   private String tehNameH;
   private String tehCode;
   private Long distId;
+  
+  @Column(name="status")
+  private String status;
 
 }

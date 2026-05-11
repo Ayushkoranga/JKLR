@@ -16,6 +16,7 @@ public final class AuditLogMapper {
                 .httpMethod(e.getHttpMethod())
                 .endpoint(e.getEndpoint())
                 .description(e.getDescription())
+                .isSso(e.isSso())
                 .metadata(e.getMetadata())
                 .browser(e.getBrowser())
                 .os(e.getOs())

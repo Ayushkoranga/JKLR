@@ -35,12 +35,15 @@ public class JamabandiHistory {
     @Column(columnDefinition = "text")
     private String owner_str;
 
+    @Column(length = 3000)
     private String khata_no;
-   
+
     @Column(columnDefinition = "text")
     private String kast_str;
 
+    @Column(length = 3000)
     private String khasra_no;
+    @Column(length = 3000)
     private String old_khasra_no;
     private String khet_name;
     private BigDecimal area_kanal;
@@ -71,19 +74,16 @@ public class JamabandiHistory {
     @Column(columnDefinition = "text")
     private String remark;
     private Long updatedBy;
-   
-    @JsonFormat(
-        shape = JsonFormat.Shape.STRING,
-        pattern = "dd-MM-yyyy HH:mm:ss",
-        timezone = "Asia/Kolkata"
-    )
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss", timezone = "Asia/Kolkata")
     private Date updatedDate;
 
+    @Column(length = 3000)
     private String old_khata_no;
 
     @Column(columnDefinition = "text")
     private String soilJson;
-    
+
     @Column(columnDefinition = "text")
     private String mutJson;
 
@@ -92,24 +92,24 @@ public class JamabandiHistory {
 
     private Long masterErrorId;
     private Long subErrorId;
-    
+
     @Column(length = 200)
-    private String errorDescription; 
+    private String errorDescription;
 
-	@Size(max = 50)
+    @Size(max = 50)
     private String updatedByEmail;
-   
-	@Size(max = 10)
-	@Column(length = 10)
-	private String updatedByMobile;
 
-    @Column(name = "khasra_remark", length = 5000)
+    @Size(max = 10)
+    @Column(length = 10)
+    private String updatedByMobile;
+
+    @Column(name = "khasra_remark", columnDefinition = "text")
     private String khasraRemark;
 
-    @Column(name = "khata_remarks", length = 5000)
+    @Column(name = "khata_remarks", columnDefinition = "text")
     private String khataRemarks;
 
-    @Column(name = "khewat_remark", length = 5000)
+    @Column(name = "khewat_remark", columnDefinition = "text")
     private String khewatRemark;
 
     private BigDecimal lagganMall;
@@ -149,29 +149,28 @@ public class JamabandiHistory {
         this.remark = remark;
         this.mutdtl_id = getString(data, "mutdtl_id");
         this.old_khata_no = getString(data, "old_khata_no");
-        this.soilJson=getString(data, "soilJson");
-        this.mutJson=getString(data, "mutJson");
+        this.soilJson = getString(data, "soilJson");
+        this.mutJson = getString(data, "mutJson");
         this.updatedBy = userData.getId();
-        this.updatedByName=userData.getName();
-        this.updatedByEmail=userData.getEmail();
-        this.updatedByMobile=userData.getMobile();
-        this.masterErrorId=getLong(data, "master_error_id");
-        this.subErrorId=getLong(data, "sub_error_id");
-        this.errorDescription=getString(data, "error_description");
-        this.khewatRemark=getString(data, "khewat_remark");
-        this.khataRemarks=getString(data,"khata_remark");
-        this.khasraRemark=getString(data,"khasra_remark");
+        this.updatedByName = userData.getName();
+        this.updatedByEmail = userData.getEmail();
+        this.updatedByMobile = userData.getMobile();
+        this.masterErrorId = getLong(data, "master_error_id");
+        this.subErrorId = getLong(data, "sub_error_id");
+        this.errorDescription = getString(data, "error_description");
+        this.khewatRemark = getString(data, "khewat_remark");
+        this.khataRemarks = getString(data, "khata_remark");
+        this.khasraRemark = getString(data, "khasra_remark");
         this.lagganMall = getBigDecimal(data, "laggan_mall");
         this.lagganSiva = getBigDecimal(data, "laggan_siva");
         this.areaSqftMarabba = getBigDecimal(data, "marabbaFoot");
-        this.mutationId=getLong(data, "mutationId");
-        this.submissionType=submissionType;
+        this.mutationId = getLong(data, "mutationId");
+        this.submissionType = submissionType;
 
-       
         String statusValue = status;
         if (statusValue != null && !statusValue.equalsIgnoreCase("JAMABANDI_SUBMITTED")) {
-        this.updatedDate = Calendar.getInstance().getTime();
-    }
+            this.updatedDate = Calendar.getInstance().getTime();
+        }
     }
 
     private String getString(JsonNode node, String field) {
@@ -188,9 +187,8 @@ public class JamabandiHistory {
         }
         return node.get(field).decimalValue();
     }
-    
 
     // private Long getLong(JsonNode node, String field) {
-    //     return node.hasNonNull(field) ? node.get(field).asLong() : null;
+    // return node.hasNonNull(field) ? node.get(field).asLong() : null;
     // }
 }

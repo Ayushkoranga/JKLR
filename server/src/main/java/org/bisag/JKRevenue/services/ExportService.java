@@ -539,55 +539,130 @@ public class ExportService {
         XSSFFont redFont = (XSSFFont) wb.createFont();
         redFont.setColor(IndexedColors.RED.getIndex());
 
-        int rowNum = 3;
+        //int rowNum = 3;
 
+        // for (Map<String, Object> row : data) {
+        //     Row excelRow = sheet.createRow(rowNum++);
+        //     int colIdx = 0;
+
+        //     boolean isKhasraTotal = Boolean.TRUE.equals(row.get("isKhasraTotalRow"));
+        //     boolean isKhataTotal = Boolean.TRUE.equals(row.get("isKhataTotalRow"));
+        //     boolean isKhewatTotal = Boolean.TRUE.equals(row.get("isKhewatTotalRow"));
+
+        //     for (ExportColumn col : flatColumns) {
+        //         Cell cell = excelRow.createCell(colIdx++);
+        //         String accessorKey = col.getAccessorKey();
+        //         Object rawValue = row.get(accessorKey);
+        //         String value = (rawValue == null) ? "" : rawValue.toString();
+
+        //         CellStyle cellStyle = isKhewatTotal ? khewatTotalStyle :
+        //                             isKhataTotal ? khataTotalStyle :
+        //                             isKhasraTotal ? khasraTotalStyle : normalStyle;
+
+        //         // Special handling for khewat_no / khata_no with old value
+        //         if (("khewat_no".equals(accessorKey) || "khata_no".equals(accessorKey))
+        //                 && value.contains("\n-")) {
+
+        //             // CORRECT SPLIT: real newline + - + real newline
+        //             String[] parts = value.split("\\r?\\n-\\r?\\n", 2);
+
+        //             XSSFRichTextString richText = new XSSFRichTextString();
+
+        //             // Default font
+        //             XSSFFont defaultXFont = (XSSFFont) wb.getFontAt((short) 0);
+
+        //             // New value (normal)
+        //             richText.append(parts[0], defaultXFont);
+
+        //             // Separator (normal)
+        //             richText.append("\n-\n", defaultXFont);
+
+        //             // Old value / denominator → RED
+        //             if (parts.length > 1) {
+        //                 richText.append(parts[1], redFont);
+        //             }
+
+        //             cell.setCellValue(richText);
+        //         } else {
+        //             cell.setCellValue(value);
+        //         }
+
+        //         cell.setCellStyle(cellStyle);
+        //     }
+        // }
+
+        int rowNum = 3;
         for (Map<String, Object> row : data) {
-            Row excelRow = sheet.createRow(rowNum++);
-            int colIdx = 0;
 
             boolean isKhasraTotal = Boolean.TRUE.equals(row.get("isKhasraTotalRow"));
-            boolean isKhataTotal = Boolean.TRUE.equals(row.get("isKhataTotalRow"));
+            boolean isKhataTotal  = Boolean.TRUE.equals(row.get("isKhataTotalRow"));
             boolean isKhewatTotal = Boolean.TRUE.equals(row.get("isKhewatTotalRow"));
 
+            CellStyle cellStyle = isKhewatTotal ? khewatTotalStyle :
+                                isKhataTotal  ? khataTotalStyle  :
+                                isKhasraTotal ? khasraTotalStyle : normalStyle;
+
+            // ── Pre-compute chunks for every column in this row ──────────────────
+            // Each column gets a List<String>. Most will be a single-element list.
+            // Long columns (owner_str, kast_str, etc.) may have multiple chunks.
+            List<List<String>> columnChunks = new ArrayList<>();
+            int maxChunks = 1;
+
             for (ExportColumn col : flatColumns) {
-                Cell cell = excelRow.createCell(colIdx++);
-                String accessorKey = col.getAccessorKey();
-                Object rawValue = row.get(accessorKey);
+                Object rawValue = row.get(col.getAccessorKey());
                 String value = (rawValue == null) ? "" : rawValue.toString();
+                List<String> chunks = splitIntoChunks(value, 32000);
+                columnChunks.add(chunks);
+                if (chunks.size() > maxChunks) {
+                    maxChunks = chunks.size();
+                }
+            }
 
-                CellStyle cellStyle = isKhewatTotal ? khewatTotalStyle :
-                                    isKhataTotal ? khataTotalStyle :
-                                    isKhasraTotal ? khasraTotalStyle : normalStyle;
+            // ── Write one Excel row per chunk ─────────────────────────────────────
+            for (int chunkIdx = 0; chunkIdx < maxChunks; chunkIdx++) {
 
-                // Special handling for khewat_no / khata_no with old value
-                if (("khewat_no".equals(accessorKey) || "khata_no".equals(accessorKey))
-                        && value.contains("\n-")) {
+                Row excelRow = sheet.createRow(rowNum++);
+                int colIdx = 0;
 
-                    // CORRECT SPLIT: real newline + - + real newline
-                    String[] parts = value.split("\\r?\\n-\\r?\\n", 2);
+                for (int colPos = 0; colPos < flatColumns.size(); colPos++) {
+                    ExportColumn col = flatColumns.get(colPos);
+                    String accessorKey = col.getAccessorKey();
+                    Cell cell = excelRow.createCell(colIdx++);
 
-                    XSSFRichTextString richText = new XSSFRichTextString();
+                    List<String> chunks = columnChunks.get(colPos);
 
-                    // Default font
-                    XSSFFont defaultXFont = (XSSFFont) wb.getFontAt((short) 0);
+                    // For chunk rows beyond the first, only long-text columns
+                    // carry their continued chunk; all other columns are blank.
+                    String value = chunkIdx < chunks.size() ? chunks.get(chunkIdx) : "";
 
-                    // New value (normal)
-                    richText.append(parts[0], defaultXFont);
-
-                    // Separator (normal)
-                    richText.append("\n-\n", defaultXFont);
-
-                    // Old value / denominator → RED
-                    if (parts.length > 1) {
-                        richText.append(parts[1], redFont);
+                    // For non-first chunk rows, suppress columns that are
+                    // not the "long" column (i.e. single-chunk columns stay blank
+                    // after the first row — preserving your existing dedup pattern)
+                    if (chunkIdx > 0 && chunks.size() == 1) {
+                        value = "";
                     }
 
-                    cell.setCellValue(richText);
-                } else {
-                    cell.setCellValue(value);
-                }
+                    // Special handling for khewat_no / khata_no rich-text
+                    if (chunkIdx == 0
+                            && ("khewat_no".equals(accessorKey) || "khata_no".equals(accessorKey))
+                            && value.contains("\n-")) {
 
-                cell.setCellStyle(cellStyle);
+                        String[] parts = value.split("\\r?\\n-\\r?\\n", 2);
+                        XSSFRichTextString richText = new XSSFRichTextString();
+                        XSSFFont defaultXFont = (XSSFFont) wb.getFontAt((short) 0);
+                        richText.append(parts[0], defaultXFont);
+                        richText.append("\n-\n", defaultXFont);
+                        if (parts.length > 1) {
+                            richText.append(parts[1], redFont);
+                        }
+                        cell.setCellValue(richText);
+
+                    } else {
+                        cell.setCellValue(value);
+                    }
+
+                    cell.setCellStyle(cellStyle);
+                }
             }
         }
 
@@ -599,6 +674,46 @@ public class ExportService {
         os.flush();
         wb.dispose();
         wb.close();
+    }
+
+    /**
+     * Splits a string into chunks of maxLen characters, breaking only at
+     * space or comma boundaries where possible, to keep words intact.
+     */
+    private List<String> splitIntoChunks(String value, int maxLen) {
+        List<String> chunks = new ArrayList<>();
+        if (value == null || value.isEmpty()) {
+            chunks.add("");
+            return chunks;
+        }
+        if (value.length() <= maxLen) {
+            chunks.add(value);
+            return chunks;
+        }
+
+        int start = 0;
+        while (start < value.length()) {
+            int end = Math.min(start + maxLen, value.length());
+
+            // Try to break at a natural boundary (space or comma) within last 200 chars
+            if (end < value.length()) {
+                int breakAt = -1;
+                for (int i = end; i >= Math.max(start, end - 200); i--) {
+                    char c = value.charAt(i);
+                    if (c == ' ' || c == ',' || c == '|') {
+                        breakAt = i + 1; // include the delimiter in this chunk
+                        break;
+                    }
+                }
+                if (breakAt > start) {
+                    end = breakAt;
+                }
+            }
+
+            chunks.add(value.substring(start, end).trim());
+            start = end;
+        }
+        return chunks;
     }
     
     /**

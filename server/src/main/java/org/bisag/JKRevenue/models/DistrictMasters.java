@@ -31,4 +31,7 @@ public class DistrictMasters {
     private String distCode;
 
     private Long divisionId;
+   
+    @Column(name="status")
+    private String status;
 }

@@ -24,6 +24,7 @@ public class MutationCultivators {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(columnDefinition = "text")
     private String name;
     private String originalShare;
     private String editedShare;
@@ -35,7 +36,7 @@ public class MutationCultivators {
     private BigDecimal areaMarla;
     @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")
     private BigDecimal areaSqftMarabba = BigDecimal.ZERO;
-    @Column(name = "suffix", length = 3000)
+    @Column(name = "suffix", columnDefinition = "text")
     private String suffix;
 
     @Column(name = "exclude_cultivator", columnDefinition = "BOOLEAN DEFAULT FALSE")

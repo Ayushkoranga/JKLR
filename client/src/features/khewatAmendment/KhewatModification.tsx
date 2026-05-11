@@ -881,9 +881,15 @@ const KhewatModification = () => {
             k => String(k.khataId) === String(c.khataId)
           )?.khataNo ?? "-",
         }));
-        setCultivatorGridData(mapped);
+
+        allCultivatorDataRef.current = mapped;
         setOwnerTotalRows(mapped.length);
         setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));
+        setCultivatorGridData(mapped.slice(0, ownerPageSize)); 
+
+        // setCultivatorGridData(mapped);
+        // setOwnerTotalRows(mapped.length);
+        // setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));
       }
     } catch (err) {
       console.error("Failed to fetch cultivator grid:", err);
@@ -1056,9 +1062,15 @@ const KhewatModification = () => {
           marabbaFoot:  row.marabbaFoot  ?? 0,
           mutationNo:   row.mutationNo   ?? "-",
         }));
-        setLandGridData(mapped);
+
+        allLandDataRef.current = mapped;
         setOwnerTotalRows(mapped.length);
         setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));
+        setLandGridData(mapped.slice(0, ownerPageSize)); 
+
+        // setLandGridData(mapped);
+        // setOwnerTotalRows(mapped.length);
+        // setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));
       }
     } catch (err) {
       console.error("Failed to fetch land grid:", err);
@@ -1142,12 +1154,15 @@ const KhewatModification = () => {
           totalPlotArea:
             a.total_plot_area ?? "-",
         }));
-        console.log("Agristack mapped data", mapped);
-        setAgristackGridData(mapped);
+
+        allAgristackDataRef.current = mapped;
         setOwnerTotalRows(mapped.length);
-        setOwnerPageCount(
-          Math.ceil(mapped.length / ownerPageSize)
-        );
+        setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));
+        setAgristackGridData(mapped.slice(0, ownerPageSize)); 
+
+        // setAgristackGridData(mapped);
+        // setOwnerTotalRows(mapped.length);
+        // setOwnerPageCount(Math.ceil(mapped.length / ownerPageSize));
       }
 
     } catch (err) {

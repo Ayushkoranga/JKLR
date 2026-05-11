@@ -82,7 +82,7 @@ public class WebSecurityConfig {
         .collect(Collectors.toList());
 
     corsConfig.setAllowedOrigins(allowedOrigins);
-    corsConfig.setAllowedMethods(Arrays.asList("GET", "POST", "DELETE"));
+    corsConfig.setAllowedMethods(Arrays.asList("GET", "POST"));
 
     // corsConfig.setAllowedHeaders(Arrays.asList("*"));
     corsConfig.setAllowedHeaders(

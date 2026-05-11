@@ -32,8 +32,8 @@ export default function OuterFooter() {
     year: "numeric",
   }).format(new Date());
 
-  const lastUpdated = "April 13th, 2026";
-  const buildVersion = "1.2.7 R";
+  const lastUpdated = "April 27th, 2026";
+  const buildVersion = "1.2.8 R";
 
   return (
     <footer
@@ -63,17 +63,23 @@ export default function OuterFooter() {
             transition={{ duration: 0.4, ease: "easeOut" }}
             className="max-w-4xl mx-auto mb-16 px-6"
           >
-            <div className="backdrop-blur-md bg-white/10  
-                            rounded-xl shadow-md p-6 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+            <div
+              className="backdrop-blur-md bg-white/10  
+                            rounded-xl shadow-md p-6 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center"
+            >
               <div>
                 <Clock3 className="mx-auto mb-1 text-indigo-500" size={20} />
                 <p className="text-sm text-white">Last Updated</p>
-                <p className="text-base font-medium text-white">{lastUpdated}</p>
+                <p className="text-base font-medium text-white">
+                  {lastUpdated}
+                </p>
               </div>
               <div>
                 <Code2 className="mx-auto mb-1 text-indigo-500" size={20} />
                 <p className="text-sm text-white">Build Version</p>
-                <p className="text-base font-medium text-white">{buildVersion}</p>
+                <p className="text-base font-medium text-white">
+                  {buildVersion}
+                </p>
               </div>
               <div>
                 <Users className="mx-auto mb-1 text-indigo-500" size={20} />
@@ -92,7 +98,8 @@ export default function OuterFooter() {
             © {new Date().getFullYear()}, Website Developed by BISAG-N.
           </p>
           <p className="text-muted-foreground text-sm text-white">
-            © {new Date().getFullYear()} Content Owned by Government of J&K. All rights reserved.
+            © {new Date().getFullYear()} Content Owned by Government of J&K. All
+            rights reserved.
           </p>
         </div>
 

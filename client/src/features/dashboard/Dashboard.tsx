@@ -314,6 +314,9 @@ const Dashboard = () => {
 
   const [selectedLanguage, setSelectedLanguage] = useState(""); // chosen language
   const [isVillageFreezed, setIsVillageFreezed] = useState(false)
+  const [villageStatus, setVillageStatus] = useState("")
+  const [isAllMutApproved, setIsAllMutApproved] = useState(false)
+
 
   const [selectedData, setSelectedData] = useState({
     district: "",
@@ -386,7 +389,7 @@ const Dashboard = () => {
       );
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-        //   console.log(result)
+        // console.log(result)
         setTehsils(result); // assuming response.data is an array
       }
     } catch (error) {
@@ -503,7 +506,7 @@ const Dashboard = () => {
         .map((v: { villageId: any }) => v.villageId?.toString())
         .filter(Boolean);
 
-     // console.log("assignedVillageIds", assignedVillageIds);
+      // console.log("assignedVillageIds", assignedVillageIds);
 
       fetchDistricts();
 
@@ -548,7 +551,25 @@ const Dashboard = () => {
           );
 
           setIsVillageFreezed(JSON.parse(await d(freezedResponse.data)));
+
+          const mutLockResponse = await axiosPrivate.post(
+            "/api/v1/get-approved-mutation-by-village-id",
+            await e({ villageId })
+          );
+
+          setIsAllMutApproved(JSON.parse(await d(mutLockResponse.data)))
+
+          const response = await axiosPrivate.post(
+            "/api/v1/is-village-locked",
+            await e({ villageId })
+          );
+
+          const status = JSON.parse(await d(response.data)).status;
+
+          // console.log("response ",JSON.parse(await d(response.data)))
+          setVillageStatus(status)
           break;
+
         }
 
         case "ROLE_DISTRICT_ADMIN":
@@ -764,6 +785,38 @@ const Dashboard = () => {
     }
   };
 
+
+  const handleVillageLocking = async (status:string,level:string,isLocked:boolean) => {
+
+    try {
+      const payload = {
+        villageId:selectedVillage,
+        tehsilId: "NA",
+        districtId:"NA",
+        status:status,
+        level:level,
+        isLocked:isLocked
+        //newStatus: "JAMABANDI_REOPENED",
+      };
+
+      //  console.log("payload ", payload)
+      const response = await axiosPrivate.post("/api/v1/lock-entity", await e(payload));
+
+      // console.log(response)
+      if (response?.status == 200) {
+         const result = JSON.parse(await d(response.data));
+        toast.success(result.message);
+        setTimeout(() => {
+          window.location.reload();
+        },1000)
+
+      }
+
+    } catch (error) {
+      console.error("Enable Editing failed", error);
+      alert("Failed to enable editing. Please try again.");
+    }
+  };
 
   useEffect(() => {
     if (!selectedDistrict && !isMasterAdmin && !isSuperAdmin && !isStateAdmin) return;
@@ -1350,7 +1403,7 @@ const Dashboard = () => {
                       <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                         {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
                         <div className="mb-3 flex flex-wrap items-center gap-3">
-                          {isVillageFreezed || (selectedVillage && (isSuperAdmin || isMasterAdmin)) &&
+                          {(isVillageFreezed || (selectedVillage && (isSuperAdmin || isMasterAdmin))) &&
                             <div className="flex items-center gap-2">
                               <ExportButton
                                 reportKey="JAMABANDI"
@@ -1375,7 +1428,7 @@ const Dashboard = () => {
                             </Button>
                           )}
 
-                        {/* Note: Patwari role does not have the "Assign Land" button as per the original code, but the code is left here for reference if needed in the future.*/}
+                          {/* Note: Patwari role does not have the "Assign Land" button as per the original code, but the code is left here for reference if needed in the future.*/}
                           {/* {isPatwari && (
                             <div className="flex items-center gap-2">
                                
@@ -1416,10 +1469,22 @@ const Dashboard = () => {
                               Verify
                             </Button>
                           )}
+
+                          {isAllMutApproved &&  ["DRAFT","UNLOCKED"].includes(villageStatus) && isVillageFreezed &&
+                            <div>
+                              <Button
+                                
+                                onClick={()=>handleVillageLocking("LOCKED","VILLAGE",true)}
+                                variant="destructive"
+                              >
+                                Lock Village
+                              </Button>
+                            </div>
+                          }
                         </div>
                         {selectedKhewat.id && (
                           <DataTable
-                            columns={jamabandiColumnsWithSelect(chkRole, selectedJamabandiIds)}
+                            columns={jamabandiColumnsWithSelect(chkRole, selectedJamabandiIds, villageStatus)}
                             //columns={jamabandiColumnsWithSelect(isTehsildar)}
                             data={jamabandis}
                             pageCount={Math.ceil(total / pageSize)}
