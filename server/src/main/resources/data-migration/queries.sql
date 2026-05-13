@@ -431,12 +431,12 @@ SET acquisition_type = 'Others'
 WHERE mut_id not in('M000000076', 'M000000077','M000000078','M000000119');
 
 --04/05/2026 jamabandi lock module
-update jk_district set is_locked=false;
-update jk_tehsil set is_locked=false;
+
 update jk_village set status='DRAFT';
 update jk_tehsil set status='DRAFT';
 update jk_district set status='DRAFT'
 
+DROP VIEW vw_jk_district_tehsil_village CASCADE;
 
 CREATE OR REPLACE VIEW public.vw_jk_district_tehsil_village
  AS
@@ -454,6 +454,8 @@ CREATE OR REPLACE VIEW public.vw_jk_district_tehsil_village
    FROM jk_district jkd
      JOIN jk_tehsil jkt ON jkd.dist_id = jkt.dist_id
      JOIN jk_village jkv ON jkt.teh_id::numeric = jkv.teh_id;
+--after creating vw_jk_district_tehsil_village view create registrations view also
+
 
 -- Nikhil 04052026 for new owner module
 
@@ -472,21 +474,12 @@ INSERT INTO land_sub_type (land_sub_type_name) VALUES
 ('Transferred to Department');
 
 
-INSERT INTO acquisition_type (acquisition_type_name) VALUES
-('Inheritance'),
-('Sale'),
-('Not Found'),
-('Others')
-
-
-
 INSERT INTO ownership_type (ownership_type_name) VALUES
 ('Single'),
 ('Joint')
 
-
 UPDATE jk_mutation
-SET aquisition_type = 'Inheritance'
+SET acquisition_type = 'Inheritance'
 WHERE mut_id = 'M000000119';
 
 UPDATE jk_mutation
@@ -499,3 +492,12 @@ WHERE mut_id not in('M000000076', 'M000000077','M000000078','M000000119');
 
 --13/05/2026 for jamabandi history remark update
 update jamabandi_history set remark = null WHERE status='JAMABANDI_UPDATED_AFTER_MUTATION' 
+
+--delete incorrect data
+delete from jm_backlog_mutation where id in (206517,206109);
+delete from deducted_soil_area where mutation_id in (206517,206109);
+delete from new_owners where mutation_id in (206517,206109);
+delete from mutation_cultivators where mutation_id in (206517,206109);
+delete from mutation_soil_detail where mutation_id in (206517,206109);
+delete from jamabandi_history where mutation_id in (206517,206109);
+delete from new_owners_multiply_factor where mutation_id in (206517,206109);

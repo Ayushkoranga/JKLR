@@ -388,7 +388,8 @@ public class AuthController {
 						user.getMobile(),
 						roles,
 						refreshToken.getToken(),
-						userDetails.isDashboardVisible())));
+						userDetails.isDashboardVisible(),
+						user.isProfileUpdated())));
 	}
 
 	@PostMapping("/signup")
@@ -1007,7 +1008,8 @@ public class AuthController {
 						.map(role -> role.getName().name())
 						.collect(Collectors.toList()),
 				token.getToken(),
-				user.isDashboardVisible()
+				user.isDashboardVisible(),
+				user.isProfileUpdated()
 
 		)));
 	}

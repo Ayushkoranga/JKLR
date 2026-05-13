@@ -199,6 +199,7 @@ const Login = () => {
         name: response.name,
         mobile: response.mobile,
         isDashboardVisible: response.isDashboardVisible,
+        profileUpdated: response.profileUpdated,
       });
       resetUser("");
       setPassword("");
