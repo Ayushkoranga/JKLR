@@ -776,20 +776,20 @@ const VillageLockData = () => {
               />
             </div>
 
-            {isAllVillageLocked && isTehsildar && tehsilStatus!=="LOCKED" && (
+            {isAllVillageLocked && isTehsildar && tehsilStatus!=="FINALIZED" && (
           <div className="mt-4 flex justify-center">
             <Button
               type="button"
               variant="destructive"
               onClick={() =>
                 handleLockTehsil(
-                  "LOCKED",
+                  "FINALIZED",
                   "TEHSIL",
                   true
                 )
               }
             >
-              Lock Tehsil
+              Finalize Tehsil
             </Button>
           </div>
         )}        

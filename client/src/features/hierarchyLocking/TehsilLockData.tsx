@@ -672,20 +672,20 @@ const TehsilLockData = () => {
               />
             </div>
 
-{isAllTehsilsLocked && isDistrictAdmin && districtStatus!=="LOCKED" && (
+{isAllTehsilsLocked && isDistrictAdmin && districtStatus!=="FINALIZED" && (
           <div className="mt-4 flex justify-center">
             <Button
               type="button"
               variant="destructive"
               onClick={() =>
                 handleLockTehsil(
-                  "LOCKED",
+                  "FINALIZED",
                   "DISTRICT",
                   true
                 )
               }
             >
-              Lock District
+              Finalize District
             </Button>
           </div>
         )}

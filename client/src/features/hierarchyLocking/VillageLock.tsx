@@ -110,7 +110,7 @@ const VillageLock = ({
 
   return (
     <Dialog>
-      {isTehsildar && tehsilStatus!=="LOCKED" && (
+      {isTehsildar && tehsilStatus!=="FINALIZED" && (
         <div className="flex flex-col gap-3 w-full sm:w-auto">
 
           {/* LOCK / FINAL LOCK */}

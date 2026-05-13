@@ -164,19 +164,21 @@ public class JamabandiCertificationService {
                     dec= declarationsNode.toString();
                 }
 
-                JkVillage jkVillage = jkVillageRepository.findById(villageId)
-                        .orElseThrow(() -> new RuntimeException("Village not found"));
+                JkVillage jkVillage = jkVillageRepository.findById(villageId).orElseThrow(() -> new RuntimeException("Village not found"));
 
                 jkVillage.setStatus(status.name());
                 jkVillageRepository.save(jkVillage);
 
-                //  BigDecimal tehIdDecimal = (BigDecimal) jkVillage.getTehId();
+                BigDecimal tehIdDecimal = (BigDecimal) jkVillage.getTehId();
+                Long tehId = tehIdDecimal.longValue();
 
-                //  Long tehId = tehIdDecimal.longValue();
-                //  TehsilMaster jkTehsil = tehsilMasterRepository.findById(tehId).orElseThrow(() -> new RuntimeException("Tehsil not found"));
+               boolean isAllVillFinal = jkVillageRepository.isAllVillagesFinalized(tehId);
 
-                // jkTehsil.setLocked(false);
-                // tehsilMasterRepository.save(jkTehsil);
+                if(isAllVillFinal){
+                TehsilMaster jkTehsil = tehsilMasterRepository.findById(tehId).orElseThrow(() -> new RuntimeException("Tehsil not found"));
+                jkTehsil.setStatus(String.valueOf(VillageStatus.LOCKED));;
+                tehsilMasterRepository.save(jkTehsil);
+                }
 
                 jmCert.setVillageId(villageId);
                 jmCert.setCertificate(dec);
@@ -192,6 +194,12 @@ public class JamabandiCertificationService {
 
                 jmCert.setCertificate("NA");
                 jmCert.setTehsilId(tehsilId);
+
+                // if(action.equals("UNLOCKED")){ 
+                DistrictMasters distMast=districtMasterRepository.findById(jkTehsil.getDistId()).orElseThrow(() -> new RuntimeException("Tehsil not found"));
+                distMast.setStatus(status.name());
+                districtMasterRepository.save(distMast);
+                // }
 
                 entityLabel = "Tehsil";
             }else{

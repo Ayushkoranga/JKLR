@@ -60,7 +60,7 @@ const DistrictLock = ({ districtId, districtStatus }: Props) => {
 
   return (
     <Dialog>
-    {isSuperAdmin && districtStatus=="LOCKED" && (
+    {isSuperAdmin && districtStatus=="FINALIZED" && (
       <div className="flex flex-col gap-3 w-full sm:w-auto">
 
         {/* UNLOCK */}

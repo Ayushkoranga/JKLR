@@ -2063,10 +2063,12 @@ export const lockedTehsilColumns: ColumnDef<LockedTehsil>[] = [
     cell: ({ row }) => {
       const tehsilStatus = row.original.tehsil_status;
       //  console.log(status)
-     if(tehsilStatus=="LOCKED"){
-      return "LOCKED"
+     if(tehsilStatus=="FINALIZED"){
+      return "FINALIZED";
+     }else if(tehsilStatus=="LOCKED"){
+      return "LOCKED";
      }else{
-      return "UNLOCKED"
+      return "UNLOCKED";
      }
     }
   },
@@ -2152,10 +2154,12 @@ export const lockedDistrictColumns: ColumnDef<LockedDistrict>[] = [
     cell: ({ row }) => {
       const distStatus = row.original.district_status;
       //  console.log(status)
-     if(distStatus=="LOCKED"){
-      return "LOCKED"
+     if(distStatus=="FINALIZED"){
+      return "FINALIZED";
+     }else if(distStatus=="LOCKED"){
+      return "LOCKED";
      }else{
-      return "UNLOCKED"
+      return "UNLOCKED";
      }
     }
   },

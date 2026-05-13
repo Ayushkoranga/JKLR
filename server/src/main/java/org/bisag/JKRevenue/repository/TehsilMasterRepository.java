@@ -40,7 +40,7 @@ public interface TehsilMasterRepository extends JpaRepository<TehsilMaster, Long
    Page<Map<String, Object>>  getTehsilsByDistrictId(String search, Long distId, Long tehId, PageRequest pageable);
 
   @Query(value = """
-       SELECT bool_and(status='LOCKED') AS all_locked
+       SELECT bool_and(status='FINALIZED') AS all_locked
                     FROM jk_tehsil where dist_id=:districtId;
       """, nativeQuery = true)
   boolean isAllTehsilsLockedInDistrict(Long districtId);

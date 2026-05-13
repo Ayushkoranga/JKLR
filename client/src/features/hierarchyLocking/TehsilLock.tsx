@@ -61,11 +61,11 @@ import type { AuthType } from "@/context/AuthProvider";
   
     return (
         <Dialog>
-        {isDistrictAdmin && districtStatus!=="LOCKED" && (
+        {isDistrictAdmin && districtStatus!=="FINALIZED" && (
           <div className="flex flex-col gap-3 w-full sm:w-auto">
   
             {/* UNLOCK */}
-            {["LOCKED"].includes(tehsilStatus) && (
+            {["FINALIZED"].includes(tehsilStatus) && (
               <DialogTrigger asChild>
                 <Button
                   type="button"
