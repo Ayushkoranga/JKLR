@@ -241,7 +241,7 @@ export const jamabandiColumns = (villageStatus?: string): ColumnDef<Jamabandi>[]
                 case "JAMABANDI_RESUBMITTED":
                   return "Re-submitted";
                 case "JAMABANDI_REJECTED":
-                  return "Rejected";
+                  return "Rejected"; 
                 case "JAMABANDI_CLARIFICATION_REQUIRED":
                   return "Sent For Clarification";
                 case "JAMABANDI_UNDER_VERIFICATION":

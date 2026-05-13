@@ -536,6 +536,7 @@ public class UserService {
         }
 
         user.setUpdaterId(optionalUser.get().getId());
+        user.setProfileUpdated(true);
 
         userRepository.save(user);
 

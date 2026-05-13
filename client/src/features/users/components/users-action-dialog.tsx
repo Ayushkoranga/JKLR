@@ -200,13 +200,18 @@ interface Props {
   currentRow?: User;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  isForced?: boolean;
 }
 
 //const errRef = useRef<HTMLParagraphElement>(null);
 
-export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
+export function UsersActionDialog({ currentRow, open, onOpenChange, isForced = false }: Props) {
 
-  const { auth } = useAuth() as { auth: AuthType };
+  //const { auth } = useAuth() as { auth: AuthType };
+  const { auth, setAuth } = useAuth() as {
+    auth: AuthType;
+    setAuth: React.Dispatch<React.SetStateAction<AuthType>>;
+  };
   const roles = auth?.roles ?? [];
 
   const filteredUserTypes = getAssignableRoles(roles);
@@ -445,6 +450,9 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
       );
       if (response.data && response.data.message) {
         toast.success(JSON.parse(await d(response.data.message)) || "Success");
+        if (isForced) {
+          setAuth((prev: AuthType) => ({ ...prev, profileUpdated: true }));
+        }
         form.reset();
         onOpenChange(false);
       } else {
@@ -514,19 +522,53 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
 
   return (
+    // <Dialog
+    //   open={open}
+    //   onOpenChange={(state) => {
+        
+    //     form.reset();
+    //     onOpenChange(state);
+    //   }}
+    // >
+    //   <DialogContent className="sm:max-w-lg">
     <Dialog
       open={open}
-      onOpenChange={(state) => {
-        form.reset();
-        onOpenChange(state);
-      }}
-    >
-      <DialogContent className="sm:max-w-lg">
+        onOpenChange={(state) => {
+          if (!state && isForced) {
+            toast.warning("Please update your profile before continuing.");
+            return;
+          }
+          form.reset();
+          onOpenChange(state);
+        }}
+      >
+        <DialogContent
+          className="sm:max-w-lg"
+          onInteractOutside={(e) => {
+            if (isForced) e.preventDefault();
+          }}
+          onEscapeKeyDown={(e) => {
+            if (isForced) e.preventDefault();
+          }}
+        >
         <DialogHeader className="text-left">
-          <DialogTitle>{isEdit ? "Edit User" : "Add New User"}</DialogTitle>
+          {/* <DialogTitle>{isEdit ? "Edit User" : "Add New User"}</DialogTitle>
           <DialogDescription>
             {isEdit ? "Update the user here." : "Add new user here."}
             {isEdit && isDistrictAdmin && (
+              <p className="text-red-500 mt-2">Note: You can only edit the status, email, mobile number and assign/reassign villages for a user.</p>
+            )}
+          </DialogDescription> */}
+          <DialogTitle>
+            {isForced ? "Complete Your Profile" : isEdit ? "Edit User" : "Add New User"}
+          </DialogTitle>
+          <DialogDescription>
+            {isForced
+              ? "Please update your profile information before continuing. This is required only once."
+              : isEdit
+              ? "Update the user here."
+              : "Add new user here."}
+            {isEdit && !isForced && isDistrictAdmin && (
               <p className="text-red-500 mt-2">Note: You can only edit the status, email, mobile number and assign/reassign villages for a user.</p>
             )}
           </DialogDescription>
@@ -790,7 +832,8 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
               )}
 
               {/* User Active / Inactive Toggle */}
-              {isEdit && (
+              {/*{isEdit && (*/}
+              {isEdit && !isForced && (
                 <FormField
                   control={form.control}
                   name="isactive"

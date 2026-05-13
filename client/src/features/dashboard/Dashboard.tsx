@@ -36,6 +36,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import PageMeta from "@/components/PageMeta";
+import { UsersActionDialog } from "../users/components/users-action-dialog";
 
 interface ServerData<T> {
   data: T[];
@@ -316,6 +317,8 @@ const Dashboard = () => {
   const [isVillageFreezed, setIsVillageFreezed] = useState(false)
   const [villageStatus, setVillageStatus] = useState("")
   const [isAllMutApproved, setIsAllMutApproved] = useState(false)
+  const [showProfileDialog, setShowProfileDialog] = useState(false);
+  const [loggedInUserRow, setLoggedInUserRow] = useState<any>(null);
 
 
   const [selectedData, setSelectedData] = useState({
@@ -330,7 +333,11 @@ const Dashboard = () => {
 
 
 
-  const { auth } = useAuth() as { auth: AuthType };
+  //const { auth } = useAuth() as { auth: AuthType };
+  const { auth, setAuth } = useAuth() as {
+    auth: AuthType;
+    setAuth: React.Dispatch<React.SetStateAction<AuthType>>;
+  };
   const roles = auth?.roles ?? [];
   const chkRole = roles.toString();
   const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
@@ -496,6 +503,27 @@ const Dashboard = () => {
         roles = [],
         assignedVillages = [],
       } = result;
+
+      if (!auth.profileUpdated) {
+        setLoggedInUserRow({
+          id: result.id,
+          firstname: result.firstname ?? "",
+          middlename: result.middlename ?? "",
+          lastname: result.lastname ?? "",
+          email: result.email ?? "",
+          mobile: result.mobile ?? "",
+          isactive: true,
+          role: result.roles?.[0]?.name ?? "",
+          district: result.districtId?.toString() ?? "",
+          tehsil: result.tehsilId?.toString() ?? "",
+          village: "",
+          username: result.username ?? "",
+          password: "",
+          confirmpassword: "",
+          isEdit: true,
+        });
+        setShowProfileDialog(true);
+      }
 
       const roleName = roles[0]?.name ?? "";
 
@@ -1555,6 +1583,14 @@ const Dashboard = () => {
           </Tabs>
         </Main>
       </section>
+      {loggedInUserRow && (
+        <UsersActionDialog
+          open={showProfileDialog}
+          onOpenChange={setShowProfileDialog}
+          currentRow={loggedInUserRow}
+          isForced={true}
+        />
+      )}
     </>
   );
 };

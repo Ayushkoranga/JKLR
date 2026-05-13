@@ -28,7 +28,7 @@ import { Loader2 } from "lucide-react";
 
 
 
-// ✅ Simple debounce hook
+// Simple debounce hook
 function useDebounce<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = React.useState(value);
   React.useEffect(() => {
@@ -66,7 +66,8 @@ interface DataTableProps<TData, TValue> {
   manualFiltering?: boolean;
 
   // ✅ NEW: row-level condition (generic & reusable)
-  getRowClassName?: (row: TData) => boolean;
+  //getRowClassName?: (row: TData) => boolean;
+  getRowClassName?: (row: TData, rowIndex: number) => string | boolean;
 }
 
 export function DataTable<TData, TValue>({
@@ -233,17 +234,29 @@ export function DataTable<TData, TValue>({
                     ? "bg-white dark:bg-gray-900"
                     : "bg-gray-50 dark:bg-gray-800";
 
-                const isHighlighted = getRowClassName?.(row.original);
+                // const isHighlighted = getRowClassName?.(row.original);
 
-                return (
-                  <tr
-                    key={row.id}
-                    className={
-                      isHighlighted
-                        ? "bg-red-100 [&>td]:bg-red-100 text-red-700 hover:bg-red-200"
-                        : zebra
-                    }
-                  >
+                //   return (
+                //     <tr
+                //       key={row.id}
+                //       className={
+                //       isHighlighted
+                //           ? "bg-red-100 [&>td]:bg-red-100 text-red-700 hover:bg-red-200"
+                //           : zebra
+                //       }
+                //     >
+                  const rowClass = getRowClassName?.(row.original, idx);
+                    return (
+                      <tr
+                        key={row.id}
+                        className={
+                          typeof rowClass === "string" && rowClass !== ""
+                            ? rowClass
+                            : rowClass === true
+                            ? "bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-200 hover:bg-red-200 dark:hover:bg-red-900"
+                            : zebra
+                        }
+                      >
                     {row.getVisibleCells().map((cell) => (
                       <td
                         key={cell.id}

@@ -147,6 +147,9 @@ public class User {
 	@Column(nullable = false)
 	private String userScope = "";
 
+	@Column(nullable = false)
+	private boolean profileUpdated = false;
+
 	@PrePersist
 	@PreUpdate
 	private void setDefaults() {
