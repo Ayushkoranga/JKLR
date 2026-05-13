@@ -1214,4 +1214,5 @@ public interface JmKhasraDetailRepository extends JpaRepository<JmKhasraDetail, 
             List<String> khasraNo);
 
 
+
 }
