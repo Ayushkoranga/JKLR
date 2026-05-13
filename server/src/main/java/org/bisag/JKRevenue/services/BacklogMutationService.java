@@ -202,7 +202,7 @@ public class BacklogMutationService {
                 List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraIdAndSubmissionType(khasraId, "MUTATION_JAMABANDI_HISTORY");
                 if (existingHistory.isEmpty()) {
                      jamabandiHistoryRepository.save(
-                            createHistoryFromJson(jamabandiJson, "JAMABANDI_UPDATED_AFTER_MUTATION", "Jamabandi updated after mutation", user, "MUTATION_JAMABANDI_HISTORY")
+                            createHistoryFromJson(jamabandiJson, "JAMABANDI_UPDATED_AFTER_MUTATION", "", user, "MUTATION_JAMABANDI_HISTORY")
                     );
                 }
             }

@@ -496,3 +496,6 @@ WHERE mut_id in('M000000076', 'M000000077','M000000078');
 UPDATE jk_mutation
 SET acquisition_type = 'Others'
 WHERE mut_id not in('M000000076', 'M000000077','M000000078','M000000119');
+
+--13/05/2026 for jamabandi history remark update
+update jamabandi_history set remark = null WHERE status='JAMABANDI_UPDATED_AFTER_MUTATION' 
