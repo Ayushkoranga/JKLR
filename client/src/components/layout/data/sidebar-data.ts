@@ -105,6 +105,7 @@ export function getSidebarData(): SidebarData {
     tehsilLocking:`${dashboardUrl}/tehsil-locking-managment`,
     districtLocking:`${dashboardUrl}/district-locking-management`,
     khewatModification: `${dashboardUrl}/khewatModification`,
+    hierarchyLockReport:`${dashboardUrl}/hierarchy-lock-reports`
   }
 
 
@@ -167,6 +168,11 @@ export function getSidebarData(): SidebarData {
         url: urls.auditLogs,
         icon: IconClipboardList,
       },
+      {
+        title: 'Lock Report',
+        url: urls.hierarchyLockReport,
+        icon: IconClipboardList,
+      },
 
     ] : []),
 
@@ -217,6 +223,11 @@ export function getSidebarData(): SidebarData {
        {
         title: 'District Unlock Management',
         url: urls.districtLocking,
+        icon: IconClipboardList,
+      },
+       {
+        title: 'Lock Report',
+        url: urls.hierarchyLockReport,
         icon: IconClipboardList,
       },
 

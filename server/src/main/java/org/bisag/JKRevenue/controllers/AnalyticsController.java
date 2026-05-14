@@ -15,6 +15,7 @@ import org.bisag.JKRevenue.DTO.MapKhataToKhewatRequest;
 import org.bisag.JKRevenue.models.User;
 import org.bisag.JKRevenue.payload.request.DeleteKhasraRequest;
 import org.bisag.JKRevenue.security.ratelimit.RateLimited;
+import org.bisag.JKRevenue.services.DistrictMasterService;
 import org.bisag.JKRevenue.services.JkMutationService;
 import org.bisag.JKRevenue.services.JmKhasraDetailService;
 import org.bisag.JKRevenue.services.KhasraDetailDashboardService;
@@ -49,6 +50,9 @@ public class AnalyticsController {
 
     @Autowired
     JkMutationService jkMutationService;
+
+    @Autowired
+    DistrictMasterService districtMasterService;
 
     public AnalyticsController(UserService userService, JmKhasraDetailService jmKhasraDetailService) {
         this.userService = userService;
@@ -564,11 +568,22 @@ public class AnalyticsController {
         }
     }
 
-
-    
-
-
-
+@PostMapping("/get-lock-report")
+	public ResponseEntity<String> getLockReport( @RequestBody(required = false) String d,
+            HttpServletResponse response) throws Exception {
+	       try {
+            JsonNode jsonData = Json.deserialize(JsonNode.class, d);
+          //  System.out.println("Received request for Mutation Analytics Report with data: " + jsonData);
+            Map<String, Object> data = districtMasterService.getLockReport(jsonData, response);
+            if (response.isCommitted()) {
+                return null; // for excel later
+            }
+            return ResponseEntity.ok(Json.serialize(data));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return ResponseEntity.badRequest().body(Json.serialize("Internal Server Error"));
+        }
+	}
 
 
 

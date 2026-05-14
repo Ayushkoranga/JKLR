@@ -1,9 +1,12 @@
 package org.bisag.JKRevenue.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import org.bisag.JKRevenue.DTO.VillageOption;
 import org.bisag.JKRevenue.models.VillageMaster;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -69,5 +72,34 @@ public interface VillageMasterRepository extends JpaRepository<VillageMaster, Lo
       @Param("districtId") long districtId,
       @Param("tehsilId") long tehsilId,
       @Param("userId") long userId);
+
+  @Query(value = """
+
+      select
+            vill_name_e,
+            teh_name_e,
+            dist_name_e,
+            village_status as status,
+
+            CASE
+                WHEN village_status = 'LOCKED' THEN 'YES'
+                WHEN village_status = 'FINALIZED' THEN 'YES'
+                WHEN village_status = 'DRAFT' THEN 'NO'
+                ELSE 'NO'
+            END AS locked,
+
+            CASE
+                WHEN village_status = 'FINALIZED' THEN 'YES'
+                WHEN village_status = 'LOCKED' THEN 'NO'
+                WHEN village_status = 'DRAFT' THEN 'NO'
+                ELSE 'NO'
+            END AS finalized
+            FROM vw_jk_district_tehsil_village
+            where (:distId = 0 OR dist_id = :distId)
+          AND (:tehId = 0 OR teh_id = :tehId)
+          AND (:villId = 0 OR vill_id = :villId)
+            order by vill_name_e
+         """, nativeQuery = true)
+  Page<Map<String, Object>> getVillageLockReport(Long distId, Long tehId, Long villId, PageRequest pageable);
 
 }

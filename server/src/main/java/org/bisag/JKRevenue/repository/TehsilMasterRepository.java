@@ -45,4 +45,33 @@ public interface TehsilMasterRepository extends JpaRepository<TehsilMaster, Long
       """, nativeQuery = true)
   boolean isAllTehsilsLockedInDistrict(Long districtId);
 
+  @Query(value = """
+  
+    select
+            distinct teh_name_e,
+            dist_name_e,
+            tehsil_status as status,
+
+            CASE
+                WHEN tehsil_status = 'LOCKED' THEN 'YES'
+                WHEN tehsil_status = 'FINALIZED' THEN 'YES'
+                WHEN tehsil_status = 'DRAFT' THEN 'NO'
+                ELSE 'NO'
+            END AS locked,
+
+            CASE
+                WHEN tehsil_status = 'FINALIZED' THEN 'YES'
+                WHEN tehsil_status = 'LOCKED' THEN 'NO'
+                WHEN tehsil_status = 'DRAFT' THEN 'NO'
+                ELSE 'NO'
+            END AS finalized
+            FROM vw_jk_district_tehsil_village
+            where (:distId = 0 OR dist_id = :distId)
+            AND (:tehId = 0 OR teh_id = :tehId)
+            order by teh_name_e
+      
+      """,
+    nativeQuery = true  )
+  Page<Map<String, Object>> getTehsilLockReport(Long distId, Long tehId, PageRequest pageable);
+
 }

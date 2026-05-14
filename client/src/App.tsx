@@ -31,6 +31,7 @@ import KhewatModification from "./features/khewatAmendment/KhewatModification";
 import VillageLockData from "./features/hierarchyLocking/villageLockData";
 import DistrictLockData from "./features/hierarchyLocking/DistrictLockData";
 import TehsilLockData from "./features/hierarchyLocking/TehsilLockData";
+import HierarchyLockReport from "./features/hierarchyLocking/HierarchyLockReport";
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -60,6 +61,7 @@ const roleRoutes = [
       { path: "qaom", element: <QaomAddPage /> },
       { path: "mutation-reports", element: <MutationReport /> },
       { path: "audit-logs", element: <AuditLogs /> },
+      { path: "hierarchy-lock-reports", element: <HierarchyLockReport /> },
     ],
   },
   {
@@ -77,6 +79,7 @@ const roleRoutes = [
       // { path: "qaom", element: <QaomAddPage /> },
       // { path: "khewat", element: <KhewatRectification /> },
       { path: "district-locking-management", element: <DistrictLockData /> },
+      { path: "hierarchy-lock-reports", element: <HierarchyLockReport /> },
 
     ]
   },
