@@ -146,7 +146,7 @@ const formSchema = z
         });
       }
 
-      if (typeof village !== "string") {
+      if (typeof village !== "string" || village.trim().length === 0) {
         ctx.addIssue({
           path: ["village"],
           code: z.ZodIssueCode.custom,
@@ -207,7 +207,11 @@ interface Props {
 
 export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdit }: Props) {
 
-  const { auth } = useAuth() as { auth: AuthType };
+  //const { auth } = useAuth() as { auth: AuthType };
+  const { auth, setAuth } = useAuth() as {
+    auth: AuthType;
+    setAuth: React.Dispatch<React.SetStateAction<AuthType>>;
+  };
   const roles = auth?.roles ?? [];
 
   const filteredUserTypes = getAssignableRoles(roles);
@@ -250,6 +254,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
 
   const activeRow = isProfileEdit ? profileData : currentRow;
   const isEdit = !!activeRow;
+  const isForced = isProfileEdit && !auth?.profileUpdated;
 
   const EDITABLE_FIELDS = isDistrictAdmin ? ["email", "mobile", "isactive"] : ["firstname", "middlename", "lastname", "email", "mobile", "password", "confirmpassword", "isactive"] as const;
 
@@ -363,10 +368,10 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
     fetchDistricts();
   }, []);
 
-  const fetchTehsil = async (disrictId: string) => {
+  const fetchTehsil = async (districtId: string) => {
     try {
       const param = {
-        district: disrictId
+        district: districtId
       }
       const response = await axiosPrivate.post("/api/v1/get-tehsil-by-district", await e(param));
       if (response?.status === 200) {
@@ -424,7 +429,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
         );
 
         const isEditNaibTehsildar =
-          activeRow?.role?.includes("NAIB TEHSILDAR");
+          activeRow?.role?.includes("NAIB_TEHSILDAR");
 
         if (isEditNaibTehsildar) {
           const newVillageIds = normalizeVillage(data.village).map(Number);
@@ -462,7 +467,6 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
         }
         payload.id = activeRow!.id;
         url = "/api/v1/update-profile";
-        console.log('payload', payload)
       } else {
         payload = {
           ...data,
@@ -476,7 +480,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
 
       const response = await axiosPrivate.post(
         url,
-        await e(JSON.stringify(payload)),
+        await e(payload),
         {
           headers: { "Content-Type": "text/plain" },
           withCredentials: true,
@@ -484,6 +488,9 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
       );
       if (response.data && response.data.message) {
         toast.success(JSON.parse(await d(response.data.message)) || "Success");
+        if (isForced) {
+          setAuth((prev: AuthType) => ({ ...prev, profileUpdated: true }));
+        }
         form.reset();
         onOpenChange(false);
       } else {
@@ -528,7 +535,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
 
 
   useEffect(() => {
-    if (isEdit && activeRow?.role?.includes("NAIB TEHSILDAR")) {
+    if (isEdit && activeRow?.role?.includes("NAIB_TEHSILDAR")) {
       // 1. Fetch all villages for the tehsil
       fetchVillage(activeRow?.tehsilid?.toString());
 
@@ -553,6 +560,15 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
 
 
   return (
+    // <Dialog
+    //   open={open}
+    //   onOpenChange={(state) => {
+        
+    //     form.reset();
+    //     onOpenChange(state);
+    //   }}
+    // >
+    //   <DialogContent className="sm:max-w-lg">
     <Dialog
       open={open}
       onOpenChange={(state) => {
@@ -572,10 +588,23 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
         showCloseButton={!isProfileEdit}
       >
         <DialogHeader className="text-left">
-          <DialogTitle>{isEdit ? "Edit User" : "Add New User"}</DialogTitle>
+          {/* <DialogTitle>{isEdit ? "Edit User" : "Add New User"}</DialogTitle>
           <DialogDescription>
             {isEdit ? "Update the user here." : "Add new user here."}
             {isEdit && isDistrictAdmin && (
+              <p className="text-red-500 mt-2">Note: You can only edit the status, email, mobile number and assign/reassign villages for a user.</p>
+            )}
+          </DialogDescription> */}
+          <DialogTitle>
+            {isForced ? "Complete Your Profile" : isEdit ? "Edit User" : "Add New User"}
+          </DialogTitle>
+          <DialogDescription>
+            {isForced
+              ? "Please update your profile information before continuing. This is required only once."
+              : isEdit
+              ? "Update the user here."
+              : "Add new user here."}
+            {isEdit && !isForced && isDistrictAdmin && (
               <p className="text-red-500 mt-2">Note: You can only edit the status, email, mobile number and assign/reassign villages for a user.</p>
             )}
           </DialogDescription>
@@ -752,7 +781,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
               {[
                 { name: "username", placeholder: "user_name", editable: false },
                 { name: "firstname", placeholder: "John", editable: true },
-                { name: "middlename", placeholder: "teh_tehsil", editable: true },
+                { name: "middlename", placeholder: "Middle Name", editable: true },
                 { name: "lastname", placeholder: "Doe", editable: true },
                 { name: "email", placeholder: "john.doe@gmail.com", editable: true },
                 { name: "mobile", placeholder: "9874563215", editable: true, maxLength: 10 },
@@ -808,7 +837,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
               })}
 
               {/* Multi-Select Villages for NT - Edit Mode */}
-              {isEdit && currentRow?.role?.includes("NAIB TEHSILDAR") && (
+              {isEdit && currentRow?.role?.includes("NAIB_TEHSILDAR") && (
                 <FormField
                   control={form.control}
                   name="village"
@@ -839,7 +868,8 @@ export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdi
               )}
 
               {/* User Active / Inactive Toggle */}
-              {isEdit && (
+              {/*{isEdit && (*/}
+              {isEdit && !isForced && (
                 <FormField
                   control={form.control}
                   name="isactive"

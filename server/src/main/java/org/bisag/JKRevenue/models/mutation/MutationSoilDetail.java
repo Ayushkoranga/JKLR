@@ -36,4 +36,7 @@ public class MutationSoilDetail {
 
     @Column(precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")
     private BigDecimal areaSqftMarabba = BigDecimal.ZERO;
+
+     @Column(length = 100)
+    private String jmSoilDetailId;
 }

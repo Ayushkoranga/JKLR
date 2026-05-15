@@ -26,6 +26,7 @@ import { GreetingWithName } from "@/components/GreetingWithName";
 import { Label } from "@/components/ui/label";
 import ReactSelect from "react-select";
 import PageMeta from "@/components/PageMeta";
+import { number } from "framer-motion";
 
 const BACKEND_STATUS: Record<string, string | string[]> = {
     approved: ["JAMABANDI_APPROVED"],
@@ -210,6 +211,8 @@ const StatusReport = () => {
     const isPatwari = roles.includes("ROLE_PATWARI");
     const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
     const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN");
+    const [villageStatus, setVillageStatus] = useState("")
+
 
     const pendingUnfreezed: StatusOption[] = [
         { value: "JAMABANDI_SUBMITTED", label: "Pending" },
@@ -277,7 +280,7 @@ const StatusReport = () => {
                 const res = await axiosPrivate.post("/api/v1/get-loggedin-user");
                 const user = JSON.parse(await d(res.data));
 
-                console.log("user", user);
+               // console.log("user", user);
 
                 fetchDistricts();
 
@@ -296,6 +299,14 @@ const StatusReport = () => {
                     await fetchTehsil(distId);
                     await fetchVillages(tehId);
                     await fetchKhewatByVillage(assignedVillageIds[0]);
+
+                    const villageId=assignedVillageIds[0];
+                    const response = await axiosPrivate.post("/api/v1/is-village-locked",await e({villageId}));
+                      const status = JSON.parse(await d(response.data)).status;
+                    
+                              // console.log("response ",JSON.parse(await d(response.data)))
+                              setVillageStatus(status)
+
                 }
 
                 else if (isTehsildar || isNaibTehsildar) {
@@ -462,6 +473,8 @@ const StatusReport = () => {
     }, [status, urlStatus, pendingOverrideStatus]);
 
     const [isReady, setIsReady] = useState(false);
+     const [isVillageLocked, setIsVillageLocked] = useState(false)
+
 
     useEffect(() => {
         if (!isReady) return;                 // ⛔ STOP
@@ -818,7 +831,7 @@ const StatusReport = () => {
                                         </Button>
                                     </div> */}
                                     <DataTable
-                                        columns={jamabandiColumns}
+                                        columns={jamabandiColumns(villageStatus)}
                                         data={data}
                                         pageCount={Math.ceil(total / pageSize)}
                                         totalRows={total}

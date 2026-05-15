@@ -3,8 +3,11 @@ package org.bisag.JKRevenue.models.jamabandi;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import org.bisag.JKRevenue.common.GenerateId;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -15,6 +18,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@GenerateId(prefix = "DI0000000", idField = "khewatId", idDb = "khewat_id", table = "jm_khewat_detail", sequence = "jm_khewat_detail_seq")
+@EntityListeners(org.bisag.JKRevenue.common.EntityIdListener.class)
 @Table(name = "jm_khewat_detail")
 public class JmKhewatDetail {
 
@@ -58,7 +63,7 @@ public class JmKhewatDetail {
     @Column(name = "laggan_remark", length = 1000)
     private String lagganRemark;
 
-    @Column(name = "khewat_remark", length = 5000)
+    @Column(name = "khewat_remark", columnDefinition = "text")
     private String khewatRemark;
 
     @Column(name = "create_date")

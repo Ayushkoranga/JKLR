@@ -159,7 +159,7 @@ public class JmKhasraDetailService {
         if (!json.has("filters") || !json.get("filters").has("village")) {
             throw new IllegalArgumentException("Village is required for Jamabandi export");
         }
-      //  System.out.println("Handling Jamabandi export...");
+        // System.out.println("Handling Jamabandi export...");
         Long villageId = json.get("filters").get("village").asLong();
         for (Role r : user.getRoles()) {
             if (r.getName().equals(ERole.ROLE_PATWARI)) {
@@ -194,7 +194,8 @@ public class JmKhasraDetailService {
         Map<String, Object> response = new HashMap<>();
         try {
             if (isExportRequest(json)) {
-              //  System.out.println("Export request detected(inside jmKhasraDetailService)...");
+                // System.out.println("Export request detected(inside
+                // jmKhasraDetailService)...");
                 handleJamabandiExport(json, user, httpResponse);
                 return null;
             }
@@ -594,7 +595,8 @@ public class JmKhasraDetailService {
             mutationDetailRepository.saveAll(updatedMutations);
             jmSoilDetailRepository.saveAll(updatedSoilDet);
 
-            boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(savedJmKhasra.getKhewatId());
+            boolean isAllKhewatApproved = jmKhasraDetailRepository
+                    .isAllKhasraApprovedInKhewat(savedJmKhasra.getKhewatId());
             if (isAllKhewatApproved) {
                 JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(savedJmKhasra.getKhewatId());
                 finalKhewat.setStatus("");
@@ -666,53 +668,55 @@ public class JmKhasraDetailService {
         return jamabandiData;
     }
 
-    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData, String submissionType) {
+    private JamabandiHistory createHistoryFromJson(JsonNode json, String status, String remark, User userData,
+            String submissionType) {
         JamabandiHistory history = new JamabandiHistory();
         history.fromJson(json, status, remark, userData, submissionType);
         return history;
     }
 
     // public Map<String, Object> getHistoryByKhasra(JsonNode json) {
-    //     Map<String, Object> response = new HashMap<>();
-    //     try {
-    //         int page = json.has("page") ? json.get("page").asInt() : 0;
-    //         int size = json.has("size") ? json.get("size").asInt() : 10;
-    //         int draw = json.has("draw") ? json.get("draw").asInt() : 1;
-    //         String search = json.has("search") ? json.get("search").asText() : "";
-    //         // String status = json.has("status") ? json.get("status").asText() : "";
-    //         String khasraId = json.get("khasraId").asText();
-    //         // Long villId= 5686L;
-    //         String sortDirection = json.get("sortDirection").asText();
-    //         String sortField = json.get("sortField").asText();
-    //         PageRequest pageable = PageRequest.of(page, size,
-    //                 Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+    // Map<String, Object> response = new HashMap<>();
+    // try {
+    // int page = json.has("page") ? json.get("page").asInt() : 0;
+    // int size = json.has("size") ? json.get("size").asInt() : 10;
+    // int draw = json.has("draw") ? json.get("draw").asInt() : 1;
+    // String search = json.has("search") ? json.get("search").asText() : "";
+    // // String status = json.has("status") ? json.get("status").asText() : "";
+    // String khasraId = json.get("khasraId").asText();
+    // // Long villId= 5686L;
+    // String sortDirection = json.get("sortDirection").asText();
+    // String sortField = json.get("sortField").asText();
+    // PageRequest pageable = PageRequest.of(page, size,
+    // Sort.by(Sort.Direction.fromString(sortDirection), sortField));
 
+    // String lang="en_in";
+    // String convertTo = "ur_in";
+    // boolean transrev = "en_in".equals(lang);
 
-    //         String lang="en_in";
-    //         String convertTo = "ur_in";
-    //         boolean transrev = "en_in".equals(lang);
+    // Page<JamabandiHistoryDto> result =
+    // jamabandiHistoryRepository.findHistoryByKhasraId(search, khasraId, pageable);
 
-    //         Page<JamabandiHistoryDto> result = jamabandiHistoryRepository.findHistoryByKhasraId(search, khasraId, pageable);
+    // List<Map<String, Object>> map = objectMapper.convertValue(
+    // result.getContent(),
+    // new TypeReference<List<Map<String, Object>>>() {
+    // });
+    // List<Map<String, Object>> modified =
+    // transliterationUtil.processTransliteration(map, convertTo, transrev);
 
-    //         List<Map<String, Object>> map = objectMapper.convertValue(
-    //                 result.getContent(),
-    //                 new TypeReference<List<Map<String, Object>>>() {
-    //                 });
-    //         List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
+    // response.put("draw", draw);
+    // response.put("data", modified);
+    // //response.put("data", result.getContent());
+    // response.put("recordsTotal", result.getTotalElements());
+    // response.put("recordsFiltered", result.getTotalElements());
+    // response.put("statusCode", "1");
 
-    //         response.put("draw", draw);
-    //         response.put("data", modified);
-    //         //response.put("data", result.getContent());
-    //         response.put("recordsTotal", result.getTotalElements());
-    //         response.put("recordsFiltered", result.getTotalElements());
-    //         response.put("statusCode", "1");
-
-    //     } catch (Exception e) {
-    //         response.put("statusCode", "0");
-    //         response.put("result", response);
-    //         e.printStackTrace();
-    //     }
-    //     return response;
+    // } catch (Exception e) {
+    // response.put("statusCode", "0");
+    // response.put("result", response);
+    // e.printStackTrace();
+    // }
+    // return response;
     // }
 
     // Helper method to convert status codes to readable format
@@ -720,7 +724,7 @@ public class JmKhasraDetailService {
         if (status == null || status.isEmpty()) {
             return "";
         }
-        
+
         switch (status.toUpperCase()) {
             case "JAMABANDI_APPROVED":
                 return "Freezed";
@@ -747,167 +751,177 @@ public class JmKhasraDetailService {
         }
     }
 
-    // public Map<String, Object> getHistoryByKhasra(JsonNode json, HttpServletResponse response) {
-    //     Map<String, Object> responseMap = new HashMap<>();
-    //     try {
-    //         String reportKey = json.has("reportKey") ? json.get("reportKey").asText() : "";
-            
-    //         int page = json.has("page") ? json.get("page").asInt() : 0;
-    //         int size = json.has("size") ? json.get("size").asInt() : 10;
-    //         int draw = json.has("draw") ? json.get("draw").asInt() : 1;
-    //         String search = json.has("search") ? json.get("search").asText() : "";
-            
-    //         String khasraId;
-    //         if (json.has("filters") && json.get("filters").has("khasraId")) {
-    //             khasraId = json.get("filters").get("khasraId").asText();
-    //         } else {
-    //             khasraId = json.has("khasraId") ? json.get("khasraId").asText() : "";
-    //         }
-            
-    //         if (khasraId == null || khasraId.isEmpty()) {
-    //             responseMap.put("statusCode", "0");
-    //             responseMap.put("message", "Khasra ID required");
-    //             return responseMap;
-    //         }
-            
-    //         String sortDirection = json.has("sortDirection") ? json.get("sortDirection").asText() : "DESC";
-    //         String sortField = json.has("sortField") ? json.get("sortField").asText() : "updatedDate";
-            
-    //         String lang = "en_in";
-    //         String convertTo = "ur_in";
-    //         boolean transrev = "en_in".equals(lang);
-            
-    //         if (!reportKey.isEmpty()) {
-    //             PageRequest exportPageable = PageRequest.of(0, Integer.MAX_VALUE,
-    //                     Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-                
-    //             Page<JamabandiHistoryDto> exportResult = jamabandiHistoryRepository
-    //                     .findHistoryByKhasraId(search, khasraId, exportPageable);
-                
-    //             List<Map<String, Object>> exportMap = objectMapper.convertValue(
-    //                     exportResult.getContent(),
-    //                     new TypeReference<List<Map<String, Object>>>() {}
-    //             );
-                
-    //             List<Map<String, Object>> exportData = transliterationUtil.processTransliteration(exportMap, convertTo, transrev);
-                
-    //             for (int i = 0; i < exportData.size(); i++) {
-    //                 Map<String, Object> row = exportData.get(i);
-    //                 String status = row.get("status") != null ? row.get("status").toString() : "";
-    //                 row.put("status", convertStatusToReadable(status));
-    //             }
-                                
-    //             exportService.export(json, exportData, response);
-    //             return null;
-    //         }
-            
-    //         PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-            
-    //         Page<JamabandiHistoryDto> result = jamabandiHistoryRepository
-    //                 .findHistoryByKhasraId(search, khasraId, pageable);
-            
-    //         List<Map<String, Object>> map = objectMapper.convertValue(
-    //                 result.getContent(),
-    //                 new TypeReference<List<Map<String, Object>>>() {}
-    //         );
-            
-    //         List<Map<String, Object>> modified = transliterationUtil
-    //                 .processTransliteration(map, convertTo, transrev);
-            
-    //         responseMap.put("draw", draw);
-    //         responseMap.put("data", modified);
-    //         responseMap.put("recordsTotal", result.getTotalElements());
-    //         responseMap.put("recordsFiltered", result.getTotalElements());
-    //         responseMap.put("statusCode", "1");
-    //     } catch (Exception e) {
-    //         e.printStackTrace();
-    //         responseMap.put("statusCode", "0");
-    //         responseMap.put("message", "Error fetching history: " + e.getMessage());
-    //     }
-        
-    //     return responseMap;
+    // public Map<String, Object> getHistoryByKhasra(JsonNode json,
+    // HttpServletResponse response) {
+    // Map<String, Object> responseMap = new HashMap<>();
+    // try {
+    // String reportKey = json.has("reportKey") ? json.get("reportKey").asText() :
+    // "";
+
+    // int page = json.has("page") ? json.get("page").asInt() : 0;
+    // int size = json.has("size") ? json.get("size").asInt() : 10;
+    // int draw = json.has("draw") ? json.get("draw").asInt() : 1;
+    // String search = json.has("search") ? json.get("search").asText() : "";
+
+    // String khasraId;
+    // if (json.has("filters") && json.get("filters").has("khasraId")) {
+    // khasraId = json.get("filters").get("khasraId").asText();
+    // } else {
+    // khasraId = json.has("khasraId") ? json.get("khasraId").asText() : "";
+    // }
+
+    // if (khasraId == null || khasraId.isEmpty()) {
+    // responseMap.put("statusCode", "0");
+    // responseMap.put("message", "Khasra ID required");
+    // return responseMap;
+    // }
+
+    // String sortDirection = json.has("sortDirection") ?
+    // json.get("sortDirection").asText() : "DESC";
+    // String sortField = json.has("sortField") ? json.get("sortField").asText() :
+    // "updatedDate";
+
+    // String lang = "en_in";
+    // String convertTo = "ur_in";
+    // boolean transrev = "en_in".equals(lang);
+
+    // if (!reportKey.isEmpty()) {
+    // PageRequest exportPageable = PageRequest.of(0, Integer.MAX_VALUE,
+    // Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+
+    // Page<JamabandiHistoryDto> exportResult = jamabandiHistoryRepository
+    // .findHistoryByKhasraId(search, khasraId, exportPageable);
+
+    // List<Map<String, Object>> exportMap = objectMapper.convertValue(
+    // exportResult.getContent(),
+    // new TypeReference<List<Map<String, Object>>>() {}
+    // );
+
+    // List<Map<String, Object>> exportData =
+    // transliterationUtil.processTransliteration(exportMap, convertTo, transrev);
+
+    // for (int i = 0; i < exportData.size(); i++) {
+    // Map<String, Object> row = exportData.get(i);
+    // String status = row.get("status") != null ? row.get("status").toString() :
+    // "";
+    // row.put("status", convertStatusToReadable(status));
+    // }
+
+    // exportService.export(json, exportData, response);
+    // return null;
+    // }
+
+    // PageRequest pageable = PageRequest.of(page, size,
+    // Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+
+    // Page<JamabandiHistoryDto> result = jamabandiHistoryRepository
+    // .findHistoryByKhasraId(search, khasraId, pageable);
+
+    // List<Map<String, Object>> map = objectMapper.convertValue(
+    // result.getContent(),
+    // new TypeReference<List<Map<String, Object>>>() {}
+    // );
+
+    // List<Map<String, Object>> modified = transliterationUtil
+    // .processTransliteration(map, convertTo, transrev);
+
+    // responseMap.put("draw", draw);
+    // responseMap.put("data", modified);
+    // responseMap.put("recordsTotal", result.getTotalElements());
+    // responseMap.put("recordsFiltered", result.getTotalElements());
+    // responseMap.put("statusCode", "1");
+    // } catch (Exception e) {
+    // e.printStackTrace();
+    // responseMap.put("statusCode", "0");
+    // responseMap.put("message", "Error fetching history: " + e.getMessage());
+    // }
+
+    // return responseMap;
     // }
 
     public Map<String, Object> getHistoryByKhasra(JsonNode json, HttpServletResponse response) {
         Map<String, Object> responseMap = new HashMap<>();
         try {
             String reportKey = json.has("reportKey") ? json.get("reportKey").asText() : "";
-            
+
             int page = json.has("page") ? json.get("page").asInt() : 0;
             int size = json.has("size") ? json.get("size").asInt() : 10;
             int draw = json.has("draw") ? json.get("draw").asInt() : 1;
             String search = json.has("search") ? json.get("search").asText() : "";
-            
+
             String khasraId;
             if (json.has("filters") && json.get("filters").has("khasraId")) {
                 khasraId = json.get("filters").get("khasraId").asText();
             } else {
                 khasraId = json.has("khasraId") ? json.get("khasraId").asText() : "";
             }
-            
+
             if (khasraId == null || khasraId.isEmpty()) {
                 responseMap.put("statusCode", "0");
                 responseMap.put("message", "Khasra ID required");
                 return responseMap;
             }
-            
+
             String sortDirection = json.has("sortDirection") ? json.get("sortDirection").asText() : "DESC";
             String sortField = json.has("sortField") ? json.get("sortField").asText() : "updatedDate";
-            
+
             String lang = "en_in";
             String convertTo = "ur_in";
             boolean transrev = "en_in".equals(lang);
-            
+
             if (!reportKey.isEmpty()) {
-                PageRequest exportPageable = PageRequest.of(0, Integer.MAX_VALUE, Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-                
-                Page<JamabandiHistoryDto> exportResult = jamabandiHistoryRepository.findHistoryByKhasraId(search, khasraId, exportPageable);
-                
+                PageRequest exportPageable = PageRequest.of(0, Integer.MAX_VALUE,
+                        Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+
+                Page<JamabandiHistoryDto> exportResult = jamabandiHistoryRepository.findHistoryByKhasraId(search,
+                        khasraId, exportPageable);
+
                 List<Map<String, Object>> exportMap = objectMapper.convertValue(exportResult.getContent(),
-                    new TypeReference<List<Map<String, Object>>>() {}
-                );
-                
+                        new TypeReference<List<Map<String, Object>>>() {
+                        });
+
                 List<Map<String, Object>> exportData = transliterationUtil
                         .processTransliteration(exportMap, convertTo, transrev);
-                
+
                 // Convert status to readable format for export (both Excel and PDF)
                 for (int i = 0; i < exportData.size(); i++) {
                     Map<String, Object> row = exportData.get(i);
-                    
+
                     String status = row.get("status") != null ? row.get("status").toString() : "";
                     row.put("status", convertStatusToReadable(status));
                 }
-                
+
                 exportService.export(json, exportData, response);
                 return null;
             }
-            
+
             // Normal table request - with pagination
-            PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortField));
-            
-            Page<JamabandiHistoryDto> result = jamabandiHistoryRepository.findHistoryByKhasraId(search, khasraId, pageable);
-            
+            PageRequest pageable = PageRequest.of(page, size,
+                    Sort.by(Sort.Direction.fromString(sortDirection), sortField));
+
+            Page<JamabandiHistoryDto> result = jamabandiHistoryRepository.findHistoryByKhasraId(search, khasraId,
+                    pageable);
+
             List<Map<String, Object>> map = objectMapper.convertValue(result.getContent(),
-                new TypeReference<List<Map<String, Object>>>() {}
-            );
-            
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
+
             List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
-            
+
             responseMap.put("draw", draw);
             responseMap.put("data", modified);
             responseMap.put("recordsTotal", result.getTotalElements());
             responseMap.put("recordsFiltered", result.getTotalElements());
             responseMap.put("statusCode", "1");
-            
+
         } catch (Exception e) {
             e.printStackTrace();
             responseMap.put("statusCode", "0");
             responseMap.put("message", "Error fetching history: " + e.getMessage());
         }
-        
+
         return responseMap;
     }
- 
 
     public Map<String, Object> getJamabandiByKhasra(JsonNode json) {
         try {
@@ -1627,7 +1641,6 @@ public class JmKhasraDetailService {
             JmKhasraDetail jmKhasra = jmKhasraDetailRepository.findByKhasraId(khasraId);
             String khewatId = jmKhasra.getKhewatId();
 
-
             if (jmKhasra == null) {
                 continue;
             }
@@ -1642,31 +1655,25 @@ public class JmKhasraDetailService {
 
             if ("ROLE_TEHSILDAR".equals(role)) {
                 // if ("JAMABANDI_VERIFIED".equals(currentStatus)) {
-                    newStatus = "JAMABANDI_APPROVED";
-                    remark = "Jamabandi approved by Tehsildar";
+                newStatus = "JAMABANDI_APPROVED";
+                remark = "Jamabandi approved by Tehsildar";
                 // } else if ("JAMABANDI_APPROVED".equals(currentStatus)) {
-                //     newStatus = "JAMABANDI_REOPENED";
-                //     remark = "Jamabandi re-opened at Patwari by Tehsildar";
+                // newStatus = "JAMABANDI_REOPENED";
+                // remark = "Jamabandi re-opened at Patwari by Tehsildar";
                 // } else {
-                //     continue;
+                // continue;
                 // }
-                boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(khewatId);
-                if (isAllKhewatApproved) {
-                    JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(khewatId);
-                    finalKhewat.setStatus("");
-                    jmKhewatDetailRepository.save(finalKhewat);
-                }
             } else if ("ROLE_NAIB_TEHSILDAR".equals(role)) {
                 newStatus = "JAMABANDI_VERIFIED";
                 remark = "Jamabandi verified by Naib Tehsildar";
-            }else if("ROLE_DISTRICT_ADMIN".equals(role)){
+            } else if ("ROLE_DISTRICT_ADMIN".equals(role)) {
                 JmKhewatDetail jmKhewatDetail = jmKhewatDetailRepository.findById(khewatId).get();
                 newStatus = "JAMABANDI_REOPENED";
-                String khewatStatus="JAMABANDI_UNDER_PROCESS";
+                String khewatStatus = "JAMABANDI_UNDER_PROCESS";
                 jmKhewatDetail.setStatus(khewatStatus);
                 jmKhewatDetailRepository.save(jmKhewatDetail);
                 remark = "Jamabandi re-opened at Patwari by District Admin";
-            } else { 
+            } else {
                 continue;
             }
 
@@ -1674,6 +1681,15 @@ public class JmKhasraDetailService {
                     createHistoryFromJson(getJamabandiByKhasraId(khasraId), newStatus, remark, user, "JAMABANDI"));
             jmKhasra.setStatus(newStatus);
             jmKhasraDetailRepository.save(jmKhasra);
+
+            if("ROLE_TEHSILDAR".equals(role)){
+               boolean isAllKhewatApproved = jmKhasraDetailRepository.isAllKhasraApprovedInKhewat(khewatId);
+                if (isAllKhewatApproved) {
+                    JmKhewatDetail finalKhewat = jmKhewatDetailRepository.findByKhewatId(khewatId);
+                    finalKhewat.setStatus("");
+                    jmKhewatDetailRepository.save(finalKhewat);
+                }
+            }
         }
     }
 
@@ -1686,59 +1702,88 @@ public class JmKhasraDetailService {
         }
     }
 
+    public List<Map<String, Object>> getJamabandiForIntegration(
+            Long districtId,
+            Long tehsilId,
+            Long villageId,
+            String khasraNo) {
+
+        try {
+            if (khasraNo == null || khasraNo.isBlank()) {
+                return Collections.emptyList();
+            }
+
+            List<String> khasraNoList = Arrays.stream(khasraNo.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .toList();
+
+            return jmKhasraDetailRepository.findJamabandiForIntegration(
+                    districtId,
+                    tehsilId,
+                    villageId,
+                    khasraNoList);
+
+        } catch (Exception ex) {
+            throw new IllegalStateException(
+                    "Failed to fetch Jamabandi data for khasraNo = " + khasraNo, ex);
+        }
+    }
 
     // public Map<String, Object> getAuditLogs(JsonNode json, User user) {
 
-    //     Map<String, Object> response = new HashMap<>();
-    //     System.out.println("getAuditLogs called with json: " + json.toString());
+    // Map<String, Object> response = new HashMap<>();
+    // System.out.println("getAuditLogs called with json: " + json.toString());
 
-    //     try {
+    // try {
 
-    //         JsonNode selectedData = json.path("selectedData");
+    // JsonNode selectedData = json.path("selectedData");
 
-    //         String khewatId = selectedData.path("khewat").asText(null);
-    //         String khataId  = selectedData.path("khata").asText(null);
-    //         String khasraId = selectedData.path("khasra").asText(null);
+    // String khewatId = selectedData.path("khewat").asText(null);
+    // String khataId = selectedData.path("khata").asText(null);
+    // String khasraId = selectedData.path("khasra").asText(null);
 
-    //         if(khewatId == null || khewatId.isEmpty()){
-    //             response.put("statusCode","0");
-    //             response.put("message","Khewat required");
-    //             return response;
-    //         }
-    //         JsonNode langNode = selectedData.path("lang");
+    // if(khewatId == null || khewatId.isEmpty()){
+    // response.put("statusCode","0");
+    // response.put("message","Khewat required");
+    // return response;
+    // }
+    // JsonNode langNode = selectedData.path("lang");
 
-    //         String lang = (langNode == null || langNode.isMissingNode() || langNode.asText().isEmpty())
-    //                 ? "en_in"
-    //                 : langNode.asText();
+    // String lang = (langNode == null || langNode.isMissingNode() ||
+    // langNode.asText().isEmpty())
+    // ? "en_in"
+    // : langNode.asText();
 
-    //         String convertTo = "ur_in";
-    //         boolean transrev = "en_in".equals(lang);
+    // String convertTo = "ur_in";
+    // boolean transrev = "en_in".equals(lang);
 
+    // List<Map<String,Object>> result =
+    // jmKhasraDetailRepository.getAuditLogs(khewatId, khataId, khasraId);
+    // List<Map<String, Object>> map = objectMapper.convertValue(
+    // result,
+    // new TypeReference<List<Map<String, Object>>>() {
+    // });
 
-    //         List<Map<String,Object>> result = jmKhasraDetailRepository.getAuditLogs(khewatId, khataId, khasraId);
-    //         List<Map<String, Object>> map = objectMapper.convertValue(
-    //                 result,
-    //                 new TypeReference<List<Map<String, Object>>>() {
-    //                 });
+    // List<Map<String, Object>> modified =
+    // transliterationUtil.processTransliteration(map, convertTo, transrev);
 
-    //         List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
+    // response.put("data", modified);
+    // response.put("statusCode","1");
 
-    //         response.put("data", modified);
-    //         response.put("statusCode","1");
+    // } catch(Exception e){
+    // e.printStackTrace();
+    // response.put("statusCode","0");
+    // response.put("message","Error fetching audit logs");
+    // }
 
-    //     } catch(Exception e){
-    //         e.printStackTrace();
-    //         response.put("statusCode","0");
-    //         response.put("message","Error fetching audit logs");
-    //     }
-
-    //     return response;
+    // return response;
     // }
 
     public Map<String, Object> getAuditLogs(JsonNode json, User user, HttpServletResponse response) {
 
         Map<String, Object> responseMap = new HashMap<>();
-      //  System.out.println("getAuditLogs called with json: " + json.toString());
+        // System.out.println("getAuditLogs called with json: " + json.toString());
 
         try {
             String reportKey = json.has("reportKey") ? json.get("reportKey").asText() : "";
@@ -1748,15 +1793,15 @@ public class JmKhasraDetailService {
             } else {
                 selectedData = json.path("selectedData");
             }
-            
+
             String khewatId = selectedData.path("khewat").asText(null);
-            String khataId  = selectedData.path("khata").asText(null);
+            String khataId = selectedData.path("khata").asText(null);
             String khasraId = selectedData.path("khasra").asText(null);
 
             // Validate khewat
-            if(khewatId == null || khewatId.isEmpty()){
-                responseMap.put("statusCode","0");
-                responseMap.put("message","Khewat required");
+            if (khewatId == null || khewatId.isEmpty()) {
+                responseMap.put("statusCode", "0");
+                responseMap.put("message", "Khewat required");
                 return responseMap;
             }
 
@@ -1768,18 +1813,19 @@ public class JmKhasraDetailService {
             String convertTo = "ur_in";
             boolean transrev = "en_in".equals(lang);
 
-            List<Map<String,Object>> result = jmKhasraDetailRepository.getAuditLogs(khewatId, khataId, khasraId);
-            
+            List<Map<String, Object>> result = jmKhasraDetailRepository.getAuditLogs(khewatId, khataId, khasraId);
+
             List<Map<String, Object>> map = objectMapper.convertValue(
                     result,
-                    new TypeReference<List<Map<String, Object>>>() {}
-            );
+                    new TypeReference<List<Map<String, Object>>>() {
+                    });
 
             List<Map<String, Object>> modified = transliterationUtil.processTransliteration(map, convertTo, transrev);
 
             if (!reportKey.isEmpty()) {
-              //  System.out.println("Exporting Change logs data, records: " + modified.size());
-             //   System.out.println("Export Data: " + modified);
+                // System.out.println("Exporting Change logs data, records: " +
+                // modified.size());
+                // System.out.println("Export Data: " + modified);
                 exportService.export(json, modified, response);
                 return null;
             }
@@ -1787,12 +1833,12 @@ public class JmKhasraDetailService {
             responseMap.put("data", modified);
             responseMap.put("recordsTotal", modified.size());
             responseMap.put("recordsFiltered", modified.size());
-            responseMap.put("statusCode","1");
+            responseMap.put("statusCode", "1");
 
-        } catch(Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
-            responseMap.put("statusCode","0");
-            responseMap.put("message","Error fetching change logs");
+            responseMap.put("statusCode", "0");
+            responseMap.put("message", "Error fetching change logs");
         }
 
         return responseMap;
@@ -1825,7 +1871,20 @@ public class JmKhasraDetailService {
         }
     }
 
+    public Map<String, Object> getKhasraSoilMutationDetails(String khasraId) {
 
+        // Soil (with join query)
+        List<Map<String, Object>> soil =
+            jmSoilDetailRepository.getSoilDataByKhasraId(khasraId);
 
+        // Mutation (already joined)
+        List<Map<String, Object>> mutation =
+            jmMutationDetailRepository.getDataByKhasraId(khasraId);
 
+        Map<String, Object> response = new HashMap<>();
+        response.put("soilDetails", soil);
+        response.put("mutationDetails", mutation);
+
+        return response;
+    }
 }

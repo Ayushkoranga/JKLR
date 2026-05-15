@@ -17,7 +17,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@GenerateId(prefix = "SR0000000", idField = "khKhataId", idDb = "kh_khata_id", table = "jm_khewat_khata")
+@GenerateId(prefix = "SR0000000", idField = "khKhataId", idDb = "kh_khata_id", table = "jm_khewat_khata", sequence = "jm_khewat_khata_seq")
 @EntityListeners(org.bisag.JKRevenue.common.EntityIdListener.class)
 @Table(name = "jm_khewat_khata")
 @Builder
@@ -30,10 +30,10 @@ public class JmKhewatKhata {
     @Column(name = "khewat_id", length = 15)
     private String khewatId;
 
-    @Column(name = "khata_no", length = 100)
+    @Column(name = "khata_no", length = 3000)
     private String khataNo;
 
-    @Column(name = "old_khata_no", length = 100)
+    @Column(name = "old_khata_no", length = 3000)
     private String oldKhataNo;
 
     @Column(name = "min_khata", length = 1)
@@ -48,7 +48,7 @@ public class JmKhewatKhata {
     @Column(name = "laggan_remarks", length = 1000)
     private String lagganRemarks;
 
-    @Column(name = "khata_remarks", length = 5000)
+    @Column(name = "khata_remarks", columnDefinition = "text")
     private String khataRemarks;
 
     @Column(name = "kast_str", columnDefinition = "text")

@@ -15,7 +15,7 @@ import org.bisag.JKRevenue.common.GenerateId;
 @AllArgsConstructor
 @Entity
 @Builder
-@GenerateId(prefix = "DI000000", idField = "soilId", idDb = "soil_id", table = "jm_soil_detail")
+@GenerateId(prefix = "DI000000", idField = "soilId", idDb = "soil_id", table = "jm_soil_detail" , sequence = "jm_soil_detail_seq")
 @EntityListeners(org.bisag.JKRevenue.common.EntityIdListener.class)
 @Table(name = "jm_soil_detail")
 public class JmSoilDetail {

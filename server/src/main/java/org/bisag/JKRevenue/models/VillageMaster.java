@@ -51,4 +51,7 @@ public class VillageMaster{
 
     @Column(name = "vill_year", length = 9)
     private String villYear;
+
+    @Column(name="status")
+    private String status;
 }

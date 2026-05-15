@@ -5,6 +5,9 @@ import { DataTableColumnHeader } from "./data-table-column-header";
 import JamabandiActions from "./jamabandiDetail";
 import HighlightedWords from "./hightlited-word";
 import InsertJamabandi from "../mutation/component/InsertJamabandi";
+import VillageLock from "../hierarchyLocking/VillageLock";
+import TehsilLock from "../hierarchyLocking/TehsilLock";
+import DistrictLock from "../hierarchyLocking/DistrictLock";
 
 export type Jamabandi = {
   id: string;
@@ -31,11 +34,11 @@ export type Jamabandi = {
   history_kast_str: string;
   showOwner: string;
   khewat_remark: string;
-  khata_remark:string;
-  khasra_remark:string;
+  khata_remark: string;
+  khasra_remark: string;
   soil_details: [];
   isKhataTotalRow: boolean;
-  showKhata:string;
+  showKhata: string;
   isKhewatTotalRow: string;
   totalMarla: string;
   totalKanal: string
@@ -48,7 +51,7 @@ function getRemarksForRow(row: Jamabandi) {
     parts.push(row.khewat_remark);
   }
 
-  
+
   if (row.showKhata && row.khata_remark) {
     parts.push(row.khata_remark);
   }
@@ -66,8 +69,8 @@ type ActionItem = {
   updatedDate: string;
   updatedBy: string;
   role: "Maker" | "Checker" | "Approver";
-  village:string;
-  tehsil:string;
+  village: string;
+  tehsil: string;
 };
 
 function parseActionList(actionList?: string): Record<string, ActionItem | null> {
@@ -95,73 +98,81 @@ function formatDateTime(value?: string) {
     timeStyle: "short",
   });
 }
+export const jamabandiColumnsWithSelect = (
+  role?: string,
+  selectedJamabandiIds: string[] = [],
+  villageStatus?: string
+): ColumnDef<Jamabandi>[] => {
 
-  export const jamabandiColumnsWithSelect = (role?: string, selectedJamabandiIds: string[] = []): ColumnDef<Jamabandi>[] => {
-    // if (role !== "ROLE_TEHSILDAR" && role !== "ROLE_NAIB_TEHSILDAR" && role !== "ROLE_DISTRICT_ADMIN" && role !== "ROLE_PATWARI" ) {
-    //   return jamabandiColumns; 
-    // }
+  const baseColumns = jamabandiColumns(villageStatus);
 
-    if (role !== "ROLE_TEHSILDAR" && role !== "ROLE_NAIB_TEHSILDAR" && role !== "ROLE_DISTRICT_ADMIN" ) {
-      return jamabandiColumns; 
-    }
+  if (
+    role !== "ROLE_TEHSILDAR" &&
+    role !== "ROLE_NAIB_TEHSILDAR" &&
+    role !== "ROLE_DISTRICT_ADMIN"
+  ) {
+    return baseColumns;
+  }
 
-    return [
-      ...jamabandiColumns.slice(0, 1),  
-      {
-        header: " ",
-        columns: [
-          {
-            header: "Select",
-            columns: [
-              {
-                id: "freeze_select",
-                cell: ({ row }: { row: { original: Jamabandi } }) => {
-                  const { original } = row;
-                  if (original.isKhataTotalRow || original.isKhewatTotalRow) {
-                    return null;
-                  }
+  return [
+    ...baseColumns.slice(0, 1),
+    {
+      header: " ",
+      columns: [
+        {
+          header: "Select",
+          columns: [
+            {
+              id: "freeze_select",
+              cell: ({ row }: { row: { original: Jamabandi } }) => {
+                const { original } = row;
 
-                  let canSelect = false;
-                  if (role === "ROLE_TEHSILDAR") {
-                    // const isApproved = original.status === "JAMABANDI_APPROVED";
-                    const isVerified = original.status === "JAMABANDI_VERIFIED";
-                    canSelect = isVerified;
-                  } else if (role === "ROLE_NAIB_TEHSILDAR") {
-                    const isResubmitted = original.status === "JAMABANDI_RESUBMITTED";
-                    const isEdited = original.status === "JAMABANDI_EDITED";
-                    const isUnderVerification = original.status === "JAMABANDI_UNDER_VERIFICATION";
-                    canSelect = isResubmitted || isEdited || isUnderVerification;
-                  }else if(role === "ROLE_DISTRICT_ADMIN") {
-                    const isApproved = original.status === "JAMABANDI_APPROVED";
-                    // const isVerified = original.status === "JAMABANDI_VERIFIED";
-                    canSelect = isApproved;
-                  } else if (role === "ROLE_PATWARI") {
-                    canSelect = true; 
-                  }
-                  return (
-                    <input
-                      type="checkbox"
-                      data-jamabandi-id={original.id}
-                      className="h-4 w-4 cursor-pointer"
-                      disabled={!canSelect}
-                      checked={selectedJamabandiIds.includes(original.id)}
-                      onChange={() => {}} 
-                    />
-                  );
-                },
-                size: 40,
+                if (original.isKhataTotalRow || original.isKhewatTotalRow) {
+                  return null;
+                }
+
+                let canSelect = false;
+
+                if (role === "ROLE_TEHSILDAR") {
+                  canSelect = original.status === "JAMABANDI_VERIFIED";
+                } else if (role === "ROLE_NAIB_TEHSILDAR") {
+                  canSelect =
+                    original.status === "JAMABANDI_RESUBMITTED" ||
+                    original.status === "JAMABANDI_EDITED" ||
+                    original.status === "JAMABANDI_UNDER_VERIFICATION";
+                } else if (role === "ROLE_DISTRICT_ADMIN") {
+                  canSelect = original.status === "JAMABANDI_APPROVED";
+                }
+
+                // 🔥 Apply village lock condition here
+                if (villageStatus == "FINALIZED") {
+                  canSelect = false;
+                }
+
+                return (
+                  <input
+                    type="checkbox"
+                    data-jamabandi-id={original.id}
+                    className="h-4 w-4 cursor-pointer"
+                    disabled={!canSelect}
+                    checked={selectedJamabandiIds.includes(original.id)}
+                    onChange={() => { }}
+                  />
+                );
               },
-            ],
-          },
-        ],
-      },
-      ...jamabandiColumns.slice(1),
-    ];
-  };
-  
+              size: 40,
+            },
+          ],
+        },
+      ],
+    },
+    ...baseColumns.slice(1),
+  ];
+};
 
- 
-export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
+
+
+export const jamabandiColumns = (villageStatus?: string): ColumnDef<Jamabandi>[] => [
   // {
   //     accessorKey: "sno",
   //     header: ({ column }) => (
@@ -192,7 +203,11 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
           {
             id: "actions",
             header: () => <div className="font-medium"></div>,
-            cell: ({ row }) => <JamabandiActions record={row.original} />,
+            cell: ({ row }) =>
+              <JamabandiActions
+                record={row.original}
+                villageStatus={villageStatus}
+              />
           },
         ],
       },
@@ -226,7 +241,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                 case "JAMABANDI_RESUBMITTED":
                   return "Re-submitted";
                 case "JAMABANDI_REJECTED":
-                  return "Rejected";
+                  return "Rejected"; 
                 case "JAMABANDI_CLARIFICATION_REQUIRED":
                   return "Sent For Clarification";
                 case "JAMABANDI_UNDER_VERIFICATION":
@@ -243,43 +258,43 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   },
 
-{
-  header: "١٢",
-  columns: [
-    {
-      header: "Remarks",
-      columns: [
-        {
-          id: "remarks",
-          cell: ({ row }) => {
-            const remarks = getRemarksForRow(row.original);
-            if (remarks.length === 0) return null;
+  {
+    header: "١٢",
+    columns: [
+      {
+        header: "Remarks",
+        columns: [
+          {
+            id: "remarks",
+            cell: ({ row }) => {
+              const remarks = getRemarksForRow(row.original);
+              if (remarks.length === 0) return null;
 
-            return (
-              <div className="px-2 py-1 text-left text-sm space-y-1">
-                {remarks.map((text, idx) => (
-                  <div key={idx}>
-                    {/* Remark text */}
-                    <div className="leading-tight">{text}</div>
+              return (
+                <div className="px-2 py-1 text-left text-sm space-y-1">
+                  {remarks.map((text, idx) => (
+                    <div key={idx}>
+                      {/* Remark text */}
+                      <div className="leading-tight">{text}</div>
 
-                    {/* Separator BELOW the remark (except last) */}
-                    {idx < remarks.length - 1 && (
-                      <div className="my-1 font-bold text-gray-700">
-                        ─────────────
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            );
+                      {/* Separator BELOW the remark (except last) */}
+                      {idx < remarks.length - 1 && (
+                        <div className="my-1 font-bold text-gray-700">
+                          ─────────────
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              );
+            },
           },
-        },
-      ],
-    },
-  ],
-}
+        ],
+      },
+    ],
+  }
 
-,
+  ,
 
   {
     header: "١١",
@@ -330,23 +345,23 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
   },
 
   {
-      header: "٩",  // Top-level group
-      columns: [
-        {
-          header: "Rent Paid By Tenant",  // Second-level group
-          columns: [
-            {
-              header: "Mall",
-              accessorKey: "laggan_mall", 
-            },
-            {
-              header: "Siva",
-              accessorKey: "laggan_siva", 
-            },
-          ],
-        },
-      ],
-    },
+    header: "٩",  // Top-level group
+    columns: [
+      {
+        header: "Rent Paid By Tenant",  // Second-level group
+        columns: [
+          {
+            header: "Mall",
+            accessorKey: "laggan_mall",
+          },
+          {
+            header: "Siva",
+            accessorKey: "laggan_siva",
+          },
+        ],
+      },
+    ],
+  },
 
 
   {
@@ -553,18 +568,18 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 
               return (
                 <div
-                className="px-2 py-1 align-middle text-left whitespace-pre-wrap"
-                dir="ltr"
-                style={{ gridRow: `span ${rowSpan}` }}
-              >
-                {oldValue ? (
-                  // <HighlightedWords oldText={oldValue} newText={currentValue} status={status} />
-                  <HighlightedWords jsonObj={highlightJsonObject} />
-                ) : (
-                  <span>{currentValue}</span>
-                )}
-              </div>
-              
+                  className="px-2 py-1 align-middle text-left whitespace-pre-wrap"
+                  dir="ltr"
+                  style={{ gridRow: `span ${rowSpan}` }}
+                >
+                  {oldValue ? (
+                    // <HighlightedWords oldText={oldValue} newText={currentValue} status={status} />
+                    <HighlightedWords jsonObj={highlightJsonObject} />
+                  ) : (
+                    <span>{currentValue}</span>
+                  )}
+                </div>
+
               );
             },
           },
@@ -598,24 +613,24 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 
               return (
                 <div
-                className="px-2 py-1 align-middle text-left whitespace-pre-wrap"
-                dir="ltr"
-              >
-                {oldValue ? (
-                  <HighlightedWords jsonObj={highlightJsonObject} />
-                ) : (
-                  <span
-                    className={
-                      row.original.isSummary
-                        ? "font-bold text-blue-600"
-                        : "font-normal"
-                    }
-                  >
-                    {currentValue}
-                  </span>
-                )}
-              </div>
-              
+                  className="px-2 py-1 align-middle text-left whitespace-pre-wrap"
+                  dir="ltr"
+                >
+                  {oldValue ? (
+                    <HighlightedWords jsonObj={highlightJsonObject} />
+                  ) : (
+                    <span
+                      className={
+                        row.original.isSummary
+                          ? "font-bold text-blue-600"
+                          : "font-normal"
+                      }
+                    >
+                      {currentValue}
+                    </span>
+                  )}
+                </div>
+
               );
             },
           },
@@ -705,15 +720,15 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
                       <span>{currentValue}</span>
                     )} */}
                     {currentValue &&
-                    <span className="underline block">{currentValue}</span>
+                      <span className="underline block">{currentValue}</span>
 
-            }
+                    }
 
                     {row.original.old_khata_no && (
-                    <span className="text-red-500 block">
-                      {row.original.old_khata_no}
-                    </span>
-                  )}
+                      <span className="text-red-500 block">
+                        {row.original.old_khata_no}
+                      </span>
+                    )}
                   </div>
                 </div>
               );
@@ -777,62 +792,62 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
     ],
   },
 
-  
 
- {
-  header: " ",
-  columns: [
-    {
-      header: "Action Taken By",
-      columns: [
-        {
-          accessorKey: "action_list",
-          header: "",
-          cell: ({ row }) => {
-            const actions = parseActionList(row.original.action_list);
 
-            return (
-              <div className="space-y-1 text-sm leading-tight">
-                {actions.Maker && (
-                  <div>
-                    <span className="font-semibold">Data Entered by:</span>{" "}
-                    {actions.Maker.updatedBy},{" "}
-                    <span className="italic">{actions.Maker.village}</span>,{" "}
-                    <span className="text-muted-foreground">
-                      {formatDateTime(actions.Maker.updatedDate)}
-                    </span>
-                  </div>
-                )}
+  {
+    header: " ",
+    columns: [
+      {
+        header: "Action Taken By",
+        columns: [
+          {
+            accessorKey: "action_list",
+            header: "",
+            cell: ({ row }) => {
+              const actions = parseActionList(row.original.action_list);
 
-                {actions.Checker && (
-                  <div>
-                    <span className="font-semibold">Data Verified by:</span>{" "}
-                    {actions.Checker.updatedBy},{" "}
-                    <span className="italic">{actions.Checker.tehsil}</span>,{" "}
-                    <span className="text-muted-foreground">
-                      {formatDateTime(actions.Checker.updatedDate)}
-                    </span>
-                  </div>
-                )}
+              return (
+                <div className="space-y-1 text-sm leading-tight">
+                  {actions.Maker && (
+                    <div>
+                      <span className="font-semibold">Data Entered by:</span>{" "}
+                      {actions.Maker.updatedBy},{" "}
+                      <span className="italic">{actions.Maker.village}</span>,{" "}
+                      <span className="text-muted-foreground">
+                        {formatDateTime(actions.Maker.updatedDate)}
+                      </span>
+                    </div>
+                  )}
 
-                {actions.Approver && (
-                  <div>
-                    <span className="font-semibold">Data Approved by:</span>{" "}
-                    {actions.Approver.updatedBy},{" "}
-                    <span className="italic">{actions.Approver.tehsil}</span>,{" "}
-                    <span className="text-muted-foreground">
-                      {formatDateTime(actions.Approver.updatedDate)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            );
+                  {actions.Checker && (
+                    <div>
+                      <span className="font-semibold">Data Verified by:</span>{" "}
+                      {actions.Checker.updatedBy},{" "}
+                      <span className="italic">{actions.Checker.tehsil}</span>,{" "}
+                      <span className="text-muted-foreground">
+                        {formatDateTime(actions.Checker.updatedDate)}
+                      </span>
+                    </div>
+                  )}
+
+                  {actions.Approver && (
+                    <div>
+                      <span className="font-semibold">Data Approved by:</span>{" "}
+                      {actions.Approver.updatedBy},{" "}
+                      <span className="italic">{actions.Approver.tehsil}</span>,{" "}
+                      <span className="text-muted-foreground">
+                        {formatDateTime(actions.Approver.updatedDate)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            },
           },
-        },
-      ],
-    },
-  ],
-}
+        ],
+      },
+    ],
+  }
 
 ];
 
@@ -1264,7 +1279,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 //                   <span>{currentValue}</span>
 //                 )}
 //               </div>
-              
+
 //               );
 //             },
 //           },
@@ -1315,7 +1330,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 //                   </span>
 //                 )}
 //               </div>
-              
+
 //               );
 //             },
 //           },
@@ -1477,7 +1492,7 @@ export const jamabandiColumns: ColumnDef<Jamabandi>[] = [
 //     ],
 //   },
 
-  
+
 
 //  {
 //   header: " ",
@@ -1559,117 +1574,125 @@ export type BacklogMutation = {
   mutationDate: string,
   remarks: string,
   ownerName: string,
-   soil_details?: {
+  soil_details?: {
     areaKanal: number;
     areaMarla: number;
     qismZameen: string;
   }[];
   status: string,
   mutationNature: string,
-  totalMarla?:number,
-  totalKanal?:number,
+  totalMarla?: number,
+  totalKanal?: number,
 };
 
 export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
-// export const backlogMutationColumns = (onEdit: (record: any) => void) : ColumnDef<BacklogMutation>[] => [
-  
-{
-    accessorKey: "id",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="ID" />
-    ),
-  },
+  // export const backlogMutationColumns = (onEdit: (record: any) => void) : ColumnDef<BacklogMutation>[] => [
+
+  // {
+  //     accessorKey: "id",
+  //     header: ({ column }) => (
+  //       <DataTableColumnHeader column={column} title="ID" />
+  //     ),
+  //   },
+  { accessorKey: "id", header: "ID" },
+
   {
     id: "actions",
     header: () => <div className="font-medium">Action</div>,
     cell: ({ row }) => {
       const status = row.original.status;
       const mutationNature = row.original.mutationNature;
-     // if (mutationNature == "TRANSACTIONAL") {
-       return (
-          <InsertJamabandi
-            mutationId={row.original.id}
-            districtId={row.original.districtID.toString()}
-            tehsilId={row.original.tehsilID.toString()}
-            villageId={row.original.villageID.toString()}
-            status={status}
-            mutationNature={mutationNature}
-            mutationRecord={row.original}
-            // onEdit={onEdit}
-          />
-        )
-     
+      // if (mutationNature == "TRANSACTIONAL") {
+      return (
+        <InsertJamabandi
+          mutationId={row.original.id}
+          districtId={row.original.districtID.toString()}
+          tehsilId={row.original.tehsilID.toString()}
+          villageId={row.original.villageID.toString()}
+          status={status}
+          mutationNature={mutationNature}
+          mutationRecord={row.original}
+        // onEdit={onEdit}
+        />
+      )
+
     }
 
   },
 
-  {
-    accessorKey: "oldKhewatNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khewat No" />
-    ),
-  },
-  {
-    accessorKey: "oldKhataNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khata No" />
-    ),
-  },
-   {
-    accessorKey: "oldKhasraNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Khasra No" />
-    ),
-  },
-  {
-    accessorKey: "newKhataNo",
-    id: "newKhataDisplay",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="New Khata" />
-    )
-
-  },
- 
-  {
-    accessorKey: "newKhasraNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="New Khasra" />
-    ),
-  },
-
-   {
-    accessorKey: "newOwners",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Buyer Details" />
-    ),
-  },
   // {
-  //   accessorKey: "newOwners",
+  //   accessorKey: "oldKhewatNo",
   //   header: ({ column }) => (
-  //     <DataTableColumnHeader column={column} title="Buyer Details: New Cultivator_str" />
+  //     <DataTableColumnHeader column={column} title="Khewat No" />
+  //   ),
+  // },
+  { accessorKey: "oldKhewatNo", header: "Khewat No" },
+  // {
+  //   accessorKey: "oldKhataNo",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Khata No" />
+  //   ),
+  // },
+  { accessorKey: "oldKhataNo", header: "Khata No" },
+  //  {
+  //   accessorKey: "oldKhasraNo",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Khasra No" />
+  //   ),
+  // },
+  { accessorKey: "oldKhasraNo", header: "Khasra No" },
+
+  // {
+  //   accessorKey: "newKhataNo",
+  //   id: "newKhataDisplay",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="New Khata" />
+  //   )
+
+  // },
+
+  { accessorKey: "newKhataNo", header: "New Khata" },
+
+
+  // {
+  //   accessorKey: "newKhasraNo",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="New Khasra" />
   //   ),
   // },
 
-   {
+  { accessorKey: "newKhasraNo", header: "New Khasra" },
+
+
+  //  {
+  //   accessorKey: "newOwners",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Buyer Details" />
+  //   ),
+  // },
+  { accessorKey: "newOwners", header: "Buyer Details" },
+
+
+
+  {
     header: "Area",
     columns: [
       {
         accessorKey: "soilType",
         header: "Qism Zameen",
         cell: ({ row }) => {
-         //  console.log(row.original)
+          //  console.log(row.original)
           const soils = row.original.soil_details || [];
 
-       //   console.log(soils)
+          //   console.log(soils)
 
           return (
             <div>
               {soils.map((soil, index) => (
                 <div
                   key={index}
-                  className={`py-1 ${
-                    index < soils.length - 1 ? "border-b border-gray-300" : ""
-                  }`}
+                  className={`py-1 ${index < soils.length - 1 ? "border-b border-gray-300" : ""
+                    }`}
                   style={{ whiteSpace: "nowrap" }}
                 >
                   {soil.qismZameen}
@@ -1698,9 +1721,8 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
               {soils.map((soil, index) => (
                 <div
                   key={index}
-                  className={`py-1 ${
-                    index < soils.length - 1 ? "border-b border-gray-300" : ""
-                  }`}
+                  className={`py-1 ${index < soils.length - 1 ? "border-b border-gray-300" : ""
+                    }`}
                   style={{ whiteSpace: "nowrap" }}
                 >
                   {soil.areaMarla}
@@ -1728,9 +1750,8 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
               {soils.map((soil, index) => (
                 <div
                   key={index}
-                  className={`py-1 ${
-                    index < soils.length - 1 ? "border-b border-gray-300" : ""
-                  }`}
+                  className={`py-1 ${index < soils.length - 1 ? "border-b border-gray-300" : ""
+                    }`}
                   style={{ whiteSpace: "nowrap" }}
                 >
                   {soil.areaKanal}
@@ -1747,86 +1768,97 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
       },
     ],
   },
- 
-    {
-    accessorKey: "mutationDate",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation Date" />
-    ),
+
+  //   {
+  //   accessorKey: "mutationDate",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Mutation Date" />
+  //   ),
+  // },
+
+  { accessorKey: "mutationDate", header: "Mutation Date" },
+
+
+  // {
+  //   accessorKey: "mutationNo",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Mutation No" />
+  //   ),
+  // },
+  { accessorKey: "mutationNo", header: "Mutation No" },
+
+  // {
+  //   accessorKey: "mutationType",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Mutation Type" />
+  //   ),
+  // },
+
+  { accessorKey: "mutationType", header: "Mutation Type" },
+
+
+
+  // {
+  //   header: "Action Taken By",
+  //   columns: [
+  {
+    accessorKey: "action_list",
+    header: "Action Taken By",
+    cell: ({ row }) => {
+      const actions = parseActionList(row.original.action_list);
+
+      return (
+        <div className="space-y-1 text-sm leading-tight">
+          {actions.Maker && (
+            <div>
+              <span className="font-semibold">Data Entered by:</span>{" "}
+              {actions.Maker.updatedBy},{" "}
+              <span className="italic">{actions.Maker.village}</span>,{" "}
+              <span className="text-muted-foreground">
+                {formatDateTime(actions.Maker.updatedDate)}
+              </span>
+            </div>
+          )}
+
+          {actions.Checker && (
+            <div>
+              <span className="font-semibold">Data Verified by:</span>{" "}
+              {actions.Checker.updatedBy},{" "}
+              <span className="italic">{actions.Checker.tehsil}</span>,{" "}
+              <span className="text-muted-foreground">
+                {formatDateTime(actions.Checker.updatedDate)}
+              </span>
+            </div>
+          )}
+
+          {actions.Approver && (
+            <div>
+              <span className="font-semibold">Data Approved by:</span>{" "}
+              {actions.Approver.updatedBy},{" "}
+              <span className="italic">{actions.Approver.tehsil}</span>,{" "}
+              <span className="text-muted-foreground">
+                {formatDateTime(actions.Approver.updatedDate)}
+              </span>
+            </div>
+          )}
+        </div>
+      );
+    },
   },
+  //   ],
+  // },
+
+  //    {
+  //   accessorKey: "remarks",
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title="Remarks" />
+  //   ),
+  // },
+
+  { accessorKey: "remarks", header: "Remarks" },
+
 
   {
-    accessorKey: "mutationNo",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation No" />
-    ),
-  },
-  {
-    accessorKey: "mutationType",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Mutation Type" />
-    ),
-  },
-
- 
-    // {
-    //   header: "Action Taken By",
-    //   columns: [
-        {
-          accessorKey: "action_list",
-          header: "Action Taken By",
-          cell: ({ row }) => {
-            const actions = parseActionList(row.original.action_list);
-
-            return (
-              <div className="space-y-1 text-sm leading-tight">
-                {actions.Maker && (
-                  <div>
-                    <span className="font-semibold">Data Entered by:</span>{" "}
-                    {actions.Maker.updatedBy},{" "}
-                    <span className="italic">{actions.Maker.village}</span>,{" "}
-                    <span className="text-muted-foreground">
-                      {formatDateTime(actions.Maker.updatedDate)}
-                    </span>
-                  </div>
-                )}
-
-                {actions.Checker && (
-                  <div>
-                    <span className="font-semibold">Data Verified by:</span>{" "}
-                    {actions.Checker.updatedBy},{" "}
-                    <span className="italic">{actions.Checker.tehsil}</span>,{" "}
-                    <span className="text-muted-foreground">
-                      {formatDateTime(actions.Checker.updatedDate)}
-                    </span>
-                  </div>
-                )}
-
-                {actions.Approver && (
-                  <div>
-                    <span className="font-semibold">Data Approved by:</span>{" "}
-                    {actions.Approver.updatedBy},{" "}
-                    <span className="italic">{actions.Approver.tehsil}</span>,{" "}
-                    <span className="text-muted-foreground">
-                      {formatDateTime(actions.Approver.updatedDate)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            );
-          },
-        },
-    //   ],
-    // },
-
-     {
-    accessorKey: "remarks",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Remarks" />
-    ),
-  },
- 
-    {
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
@@ -1856,5 +1888,317 @@ export const backlogMutationColumns: ColumnDef<BacklogMutation>[] = [
       }
     }
   }
+
+];
+
+
+// export type LockedVillages = {
+//   id: number,
+//   villNameE: string,
+//   status: string,
+//   updatedby: string,
+//   updateddate: string,
+//   village: string,
+//   tehsil:string
+
+// };
+
+export type LockedVillages = {
+  id: number,
+  dist_name_e:string,
+  teh_name_e: string,
+  vill_name_e:string,
+  tehsil_status: string,
+  village_status: string,
+  updatedby: string,
+  updateddate: string,
+  village: string,
+  tehsil:string
+};
+
+export const lockedVillageColumns: ColumnDef<LockedVillages>[] = [
+  // export const backlogMutationColumns = (onEdit: (record: any) => void) : ColumnDef<BacklogMutation>[] => [
+
+  // {
+  //     accessorKey: "id",
+  //     header: ({ column }) => (
+  //       <DataTableColumnHeader column={column} title="ID" />
+  //     ),
+  //   },
+  { accessorKey: "id", header: "ID" },
+
+  {
+    id: "actions",
+    header: () => <div className="font-medium">Action</div>,
+    cell: ({ row }) => {
+      const status = row.original.village_status;
+      const tehsilStatus = row.original.tehsil_status;
+      // console.log(distStatus)
+      // if (mutationNature == "TRANSACTIONAL") {
+      return (
+        <VillageLock
+          villageId={row.original.id.toString()}
+          status={status}
+          tehsilStatus={tehsilStatus}
+        />
+      )
+
+    }
+
+  },
+
+  { accessorKey: "dist_name_e", header: "District Name" },
+  { accessorKey: "teh_name_e", header: "Tehsil Name" },
+
+  { accessorKey: "vill_name_e", header: "Village Name" },
+
+  {
+    accessorKey: "village_status",
+    header: "Status",
+    cell: ({ row }) => {
+      const status = row.original.village_status;
+      //  console.log(status)
+      if (!status) return "";
+      const rowStatus = status.toUpperCase();
+      switch (rowStatus) {
+        case "READY_FOR_LOCK":
+          return "Village Lock Request Placed.";
+        case "DRAFT":
+          return "Pending For Locking";
+        case "LOCKED":
+          return "Village Locked";
+        case "FINALIZED":
+          return "Final Jamabandi";
+
+          case "UNLOCKED":
+            return "Village Unlocked";
+
+        default:
+          return "";
+      }
+    }
+  },
+ {
+  id: "actionTaken",
+  header: "Action Taken By",
+  cell: ({ row }: any) => {
+    const data = row.original;
+
+    const locations = [
+      data.village !== "NA" ? data.village : null,
+      data.tehsil !== "NA" ? data.tehsil : null,
+      data.district !== "NA" ? data.district : null,
+    ].filter(Boolean);
+
+    return (
+      <div className="space-y-1 text-sm leading-tight">
+        {data.updatedby && (
+          <div>
+            {data.updatedby}
+            
+            {locations.length > 0 && (
+              <>
+                {", "}
+                <span className="italic">
+                  {locations.join(", ")}
+                </span>
+              </>
+            )}
+
+            {", "}
+            <span className="text-muted-foreground">
+              {data.updateddate}
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  },
+}
+
+];
+
+
+export type LockedTehsil = {
+  id: number,
+  teh_name_e:string,
+  tehsil_status: string,
+  district_status: string,
+  updatedby: string,
+  updateddate: string,
+  village: string,
+  tehsil:string,
+  district:string
+};
+
+export const lockedTehsilColumns: ColumnDef<LockedTehsil>[] = [
+
+  { accessorKey: "id", header: "ID" },
+
+   {
+    id: "actions",
+    header: () => <div className="font-medium">Action</div>,
+    cell: ({ row }) => {
+      const tehStatus = row.original.tehsil_status;
+      const distStatus = row.original.district_status;
+      return (
+        <TehsilLock
+            tehsilId={row.original.id.toString()}
+            tehsilStatus={tehStatus}
+            districtStatus={distStatus}
+                     />
+      )
+
+    }
+
+  },
+
+  // { accessorKey: "dist_name_e", header: "District Name" },
+
+    { accessorKey: "teh_name_e", header: "Tehsil Name" },
+
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => {
+      const tehsilStatus = row.original.tehsil_status;
+      //  console.log(status)
+     if(tehsilStatus=="FINALIZED"){
+      return "FINALIZED";
+     }else if(tehsilStatus=="LOCKED"){
+      return "LOCKED";
+     }else{
+      return "UNLOCKED";
+     }
+    }
+  },
+
+  {
+  id: "actionTaken",
+  header: "Action Taken By",
+  cell: ({ row }: any) => {
+    const data = row.original;
+
+    const locations = [
+      data.tehsil !== "NA" ? data.tehsil : null,
+      data.district !== "NA" ? data.district : null,
+    ].filter(Boolean);
+
+    return (
+      <div className="space-y-1 text-sm leading-tight">
+        {data.updatedby && (
+          <div>
+            {data.updatedby}
+            
+            {locations.length > 0 && (
+              <>
+                {", "}
+                <span className="italic">
+                  {locations.join(", ")}
+                </span>
+              </>
+            )}
+
+            {", "}
+            <span className="text-muted-foreground">
+              {data.updateddate}
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  },
+}
+
+];
+
+
+export type LockedDistrict = {
+  id: number,
+  dist_name_e:string,
+  district_status: string,
+  updatedby: string,
+  updateddate: string,
+  village: string,
+  tehsil:string,
+  district:string
+};
+
+export const lockedDistrictColumns: ColumnDef<LockedDistrict>[] = [
  
+  { accessorKey: "id", header: "ID" },
+
+
+   {
+    id: "actions",
+    header: () => <div className="font-medium">Action</div>,
+    cell: ({ row }) => {
+      const distStatus = row.original.district_status;
+      // if (mutationNature == "TRANSACTIONAL") {
+      return (
+        <DistrictLock
+            districtId={row.original.id.toString()}
+            districtStatus={distStatus}
+                     />
+      )
+
+    }
+
+  },
+
+  { accessorKey: "dist_name_e", header: "District Name" },
+
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => {
+      const distStatus = row.original.district_status;
+      //  console.log(status)
+     if(distStatus=="FINALIZED"){
+      return "FINALIZED";
+     }else if(distStatus=="LOCKED"){
+      return "LOCKED";
+     }else{
+      return "UNLOCKED";
+     }
+    }
+  },
+
+  {
+  id: "actionTaken",
+  header: "Action Taken By",
+  cell: ({ row }: any) => {
+    const data = row.original;
+
+    const locations = [
+      data.tehsil !== "NA" ? data.tehsil : null,
+      data.district !== "NA" ? data.district : null,
+    ].filter(Boolean);
+
+    return (
+      <div className="space-y-1 text-sm leading-tight">
+        {data.updatedby && (
+          <div>
+            {data.updatedby}
+            
+            {locations.length > 0 && (
+              <>
+                {", "}
+                <span className="italic">
+                  {locations.join(", ")}
+                </span>
+              </>
+            )}
+
+            {", "}
+            <span className="text-muted-foreground">
+              {data.updateddate}
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  },
+}
+
 ];

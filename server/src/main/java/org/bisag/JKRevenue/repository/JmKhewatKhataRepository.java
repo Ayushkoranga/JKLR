@@ -68,10 +68,20 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
                       """, nativeQuery = true)
     List<Map<String, Object>> getKhataByKhataId(Long villageId, String khataId);
 
-    @Query(value = """
-            SELECT MAX(NULLIF(split_part(khata_no, '/', 1), '')::numeric) AS max_khata
-            FROM jm_khewat_khata
-            WHERE village_id =:villageId
+    // @Query(value = """
+    //         SELECT MAX(NULLIF(split_part(khata_no, '/', 1), '')::numeric) AS max_khata
+    //         FROM jm_khewat_khata
+    //         WHERE village_id =:villageId
+    //                       """, nativeQuery = true)
+      @Query(value = """
+           SELECT MAX(
+  NULLIF(
+    regexp_replace(split_part(khata_no, '/', 1), '[^0-9]', '', 'g'),
+    ''
+  )::numeric
+) AS max_khata
+FROM jm_khewat_khata
+WHERE village_id=:villageId
                           """, nativeQuery = true)
     Long getMaxKhata(long villageId);
 
@@ -207,5 +217,20 @@ public interface JmKhewatKhataRepository extends JpaRepository<JmKhewatKhata, St
             SELECT khata_no AS khatano, kh_khata_id AS khataid FROM jm_khewat_khata where village_id=:villageID AND khewat_id in (:khewatIds) ORDER BY NULLIF(regexp_replace(khata_no, '[^0-9]', '', 'g'), '')::numeric
             """, nativeQuery = true)
     List<Map<String, Object>> getkhatasOfMultipleKhewats(long villageID, List<String> khewatIds);
+
+
+    @Query(value = """
+            SELECT kast_str
+            FROM jm_khewat_khata
+            WHERE village_id = :villageId
+            AND khewat_id = :khewatId
+            AND kh_khata_id = :khataId
+            AND COALESCE(sft_delete,1) = 1
+        """, nativeQuery = true)
+    List<Map<String, Object>> getKastByAllIds(
+        @Param("villageId") Long villageId,
+        @Param("khewatId") String khewatId,
+        @Param("khataId") String khataId
+    );
 
 }

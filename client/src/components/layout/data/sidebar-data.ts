@@ -19,7 +19,6 @@ import { type SidebarData } from '../types'
 import useAuth from '@/hooks/useAuth'
 import type { AuthType } from '@/context/AuthProvider'
 import { IconFileAnalytics } from '@tabler/icons-react'
-import { report } from 'process'
 
 const ROLES = {
   MASTER_ADMIN: "ROLE_MASTER_ADMIN",
@@ -102,6 +101,11 @@ export function getSidebarData(): SidebarData {
     jamabandiRectification: `${dashboardUrl}/jamabandiRectification`,
     mutationReports: `${dashboardUrl}/mutation-reports`,
     auditLogs: `${dashboardUrl}/audit-logs`,
+    villageLocking:`${dashboardUrl}/village-locking-management`,
+    tehsilLocking:`${dashboardUrl}/tehsil-locking-managment`,
+    districtLocking:`${dashboardUrl}/district-locking-management`,
+    khewatModification: `${dashboardUrl}/khewatModification`,
+    hierarchyLockReport:`${dashboardUrl}/hierarchy-lock-reports`
   }
 
 
@@ -164,6 +168,11 @@ export function getSidebarData(): SidebarData {
         url: urls.auditLogs,
         icon: IconClipboardList,
       },
+      {
+        title: 'Lock Report',
+        url: urls.hierarchyLockReport,
+        icon: IconClipboardList,
+      },
 
     ] : []),
 
@@ -208,6 +217,17 @@ export function getSidebarData(): SidebarData {
          {
         title: 'Change Logs',
         url: urls.auditLogs,
+        icon: IconClipboardList,
+      },
+
+       {
+        title: 'District Unlock Management',
+        url: urls.districtLocking,
+        icon: IconClipboardList,
+      },
+       {
+        title: 'Lock Report',
+        url: urls.hierarchyLockReport,
         icon: IconClipboardList,
       },
 
@@ -280,6 +300,11 @@ export function getSidebarData(): SidebarData {
           url: urls.reports,
           icon: IconFileAnalytics,
         },
+          {
+          title: 'District/Tehsil Lock/Unlock Management',
+          url: urls.tehsilLocking,
+          icon: IconFileAnalytics,
+        },
       ]
       : []),
 
@@ -297,6 +322,12 @@ export function getSidebarData(): SidebarData {
             icon: IconDatabasePlus,
           }
         ] : []),
+
+         {
+          title: 'Village Lock/Unlock Management',
+          url: urls.villageLocking,
+          icon: IconFileAnalytics,
+        },
       ]
       : []),
 
@@ -329,6 +360,11 @@ export function getSidebarData(): SidebarData {
         {
           title: 'Jamabandi Rectification',
           url: urls.jamabandiRectification,
+          icon: IconFileDiff,
+        },
+        {
+          title: 'Khewat Modification',
+          url: urls.khewatModification,
           icon: IconFileDiff,
         },
       ]

@@ -40,10 +40,15 @@ type Clarifications = {
     remark: string,
     name: string
 }
+type JamabandiActionsProps = {
+  record: any;
+  villageStatus?: string;
+};
 
-// ---- Optimized Component
-const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
-
+const JamabandiActions: React.FC<JamabandiActionsProps> = ({
+  record,
+  villageStatus,
+}) => {
     //  console.log("record ",record)
 
     const [open, setOpen] = useState(false);
@@ -510,7 +515,10 @@ const JamabandiActions: React.FC<{ record: any }> = ({ record }) => {
                         <Button variant="ghost" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        {(
+                        
+                        {
+                        villageStatus!=="FINALIZED" &&
+                        (
                             (isPatwari && ["JAMABANDI_CLARIFICATION_REQUIRED", "JAMABANDI_SUBMITTED", "JAMABANDI_REJECTED", "JAMABANDI_REOPENED"].includes(record.status)) ||
                             (isNaibTehsildar && ["JAMABANDI_EDITED", "JAMABANDI_RESUBMITTED", "JAMABANDI_UNDER_VERIFICATION"].includes(record.status)) ||
                             (isTehsildar && ["JAMABANDI_VERIFIED"].includes(record.status))

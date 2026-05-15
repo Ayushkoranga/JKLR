@@ -276,6 +276,8 @@ const Dashboard = () => {
     khasrano: string;
     khasraid: string;
   };
+  const isAllMutApproved =true
+   
 
   const [selectedJamabandiIds, setSelectedJamabandiIds] = useState<string[]>([]);
 
@@ -315,7 +317,9 @@ const Dashboard = () => {
 
   const [selectedLanguage, setSelectedLanguage] = useState(""); // chosen language
   const [isVillageFreezed, setIsVillageFreezed] = useState(false)
+  const [villageStatus, setVillageStatus] = useState("");
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [loggedInUserRow, setLoggedInUserRow] = useState<any>(null);
 
   const [selectedData, setSelectedData] = useState({
     district: "",
@@ -329,7 +333,11 @@ const Dashboard = () => {
 
 
 
-  const { auth } = useAuth() as { auth: AuthType };
+  //const { auth } = useAuth() as { auth: AuthType };
+  const { auth, setAuth } = useAuth() as {
+    auth: AuthType;
+    setAuth: React.Dispatch<React.SetStateAction<AuthType>>;
+  };
   const roles = auth?.roles ?? [];
   const chkRole = roles.toString();
   const isMasterAdmin = roles.includes("ROLE_MASTER_ADMIN");
@@ -388,7 +396,7 @@ const Dashboard = () => {
       );
       if (response?.status === 200) {
         const result = JSON.parse(await d(response.data));
-        //   console.log(result)
+        // console.log(result)
         setTehsils(result); // assuming response.data is an array
       }
     } catch (error) {
@@ -480,6 +488,26 @@ const Dashboard = () => {
     }
   };
 
+  const fetchVillageDetails = async (villageId: string) => {
+    try {
+      // 1. Fetch if village is freezed
+      const freezedResponse = await axiosPrivate.post(
+        "/api/v1/get-isVillage-freezed",
+        await e({ villageId })
+      );
+      setIsVillageFreezed(JSON.parse(await d(freezedResponse.data)));
+
+      // 2. Fetch village lock status
+      const lockResponse = await axiosPrivate.post(
+        "/api/v1/is-village-locked",
+        await e({ villageId })
+      );
+      const status = JSON.parse(await d(lockResponse.data)).status;
+      setVillageStatus(status);
+    } catch (error) {
+      console.error("Failed to fetch village details:", error);
+    }
+  };
 
 
   const fetchLoggedInUser = async () => {
@@ -496,6 +524,27 @@ const Dashboard = () => {
         assignedVillages = [],
       } = result;
 
+      if (!result.profileUpdated) {
+        setLoggedInUserRow({
+          id: result.id,
+          firstname: result.firstname ?? "",
+          middlename: result.middlename ?? "",
+          lastname: result.lastname ?? "",
+          email: result.email ?? "",
+          mobile: result.mobile ?? "",
+          isactive: true,
+          role: result.roles?.[0]?.name ?? "",
+          district: result.districtId?.toString() ?? "",
+          tehsil: result.tehsilId?.toString() ?? "",
+          village: "",
+          username: result.username ?? "",
+          password: "",
+          confirmpassword: "",
+          isEdit: true,
+        });
+        setShowProfileModal(true);
+      }
+
       const roleName = roles[0]?.name ?? "";
 
       const district = districtId?.toString() || "";
@@ -505,7 +554,7 @@ const Dashboard = () => {
         .map((v: { villageId: any }) => v.villageId?.toString())
         .filter(Boolean);
 
-     // console.log("assignedVillageIds", assignedVillageIds);
+      // console.log("assignedVillageIds", assignedVillageIds);
 
       fetchDistricts();
 
@@ -555,14 +604,7 @@ const Dashboard = () => {
 
    fetchKhewatByVillage(villageId);
 
-   const freezedResponse = await axiosPrivate.post(
-      "/api/v1/get-isVillage-freezed",
-      await e({ villageId })
-   );
-
-   setIsVillageFreezed(
-      JSON.parse(await d(freezedResponse.data))
-   );
+    fetchVillageDetails(villageId);
 
    break;
 }
@@ -780,6 +822,38 @@ const Dashboard = () => {
     }
   };
 
+
+  const handleVillageLocking = async (status:string,level:string,isLocked:boolean) => {
+
+    try {
+      const payload = {
+        villageId:selectedVillage,
+        tehsilId: "NA",
+        districtId:"NA",
+        status:status,
+        level:level,
+        isLocked:isLocked
+        //newStatus: "JAMABANDI_REOPENED",
+      };
+
+      //  console.log("payload ", payload)
+      const response = await axiosPrivate.post("/api/v1/lock-entity", await e(payload));
+
+      // console.log(response)
+      if (response?.status == 200) {
+         const result = JSON.parse(await d(response.data));
+        toast.success(result.message);
+        setTimeout(() => {
+          window.location.reload();
+        },1000)
+
+      }
+
+    } catch (error) {
+      console.error("Enable Editing failed", error);
+      alert("Failed to enable editing. Please try again.");
+    }
+  };
 
   useEffect(() => {
     if (!selectedDistrict && !isMasterAdmin && !isSuperAdmin && !isStateAdmin) return;
@@ -1219,7 +1293,8 @@ const Dashboard = () => {
                                 khasra: "",
                               }));
 
-                              fetchKhewatByVillage(value);
+                               fetchKhewatByVillage(value);
+                              fetchVillageDetails(value);
 
                               setFilters((oldFilters) => {
                                 const currentFilters = Array.isArray(oldFilters) ? oldFilters : [];
@@ -1367,7 +1442,7 @@ const Dashboard = () => {
                       <div className="-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12">
                         {/* {selectedVillage && <ServerSideDataTable fetchData={fetchJamabandi} testFilter={selectedData} />} */}
                         <div className="mb-3 flex flex-wrap items-center gap-3">
-                          {isVillageFreezed &&
+                          {(isVillageFreezed || (selectedVillage && (isSuperAdmin || isMasterAdmin))) &&
                             <div className="flex items-center gap-2">
                               <ExportButton
                                 reportKey="JAMABANDI"
@@ -1392,7 +1467,7 @@ const Dashboard = () => {
                             </Button>
                           )}
 
-                        {/* Note: Patwari role does not have the "Assign Land" button as per the original code, but the code is left here for reference if needed in the future.*/}
+                          {/* Note: Patwari role does not have the "Assign Land" button as per the original code, but the code is left here for reference if needed in the future.*/}
                           {/* {isPatwari && (
                             <div className="flex items-center gap-2">
                                
@@ -1433,10 +1508,22 @@ const Dashboard = () => {
                               Verify
                             </Button>
                           )}
+
+                          {isAllMutApproved &&  ["DRAFT","UNLOCKED"].includes(villageStatus) && isVillageFreezed &&
+                            <div>
+                              <Button
+                                
+                                onClick={()=>handleVillageLocking("LOCKED","VILLAGE",true)}
+                                variant="destructive"
+                              >
+                                Lock Village
+                              </Button>
+                            </div>
+                          }
                         </div>
                         {selectedKhewat.id && (
                           <DataTable
-                            columns={jamabandiColumnsWithSelect(chkRole, selectedJamabandiIds)}
+                            columns={jamabandiColumnsWithSelect(chkRole, selectedJamabandiIds, villageStatus)}
                             //columns={jamabandiColumnsWithSelect(isTehsildar)}
                             data={jamabandis}
                             pageCount={Math.ceil(total / pageSize)}

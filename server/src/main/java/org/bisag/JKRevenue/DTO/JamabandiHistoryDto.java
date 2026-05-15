@@ -40,4 +40,6 @@ public interface JamabandiHistoryDto {
     String getName();
 
     String getPatti();
+
+    String getvillage_status();
 }

@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 import org.bisag.JKRevenue.common.GenerateId;
-import org.bisag.JKRevenue.models.enums.MutationStatus;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -16,7 +15,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @AllArgsConstructor
 @Entity
 @Builder
-@GenerateId(prefix = "DI000000", idField = "khasraId", idDb = "khasra_id", table = "jm_khasra_detail")
+@GenerateId(prefix = "DI000000", idField = "khasraId", idDb = "khasra_id", table = "jm_khasra_detail" , sequence = "jm_khasra_detail_seq")
 @EntityListeners(org.bisag.JKRevenue.common.EntityIdListener.class)
 @Table(name = "jm_khasra_detail")
 public class JmKhasraDetail {
@@ -31,10 +30,10 @@ public class JmKhasraDetail {
     @Column(name = "kh_khata_id", length = 15)
     private String khKhataId;
 
-    @Column(name = "khasra_no", length = 250)
+    @Column(name = "khasra_no", length = 3000)
     private String khasraNo;
 
-    @Column(name = "old_khasra_no", length = 500)
+    @Column(name = "old_khasra_no", length = 3000)
     private String oldKhasraNo;
 
     @Column(name = "khet_name", length = 100)
@@ -72,7 +71,7 @@ public class JmKhasraDetail {
 
     private String status;
 
-    @Column(name = "khasra_remark", length = 5000)
+    @Column(name = "khasra_remark", columnDefinition = "text")
     private String khasraRemark;
 
     @Column(name = "area_sqft_marabba", precision = 38, scale = 0, columnDefinition = "NUMERIC(38,0) DEFAULT 0")
@@ -95,4 +94,10 @@ public class JmKhasraDetail {
 
     @Column(name = "land_type")
     private String landType;
+
+    @Column(name = "ownership_type")
+    private Integer ownershipType;
+
+    @Column(name = "acquisition_type")
+    private Integer acquisitionType;
 }

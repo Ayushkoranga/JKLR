@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,7 @@ import org.bisag.JKRevenue.models.mutation.NewOwners;
 import org.bisag.JKRevenue.repository.BacklogMutationRepository;
 import org.bisag.JKRevenue.repository.DeductedSoilAreaRepository;
 import org.bisag.JKRevenue.repository.JamabandiHistoryRepository;
+import org.bisag.JKRevenue.repository.JkMutationRepository;
 import org.bisag.JKRevenue.repository.JmKhasraDetailRepository;
 import org.bisag.JKRevenue.repository.JmKhewatDetailRepository;
 import org.bisag.JKRevenue.repository.JmMutationBacklogRepository;
@@ -57,6 +59,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 @Service
 public class BacklogMutationService {
 
+ 
     @Autowired
     BacklogMutationRepository backlogMutationRepository;
 
@@ -86,6 +89,11 @@ public class BacklogMutationService {
 
     @Autowired
     JamabandiHistoryRepository jamabandiHistoryRepository;
+
+    @Autowired
+    JkMutationRepository jkMutationRepository;
+
+     
 
     public Map<String, Object> getMutationCount(User user, JsonNode json) {
         try {
@@ -135,8 +143,7 @@ public class BacklogMutationService {
             List<Map<String, Object>> newOwner = newOwnersRepository.findNewOwnersByMutationId(mutationId);
             List<Map<String, Object>> mutSoilDet = mutationSoilDetailRepository.findMutationByMutationId(mutationId);
             List<DeductedSoilArea> dedSoilArea = deductedSoilAreaRepository.findByMutationId(mutationId);
-            List<Map<String, Object>> cultivators = mutationCultivatorsRepository
-                    .findCultivatorsByMutationId(mutationId);
+            List<Map<String, Object>> cultivators = mutationCultivatorsRepository.findCultivatorsByMutationId(mutationId);
 
             mutationRecord.put("mutData", mutData);
             mutationRecord.put("newOwner", newOwner);
@@ -195,7 +202,7 @@ public class BacklogMutationService {
                 List<JamabandiHistory> existingHistory = jamabandiHistoryRepository.findByKhasraIdAndSubmissionType(khasraId, "MUTATION_JAMABANDI_HISTORY");
                 if (existingHistory.isEmpty()) {
                      jamabandiHistoryRepository.save(
-                            createHistoryFromJson(jamabandiJson, "JAMABANDI_UPDATED_AFTER_MUTATION", "Jamabandi updated after mutation", user, "MUTATION_JAMABANDI_HISTORY")
+                            createHistoryFromJson(jamabandiJson, "JAMABANDI_UPDATED_AFTER_MUTATION", "", user, "MUTATION_JAMABANDI_HISTORY")
                     );
                 }
             }
@@ -268,13 +275,53 @@ public class BacklogMutationService {
             String seller = mutationNode.path("seller").asText();
             String buyer = mutationNode.path("buyer").asText();
 
+            String mutTypeId = mutationNode.path("mut_type_id").asText();
+            String sellerRemark="Seller";
+            String buyerRemark="Buyer";
+
+            Map<String, Object> sellerBuyerRemarks = jkMutationRepository.getSellerBuyerRemarksByMutId(mutTypeId);
+
+            if (sellerBuyerRemarks != null) {
+                int sellerCount = seller != null && !seller.trim().isEmpty() 
+                        ? (int) Arrays.stream(seller.split(",")).filter(s -> !s.trim().isEmpty()).count(): 0;
+
+                int buyerCount = buyer != null && !buyer.trim().isEmpty()
+                        ? (int) Arrays.stream(buyer.split(",")).filter(s -> !s.trim().isEmpty()).count() : 0;
+
+                String sellersVal = (String) sellerBuyerRemarks.get("sellers");
+                String sellerValue = (sellerCount > 1 && sellersVal != null && !sellersVal.trim().isEmpty())
+                        ? sellersVal
+                        : (String) sellerBuyerRemarks.get("seller");
+
+                if (sellerValue != null) {
+                    sellerRemark = sellerValue;
+                }
+
+                String buyersVal = (String) sellerBuyerRemarks.get("buyers");
+                String buyerValue = (buyerCount > 1 && buyersVal != null && !buyersVal.trim().isEmpty())
+                        ? buyersVal
+                        : (String) sellerBuyerRemarks.get("buyer");
+ 
+                if (buyerValue != null) {
+                    buyerRemark = buyerValue;
+                }
+            }
+
             String remark = "";
             if (mutNature.equals("INHERITANCE")) {
                 remark = "Inheritance Of Deceased: " + seller + "; Legal Heir: " + buyer;
             } else if (mutNature.equals("TRANSACTIONAL")) {
-                remark = "Seller: " + seller + "; Buyer: " + buyer;
+                remark = sellerRemark + ": " + seller + "; " + buyerRemark + ": " + buyer;
+                //remark = "Seller: " + seller + "; Buyer: " + buyer;
             }
-            // String remark = "Seller Owners: " + newOwner;
+
+            // String remark = "";
+            // if (mutNature.equals("INHERITANCE")) {
+            //     remark = "Inheritance Of Deceased: " + seller + "; Legal Heir: " + buyer;
+            // } else if (mutNature.equals("TRANSACTIONAL")) {
+            //     remark = "Seller: " + seller + "; Buyer: " + buyer;
+            // }
+             
 
             JsonNode oldKhasraArea = mutationNode.path("old_khasra_area");
             boolean isCalculationExceedKhasra = mutationNode.path("is_calculation_exceed_khasra").asBoolean();
@@ -338,6 +385,7 @@ public class BacklogMutationService {
                             .areaSqft(newTotalSqFt)
                             .areaSqftMarabba(newMarabba)
                             .villId(new BigDecimal(mutationNode.path("village_id").asText("0")))
+                            .jmSoilDetailId(newSlDt.path("soilDetId").asText())
                             .mutationId(existing.getId())
                             .build();
 
@@ -416,6 +464,7 @@ public class BacklogMutationService {
                 muCu.setAreaMarla(new BigDecimal(cul.path("area_marla").asText("0")));
                 muCu.setAreaSqftMarabba(new BigDecimal(cul.path("marabba_foot").asText("0")));
                 muCu.setSuffix(cul.path("suffix").asText().trim());
+                muCu.setExcludeCultivator(cul.path("excludeCultivator").asBoolean(false));
                 culArr.add(muCu);
             }
 
@@ -452,6 +501,7 @@ public class BacklogMutationService {
 
             // System.out.println("kanal : " + soilRes.get("finalKanal"));
             JsonNode mutationNode = json.path("mutation");
+            //System.out.println("mutationNode " + mutationNode);
 
             String updatingString = mutationNode.path("updation_string").asText();
             JsonNode NewSoilArea = mutationNode.path("new_soil_area");
@@ -463,64 +513,96 @@ public class BacklogMutationService {
             String seller = mutationNode.path("seller").asText();
             String buyer = mutationNode.path("buyer").asText();
 
+            String mutTypeId = mutationNode.path("mut_type_id").asText();
+            String sellerRemark="Seller";
+            String buyerRemark="Buyer";
+
+            Map<String, Object> sellerBuyerRemarks = jkMutationRepository.getSellerBuyerRemarksByMutId(mutTypeId);
+
+            if (sellerBuyerRemarks != null) {
+                int sellerCount = seller != null && !seller.trim().isEmpty() 
+                        ? (int) Arrays.stream(seller.split(",")).filter(s -> !s.trim().isEmpty()).count(): 0;
+
+                int buyerCount = buyer != null && !buyer.trim().isEmpty()
+                        ? (int) Arrays.stream(buyer.split(",")).filter(s -> !s.trim().isEmpty()).count() : 0;
+
+                String sellersVal = (String) sellerBuyerRemarks.get("sellers");
+                String sellerValue = (sellerCount > 1 && sellersVal != null && !sellersVal.trim().isEmpty())
+                        ? sellersVal
+                        : (String) sellerBuyerRemarks.get("seller");
+
+                if (sellerValue != null) {
+                    sellerRemark = sellerValue;
+                }
+
+                String buyersVal = (String) sellerBuyerRemarks.get("buyers");
+                String buyerValue = (buyerCount > 1 && buyersVal != null && !buyersVal.trim().isEmpty())
+                        ? buyersVal
+                        : (String) sellerBuyerRemarks.get("buyer");
+ 
+                if (buyerValue != null) {
+                    buyerRemark = buyerValue;
+                }
+            }
+
             String remark = "";
             if (mutNature.equals("INHERITANCE")) {
                 remark = "Inheritance Of Deceased: " + seller + "; Legal Heir: " + buyer;
             } else if (mutNature.equals("TRANSACTIONAL")) {
-                remark = "Seller: " + seller + "; Buyer: " + buyer;
+                remark = sellerRemark + ": " + seller + "; " + buyerRemark + ": " + buyer;
+                //remark = "Seller: " + seller + "; Buyer: " + buyer;
             }
 
             String newKhataNo=mutationNode.path("new_khata_no").asText();
             String newKhasraNo=mutationNode.path("new_khasra_no").asText();
 
             if (newKhasraNo != null && newKhasraNo.startsWith("/")) {
-    throw new RuntimeException("Khasra number cannot start with '/'");
-}
-
-if (newKhataNo != null && newKhataNo.startsWith("/")) {
-    throw new RuntimeException("Khata number cannot start with '/'");
-}
+            throw new RuntimeException("Khasra number cannot start with '/'");
+        }
+            if (newKhataNo != null && newKhataNo.startsWith("/")) {
+                throw new RuntimeException("Khata number cannot start with '/'");
+            }
             BacklogMutation backlogMutation = BacklogMutation.builder()
-                    // .oldKhewatNo(mutNature=="TRANSACTIONAL" ?
-                    // mutationNode.path("old_khewat_no").asText():jmKhDt.getKhewatNo())
-                    .oldKhewatNo(mutationNode.path("old_khewat_no").asText())
-                    .ownerSelectedStr(mutationNode.path("owner_selected_str").asText())
-                    .kastSelectedStr(mutationNode.path("kast_selected_str").asText())
-                    .oldKhewatId(mutationNode.path("old_khewat_id").asText())
-                    .oldKhataNo(mutationNode.path("old_khata_no").asText())
-                    .oldKhataId(mutationNode.path("old_khata_id").asText())
-                    // .newKhataId(newKhKhataId)
-                    .newKhataNo(newKhataNo)
-                    .oldKhasraNo(mutationNode.path("old_khasra_no").asText())
-                    .oldKhasraId(mutationNode.path("old_khasra_id").asText())
-                    // .newKhasraId(newKhasraId)
-                    .newKhasraNo(newKhasraNo)
-                    .mutationNumber(mutationNode.path("mutation_number").asText())
-                    .mutationType(mutationNode.path("mutation_type").asText())
-                    .mutationTypeId(mutationNode.path("mut_type_id").asText())
-                    // .mutDtlId(mutDtlId)
-                    .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
-                    // .remarks(mutationNode.path("remarks").asText())
-                    .remarks(remark)
-                    .officerRemarks(officerRemark)
-                    .updatedOwnerStr(mutationNode.path("updated_owner_str").asText())
-                    .updatedKastStr(mutationNode.path("updated_kast_str").asText())
+            // .oldKhewatNo(mutNature=="TRANSACTIONAL" ?
+            // mutationNode.path("old_khewat_no").asText():jmKhDt.getKhewatNo())
+            .oldKhewatNo(mutationNode.path("old_khewat_no").asText())
+            .ownerSelectedStr(mutationNode.path("owner_selected_str").asText())
+            .kastSelectedStr(mutationNode.path("kast_selected_str").asText())
+            .oldKhewatId(mutationNode.path("old_khewat_id").asText())
+            .oldKhataNo(mutationNode.path("old_khata_no").asText())
+            .oldKhataId(mutationNode.path("old_khata_id").asText())
+            // .newKhataId(newKhKhataId)
+            .newKhataNo(newKhataNo)
+            .oldKhasraNo(mutationNode.path("old_khasra_no").asText())
+            .oldKhasraId(mutationNode.path("old_khasra_id").asText())
+            // .newKhasraId(newKhasraId)
+            .newKhasraNo(newKhasraNo)
+            .mutationNumber(mutationNode.path("mutation_number").asText())
+            .mutationType(mutationNode.path("mutation_type").asText())
+            .mutationTypeId(mutationNode.path("mut_type_id").asText())
+            // .mutDtlId(mutDtlId)
+            .mutationDate(LocalDate.parse(mutationNode.path("mutation_date").asText()))
+            // .remarks(mutationNode.path("remarks").asText())
+            .remarks(remark)
+            .officerRemarks(officerRemark)
+            .updatedOwnerStr(mutationNode.path("updated_owner_str").asText())
+            .updatedKastStr(mutationNode.path("updated_kast_str").asText())
 
-                    .newOwners(mutationNode.path("new_owners").asText())
-                    .patwariName(mutationNode.path("patwari_name").asText())
-                    .soilType(mutationNode.path("soil_type").asText())
-                    // .soilId(soilId)
-                    .districtId(mutationNode.path("district_id").asLong())
-                    .tehsilId(mutationNode.path("tehsil_id").asLong())
-                    .villageId(mutationNode.path("village_id").asLong())
-                    .status(MutationStatus.valueOf(status))
-                    .mutationNature(mutNature)
-                    .updateString(updatingString)
-                    .createdById(user.getId())
-                    .updatedById(user.getId())
-                    .isDeleted(false)
-                    .isAreaExceed(isCalculationExceedKhasra)
-                    .build();
+            .newOwners(mutationNode.path("new_owners").asText())
+            .patwariName(mutationNode.path("patwari_name").asText())
+            .soilType(mutationNode.path("soil_type").asText())
+            // .soilId(soilId)
+            .districtId(mutationNode.path("district_id").asLong())
+            .tehsilId(mutationNode.path("tehsil_id").asLong())
+            .villageId(mutationNode.path("village_id").asLong())
+            .status(MutationStatus.valueOf(status))
+            .mutationNature(mutNature)
+            .updateString(updatingString)
+            .createdById(user.getId())
+            .updatedById(user.getId())
+            .isDeleted(false)
+            .isAreaExceed(isCalculationExceedKhasra)
+            .build();
 
             BacklogMutation jmMutDet = jmMutationBacklogRepository.save(backlogMutation);
 
@@ -564,6 +646,7 @@ if (newKhataNo != null && newKhataNo.startsWith("/")) {
                             .areaSqft(newTotalSqFt)
                             .areaSqftMarabba(newMarabba)
                             .villId(new BigDecimal(mutationNode.path("village_id").asText("0")))
+                            .jmSoilDetailId(newSlDt.path("soilDetId").asText())
                             .mutationId(jmMutDet.getId())
                             .build();
 
@@ -656,6 +739,7 @@ if (newKhataNo != null && newKhataNo.startsWith("/")) {
                 muCu.setAreaMarla(new BigDecimal(cul.path("area_marla").asText("0")));
                 muCu.setAreaSqftMarabba(new BigDecimal(cul.path("marabba_foot").asText("0")));
                 muCu.setSuffix(cul.path("suffix").asText().trim());
+                muCu.setExcludeCultivator(cul.path("excludeCultivator").asBoolean(false));
                 culArr.add(muCu);
             }
 
@@ -877,6 +961,65 @@ if (newKhataNo != null && newKhataNo.startsWith("/")) {
             throw new RuntimeException("Something went wrong: " + ex.getMessage(), ex);
         }
 
+    }
+
+       public boolean isAllMutationApprovedInVillage(Long villageId) {
+        try {
+
+            // System.out.println("khewatId "+khewatId);
+            boolean isAllKhasraApproved = backlogMutationRepository.isAllMutationApprovedInVillage(villageId);
+
+            return isAllKhasraApproved;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Something went wrong: " + ex.getMessage(), ex);
+        }
+
+    }
+
+
+    @Transactional
+    public Map<String, Object> deleteBacklogMutationById(Long mutationId) {
+        try {
+            Map<String, Object> response = new HashMap<>();
+
+            BacklogMutation mutData = backlogMutationRepository.findById(mutationId)
+                    .orElseThrow(() -> new RuntimeException("Mutation not found with id: " + mutationId));
+
+          //  System.out.println("Attempting to delete mutation with ID: " + mutationId + " and status: " + mutData.getStatus());
+
+            // Only allow deletion if status is MUTATION_REJECTED or MUTATION_CLARIFICATION_REQUIRED
+
+            if (!EnumSet.of(MutationStatus.MUTATION_REJECTED,MutationStatus.MUTATION_CLARIFICATION_REQUIRED).contains(mutData.getStatus())){
+                response.put("success", false);
+                response.put("message", "Only REJECTED and SEEK CLARIFICATION mutations can be deleted. Current status: " + mutData.getStatus());
+                return response;
+            }
+            // if ((mutData.getStatus() != MutationStatus.MUTATION_REJECTED && mutData.getStatus() != MutationStatus.MUTATION_CLARIFICATION_REQUIRED)) {
+            //     response.put("success", false);
+            //     response.put("message", "Only REJECTED and SEEK CLARIFICATION mutations can be deleted. Current status: " + mutData.getStatus());
+            //     return response;
+            // }
+
+            newOwnersRepository.deleteByMutationId(mutationId);
+            if (!"INHERITANCE".equals(mutData.getMutationNature())) {
+                mutationSoilDetailRepository.deleteByMutationId(mutationId);
+                deductedSoilAreaRepository.deleteByMutationId(mutationId);
+                mutationCultivatorsRepository.deleteByMutationId(mutationId);
+            }
+            // Delete the parent mutation record
+            backlogMutationRepository.deleteById(mutationId);
+            jamabandiHistoryRepository.deleteByMutationId(mutationId);
+
+            response.put("success", true);
+            response.put("message", "Mutation deleted successfully");
+            return response;
+
+        } catch (RuntimeException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new RuntimeException("Error deleting mutation data: " + ex.getMessage());
+        }
     }
 
 }

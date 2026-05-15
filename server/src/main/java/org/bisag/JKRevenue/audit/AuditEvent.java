@@ -48,12 +48,12 @@ public class AuditEvent {
     private String os;
     private String device;
 
-
     // TIME
     // @Builder.Default
     private Instant timestamp;
 
     private boolean isAuthenticated;
+    private boolean isSso;
 
     // Add methods to easily set metadata
     public void setBeforeAndAfterState(Map<String, Object> beforeState, Map<String, Object> afterState) {

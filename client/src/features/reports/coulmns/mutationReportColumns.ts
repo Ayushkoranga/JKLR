@@ -53,6 +53,33 @@ export const getAuditColumns = (onViewClick: (record: any) => void): ColumnDef<a
   { accessorKey: "owner_name", header: "Owner Name" },
 ];
 
+export const getLockColumns = (reportType: string): ColumnDef<any>[] => {
+  const locationColumns: ColumnDef<any>[] =
+      reportType === "DISTRICT"
+          ? [
+              { accessorKey: "dist_name_e", header: "District Name" },
+            ]
+          : reportType === "TEHSIL"
+          ? [
+              { accessorKey: "dist_name_e", header: "District Name" },
+              { accessorKey: "teh_name_e", header: "Tehsil Name" },
+            ]
+          : reportType === "VILLAGE"
+          ? [
+              { accessorKey: "dist_name_e", header: "District Name" },
+              { accessorKey: "teh_name_e", header: "Tehsil Name" },
+              { accessorKey: "vill_name_e", header: "Village Name" },
+            ]
+          : [];
+
+  return [
+    ...locationColumns,
+    { accessorKey: "locked", header: "Whether Locked" },
+    { accessorKey: "finalized", header: "Whether Finalized" },
+  ];
+};
+
+
 // export const auditColumns: ColumnDef<any>[] = [
 //   { accessorKey: "action", header: "Action" },
 //   { accessorKey: "remarks", header: "Remarks" },

@@ -11,6 +11,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.elasticsearch.aot.SpringDataElasticsearchRuntimeHints;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.scheduling.annotation.EnableAsync;
 
@@ -23,6 +24,7 @@ import jakarta.annotation.PreDestroy;
 @EnableAsync
 @Configuration
 @SpringBootApplication
+@EnableJpaAuditing(auditorAwareRef = "auditorProvider")
 public class JKRevenueApp extends SpringBootServletInitializer {
 
 	// ANSI Colors

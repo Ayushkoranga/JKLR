@@ -9,4 +9,5 @@ public @interface GenerateId {
     String idField();
     String idDb();
     String table();
+    String sequence() default "";
 }

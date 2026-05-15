@@ -208,7 +208,8 @@ public class JmSoilDetailService {
 
                                                 //change query add find by khasra id and soil type id
                                               //  System.out.println("slDt.getSoilTypeId() "+slDt.getSoilTypeId()+" khasraId "+mutation.getOldKhasraId());
-                                                JmSoilDetail jmSoilDet = jmSoilDetailRepository.getSoilByKhasraAndSoilTypeId(mutation.getOldKhasraId(), slDt.getSoilTypeId());
+                                                // List<JmSoilDetail> jmSoilDet = jmSoilDetailRepository.getSoilByKhasraAndSoilTypeId(mutation.getOldKhasraId(), slDt.getSoilTypeId());
+                                               JmSoilDetail jmSoilDet=jmSoilDetailRepository.findBySoilId(slDt.getJmSoilDetailId());
                                                 if (jmSoilDet != null) {
                                                       //  System.out.println(jmSoilDet.getAreaSqft());
 
@@ -310,7 +311,8 @@ public class JmSoilDetailService {
                                         String oldKhasraId=mutation.getOldKhasraId();
                                         String first = mutation.getNewKhasraNo().split("/")[0];
                                         String newKhasra = String.valueOf(Integer.parseInt(first) + 1);
-                                        String updatedKhasra = newKhasra.trim() + "/" + mutation.getOldKhasraNo().trim();
+                                        String updatedKhasra ="";
+                                        //String updatedKhasra = newKhasra.trim() + "/" + mutation.getOldKhasraNo().trim();
 
                                         JmKhasraDetail updateJmKhasra = jmKhasraDetailRepository.findByKhasraId(oldKhasraId);
                                         // Recalculate totals for old khasra
@@ -326,7 +328,19 @@ public class JmSoilDetailService {
                                         BigDecimal updateFinalMarabba = updateJmSoDet.stream()
                                                         .map(JmSoilDetail::getAreaSqftMarabba)
                                                         .filter(Objects::nonNull)
-                                                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                                                        .reduce(BigDecimal.ZERO, BigDecimal::add);                                        
+                                        
+                                        BigDecimal updateTotalSqFt = updatFinalKanal.multiply(new BigDecimal("20"))
+                                                        .add(updateFinalMarla)
+                                                        .multiply(new BigDecimal("272"))
+                                                        .add(updateFinalMarabba);
+                                        
+                                        if (updateTotalSqFt.compareTo(BigDecimal.ZERO) <= 0) {
+                                                updatedKhasra = mutation.getOldKhasraNo().trim();
+                                                updateJmKhasra.setKhasraRemark("Excess soil deduction from this khasra ");
+                                        } else {
+                                                updatedKhasra = newKhasra.trim() + "/" + mutation.getOldKhasraNo().trim();
+                                        }
 
                                         updateJmKhasra.setAreaKanal(updatFinalKanal);
                                         updateJmKhasra.setAreaMarla(updateFinalMarla);
@@ -335,14 +349,10 @@ public class JmSoilDetailService {
                                         updateJmKhasra.setOldKhasraNo(mutation.getOldKhasraNo());
                                         updateJmKhasra.setUpdateDate(Calendar.getInstance().getTime());
                                         updateJmKhasra.setUpdateBy(user.getId().toString());
+                                        
                                         jmKhasraDetailRepository.save(updateJmKhasra);
-
                                 }
-
-                               
                         }
-
-                        // System.out.println("totalSoilArea "+totalSoilArea);
 
                         khasraMap.put("message", "Soil Created Successfully!");
                         khasraMap.put("finalKanal", finalKanal.toString());

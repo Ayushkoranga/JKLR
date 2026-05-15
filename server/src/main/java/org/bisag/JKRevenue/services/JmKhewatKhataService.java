@@ -643,12 +643,21 @@ public class JmKhewatKhataService {
                 }
             }
             // System.out.println("khewatIds "+khewatIds);
-            List<Map<String, Object>> khataDtls = jmKhewatKhataRepository.getkhatasOfMultipleKhewats(villageID,
-                    khewatIds);
+            List<Map<String, Object>> khataDtls = jmKhewatKhataRepository.getkhatasOfMultipleKhewats(villageID, khewatIds);
             return khataDtls;
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new RuntimeException("Error getting Khata");
+        }
+    }
+
+
+    public List<Map<String, Object>> getKastStrByKhata(Long villageId, String khewatId, String khataId) {
+        try {
+            return jmKhewatKhataRepository.getKastByAllIds(villageId, khewatId, khataId);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new RuntimeException("Error fetching kast_str");
         }
     }
 

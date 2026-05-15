@@ -60,14 +60,20 @@ public interface JamabandiHistoryRepository extends JpaRepository<JamabandiHisto
                     jh.status as status,
                     jh.updated_date as updatedDate,
                     jh.remark as remark,
+                    khasra.village_id as village_id,
+					village.status as village_status,
                     COALESCE(jh.updated_by_name,'') as name
                     from jamabandi_history jh
                     left join users u on u.id=jh.updated_by
-                    where khasra_id=:khasraId
+                    left join jm_khasra_detail khasra on khasra.khasra_id =jh.khasra_id
+					left join jk_village village on village.vill_id =khasra.village_id
+                    where jh.khasra_id=:khasraId
                     ORDER BY jh.updated_date ASC
                 """, nativeQuery = true)
         Page<JamabandiHistoryDto> findHistoryByKhasraId(String search, String khasraId, PageRequest pageable);
 
    List<JamabandiHistory> findByKhasraIdAndSubmissionType(String khasraId, String string);
+
+   void deleteByMutationId(Long mutationId);
 
 }

@@ -18,9 +18,10 @@ public class UserInfoResponse {
 	private String refreshToken;
 	private List<String> roles;
 	private boolean isDashboardVisible;
+	private boolean profileUpdated;
 
 	public UserInfoResponse(String accessToken, String username, String email, String maskedEmail, String name, String mobile,
-			 List<String> roles, String refreshToken,boolean isDashboardVisible) {
+			 List<String> roles, String refreshToken,boolean isDashboardVisible, boolean profileUpdated) {
 		this.accessToken = accessToken;
 		this.username = username;
 		this.email = email;
@@ -31,5 +32,6 @@ public class UserInfoResponse {
 		this.roles = roles;
 		this.refreshToken = refreshToken;
 		this.isDashboardVisible=isDashboardVisible;
+		this.profileUpdated = profileUpdated;
 	}
 }

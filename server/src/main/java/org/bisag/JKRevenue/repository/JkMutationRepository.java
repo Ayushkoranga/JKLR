@@ -146,4 +146,11 @@ public interface JkMutationRepository extends JpaRepository <JkMutation,String>{
             PageRequest pageable
     );
 
+
+    @Query(value = """
+            select seller,sellers,buyer,buyers from jk_mutation where mut_id=:mutType
+            """,
+            nativeQuery = true)
+    Map<String, Object> getSellerBuyerRemarksByMutId(String mutType);
+
 }
