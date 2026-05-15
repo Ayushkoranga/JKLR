@@ -36,6 +36,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import PageMeta from "@/components/PageMeta";
+import { UsersActionDialog } from "@/features/users/components/users-action-dialog";
 
 interface ServerData<T> {
   data: T[];
@@ -314,6 +315,7 @@ const Dashboard = () => {
 
   const [selectedLanguage, setSelectedLanguage] = useState(""); // chosen language
   const [isVillageFreezed, setIsVillageFreezed] = useState(false)
+  const [showProfileModal, setShowProfileModal] = useState(false);
 
   const [selectedData, setSelectedData] = useState({
     district: "",
@@ -520,6 +522,8 @@ const Dashboard = () => {
         fetchVillages(tehsil);
       };
 
+
+
       switch (roleName) {
         case "ROLE_TEHSILDAR":
           loadDistrict();
@@ -536,20 +540,32 @@ const Dashboard = () => {
           loadDistrict();
           loadTehsil();
 
-          const villageId = assignedVillageIds[0];
-          if (!villageId) break;
+          // reopen modal every login
+   setShowProfileModal(false);
 
-          setSelectedVillages(villageId);
-          fetchKhewatByVillage(villageId);
+   setTimeout(() => {
+      setShowProfileModal(true);
+   }, 200);
 
-          const freezedResponse = await axiosPrivate.post(
-            "/api/v1/get-isVillage-freezed",
-            await e({ villageId })
-          );
+   const villageId = assignedVillageIds[0];
 
-          setIsVillageFreezed(JSON.parse(await d(freezedResponse.data)));
-          break;
-        }
+   if (!villageId) break;
+
+   setSelectedVillages(villageId);
+
+   fetchKhewatByVillage(villageId);
+
+   const freezedResponse = await axiosPrivate.post(
+      "/api/v1/get-isVillage-freezed",
+      await e({ villageId })
+   );
+
+   setIsVillageFreezed(
+      JSON.parse(await d(freezedResponse.data))
+   );
+
+   break;
+}
 
         case "ROLE_DISTRICT_ADMIN":
           loadDistrict();
@@ -780,11 +796,12 @@ const Dashboard = () => {
   //   fetchLoggedInUser();
   // }, []);
 
-
+    useEffect(() => {
+   fetchLoggedInUser();
+      }, []);
   // For server-side
   useEffect(() => {
-    fetchLoggedInUser();
-    if (selectedKhewat.id) {
+     if (selectedKhewat.id) {
       setIsLoading(true);
       //   setKhewatBubble(null); // reset bubble before fetch (optional)
       setIskhewatUnderProcess(false)
@@ -1490,6 +1507,11 @@ const Dashboard = () => {
           </Tabs>
         </Main>
       </section>
+      <UsersActionDialog 
+        open={showProfileModal} 
+        onOpenChange={setShowProfileModal} 
+        isProfileEdit={true}
+      />
     </>
   );
 };

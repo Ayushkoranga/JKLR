@@ -1,6 +1,5 @@
 import Login from "./components/auth/Login";
 import Missing from "./components/Missing";
-import PersistLogin from "./components/auth/PersistLogin";
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/auth/Layout";
 import RequireAuth from "./components/auth/RequireAuth";
@@ -139,7 +138,6 @@ function App() {
     <>
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route element={<PersistLogin />}>
             {/* Public routes */}
             <Route
               element={
@@ -188,8 +186,6 @@ function App() {
                 </Route>
               </Route>
             </Route>
-          </Route>
-
           {/* Catch-all */}
           <Route path="*" element={<Missing />} />
         </Route>

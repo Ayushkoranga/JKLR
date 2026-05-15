@@ -107,9 +107,10 @@ public class JKRevenueApp extends SpringBootServletInitializer {
 			// System.out.println("Total docs in Elasticsearch: " + total);
 
 			// // Search top 10 documents
-			// List<Map> docs = elasticService.searchDocuments("pg-view-khasra-with-totals", null, Map.class, 10);
+			// List<Map> docs = elasticService.searchDocuments("pg-view-khasra-with-totals",
+			// null, Map.class, 10);
 			// docs.forEach(System.out::println);
-			//System.out.println(elasticService.sampleSQL());
+			// System.out.println(elasticService.sampleSQL());
 
 		} catch (Exception e) {
 			System.out.println(RED + "[NOT STARTED] Elasticsearch Server is not running" + RESET);

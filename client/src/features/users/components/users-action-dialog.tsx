@@ -197,25 +197,59 @@ const formSchema = z
 type UserForm = z.infer<typeof formSchema>;
 
 interface Props {
-  currentRow?: User;
+  currentRow?: any;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  isProfileEdit?: boolean;
 }
 
 //const errRef = useRef<HTMLParagraphElement>(null);
 
-export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
+export function UsersActionDialog({ currentRow, open, onOpenChange, isProfileEdit }: Props) {
 
   const { auth } = useAuth() as { auth: AuthType };
   const roles = auth?.roles ?? [];
 
   const filteredUserTypes = getAssignableRoles(roles);
 
-
   const isDistrictAdmin = roles.includes("ROLE_DISTRICT_ADMIN");
 
+  const [profileData, setProfileData] = useState<any>(null);
+  const [loadingProfile, setLoadingProfile] = useState(false);
 
-  const isEdit = !!currentRow;
+  useEffect(() => {
+    if (open && isProfileEdit) {
+      const fetchProfile = async () => {
+        setLoadingProfile(true);
+        try {
+          const res = await axiosPrivate.post("/api/v1/get-loggedin-user");
+          if (res?.status === 200) {
+            const result = JSON.parse(await d(res.data));
+            setProfileData({
+              ...result,
+              district: result.districtId?.toString() || "NA",
+              tehsil: result.tehsilId?.toString() || "NA",
+              village: "NA", 
+              username: result.username || "NA",
+              role: result.roles?.[0]?.name?.replace("ROLE_", "") || "PATWARI",
+              mobile: result.mobile?.toString() || "",
+              email: result.email || "",
+            });
+          }
+        } catch (error) {
+          console.error("Failed to fetch profile");
+        } finally {
+          setLoadingProfile(false);
+        }
+      };
+      fetchProfile();
+    } else if (!open) {
+      setProfileData(null);
+    }
+  }, [open, isProfileEdit]);
+
+  const activeRow = isProfileEdit ? profileData : currentRow;
+  const isEdit = !!activeRow;
 
   const EDITABLE_FIELDS = isDistrictAdmin ? ["email", "mobile", "isactive"] : ["firstname", "middlename", "lastname", "email", "mobile", "password", "confirmpassword", "isactive"] as const;
 
@@ -257,7 +291,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
     resolver: zodResolver(formSchema),
     defaultValues: isEdit
       ? {
-        ...currentRow,
+        ...activeRow,
         password: "",
         confirmpassword: "",
         isEdit,
@@ -281,16 +315,16 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
   });
 
   useEffect(() => {
-    if (isEdit && currentRow) {
+    if (isEdit && activeRow) {
       form.reset({
-        ...currentRow,
+        ...activeRow,
         password: "",
         confirmpassword: "",
-        isactive: currentRow.isactive ?? true,
+        isactive: activeRow.isactive ?? true,
         isEdit,
       });
     }
-  }, [isEdit, currentRow, form]);
+  }, [isEdit, activeRow, form]);
 
 
   // const onSubmit = (values: UserForm) => {
@@ -347,10 +381,10 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
   };
 
   const fetchVillage = async (tehsilId: string) => {
-    const selectedRole = isEdit ? currentRow?.role : form.getValues("role");
+    const selectedRole = isEdit ? activeRow?.role : form.getValues("role");
     const getDistrictId = () =>
-      isEdit ? currentRow?.districtid : form.getValues("district");
-    const userId = isEdit ? currentRow?.id : null;
+      isEdit ? activeRow?.districtid : form.getValues("district");
+    const userId = isEdit ? activeRow?.id : null;
 
     try {
       const param = {
@@ -390,12 +424,12 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
         );
 
         const isEditNaibTehsildar =
-          currentRow?.role?.includes("NAIB TEHSILDAR");
+          activeRow?.role?.includes("NAIB TEHSILDAR");
 
         if (isEditNaibTehsildar) {
           const newVillageIds = normalizeVillage(data.village).map(Number);
-          const oldVillageIds = currentRow?.villageid
-            ? currentRow.villageid.split(",").map(Number)
+          const oldVillageIds = activeRow?.villageid
+            ? activeRow.villageid.split(",").map(Number)
             : [];
 
 
@@ -416,12 +450,17 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
         // console.log('currentRow', currentRow)
         // console.log('payload', payload)
-        // Safety: nothing changed
         if (Object.keys(payload).length === 0) {
+          if (isProfileEdit) {
+            toast.success("Profile updated successfully.");
+            form.reset();
+            onOpenChange(false);
+            return;
+          }
           toast.info("No changes to update.");
           return;
         }
-        payload.id = currentRow!.id;
+        payload.id = activeRow!.id;
         url = "/api/v1/update-profile";
         console.log('payload', payload)
       } else {
@@ -489,18 +528,18 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
 
   useEffect(() => {
-    if (isEdit && currentRow?.role?.includes("NAIB TEHSILDAR")) {
+    if (isEdit && activeRow?.role?.includes("NAIB TEHSILDAR")) {
       // 1. Fetch all villages for the tehsil
-      fetchVillage(currentRow?.tehsilid?.toString());
+      fetchVillage(activeRow?.tehsilid?.toString());
 
       // 2. Preload ONLY valid village IDs
       const villageIds =
-        typeof currentRow?.villageid === "string"
-          ? currentRow.villageid
+        typeof activeRow?.villageid === "string"
+          ? activeRow.villageid
             .split(",")
-            .map(id => id.trim())
+            .map((id: string) => id.trim())
             .filter(
-              id =>
+              (id: string) =>
                 id &&
                 id !== "NA" &&
                 id.toLowerCase() !== "null"
@@ -508,7 +547,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
           : [];
       form.setValue("village", villageIds);
     }
-  }, [isEdit, currentRow]);
+  }, [isEdit, activeRow]);
 
 
 
@@ -517,11 +556,21 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
     <Dialog
       open={open}
       onOpenChange={(state) => {
+        if (isProfileEdit) return;
         form.reset();
         onOpenChange(state);
       }}
     >
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent 
+        className="sm:max-w-lg"
+        onInteractOutside={(e) => {
+          if (isProfileEdit) e.preventDefault();
+        }}
+        onEscapeKeyDown={(e) => {
+          if (isProfileEdit) e.preventDefault();
+        }}
+        showCloseButton={!isProfileEdit}
+      >
         <DialogHeader className="text-left">
           <DialogTitle>{isEdit ? "Edit User" : "Add New User"}</DialogTitle>
           <DialogDescription>
@@ -820,7 +869,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 
 
 
-              {!(isEdit && isDistrictAdmin) && (
+              {!(isEdit && isDistrictAdmin) && !isProfileEdit && (
                 <>
                   {/* Password Fields */}
                   {[
