@@ -1,0 +1,2775 @@
+[
+  {
+    "email": "bisag-delhi@outlook.com",
+    "maskedEmail": "master1@jklr.gov.in",
+    "firstname": "Master",
+    "middlename": "",
+    "lastname": "Admin",
+    "password": "Revenue@123",
+    "mobile": "8377961497",
+    "username": "master_admin1",
+    "role": [
+      "MASTER_ADMIN"
+    ]
+  },
+  {
+    "email": "aliaftabali95@gmail.com",
+    "maskedEmail": "master2@jklr.gov.in",
+    "firstname": "Master",
+    "middlename": "",
+    "lastname": "Admin",
+    "password": "Revenue@123",
+    "mobile": "8826357095",
+    "username": "master_admin2",
+    "role": [
+      "MASTER_ADMIN"
+    ]
+  },
+  {
+    "email": "superadmin1@gmail.com",
+    "firstname": "Super",
+    "middlename": "",
+    "lastname": "Admin",
+    "password": "Revenue@123",
+    "mobile": "9999666633",
+    "username": "super_admin1",
+    "role": [
+      "SUPER_ADMIN"
+    ]
+  },
+  {
+    "email": "superadmin2@gmail.com",
+    "firstname": "Super",
+    "middlename": "",
+    "lastname": "Admin",
+    "password": "Revenue@123",
+    "mobile": "8877331123",
+    "username": "super_admin2",
+    "role": [
+      "SUPER_ADMIN"
+    ]
+  },
+  {
+    "email": "districtjammu1@gmail.com",
+    "firstname": "District Admin",
+    "middlename": "",
+    "lastname": "Jammu",
+    "password": "Revenue@123",
+    "mobile": "9953467029",
+    "username": "da_jammu",
+    "district": 21,
+    "role": [
+      "DISTRICT_ADMIN"
+    ]
+  },
+    {
+    "email": "districtanantnag1@gmail.com",
+    "firstname": "District Admin",
+    "middlename": "",
+    "lastname": "Anantnag",
+    "password": "Revenue@123",
+    "mobile": "8463259870",
+    "username": "da_anantnag",
+    "district": 14,
+    "role": [
+      "DISTRICT_ADMIN"
+    ]
+  },
+  {
+    "email": "tehsildarjammu1@gmail.com",
+    "firstname": "Jammu",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419160547",
+    "username": "teh_jammu",
+    "district": 21,
+    "tehsil": 255,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsiljammuwest@gmail.com",
+    "firstname": "Jammu",
+    "middlename": "West",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9858044364",
+    "username": "teh_jammuwest",
+    "district": 21,
+    "tehsil": 258,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarnagrota@gmail.com",
+    "firstname": "Nagrota",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006522753",
+    "username": "teh_nagrota",
+    "district": 21,
+    "tehsil": 264,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildardansal@gmail.com",
+    "firstname": "Dansal",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7889799975",
+    "username": "teh_dansal",
+    "district": 21,
+    "tehsil": 254,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarnorth@gmail.com",
+    "firstname": "Jammu",
+    "middlename": "North",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906398049",
+    "username": "teh_jammunorth",
+    "district": 21,
+    "tehsil": 256,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbhalwal@gmail.com",
+    "firstname": "Bhalwal",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419637898",
+    "username": "teh_bhalwal",
+    "district": 21,
+    "tehsil": 251,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehildararnia@gmail.com",
+    "firstname": "Arnia",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9858020106",
+    "username": "teh_arnia",
+    "district": 21,
+    "tehsil": 249,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbahu@gmail.com",
+    "firstname": "Bahu",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906320741",
+    "username": "teh_bahu",
+    "district": 21,
+    "tehsil": 250,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbishnah@gmail.com",
+    "firstname": "Bishnah",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8971942850",
+    "username": "teh_bishnah",
+    "district": 21,
+    "tehsil": 252,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmandal@gmail.com",
+    "firstname": "Mandal",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7490001380",
+    "username": "teh_mandal",
+    "district": 21,
+    "tehsil": 262,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsiljmusouth@gmail.com",
+    "firstname": "Jammu",
+    "middlename": "South",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419163275",
+    "username": "teh_jammusouth",
+    "district": 21,
+    "tehsil": 257,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilrspura@gmail.com",
+    "firstname": "R.S. Pura",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419902446",
+    "username": "teh_rspura",
+    "district": 21,
+    "tehsil": 266,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilsuchetgarh@gmail.com",
+    "firstname": "Suchetgarh",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9596615717",
+    "username": "teh_suchetgarh",
+    "district": 21,
+    "tehsil": 267,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarakhnoor@gmail.com",
+    "firstname": "Akhnoor",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9622171426",
+    "username": "teh_akhnoor",
+    "district": 21,
+    "tehsil": 248,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmm@gmail.com",
+    "firstname": "Maira Mandrian",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9796836562",
+    "username": "teh_mairamandrian",
+    "district": 21,
+    "tehsil": 261,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarjourian@gmail.com",
+    "firstname": "Jourian",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006676826",
+    "username": "teh_jourian",
+    "district": 21,
+    "tehsil": 259,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkhour@gmail.com",
+    "firstname": "Khour",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7889641537",
+    "username": "teh_khour",
+    "district": 21,
+    "tehsil": 260,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilpargwal@gmail.com",
+    "firstname": "Pargwal",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419116121",
+    "username": "teh_pargwal",
+    "district": 21,
+    "tehsil": 265,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsil.kb@gmail.com",
+    "firstname": "Kharah Balli",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006713126",
+    "username": "teh_kharahballi",
+    "district": 21,
+    "tehsil": 281,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmarh123@gmail.com",
+    "firstname": "Marh",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9622087776",
+    "username": "teh_marh",
+    "district": 21,
+    "tehsil": 263,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilchowkichoura@gmail.com",
+    "firstname": "Chowki Choura",
+    "middlename": "",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9596917533",
+    "username": "teh_chowkichoura",
+    "district": 21,
+    "tehsil": 253,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbb8@gmail.com",
+    "firstname": "Bari brahamna",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8082020419",
+    "username": "teh_baribrahamna",
+    "district": 22,
+    "tehsil": 268,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarvijaypur001@gmail.com",
+    "firstname": "Vijaypur",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419155559",
+    "username": "teh_vijaypur",
+    "district": 22,
+    "tehsil": 273,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarramgarh@gmail.com",
+    "firstname": "Ramgarh",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7290905276",
+    "username": "teh_ramgarh",
+    "district": 22,
+    "tehsil": 271,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarsamba@gmail.com",
+    "firstname": "Samba",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906331310",
+    "username": "teh_samba",
+    "district": 22,
+    "tehsil": 272,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarghagwal@gmail.com",
+    "firstname": "Ghagwal",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9086195038",
+    "username": "teh_ghagwal",
+    "district": 22,
+    "tehsil": 269,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarrajpura2014@gmail.com",
+    "firstname": "Rajpura",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9149409007",
+    "username": "teh_rajpura",
+    "district": 22,
+    "tehsil": 270,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkathua007@gmail.com",
+    "firstname": "Kathua",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484008079",
+    "username": "teh_kathua",
+    "district": 7,
+    "tehsil": 124,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarofficehiranagar@gmail.com",
+    "firstname": "Hiranagar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484008077",
+    "username": "teh_hiranagar",
+    "district": 7,
+    "tehsil": 123,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilbillawar@gmail.com",
+    "firstname": "Billawar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484002141",
+    "username": "teh_billawar",
+    "district": 7,
+    "tehsil": 121,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbasohli@gmail.com",
+    "firstname": "Basohli",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484008089",
+    "username": "teh_basohli",
+    "district": 7,
+    "tehsil": 120,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildar00123@gmail.com",
+    "firstname": "Bani",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484008074",
+    "username": "teh_bani",
+    "district": 7,
+    "tehsil": 119,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehmarheen@gmail.com",
+    "firstname": "Marheen",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484008087",
+    "username": "teh_marheen",
+    "district": 7,
+    "tehsil": 127,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilnagriparole@gmail.com",
+    "firstname": "Nagri",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "6005516558",
+    "username": "teh_nagri",
+    "district": 7,
+    "tehsil": 128,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmahanpur@gmail.com",
+    "firstname": "Mahanpur",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484008092",
+    "username": "teh_mahanpur",
+    "district": 7,
+    "tehsil": 126,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "lohaimalhar@gmail.com",
+    "firstname": "Lohai Malhar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9697400483",
+    "username": "teh_lohaimalhar",
+    "district": 7,
+    "tehsil": 125,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarramkot9044@gmail.com",
+    "firstname": "Ramkot",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484008068",
+    "username": "teh_ramkot",
+    "district": 7,
+    "tehsil": 129,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildardingaamb@gmail.com",
+    "firstname": "Dinga Amb",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419115083",
+    "username": "teh_dingaamb",
+    "district": 7,
+    "tehsil": 122,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsiludh@gmail.com",
+    "firstname": "Udhampur",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006065500",
+    "username": "teh_udhampur",
+    "district": 19,
+    "tehsil": 237,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilmoungri@gmail.com",
+    "firstname": "Moungri",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906958544",
+    "username": "teh_moungri",
+    "district": 19,
+    "tehsil": 235,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilpanchari@gmail.com",
+    "firstname": "Panchari",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9149687497",
+    "username": "teh_panchari",
+    "district": 19,
+    "tehsil": 238,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmajalta123@gmail.com",
+    "firstname": "Majalta",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8713076452",
+    "username": "teh_majalta",
+    "district": 19,
+    "tehsil": 234,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbasantgarh@gmail.com",
+    "firstname": "Basantgarh",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484014028",
+    "username": "teh_basantgarh",
+    "district": 19,
+    "tehsil": 231,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarlattimarothi@gmail.com",
+    "firstname": "Latti-Marothi",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "6005103213",
+    "username": "teh_lattimarothi",
+    "district": 19,
+    "tehsil": 233,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarchenani@gmail.com",
+    "firstname": "Chenani",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484014171",
+    "username": "teh_chenani",
+    "district": 19,
+    "tehsil": 232,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "ramnagart@gmail.com",
+    "firstname": "Ramnagar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8492065919",
+    "username": "teh_ramnagar",
+    "district": 19,
+    "tehsil": 236,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarrajouri22@gmail.com",
+    "firstname": "Rajouri",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419285055",
+    "username": "teh_rajouri",
+    "district": 6,
+    "tehsil": 114,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmanjakote@gmail.com",
+    "firstname": "Manjakote",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006553167",
+    "username": "teh_manjakote",
+    "district": 6,
+    "tehsil": 111,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarthanamandi@gmail.com",
+    "firstname": "Thannamandi",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006447757",
+    "username": "teh_thannamandi",
+    "district": 6,
+    "tehsil": 118,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildardarhal02@gmail.com",
+    "firstname": "Darhal",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906097749",
+    "username": "teh_darhal",
+    "district": 6,
+    "tehsil": 106,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilofficekotranka@gmail.com",
+    "firstname": "Kotranka",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419235454",
+    "username": "teh_kotranka",
+    "district": 6,
+    "tehsil": 109,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "khawastehsildar@gmail.com",
+    "firstname": "Khawas",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006337289",
+    "username": "teh_khawas",
+    "district": 6,
+    "tehsil": 108,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "neehapandita@gmail.com",
+    "firstname": "Teryath",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "6005732846",
+    "username": "teh_teryath",
+    "district": 6,
+    "tehsil": 117,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkalakote84@gmail.com",
+    "firstname": "Kalakote",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419119033",
+    "username": "teh_kalakote",
+    "district": 6,
+    "tehsil": 107,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarsiot@gmail.com",
+    "firstname": "Siot",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006470643",
+    "username": "teh_Siot",
+    "district": 6,
+    "tehsil": 115,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "beripattantehsildar@gmail.com",
+    "firstname": "Beripattan",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8082132931",
+    "username": "teh_beripattan",
+    "district": 6,
+    "tehsil": 105,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarnowshera@gmail.com",
+    "firstname": "Nowshera",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9596713809",
+    "username": "teh_nowshera",
+    "district": 6,
+    "tehsil": 112,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tjahangir0012@gmail.com",
+    "firstname": "Qila darhal",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9797581000",
+    "username": "teh_Qiladarhal",
+    "district": 6,
+    "tehsil": 113,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarsunderbani123@gmail.com",
+    "firstname": "Sunderbani",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419154963",
+    "username": "teh_sunderbani",
+    "district": 6,
+    "tehsil": 116,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildar.haveli@jk.gov.in",
+    "firstname": "Haveli",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9596843353",
+    "username": "teh_haveli",
+    "district": 5,
+    "tehsil": 100,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmandi078@gmail.com",
+    "firstname": "Mandi",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9858283896",
+    "username": "teh_mandi",
+    "district": 5,
+    "tehsil": 101,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarsurankote2020@gmail.com",
+    "firstname": "Surankote",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006532951",
+    "username": "teh_surankote",
+    "district": 5,
+    "tehsil": 104,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildar-mendhar@jk.gov.in",
+    "firstname": "Mendhar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006163026",
+    "username": "teh_mendhar",
+    "district": 5,
+    "tehsil": 103,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmankote786@gmail.com",
+    "firstname": "Mankote",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006567175",
+    "username": "teh_mankote",
+    "district": 5,
+    "tehsil": 102,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbalakote0786@gmail.com",
+    "firstname": "Balakote",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906361522",
+    "username": "teh_balakote",
+    "district": 5,
+    "tehsil": 99,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "teshildarofficebatote@gamil.com",
+    "firstname": "Batote",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006544794",
+    "username": "teh_batote",
+    "district": 17,
+    "tehsil": 2015,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "banihaltehsildar@gmail.com",
+    "firstname": "Banihal ",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419933281",
+    "username": "teh_banihal",
+    "district": 17,
+    "tehsil": 214,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildar.gool7@gmail.com",
+    "firstname": "Gool ",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419290276",
+    "username": "teh_gool",
+    "district": 17,
+    "tehsil": 216,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "kharitehsildar48@gmail.com",
+    "firstname": "Khari ",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7780863963",
+    "username": "teh_khari",
+    "district": 17,
+    "tehsil": 217,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "thukhral1@gmail.com",
+    "firstname": "Pogal Paristan ",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8803727907",
+    "username": "teh_ukhral",
+    "district": 17,
+    "tehsil": 218,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarramban@gmail.com",
+    "firstname": "Ramban ",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006739036",
+    "username": "teh_ramban",
+    "district": 17,
+    "tehsil": 220,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarrajgarh76@gmail.com",
+    "firstname": "Rajgarh ",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484219010",
+    "username": "teh_rajgarh",
+    "district": 17,
+    "tehsil": 219,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildararnas@gmail.com",
+    "firstname": "Arnas",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9999999999",
+    "username": "teh_arnas",
+    "district": 20,
+    "tehsil": 239,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "thakrakote123@gmail.com",
+    "firstname": "Thakrakote",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484220272",
+    "username": "teh_thakrakote",
+    "district": 20,
+    "tehsil": 246,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarpouni@gmail.com",
+    "firstname": "Pouni",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484220270",
+    "username": "teh_pouni",
+    "district": 20,
+    "tehsil": 244,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmahore22@gmail.com",
+    "firstname": "Mahore",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484220309",
+    "username": "teh_mahore",
+    "district": 20,
+    "tehsil": 243,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbhomag1@gmail.com",
+    "firstname": "Bhomag",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484220275",
+    "username": "teh_bhomag",
+    "district": 20,
+    "tehsil": 240,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarreasi@gmail.com",
+    "firstname": "Reasi",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9622380155",
+    "username": "teh_reasi",
+    "district": 20,
+    "tehsil": 245,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilkatra@gmail.com",
+    "firstname": "Katra",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484220280",
+    "username": "teh_katra",
+    "district": 20,
+    "tehsil": 242,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarchassana20@gmail.com",
+    "firstname": "Chassana",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006470762",
+    "username": "teh_chassana",
+    "district": 20,
+    "tehsil": 241,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarthuroo@gmail.com",
+    "firstname": "Thuroo",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484220282",
+    "username": "teh_thuroo",
+    "district": 20,
+    "tehsil": 247,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkishtwar@gmail.com",
+    "firstname": "Kishtwar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8082213818",
+    "username": "teh_kishtwar",
+    "district": 18,
+    "tehsil": 225,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "viju201973@gmail.com",
+    "firstname": "Machail",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006905714",
+    "username": "teh_machail",
+    "district": 18,
+    "tehsil": 226,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "drabshallatehsildar@gmail.com",
+    "firstname": "Drabshalla",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8492843899",
+    "username": "teh_drabshalla",
+    "district": 18,
+    "tehsil": 224,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildardachhan@gmail.com",
+    "firstname": "Dachhan",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9622794524",
+    "username": "teh_dachhan",
+    "district": 18,
+    "tehsil": 223,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarwarwan10@gmail.com",
+    "firstname": "Warwan",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006471633",
+    "username": "teh-warwan",
+    "district": 18,
+    "tehsil": 230,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarnagseni1@gmail.com",
+    "firstname": "Nagseni",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906015432",
+    "username": "teh_nagseni",
+    "district": 18,
+    "tehsil": 228,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarchhatroo1@gamil.com",
+    "firstname": "Chhatroo",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9682349656",
+    "username": "teh_chhatroo",
+    "district": 18,
+    "tehsil": 222,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "bunjwahtehsil@gmail.com",
+    "firstname": "Bunjwah",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9463520857",
+    "username": "teh_bunjwah",
+    "district": 18,
+    "tehsil": 221,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmughalmaidan0004@gmail.com",
+    "firstname": "Mughalmaidan",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906480459",
+    "username": "teh_mughalmaidan",
+    "district": 18,
+    "tehsil": 227,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmarwah10@gmail.com",
+    "firstname": "Marwah",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419792111",
+    "username": "teh_marwah",
+    "district": 18,
+    "tehsil": 288,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkastigarh2014@gmail.com",
+    "firstname": "kastigarh",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7889541101",
+    "username": "teh_kastigarh",
+    "district": 16,
+    "tehsil": 208,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmohalla2019@gmail.com",
+    "firstname": "mohalla",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006807063",
+    "username": "teh_mohalla",
+    "district": 16,
+    "tehsil": 211,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildargundna@gmail.com",
+    "firstname": "gundna",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006723822",
+    "username": "teh_gundna",
+    "district": 16,
+    "tehsil": 207,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbhagwah2014@gmail.com",
+    "firstname": "bhagwah",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419374240",
+    "username": "teh_bhagwah",
+    "district": 16,
+    "tehsil": 200,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbharathbagla2022@gmail.com",
+    "firstname": "bharath bagla",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419374246",
+    "username": "teh_bharathbagla",
+    "district": 16,
+    "tehsil": 202,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilofficemarmat@gmail.com",
+    "firstname": "marmat",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419169860",
+    "username": "teh_marmat",
+    "district": 16,
+    "tehsil": 210,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarassar1@gmail.com",
+    "firstname": "assar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7889541100",
+    "username": "teh_assar",
+    "district": 16,
+    "tehsil": 198,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehdoda19@gmail.com",
+    "firstname": "doda",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419169866",
+    "username": "teh_doda",
+    "district": 16,
+    "tehsil": 205,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "bhaderwahtehsildar@gmail.com",
+    "firstname": "bhaderwah",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419169683",
+    "username": "teh_bhaderwah",
+    "district": 16,
+    "tehsil": 199,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbhalla345@gmail.com",
+    "firstname": "bhalla",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419101228",
+    "username": "teh_bhalla",
+    "district": 16,
+    "tehsil": 201,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "thathritehsildar@gmail.com",
+    "firstname": "thathri",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006288356",
+    "username": "teh_thathri",
+    "district": 16,
+    "tehsil": 213,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarphagsoo2017@gmail.com",
+    "firstname": "Phigsoo",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006288352",
+    "username": "teh_phigsoo",
+    "district": 16,
+    "tehsil": 212,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbhella12@gmail.com",
+    "firstname": "BHELLA",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7780909962",
+    "username": "teh_bhella",
+    "district": 16,
+    "tehsil": 201,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarchiralla12@gmail.com",
+    "firstname": "Chiralaa",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7780909961",
+    "username": "teh_chiralla",
+    "district": 16,
+    "tehsil": 204,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkahra2017@gmail.com",
+    "firstname": "kahra",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8492923400",
+    "username": "teh_kahra",
+    "district": 16,
+    "tehsil": 209,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehbhalessa@gmail.com",
+    "firstname": "gandoh",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419963224",
+    "username": "teh_gandoh",
+    "district": 16,
+    "tehsil": 206,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "chillipingaltehsildar@gmail.com",
+    "firstname": "chilly pingal",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006070712",
+    "username": "teh_chillypingal",
+    "district": 16,
+    "tehsil": 203,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkawarhama255@gmail.com",
+    "firstname": "Kawarhama",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9622507892",
+    "username": "teh_kawarhama",
+    "district": 8,
+    "tehsil": 134,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildaruri1969@gmail.com",
+    "firstname": "Uri",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7889853854",
+    "username": "teh_uri",
+    "district": 8,
+    "tehsil": 142,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarwatergam@gmail.com",
+    "firstname": "Watergam",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006793396",
+    "username": "teh_watergam",
+    "district": 8,
+    "tehsil": 144,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarrafiabad@gmail.com",
+    "firstname": "Rafiabad (Rohama)",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906350087",
+    "username": "teh_rafiabad",
+    "district": 8,
+    "tehsil": 139,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilofficezaingeer@gmail.com",
+    "firstname": "Zaingeer",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9149654809",
+    "username": "teh_zaingeer",
+    "district": 8,
+    "tehsil": 145,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilkhoie11@gmail.com",
+    "firstname": "Khoie (Panzipora)",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006574794",
+    "username": "teh_khoie",
+    "district": 8,
+    "tehsil": 135,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkreeri@gmail.com",
+    "firstname": "kreeri ",
+    "lastname": "Tehsildar ",
+    "password": "Revenue@123",
+    "mobile": "9797007908",
+    "username": "teh_kreeri",
+    "district": 8,
+    "tehsil": 136,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "wagooratehsil@gmail.com",
+    "firstname": "Wagoora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9797007908",
+    "username": "teh_wagoora",
+    "district": 8,
+    "tehsil": 143,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarsopore1234@gmail.com",
+    "firstname": "Sopore",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906641026",
+    "username": "teh_sopore",
+    "district": 8,
+    "tehsil": 140,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildardaangiwacha2014@gmail.com",
+    "firstname": "Dangiwacha",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006793396",
+    "username": "teh_dangiwacha",
+    "district": 8,
+    "tehsil": 133,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbaramulla1906@gmail.com",
+    "firstname": "Baramulla",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9682366506",
+    "username": "teh_baramulla",
+    "district": 8,
+    "tehsil": 130,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarboniyar018@gmail.com",
+    "firstname": "Boniyar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9622941113",
+    "username": "teh_boniyar",
+    "district": 8,
+    "tehsil": 131,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildartangmarg2@gmail.com",
+    "firstname": "Tangmarg ",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006414736",
+    "username": "teh_tangmarg",
+    "district": 8,
+    "tehsil": 141,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilofficekunzer@gmail.com",
+    "firstname": "Kunzer",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006414736",
+    "username": "teh_kunzer",
+    "district": 8,
+    "tehsil": 137,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarpattan0001@gmail.com",
+    "firstname": "Pattan",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006524244",
+    "username": "teh_pattan",
+    "district": 8,
+    "tehsil": 138,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildardangerpora@gmail.com",
+    "firstname": "Dangerpora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419084666",
+    "username": "teh_dangerpora",
+    "district": 8,
+    "tehsil": 132,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbaramulla21906@gmail.com",
+    "firstname": "Narwav",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9682366506",
+    "username": "teh_narwav",
+    "district": 8,
+    "tehsil": 308,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsileidgahsrinagar@gmail.com",
+    "firstname": "Eidgah",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9797280108",
+    "username": "teh_eid",
+    "district": 10,
+    "tehsil": 154,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarpanthachowk@gmail.com",
+    "firstname": "Panthachowk",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419131786",
+    "username": "teh_pant",
+    "district": 10,
+    "tehsil": 157,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkhanyarsos@gmail.com",
+    "firstname": "Khanyar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006188634",
+    "username": "teh_khan",
+    "district": 10,
+    "tehsil": 155,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarsouth@gmail.com",
+    "firstname": "South",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9622554774",
+    "username": "teh_south",
+    "district": 10,
+    "tehsil": 159,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "oqsectionnorth@gmail.com",
+    "firstname": "North",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006188634",
+    "username": "teh_north",
+    "district": 10,
+    "tehsil": 156,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarchanapora@gmail.com",
+    "firstname": "Chanapora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419317162",
+    "username": "teh_chana",
+    "district": 10,
+    "tehsil": 153,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "syedsarwarshabber@gmail.com",
+    "firstname": "Sumbal",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006403782",
+    "username": "teh_sumbal01",
+    "district": 9,
+    "tehsil": 151,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "oqtehsildarbandipora@gmail.com",
+    "firstname": "Bandipora",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484015351",
+    "username": "teh_bandipora02",
+    "district": 9,
+    "tehsil": 148,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildaraloosa123@gmail.com",
+    "firstname": "Aloosa",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484015147",
+    "username": "teh_aloosa03",
+    "district": 9,
+    "tehsil": 147,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "darjaweed38@gmail.com",
+    "firstname": "Tulail",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9858874016",
+    "username": "teh_tulail04",
+    "district": 9,
+    "tehsil": 152,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "niyazofficial.23@gmail.com",
+    "firstname": "Gurez",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906826117",
+    "username": "teh_gurez05",
+    "district": 9,
+    "tehsil": 149,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarhajin2014@gmail.com",
+    "firstname": "Hajin",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484015146",
+    "username": "teh_hajin06",
+    "district": 9,
+    "tehsil": 150,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarajas@yahoo.com",
+    "firstname": "Ajas",
+    "lastname": "tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484015052",
+    "username": "teh_ajas07",
+    "district": 9,
+    "tehsil": 146,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "fidamohdbhat786@gmail.com",
+    "firstname": "Charar I Sharief",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7780802628",
+    "username": "teh_chrar",
+    "district": 2,
+    "tehsil": 79,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarchadora786@gmail.com",
+    "firstname": "Chadoora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8803451019",
+    "username": "teh_chadoora",
+    "district": 2,
+    "tehsil": 78,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbkpora@gmail.com",
+    "firstname": "B K Pora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419017195",
+    "username": "teh_bkpora",
+    "district": 2,
+    "tehsil": 75,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "maeenazhar@gmail.com",
+    "firstname": "Khansahab",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9797736333",
+    "username": "teh_khansahab",
+    "district": 2,
+    "tehsil": 81,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilbudgam@gmail.com",
+    "firstname": "Budgam",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8713920698",
+    "username": "teh_budgam",
+    "district": 2,
+    "tehsil": 77,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "umerbashir949@gmail.com",
+    "firstname": "Narbal",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006568196",
+    "username": "teh_narbal",
+    "district": 2,
+    "tehsil": 83,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilofficemagam@gmail.com",
+    "firstname": "Magam",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419038295",
+    "username": "teh_magambudgam",
+    "district": 2,
+    "tehsil": 82,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkhag@gmail.com",
+    "firstname": "Khag",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9797736333",
+    "username": "teh_khag",
+    "district": 2,
+    "tehsil": 80,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "aliya.wanikas@gmail.com",
+    "firstname": "Beerwah",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419199921",
+    "username": "teh_beerwah",
+    "district": 2,
+    "tehsil": 76,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildargund@gmail.com",
+    "firstname": "Gund",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906518119",
+    "username": "the_gund",
+    "district": 11,
+    "tehsil": 161,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildar-kangan@jk.gov.in",
+    "firstname": "Kangan",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9797760378",
+    "username": "teh_kangan",
+    "district": 11,
+    "tehsil": 162,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilofficelar@gmail.com",
+    "firstname": "Lar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006766935",
+    "username": "teh_lar",
+    "district": 11,
+    "tehsil": 163,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarganderbal@gmail.com",
+    "firstname": "Ganderbal",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419406808",
+    "username": "teh_Ishfaq",
+    "district": 11,
+    "tehsil": 160,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarwakuraa@gmail.com",
+    "firstname": "wakoora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006163978",
+    "username": "teh_wakooraa",
+    "district": 11,
+    "tehsil": 165,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildartullamulla486@gmail.com",
+    "firstname": "Tullamulla",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006766935",
+    "username": "teh_tullamulla",
+    "district": 11,
+    "tehsil": 164,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkupwara1@gmail.com",
+    "firstname": "Kupwara",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484009149",
+    "username": "teh_kupwara",
+    "district": 1,
+    "tehsil": 66,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmachil@gmail.com",
+    "firstname": "Machil",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9622084352",
+    "username": "teh_machil",
+    "district": 1,
+    "tehsil": 70,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarlangate11@gmail.com",
+    "firstname": "Langate",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484009376",
+    "username": "teh_langate",
+    "district": 1,
+    "tehsil": 68,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarqalamabad52@gmail.com",
+    "firstname": "Qalamabad",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006041958",
+    "username": "teh_Qalamabad",
+    "district": 1,
+    "tehsil": 41,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkarnah@gmail.com",
+    "firstname": "Karnah",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006248450",
+    "username": "teh_karnah",
+    "district": 1,
+    "tehsil": 63,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarhandwara786@gmail.com",
+    "firstname": "Handwara",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906666054",
+    "username": "teh_handwara",
+    "district": 1,
+    "tehsil": 62,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarzachaldara@gmail.com",
+    "firstname": "Zachaldara",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7889753913",
+    "username": "teh_zachaldara",
+    "district": 1,
+    "tehsil": 74,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildartrehgam@gmail.com",
+    "firstname": "Trehgam",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9797844929",
+    "username": "teh_trehgam",
+    "district": 1,
+    "tehsil": 73,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarvillagam786@gmail.com",
+    "firstname": "Villagam",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484009282",
+    "username": "teh_villagam",
+    "district": 1,
+    "tehsil": 42,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilofficekeran@gmail.com",
+    "firstname": "Keran",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906532260",
+    "username": "teh_keran",
+    "district": 1,
+    "tehsil": 64,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarqaziabad180@gmail.com",
+    "firstname": "Qaziabad",
+    "middlename": "Kralgund",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9622891308",
+    "username": "teh_qaziabadkralgund",
+    "district": 1,
+    "tehsil": 71,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilkralpora@gmail.com",
+    "firstname": "Kralpora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006784911",
+    "username": "teh_kralpora",
+    "district": 1,
+    "tehsil": 65,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarofficedrugmulla@gmail.com",
+    "firstname": "Drugmulla",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9797852221",
+    "username": "teh_drugmulla",
+    "district": 1,
+    "tehsil": 61,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarramhalltarathpora@gmail.com",
+    "firstname": "Ramhall",
+    "middlename": "Tarathpora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484009913",
+    "username": "teh_ramhalltarathpora",
+    "district": 1,
+    "tehsil": 72,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsillalpora123@gmail.com",
+    "firstname": "Lalpora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484009209",
+    "username": "teh_lalpora",
+    "district": 1,
+    "tehsil": 67,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarsogam@gmail.com",
+    "firstname": "Lolab",
+    "middlename": "Sogam",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006284860",
+    "username": "teh_lolabsogam",
+    "district": 1,
+    "tehsil": 69,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilkeller@gmail.com",
+    "firstname": "Keller",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484122542",
+    "username": "teh_keller",
+    "district": 13,
+    "tehsil": 178,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarherman@gmail.com",
+    "firstname": "Hermain",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484122766",
+    "username": "teh_hermain",
+    "district": 13,
+    "tehsil": 176,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilchitragam@gmail.com",
+    "firstname": "Chitragam",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484010113",
+    "username": "teh_chitragam",
+    "district": 13,
+    "tehsil": 175,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarshopian@gmail.com",
+    "firstname": "Shopian",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484010349",
+    "username": "teh_shopian",
+    "district": 13,
+    "tehsil": 179,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkeegam@gmail.com",
+    "firstname": "Keegam",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484122832",
+    "username": "teh_keegam",
+    "district": 13,
+    "tehsil": 177,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbarbugh@gmail.com",
+    "firstname": "Barbugh",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484010161",
+    "username": "teh_barbugh",
+    "district": 13,
+    "tehsil": 174,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarzainaporaspn@gmail.com",
+    "firstname": "Zainapora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484122977",
+    "username": "teh_zainapora",
+    "district": 13,
+    "tehsil": 180,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildaranantnag@gmail.com",
+    "firstname": "Anantnag",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7889988497",
+    "username": "teh_anantnag",
+    "district": 14,
+    "tehsil": 181,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarbijbehara123@gmail.com",
+    "firstname": "Bijbehara",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006410413",
+    "username": "teh_bijbehara",
+    "district": 14,
+    "tehsil": 183,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarmattan99@gmail.com",
+    "firstname": "Mattan",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906617243",
+    "username": "teh_mattan",
+    "district": 14,
+    "tehsil": 182,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarsrigufwara5@gmail.com",
+    "firstname": "Srigufwara",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9906617243",
+    "username": "teh_srigufwara",
+    "district": 14,
+    "tehsil": 191,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarsallar789@gmail.com",
+    "firstname": "Sallar",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006410413",
+    "username": "teh_sallar",
+    "district": 14,
+    "tehsil": 189,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarpahalgam@gmail.com",
+    "firstname": "Pahalgam",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8491074740",
+    "username": "teh_pahalgam",
+    "district": 14,
+    "tehsil": 187,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarqazigund@gmail.com",
+    "firstname": "Qazigund",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006367082",
+    "username": "teh_qazigund",
+    "district": 14,
+    "tehsil": 188,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildardooru@gmail.com",
+    "firstname": "Dooru",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9018192489",
+    "username": "teh_dooru",
+    "district": 14,
+    "tehsil": 184,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilshahabad@gmail.com",
+    "firstname": "Shahabad",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9018192480",
+    "username": "teh_shahabad",
+    "district": 14,
+    "tehsil": 190,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkng@gmail.com",
+    "firstname": "Kokernag",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9596123023",
+    "username": "teh_kokernag",
+    "district": 14,
+    "tehsil": 185,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarlarnoo@gmail.com",
+    "firstname": "Larnoo",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9596123023",
+    "username": "teh_larnoo",
+    "district": 14,
+    "tehsil": 186,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "shangustehsildar@gmail.com",
+    "firstname": "Shangus",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9419007869",
+    "username": "teh_shangus",
+    "district": 14,
+    "tehsil": 286,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkul@gmail.com",
+    "firstname": "Nisar",
+    "middlename": "Ahmad",
+    "lastname": "Wani",
+    "password": "Revenue@123",
+    "mobile": "9797162604",
+    "username": "teh_kulgam",
+    "district": 15,
+    "tehsil": 194,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildardhpora345@gmail.com",
+    "firstname": "Zahid",
+    "middlename": "Gani",
+    "lastname": "Wani",
+    "password": "Revenue@123",
+    "mobile": "9906865922",
+    "username": "teh_DHpora",
+    "district": 15,
+    "tehsil": 192,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildardevsar123@gmail.com",
+    "firstname": "Rakib",
+    "middlename": "Ahmad",
+    "lastname": "Ganie",
+    "password": "Revenue@123",
+    "mobile": "9797144203",
+    "username": "teh_Devsar",
+    "district": 15,
+    "tehsil": 193,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildar-yaripora@jk.gov.in",
+    "firstname": "Javid",
+    "lastname": "Iqbal",
+    "password": "Revenue@123",
+    "mobile": "9797438983",
+    "username": "teh_Yaripora",
+    "district": 15,
+    "tehsil": 197,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarkaimoh@gmail.com",
+    "firstname": "Nisar",
+    "middlename": "Ahmad",
+    "lastname": "Wani",
+    "password": "Revenue@123",
+    "mobile": "9797162604",
+    "username": "teh_Qaimoh",
+    "district": 15,
+    "tehsil": 196,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarp@gmail.com",
+    "firstname": "Showkat",
+    "middlename": "Hussain",
+    "lastname": "Rather",
+    "password": "Revenue@123",
+    "mobile": "7006265899",
+    "username": "teh_Pahloo",
+    "district": 15,
+    "tehsil": 195,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilfrisal@gmail.com",
+    "firstname": "Javid",
+    "lastname": "Iqbal",
+    "password": "Revenue@123",
+    "mobile": "9797438983",
+    "username": "teh_Frisal",
+    "district": 15,
+    "tehsil": 287,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildarpulwama@gmail.com",
+    "firstname": "Pulwama",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006136416",
+    "username": "teh_pulwama",
+    "district": 12,
+    "tehsil": 170,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilpampore@gmail.com",
+    "firstname": "Pampore",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7889776099",
+    "username": "teh_pampore",
+    "district": 12,
+    "tehsil": 169,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tkakapora123@gmail.com",
+    "firstname": "Kakapora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "8130490727",
+    "username": "teh_Kakapora",
+    "district": 12,
+    "tehsil": 168,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilrajpora@gmail.com",
+    "firstname": "Rajpora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006072110",
+    "username": "teh_rajpora",
+    "district": 12,
+    "tehsil": 171,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "oqawantipora@gmail.com",
+    "firstname": "Awantipora",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7889962626",
+    "username": "teh_awantipora",
+    "district": 12,
+    "tehsil": 167,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsilshahoora1988@gmail.com",
+    "firstname": "Shahoora Litter",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "9484013026",
+    "username": "teh_litter",
+    "district": 12,
+    "tehsil": 172,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildartral123@gmail.com",
+    "firstname": "Tral",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "7006575236",
+    "username": "teh_tral",
+    "district": 12,
+    "tehsil": 173,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+  {
+    "email": "tehsildararipal@gmail.com",
+    "firstname": "Aripal",
+    "lastname": "Tehsildar",
+    "password": "Revenue@123",
+    "mobile": "6006375955",
+    "username": "teh_aripal",
+    "district": 12,
+    "tehsil": 166,
+    "role": [
+      "TEHSILDAR"
+    ]
+  },
+    {
+    "email": "naibtehsildaranantnag@gmail.com",
+    "firstname": "Naib Tehsildar",
+    "middlename": "",
+    "lastname": "Anantnag",
+    "password": "Revenue@123",
+    "mobile": "9419160547",
+    "username": "naib_anantnag",
+    "district": 14,
+    "tehsil": 181,
+    "role": [
+      "NAIB_TEHSILDAR"
+    ]
+  },
+  {
+    "email": "patwarianantnag@gmail.com",
+    "firstname": "Patwari",
+    "middlename": "",
+    "lastname": "Anantnag",
+    "password": "Revenue@123",
+    "mobile": "8003658790",
+    "username": "pat_anantnag",
+    "district": 14,
+    "tehsil": 181,
+    "village": 3858,
+    "role": [
+      "PATWARI"
+    ]
+  }
+]

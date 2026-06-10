@@ -1,0 +1,14 @@
+{
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot-JKRevenueApp<JKRevenue>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "org.bisag.JKRevenue.JKRevenueApp",
+      "projectName": "JKRevenue",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}

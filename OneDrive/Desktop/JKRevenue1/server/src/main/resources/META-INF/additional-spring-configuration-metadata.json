@@ -1,0 +1,77 @@
+{"properties": [
+  {
+    "name": "jkt.app.jwtCookieName",
+    "type": "java.lang.String",
+    "description": "A description for 'jkt.app.jwtCookieName'"
+  },
+  {
+    "name": "jkt.app.jwtSecret",
+    "type": "java.lang.String",
+    "description": "A description for 'jkt.app.jwtSecret'"
+  },
+  {
+    "name": "jkt.app.jwtExpirationMs",
+    "type": "java.lang.String",
+    "description": "A description for 'jkt.app.jwtExpirationMs'"
+  },
+  {
+    "name": "jkt.app.jwtExpirationMs",
+    "type": "java.lang.String",
+    "description": "A description for 'jkt.app.jwtExpirationMs'"
+  },
+  {
+    "name": "frontEndUrl",
+    "type": "java.lang.String",
+    "description": "A description for 'frontEndUrl'"
+  },
+  {
+    "name": "geoserverURL",
+    "type": "java.lang.String",
+    "description": "A description for 'geoserverURL'"
+  },
+  {
+    "name": "mediaPath",
+    "type": "java.lang.String",
+    "description": "A description for 'mediaPath'"
+  },
+  {
+    "name": "app.datasource.url",
+    "type": "java.lang.String",
+    "description": "A description for 'app.datasource.url'"
+  },
+  {
+    "name": "mediaPath",
+    "type": "java.lang.String",
+    "description": "A description for 'mediaPath'"
+  },
+  {
+    "name": "app.jklr.transliterationJson.url",
+    "type": "java.lang.String",
+    "description": "A description for 'app.jklr.transliterationJson.url'"
+  },
+  {
+    "name": "app.jklr.transliterationText.url",
+    "type": "java.lang.String",
+    "description": "A description for 'app.jklr.transliterationText.url'"
+  },
+  {
+    "name": "app.jklr.transliteration.method",
+    "type": "java.lang.String",
+    "description": "A description for 'app.jklr.transliteration.method'"
+  },
+  {
+    "name": "file.upload.max-size",
+    "type": "java.lang.String",
+    "description": "A description for 'file.upload.max-size'"
+  },
+  {
+    "name": "file.upload.max-zip-size",
+    "type": "java.lang.String",
+    "description": "A description for 'file.upload.max-zip-size'"
+  },
+  {
+    "name": "file.upload.max-zip-entry-count",
+    "type": "java.lang.String",
+    "description": "A description for 'file.upload.max-zip-entry-count'"
+  }
+]}
